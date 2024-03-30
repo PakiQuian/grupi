@@ -1,0 +1,10 @@
+package ar.edu.itba.paw.webapp.exception;
+
+public class CustomerNotFoundException extends RuntimeException {
+
+    private static final String MESSAGE = "Customer not found";
+
+    public CustomerNotFoundException() {
+        super(MESSAGE);
+    }
+}

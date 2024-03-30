@@ -4,16 +4,17 @@
     <link href="/css/style.css" rel="stylesheet" />
   </head>
   <body>
-    <c:url value="/register" var="registerUrl"/>
-    <form action="${registerUrl}" method="post">
+    <c:url value="/create" var="createUrl"/>
+    <form action="${createUrl}" method="post">
       <div>
         <label>
-          Username: <input name="username" placeholder="username">
+          Email: <input type="email" name="email">
+          Address: <input name="address">
         </label>
       </div>
       <div>
         <label>
-          <input type="submit" value="Register!">
+          <button>Register!</button>
         </label>
       </div>
     </form>

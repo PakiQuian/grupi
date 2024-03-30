@@ -1,6 +1,6 @@
 # Proyecto de Aplicaciones Web (PAW)
 
-En este repo voy a estar haciendo el seguimiento de las clases teóricas, en cuanto al respositorio que se arma en clase. Para que el proyecto del repo funcione se necesitan las siguientes dependencias:
+**_Insertar título y descripción del proyecto_**
 
 - `maven`
 - `java8`

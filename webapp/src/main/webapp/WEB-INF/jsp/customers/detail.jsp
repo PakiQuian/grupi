@@ -4,6 +4,6 @@
     <link href="/css/main.css" rel="stylesheet" />
   </head>
   <body>
-    <h2>Hello <c:out value="${user}" />!</h2>
+    <h2>Hello <c:out value="${customer.email}" />!</h2>
   </body>
 </html>
