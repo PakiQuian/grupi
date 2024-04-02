@@ -44,6 +44,14 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
+    public List<Product> getProducts() {
+        final List<Product> list =
+                jdbcTemplate.query("SELECT * FROM product", ROW_MAPPER);
+        if (list.isEmpty())
+            return null;
+        return list;
+    }
+    @Override
     public Optional<Product> findById(final long id) {
         final List<Product> products = jdbcTemplate.query("SELECT * FROM product WHERE id=?", ROW_MAPPER, id);
         return products.stream().findFirst();
