@@ -23,7 +23,7 @@
             data-customer-id="1"
             data-pool-id="${pool.id}">
       <h2>Product: <c:out value="${products[pool.productId]}"></c:out></h2>
-      <h3><c:out value="${pool.minQuantity}"></c:out></h3>
+      <h3>Min Quantity: <c:out value="${pool.minQuantity}"></c:out></h3>
     </button>
   </c:forEach>
 </c:if>
