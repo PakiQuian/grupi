@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public interface CustomerService {
 
-    public Customer create(final String email, final String address);
+    Customer create(final String email, final String address);
 
-    public Optional<Customer> findById(final long id);
+    Optional<Customer> findById(final long id);
 }

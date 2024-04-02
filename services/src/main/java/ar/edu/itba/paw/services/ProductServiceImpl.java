@@ -1,0 +1,25 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.ProductDao;
+import ar.edu.itba.paw.interfaces.ProductService;
+import ar.edu.itba.paw.models.Product;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ProductServiceImpl implements ProductService {
+
+    @Autowired
+    private ProductDao productDao;
+
+    @Override
+    public Product create(final String name, final String description, final double price, final long companyId) {
+        return productDao.create(name, description, price, companyId);
+    }
+
+    @Override
+    public Optional<Product> findById(final long id) {
+        return productDao.findById(id);
+    }
+}

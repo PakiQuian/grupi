@@ -1,0 +1,25 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.CompanyDao;
+import ar.edu.itba.paw.interfaces.CompanyService;
+import ar.edu.itba.paw.models.Company;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CompanyServiceImpl implements CompanyService {
+
+    @Autowired
+    private CompanyDao companyDao;
+
+    @Override
+    public Company create(final String name) {
+        return companyDao.create(name);
+    }
+
+    @Override
+    public Optional<Company> findById(final long id) {
+        return companyDao.findById(id);
+    }
+}

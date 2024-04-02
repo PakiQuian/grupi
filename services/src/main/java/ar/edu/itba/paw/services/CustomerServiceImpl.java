@@ -1,11 +1,11 @@
 package ar.edu.itba.paw.services;
 
-import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import ar.edu.itba.paw.interfaces.CustomerDao;
 import ar.edu.itba.paw.interfaces.CustomerService;
 import ar.edu.itba.paw.models.Customer;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class CustomerServiceImpl implements CustomerService {
@@ -14,12 +14,12 @@ public class CustomerServiceImpl implements CustomerService {
     private CustomerDao customerDao;
 
     @Override
-    public Customer create(String email, String address) {
+    public Customer create(final String email, final String address) {
         return customerDao.create(email, address);
     }
 
     @Override
-    public Optional<Customer> findById(long id) {
+    public Optional<Customer> findById(final long id) {
         return customerDao.findById(id);
     }
 }

@@ -1,0 +1,25 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.PoolDao;
+import ar.edu.itba.paw.interfaces.PoolService;
+import ar.edu.itba.paw.models.Pool;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PoolServiceImpl implements PoolService {
+
+    @Autowired
+    private PoolDao poolDao;
+
+    @Override
+    public Pool create(final long minQuantity, final long productId) {
+        return poolDao.create(minQuantity, productId);
+    }
+
+    @Override
+    public Optional<Pool> findById(final long id) {
+        return poolDao.findById(id);
+    }
+}

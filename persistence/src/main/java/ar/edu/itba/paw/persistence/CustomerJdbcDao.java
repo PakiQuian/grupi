@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CustomerJdbcDao implements CustomerDao {
 
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
     private final static RowMapper<Customer> ROW_MAPPER =
@@ -31,7 +31,7 @@ public class CustomerJdbcDao implements CustomerDao {
     }
 
     @Override
-    public Customer create(String email, String address) {
+    public Customer create(final String email, final String address) {
         final Map<String, Object> args = new HashMap<>();
         args.put("email", email);
         args.put("address", address);
@@ -41,7 +41,7 @@ public class CustomerJdbcDao implements CustomerDao {
     }
 
     @Override
-    public Optional<Customer> findById(long id) {
+    public Optional<Customer> findById(final long id) {
         final List<Customer> customers = jdbcTemplate.query("SELECT * FROM customer WHERE id=?", ROW_MAPPER, id);
         return customers.stream().findFirst();
     }
