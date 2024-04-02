@@ -48,7 +48,7 @@ public class ProductController {
         return mav;
     }
 
-    @RequestMapping("/search")
+    @RequestMapping("/products/search")
     public ModelAndView search() {
         final ModelAndView mav = new ModelAndView("products/search");
         List<Product> products = pr.getProducts();
@@ -57,7 +57,7 @@ public class ProductController {
             companies.put(product.getCompanyId(), cm.findById(product.getCompanyId()).orElseThrow(CompanyNotFoundException::new).getName());
         }
 
-        mav.addObject("products", pr.getProducts());
+        mav.addObject("products", products);
         mav.addObject("companies", companies);
         return mav;
     }

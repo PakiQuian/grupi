@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
+
+import ar.edu.itba.paw.models.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -26,7 +28,7 @@ public class PoolJdbcDao implements PoolDao {
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("product")
+        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("pool")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -44,5 +46,13 @@ public class PoolJdbcDao implements PoolDao {
     public Optional<Pool> findById(final long id) {
         final List<Pool> pools = jdbcTemplate.query("SELECT * FROM pool WHERE id=?", ROW_MAPPER, id);
         return pools.stream().findFirst();
+    }
+
+    public List<Pool> getPools() {
+        final List<Pool> list =
+                jdbcTemplate.query("SELECT * FROM pool", ROW_MAPPER);
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 }
