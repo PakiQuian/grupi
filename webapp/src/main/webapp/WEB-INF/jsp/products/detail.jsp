@@ -11,6 +11,7 @@
           <span class="card-title"><c:out value="${product.name}" /></span>
           <p><c:out value="${product.description}" /></p>
           <p>$<c:out value="${product.price}" /></p>
+          <p><c:out value="${product.company.name}" /></p>
         </div>
       </div>
     </div>

@@ -10,19 +10,19 @@
         <div class="card-content">
           <form action="/products/create" method="post">
             <div class="input-field">
-              <input id="company_name" name="company_name" type="text" class="validate">
+              <input id="company_name" name="company_name" type="text" class="validate" required>
               <label for="company_name">Company name</label>
             </div>
             <div class="input-field">
-              <input id="name" name="name" type="text" class="validate">
+              <input id="name" name="name" type="text" class="validate" required>
               <label for="name">Product name</label>
             </div>
             <div class="input-field">
-              <input id="description" name="description" type="text" class="validate">
+              <input id="description" name="description" type="text" class="validate" required>
               <label for="description">Product description</label>
             </div>
             <div class="input-field">
-              <input id="price" name="price" type="number" class="validate">
+              <input id="price" name="price" type="number" class="validate" required>
               <label for="price">Product price</label>
             </div>
 

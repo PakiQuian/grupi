@@ -6,6 +6,8 @@ public class Product {
     private final String name, description;
     private final double price;
 
+    private Company company;
+
     public Product(final long id, final String name, final String description, final double price,
             final long companyId) {
         this.id = id;
@@ -13,6 +15,12 @@ public class Product {
         this.description = description;
         this.price = price;
         this.companyId = companyId;
+    }
+
+    public Product(final long id, final String name, final String description, final double price,
+            final Company company) {
+        this(id, name, description, price, company.getId());
+        this.company = company;
     }
 
     public long getId() {
@@ -33,5 +41,9 @@ public class Product {
 
     public long getCompanyId() {
         return companyId;
+    }
+
+    public Company getCompany() {
+        return company;
     }
 }
