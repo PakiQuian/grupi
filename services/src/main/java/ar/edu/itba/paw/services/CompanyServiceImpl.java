@@ -22,4 +22,9 @@ public class CompanyServiceImpl implements CompanyService {
     public Optional<Company> findById(final long id) {
         return companyDao.findById(id);
     }
+
+    @Override
+    public Optional<Company> findByName(final String name) {
+        return companyDao.findByName(name);
+    }
 }

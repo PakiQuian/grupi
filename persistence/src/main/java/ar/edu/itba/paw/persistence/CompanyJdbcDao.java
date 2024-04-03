@@ -40,7 +40,15 @@ public class CompanyJdbcDao implements CompanyDao {
 
     @Override
     public Optional<Company> findById(final long id) {
-        final List<Company> companies = jdbcTemplate.query("SELECT * FROM company WHERE id=?", ROW_MAPPER, id);
+        final List<Company> companies =
+                jdbcTemplate.query("SELECT * FROM company WHERE id=?", ROW_MAPPER, id);
+        return companies.stream().findFirst();
+    }
+
+    @Override
+    public Optional<Company> findByName(final String name) {
+        final List<Company> companies =
+                jdbcTemplate.query("SELECT * FROM company WHERE name=?", ROW_MAPPER, name);
         return companies.stream().findFirst();
     }
 }

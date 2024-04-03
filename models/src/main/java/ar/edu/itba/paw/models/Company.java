@@ -18,3 +18,4 @@ public class Company {
         return name;
     }
 }
+

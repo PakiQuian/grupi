@@ -11,11 +11,14 @@ CREATE TABLE IF NOT EXISTS company (
 
 CREATE TABLE IF NOT EXISTS product (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(30) UNIQUE NOT NULL,
+    name VARCHAR(30),
     description VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     company_id INTEGER REFERENCES company(id) ON DELETE CASCADE
 );
+
+ALTER TABLE product
+ADD CONSTRAINT unique_company_product UNIQUE (company_id, name);
 
 CREATE TABLE IF NOT EXISTS pool (
     id SERIAL PRIMARY KEY,

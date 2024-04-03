@@ -8,4 +8,6 @@ public interface CompanyDao {
     Company create(final String name);
 
     Optional<Company> findById(final long id);
+
+    Optional<Company> findByName(final String name);
 }

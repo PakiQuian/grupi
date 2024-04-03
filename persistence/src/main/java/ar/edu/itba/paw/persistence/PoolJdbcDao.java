@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
-
-import ar.edu.itba.paw.models.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -21,9 +19,8 @@ public class PoolJdbcDao implements PoolDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Pool> ROW_MAPPER =
-            (rs, rowNum) -> new Pool(rs.getLong("id"), rs.getLong("min_quantity"),
-                    rs.getLong("product_id"));
+    private final static RowMapper<Pool> ROW_MAPPER = (rs, rowNum) -> new Pool(rs.getLong("id"),
+            rs.getLong("min_quantity"), rs.getLong("product_id"));
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
@@ -44,13 +41,13 @@ public class PoolJdbcDao implements PoolDao {
 
     @Override
     public Optional<Pool> findById(final long id) {
-        final List<Pool> pools = jdbcTemplate.query("SELECT * FROM pool WHERE id=?", ROW_MAPPER, id);
+        final List<Pool> pools =
+                jdbcTemplate.query("SELECT * FROM pool WHERE id=?", ROW_MAPPER, id);
         return pools.stream().findFirst();
     }
 
     public List<Pool> getPools() {
-        final List<Pool> list =
-                jdbcTemplate.query("SELECT * FROM pool", ROW_MAPPER);
+        final List<Pool> list = jdbcTemplate.query("SELECT * FROM pool", ROW_MAPPER);
         if (list.isEmpty())
             return null;
         return list;

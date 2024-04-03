@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -34,6 +33,4 @@ public class CompanyController {
         mav.addObject("company", cm.findById(id).orElseThrow(CompanyNotFoundException::new));
         return mav;
     }
-
-
 }

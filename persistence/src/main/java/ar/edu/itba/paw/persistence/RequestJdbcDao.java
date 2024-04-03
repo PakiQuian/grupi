@@ -43,7 +43,8 @@ public class RequestJdbcDao implements RequestDao {
 
     @Override
     public Optional<Request> findById(final long id) {
-        final List<Request> requests = jdbcTemplate.query("SELECT * FROM request WHERE id=?", ROW_MAPPER, id);
+        final List<Request> requests =
+                jdbcTemplate.query("SELECT * FROM request WHERE id=?", ROW_MAPPER, id);
         return requests.stream().findFirst();
     }
 }

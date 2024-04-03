@@ -42,7 +42,8 @@ public class CustomerJdbcDao implements CustomerDao {
 
     @Override
     public Optional<Customer> findById(final long id) {
-        final List<Customer> customers = jdbcTemplate.query("SELECT * FROM customer WHERE id=?", ROW_MAPPER, id);
+        final List<Customer> customers =
+                jdbcTemplate.query("SELECT * FROM customer WHERE id=?", ROW_MAPPER, id);
         return customers.stream().findFirst();
     }
 }

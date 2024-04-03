@@ -17,19 +17,19 @@ public class CustomerController {
     @Autowired
     private CustomerService cs;
 
-    @RequestMapping("/")
+    @RequestMapping("/customers")
     public ModelAndView createForm() {
         return new ModelAndView("customers/create_form");
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/create")
+    @RequestMapping(method = RequestMethod.POST, path = "/customers/create")
     public ModelAndView create(@RequestParam("email") final String email,
             @RequestParam("address") final String address) {
         final Customer customer = cs.create(email, address);
-        return new ModelAndView("redirect:/" + customer.getId());
+        return new ModelAndView("redirect:/customers/" + customer.getId());
     }
 
-    @RequestMapping("/{id}")
+    @RequestMapping("/customers/{id}")
     public ModelAndView customerDetail(@PathVariable("id") final long id) {
         final ModelAndView mav = new ModelAndView("customers/detail");
         mav.addObject("customer", cs.findById(id).orElseThrow(CustomerNotFoundException::new));
