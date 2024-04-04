@@ -44,7 +44,7 @@ public class ProductController {
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/products/create")
-    public ModelAndView createProductPost(
+    public ModelAndView createProduct(
             @RequestParam(value = "company_name", required = true) final String companyName,
             @RequestParam(value = "name", required = true) final String name,
             @RequestParam(value = "description", required = true) final String description,
@@ -69,4 +69,5 @@ public class ProductController {
     // mav.addObject("companies", companies);
     // return mav;
     // }
+
 }

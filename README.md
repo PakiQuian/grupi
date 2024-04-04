@@ -1,21 +1,21 @@
 # Proyecto de Aplicaciones Web (PAW)
 
-**_Insertar título y descripción del proyecto_**
+## Group by sharing
 
-- `maven`
-- `java8`
+_TODO: Descripción útil del proyecto_
 
-El proyecto está configurado para funcionar con **java** versión 8. Si se utiliza algún IDE como Eclipse o IntelliJ, configurar bajo _Project settings..._ la versión mencionada de **java**.
+### Dependencias
 
-Si se utiliza un editor de código como NeoVim o VSCode y utilizan `jdtls` como **LSP**, utilicen **java** versión 17 para arriba, porque con versiones previas el LSP no funciona. Y luego, para correr por terminal el comando, como quieren utilizar la versión 8, exportar la variable `JAVA_HOME` con el path al home de dicha versión.
+- `maven`: **any**
+- `java`: **21**
 
-```bash
-# Por ejemplo
-export JAVA_HOME=/usr/lib/jvm/java-8-openjdk
-```
+### Setup del entorno
 
-Luego, para correr el proyecto y hacer andar el servidor, simplemente ejecutar:
-
-```bash
-mvn tomcat7:run
-```
+- **Unix:**
+  - Correr los comandos `./tc i` para instalar e iniciar el servidor de **tomcat 9.0.87**.
+  - Correr `./tc s` y `./tc p` para iniciar y parar el servidor de tomcat respectivamente.
+  - Correr `./tc d` para empaquetar el proyecto y redeployarlo sobre el servidor en tomcat.
+  - Si se usa un **IDE** como **IntelliJ IDEA**, simplemente generar el _run configuration_ para tomcat en versión local y como path indicar la ubicación de tomcat que es `$HOME/.local/share/tomcat/apache-tomcat-9.0.87/` por default.
+- **Windows:**
+  - Con correr `tc.bat` se descarga tomcat en `%APPDATA%\Tomcat`. Buscar y setear la variable indicada.
+  - Por ahora para correr, redeployar y todo, usar un **IDE** como **IntelliJ IDEA**.

@@ -1,0 +1,31 @@
+#!/bin/sh
+
+[ -d $HOME/.local/share/tomcat/apache-tomcat-9.0.87 ] && export CATALINA_HOME=$HOME/.local/share/tomcat/apache-tomcat-9.0.87
+
+if [ "$1" = "i" ]; then
+    command -v wget >/dev/null 2>&1 || { echo "wget is not installed. Aborting." >&2; exit 1; }
+
+    # Install tomcat 9.0.87 with curl
+    wget https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.87/bin/apache-tomcat-9.0.87.tar.gz
+    tar -xvf apache-tomcat-9.0.87.tar.gz
+    mkdir -p $HOME/.local/share/tomcat
+    mv apache-tomcat-9.0.87 $HOME/.local/share/tomcat
+    rm apache-tomcat-9.0.87.tar.gz
+
+    # Set environment variables
+    echo "REALLY IMPORTANT: Add the following lines to your .bashrc or .zshrc file"
+    echo "export CATALINA_HOME=$HOME/.local/share/tomcat/apache-tomcat-9.0.87"
+    export CATALINA_HOME=$HOME/.local/share/tomcat/apache-tomcat-9.0.87
+
+    # Start tomcat
+    $CATALINA_HOME/bin/startup.sh
+elif [ "$1" = "s" ]; then
+    $CATALINA_HOME/bin/startup.sh
+elif [ "$1" = "k" ]; then
+    $CATALINA_HOME/bin/shutdown.sh
+elif [ "$1" = "d" ]; then
+    mvn clean package
+    cp webapp/target/webapp.war $CATALINA_HOME/webapps
+else
+    echo "Usage: tc [install|start|stop|remove]"
+fi
