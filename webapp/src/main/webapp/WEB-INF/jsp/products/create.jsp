@@ -1,39 +1,37 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 
 <!DOCTYPE html>
-<html>
-  <%@ include file="/templates/head.jsp" %>
-  <body class="grey lighten-3">
-    <%@ include file="/templates/navbar.jsp" %>
-    <div class="container">
-      <div class="card">
-        <div class="card-content">
-          <c:url value="/products/create" var="createProductUrl" />
+<html lang="en">
+<%@ include file="/templates/head.jsp" %>
+<body class="bg-light">
+<%@ include file="/templates/navbar.jsp" %>
+<div class="container">
+  <div class="card">
+    <div class="card-body">
+      <c:url value="/products/create" var="createProductUrl" />
 
-          <form action="${createProductUrl}" method="post">
-            <div class="input-field">
-              <input id="company_name" name="company_name" type="text" class="validate" required>
-              <label for="company_name">Company name</label>
-            </div>
-            <div class="input-field">
-              <input id="name" name="name" type="text" class="validate" required>
-              <label for="name">Product name</label>
-            </div>
-            <div class="input-field">
-              <input id="description" name="description" type="text" class="validate" required>
-              <label for="description">Product description</label>
-            </div>
-            <div class="input-field">
-              <input id="price" name="price" type="number" class="validate" required>
-              <label for="price">Product price</label>
-            </div>
-
-            <button class="btn waves-effect waves-light" type="submit">
-              Submit<i class="material-icons right">send</i>
-            </button>
-          </form>
+      <form action="${createProductUrl}" method="post">
+        <div class="mb-3">
+          <label for="company_name" class="form-label">Company name</label>
+          <input type="text" class="form-control" id="company_name" name="company_name" required>
         </div>
-      </div>
+        <div class="mb-3">
+          <label for="name" class="form-label">Product name</label>
+          <input type="text" class="form-control" id="name" name="name" required>
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Product description</label>
+          <input type="text" class="form-control" id="description" name="description" required>
+        </div>
+        <div class="mb-3">
+          <label for="price" class="form-label">Product price</label>
+          <input type="number" class="form-control" id="price" name="price" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit <i class="material-icons">send</i></button>
+      </form>
     </div>
-  </body>
+  </div>
+</div>
+
+</body>
 </html>
