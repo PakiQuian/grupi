@@ -8,7 +8,10 @@
     <div class="container">
       <div class="row">
         <div class="col s3 left">
-          <form action="/products" method="get">
+          <c:url value="/products" var="thisURL" />
+          <c:url value="/products/create" var="createURL" />
+
+          <form action="${thisURL}" method="get">
             <div class="input-field">
               <input id="name" name="name" value="${param.name}" type="text" class="validate">
               <label for="name">Product name</label>
@@ -21,7 +24,7 @@
         </div>
 
         <div class="col s3 right">
-          <a href="/products/create" class="btn waves-effect waves-light">
+          <a href="${createURL}" class="btn waves-effect waves-light">
             Create Product<i class="material-icons right">add</i>
           </a>
         </div>
@@ -29,6 +32,8 @@
 
       <div class="row">
         <c:forEach items="${products}" var="product">
+          <c:url value="/products/${product.id}" var="productURL" />
+
           <div class="col s12 m6 l4 xl3">
             <div class="card">
               <div class="card-content">
@@ -38,7 +43,7 @@
                 <p><c:out value="${product.company.name}" /></p>
               </div>
               <div class="card-action">
-                <a href="/products/${product.id}">View</a>
+                <a href="${productURL}">View</a>
               </div>
             </div>
           </div>

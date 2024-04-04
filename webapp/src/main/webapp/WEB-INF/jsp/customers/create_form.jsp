@@ -4,7 +4,8 @@
     <link href="/css/style.css" rel="stylesheet" />
   </head>
   <body>
-    <c:url value="/create" var="createUrl"/>
+    <c:url value="/products/create" var="createUrl"/>
+
     <form action="${createUrl}" method="post">
       <div>
         <label>

@@ -1,7 +1,7 @@
 @echo off
 
 curl -o apache-tomcat-9.0.87.zip https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.87/bin/apache-tomcat-9.0.87-windows-x64.zip
-unzip apache-tomcat-9.0.87.zip
+tar -xf apache-tomcat-9.0.87.zip
 md %APPDATA%\Tomcat
 move apache-tomcat-9.0.87 %APPDATA%\Tomcat
 del apache-tomcat-9.0.87.zip

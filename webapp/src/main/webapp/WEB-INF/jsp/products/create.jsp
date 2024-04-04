@@ -8,7 +8,9 @@
     <div class="container">
       <div class="card">
         <div class="card-content">
-          <form action="/products/create" method="post">
+          <c:url value="/products/create" var="createProductUrl" />
+
+          <form action="${createProductUrl}" method="post">
             <div class="input-field">
               <input id="company_name" name="company_name" type="text" class="validate" required>
               <label for="company_name">Company name</label>
