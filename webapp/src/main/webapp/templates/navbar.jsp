@@ -11,7 +11,7 @@
         </form>
       </li> --%>
       <li><a href="/products">Productos</a></li>
-      <li><a href="#">&iquest;Sos una empresa?</a></li>
+      <li><a href="/company">&iquest;Sos una empresa?</a></li>
     </ul>
   </div>
 </nav>
