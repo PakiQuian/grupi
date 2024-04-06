@@ -24,15 +24,15 @@ public class CompanyController {
         return new ModelAndView("companies/create_form");
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/company/create")
+    @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
     public ModelAndView create(@RequestParam(value = "name", required = true) final String name) {
         final Company c = cm.create(name);
         emailService.sendHtmlMessage("groupbysharing@gmail.com", "New Company Created", "<h1> Hello world </h1>");
-        return new ModelAndView("redirect:/company/" + c.getId());
+        return new ModelAndView("redirect:/companies/" + c.getId());
     }
 
 
-    @RequestMapping("/company/{id}")
+    @RequestMapping("/companies/{id}")
     public ModelAndView companyDetail(@PathVariable("id") final long id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
         mav.addObject("company", cm.findById(id).orElseThrow(CompanyNotFoundException::new));

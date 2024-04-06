@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.RequestDao;
+import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.Request;
 import ar.edu.itba.paw.models.Request;
 import java.util.HashMap;
 import java.util.List;
@@ -46,5 +48,12 @@ public class RequestJdbcDao implements RequestDao {
         final List<Request> requests =
                 jdbcTemplate.query("SELECT * FROM request WHERE id=?", ROW_MAPPER, id);
         return requests.stream().findFirst();
+    }
+    @Override
+    public List<Request> getRequests(final long poolId){
+        final List<Request> list = jdbcTemplate.query("SELECT * FROM request WHERE pool_id=? ", ROW_MAPPER, poolId);
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 }

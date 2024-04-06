@@ -1,4 +1,4 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core_rt"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +11,8 @@
   <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-<c:url value="/pool/create" var="createUrl"/>
+
+<c:url value="/pools/create" var="createUrl"/>
 <div class="container">
   <form action="${createUrl}" method="post">
     <div class="mb-3">

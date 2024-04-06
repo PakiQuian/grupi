@@ -9,7 +9,8 @@
   <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-<c:url value="/product/create" var="createUrl"/>
+<%@ include file="/templates/navbar.jsp" %>
+<c:url value="/products/create" var="createUrl"/>
 <div class="container">
   <form action="${createUrl}" method="post">
     <div class="mb-3">
@@ -26,7 +27,7 @@
     </div>
     <div class="mb-3">
       <label for="companyId" class="form-label">CompanyId (temporary)</label>
-      <input type="text" class="form-control" id="companyId" name="companyId">
+      <input type="text" class="form-control" id="companyId" name="companyId" value="${(companyId == null)? 1 : companyId}">
     </div>
     <button type="submit" class="btn btn-primary">Create Product</button>
   </form>

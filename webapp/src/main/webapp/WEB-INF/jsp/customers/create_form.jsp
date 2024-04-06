@@ -11,7 +11,7 @@
   <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-<c:url value="/products/create" var="createUrl"/>
+<c:url value="/customers/create" var="createUrl"/>
 <div class="container">
   <form action="${createUrl}" method="post">
     <div class="mb-3">

@@ -22,4 +22,9 @@ public class CustomerServiceImpl implements CustomerService {
     public Optional<Customer> findById(final long id) {
         return customerDao.findById(id);
     }
+
+    @Override
+    public Optional<Customer> findByEmail(final String email) {
+        return customerDao.findByEmail(email);
+    }
 }

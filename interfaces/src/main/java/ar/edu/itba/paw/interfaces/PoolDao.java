@@ -8,6 +8,7 @@ public interface PoolDao {
 
     Pool create(final long minQuantity, final long productId);
 
+    public List<Pool> getPools(final long productId);
     public List<Pool> getPools();
 
     Optional<Pool> findById(final long id);

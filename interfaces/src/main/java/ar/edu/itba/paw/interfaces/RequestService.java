@@ -1,11 +1,13 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Request;
+
+import java.util.List;
 import java.util.Optional;
 
 public interface RequestService {
 
     Request create(final long quantity, final long customerId, final long poolId);
-
+    public List<Request> getRequests(final long poolId);
     Optional<Request> findById(final long id);
 }

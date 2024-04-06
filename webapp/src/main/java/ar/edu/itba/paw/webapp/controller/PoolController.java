@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.interfaces.ProductService;
+import ar.edu.itba.paw.interfaces.RequestService;
 import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
@@ -22,6 +23,8 @@ import org.springframework.web.servlet.ModelAndView;
 public class PoolController {
     @Autowired
     private PoolService po;
+    @Autowired
+    private RequestService rs;
 
     @Autowired
     private ProductService pr;
@@ -31,18 +34,19 @@ public class PoolController {
         return new ModelAndView("pools/create_form");
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/pool/create")
+    @RequestMapping(method = RequestMethod.POST, path = "/pools/create")
     public ModelAndView create(
             @RequestParam(value = "minQuantity", required = true) final long minQuantity,
             @RequestParam(value = "productId", required = true) final long productId) {
         final Pool c = po.create(minQuantity, productId);
-        return new ModelAndView("redirect:/pool/" + c.getId());
+        return new ModelAndView("redirect:/pools/" + c.getId());
     }
 
-    @RequestMapping("/pool/{id}")
+    @RequestMapping("/pools/{id}")
     public ModelAndView poolDetail(@PathVariable("id") final long id) {
         final ModelAndView mav = new ModelAndView("pools/detail");
         mav.addObject("pool", po.findById(id).orElseThrow(PoolNotFoundException::new));
+        mav.addObject("requests", rs.getRequests(id));
         return mav;
     }
 

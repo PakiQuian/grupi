@@ -7,7 +7,7 @@
 </head>
 <body>
 <%@ include file="/templates/navbar.jsp" %>
-<c:url value="/company/create" var="createUrl"/>
+<c:url value="/companies/create" var="createUrl"/>
 <div class="container mt-5">
     <form action="${createUrl}" method="post">
         <div class="mb-3">

@@ -8,4 +8,7 @@ public interface CustomerDao {
     Customer create(final String email, final String address);
 
     Optional<Customer> findById(final long id);
+
+    Optional<Customer> findByEmail(final String email);
+    
 }
