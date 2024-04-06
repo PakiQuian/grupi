@@ -9,7 +9,7 @@
 <%@ include file="/templates/navbar.jsp" %>
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
 </nav>
-
+<c:url value="/company/create" var="createUrl"/>
 <div class="container mt-5">
   <form action="${createUrl}" method="post">
     <div class="mb-3">
