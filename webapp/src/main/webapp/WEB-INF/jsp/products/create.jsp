@@ -3,10 +3,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <%@ include file="/templates/head.jsp" %>
-<body class="bg-light">
+<body>
 <%@ include file="/templates/navbar.jsp" %>
 <div class="container">
-  <div class="card">
+  <div class="card shadow">
     <div class="card-body">
       <c:url value="/products/create" var="createProductUrl" />
 

@@ -5,7 +5,7 @@
 <head>
   <%@ include file="/templates/head.jsp" %>
 </head>
-<body class="bg-light">
+<body>
 <%@ include file="/templates/navbar.jsp" %>
 <div class="container">
   <div class="card">
