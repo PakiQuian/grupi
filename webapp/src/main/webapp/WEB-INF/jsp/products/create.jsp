@@ -4,7 +4,6 @@
 <html lang="en">
 <%@ include file="/templates/head.jsp" %>
 <body>
-<%@ include file="/templates/navbar.jsp" %>
 <div class="container">
   <div class="card shadow">
     <div class="card-body">
@@ -27,7 +26,7 @@
           <label for="price" class="form-label">Product price</label>
           <input type="number" class="form-control" id="price" name="price" required>
         </div>
-        <button type="submit" class="btn btn-primary">Submit <i class="material-icons">send</i></button>
+        <button type="submit" class="btn btn-primary">Submit<i class="fa-solid fa-paper-plane ms-2"></i></button>
       </form>
     </div>
   </div>

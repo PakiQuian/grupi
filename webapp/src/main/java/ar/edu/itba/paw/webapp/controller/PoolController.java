@@ -3,9 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.interfaces.RequestService;
-import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import java.util.HashMap;
@@ -52,7 +50,7 @@ public class PoolController {
 
     @RequestMapping("/pools/search")
     public ModelAndView search() {
-        final ModelAndView mav = new ModelAndView("pools/search");
+        final ModelAndView mav = new ModelAndView("list");
         List<Pool> pools = po.getPools();
         Map<Long, String> products = new HashMap<>();
         for (Pool pool : pools) {

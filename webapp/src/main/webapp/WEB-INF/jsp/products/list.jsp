@@ -4,7 +4,6 @@
 <html lang="en">
 <%@ include file="/templates/head.jsp" %>
 <body>
-<%@ include file="/templates/navbar.jsp" %>
 <div class="container">
     <div class="row">
         <div class="col-md-3">
