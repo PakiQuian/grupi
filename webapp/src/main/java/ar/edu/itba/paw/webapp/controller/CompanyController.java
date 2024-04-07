@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
-import ar.edu.itba.paw.webapp.config.EmailConfig;
 
 @Controller
 public class CompanyController {
@@ -19,9 +18,10 @@ public class CompanyController {
     private CompanyService cm;
     @Autowired
     private EmailService emailService;
+
     @RequestMapping("/company")
-    public ModelAndView createForm() {
-        return new ModelAndView("companies/create_form");
+    public ModelAndView createCompany() {
+        return new ModelAndView("companies/create");
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
