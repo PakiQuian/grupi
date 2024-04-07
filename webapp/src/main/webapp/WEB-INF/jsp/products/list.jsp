@@ -11,7 +11,7 @@
             <c:url value="/products/create" var="createURL"/>
         </div>
         <div class="col-md-3 offset-md-6">
-            <a href="${createURL}" class="btn btn-primary">Create Product<i class="fa-solid fa-plus ms-2"></i></a>
+            <a href="${createURL}" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Create Product</a>
         </div>
     </div>
 

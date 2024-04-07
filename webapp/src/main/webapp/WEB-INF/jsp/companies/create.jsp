@@ -22,7 +22,7 @@
                     <label for="email">Email</label>
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-primary">Create<i class="fa-solid fa-circle-plus ms-2"></i>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-plus me-2"></i>Create
                     </button>
                 </div>
             </form>

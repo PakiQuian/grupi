@@ -25,7 +25,7 @@
                     <input type="number" class="form-control" id="price" name="price" required>
                 </div>
                 <button type="submit" class="btn btn-primary">
-                    Submit<i class="fa-solid fa-paper-plane ms-2"></i>
+                    <i class="fa-solid fa-paper-plane me-2"></i>Submit
                 </button>
             </form>
         </div>

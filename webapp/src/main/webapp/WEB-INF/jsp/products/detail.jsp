@@ -7,18 +7,26 @@
 <c:url value="/requests/create-by-email" var="createRequestUrl"/>
 
 <div class="container pb-5">
-    <div class="row">
-        <div class="col">
-            <c:url value="/" var="baseURL"/>
-            <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary">Create Pool</a>
-        </div>
-    </div>
     <div class="card shadow">
         <div class="card-body">
-            <h5 class="card-title"><c:out value="${product.name}"/></h5>
-            <p class="card-text"><c:out value="${product.description}"/></p>
-            <p class="card-text">$<c:out value="${product.price}"/></p>
-            <p class="card-text"><c:out value="${product.company.name}"/></p>
+            <div class="row justify-content-between mb-2">
+                <div class="col">
+                    <h5 class="card-title"><c:out value="${product.name}"/></h5>
+                </div>
+                <div class="col-2 text-end">
+                    <c:url value="/" var="baseURL"/>
+                    <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary">Create Pool</a>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <p class="card-text"><c:out value="${product.description}"/></p>
+            </div>
+            <div class="row mb-2">
+                <p class="card-text">$<c:out value="${product.price}"/></p>
+            </div>
+            <div class="row mb-2">
+                <p class="card-text"><c:out value="${product.company.name}"/></p>
+            </div>
         </div>
     </div>
 
@@ -37,10 +45,12 @@
                         <p>Current quantity: <c:out value="${requestsCounts[pool.id]}"/></p>
 
                         <c:url value="/pools/${pool.id}/requests/create" var="createRequestUrl"/>
-                        <form id="poolForm_${pool.id}" action="${createRequestUrl}" method="post" onsubmit="return validateForm(${pool.id});">
+                        <form id="poolForm_${pool.id}" action="${createRequestUrl}" method="post"
+                              onsubmit="return validateForm(${pool.id});">
                             <div class="mb-3">
                                 <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
-                                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1">
+                                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity"
+                                       min="1">
                             </div>
                             <div class="mb-3">
                                 <label for="email_${pool.id}" class="form-label">Enter your email</label>
@@ -104,8 +114,8 @@
         return true;
     }
 
-    document.querySelectorAll('form').forEach(function(form) {
-        form.addEventListener('input', function() {
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('input', function () {
             var quantity = this.querySelector('input[name="quantity"]').value;
             var email = this.querySelector('input[name="email"]').value;
             var submitBtn = this.querySelector('button[type="submit"]');
