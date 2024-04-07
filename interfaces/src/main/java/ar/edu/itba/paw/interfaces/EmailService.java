@@ -24,4 +24,6 @@ public interface EmailService {
      * @param params   parameters to be used in the template
      */
     void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params);
+
+    void sendCompanyEmail(String to, Locale locale, Map<String, Object> params);
 }

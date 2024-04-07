@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
 @Controller
 public class CompanyController {
 
@@ -26,13 +30,35 @@ public class CompanyController {
         return new ModelAndView("companies/create");
     }
 
+
+
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
-    public ModelAndView create(@RequestParam(value = "name", required = true) final String name) {
+    public ModelAndView create(@RequestParam(value = "name", required = true) final String name,
+                               @RequestParam(value = "email", required = true) final String email){
+//                               @RequestParam(value = "contactName", required = true) final String contactName,
+//                               @RequestParam(value = "phoneNumber", required = true) final String phoneNumber,
+//                               @RequestParam(value = "bestProduct", required = true) final String bestProduct,
+//                               @RequestParam(value = "minPurchase", required = true) final int minPurchase,
+//                               @RequestParam(value = "price", required = true) final double price) {
         final Company c = cm.create(name);
-        emailService.sendHtmlMessage("groupbysharing@gmail.com", "New Company Created", "<h1> Hello world </h1>");
+
+        Map<String, Object> params = new HashMap<>();
+
+
+        params.put("name", name);
+//        params.put("contactName", contactName);
+        params.put("email", email);
+//        params.put("phoneNumber", phoneNumber);
+//        params.put("bestProduct", bestProduct);
+//        params.put("minPurchase", minPurchase);
+//        params.put("price", price);
+
+
+        Locale locale = new Locale("es");
+        emailService.sendCompanyEmail(email, locale, params);
+
         return new ModelAndView("redirect:/companies/" + c.getId());
     }
-
 
     @RequestMapping("/companies/{id}")
     public ModelAndView companyDetail(@PathVariable("id") final long id) {
