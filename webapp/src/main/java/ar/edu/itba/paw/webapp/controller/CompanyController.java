@@ -14,8 +14,10 @@ import org.springframework.web.servlet.ModelAndView;
 
 @Controller
 public class CompanyController {
+
     @Autowired
     private CompanyService cm;
+
     @Autowired
     private EmailService emailService;
 

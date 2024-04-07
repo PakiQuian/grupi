@@ -1,14 +1,12 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.CustomerService;
 import ar.edu.itba.paw.interfaces.PoolService;
-import ar.edu.itba.paw.interfaces.ProductService;
+
 import ar.edu.itba.paw.interfaces.RequestService;
+import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,47 +17,32 @@ import org.springframework.web.servlet.ModelAndView;
 
 @Controller
 public class PoolController {
-    @Autowired
-    private PoolService po;
-    @Autowired
-    private RequestService rs;
 
     @Autowired
-    private ProductService pr;
+    PoolService poolService;
 
-    @RequestMapping("/pool")
-    public ModelAndView createForm() {
-        return new ModelAndView("pools/create_form");
-    }
+    @Autowired
+    CustomerService customerService;
 
-    @RequestMapping(method = RequestMethod.POST, path = "/pools/create")
-    public ModelAndView create(
-            @RequestParam(value = "minQuantity", required = true) final long minQuantity,
-            @RequestParam(value = "productId", required = true) final long productId) {
-        final Pool c = po.create(minQuantity, productId);
-        return new ModelAndView("redirect:/pools/" + c.getId());
-    }
+    @Autowired
+    RequestService requestService;
 
-    @RequestMapping("/pools/{id}")
-    public ModelAndView poolDetail(@PathVariable("id") final long id) {
-        final ModelAndView mav = new ModelAndView("pools/detail");
-        mav.addObject("pool", po.findById(id).orElseThrow(PoolNotFoundException::new));
-        mav.addObject("requests", rs.getRequests(id));
+    @RequestMapping("/pools/{id}/requests/create")
+    public ModelAndView createRequest(@PathVariable("id") final long poolId) {
+        final ModelAndView mav = new ModelAndView("pools/create");
+        mav.addObject("pool", poolService.findById(poolId).orElseThrow(PoolNotFoundException::new));
         return mav;
     }
 
-    @RequestMapping("/pools/search")
-    public ModelAndView search() {
-        final ModelAndView mav = new ModelAndView("list");
-        List<Pool> pools = po.getPools();
-        Map<Long, String> products = new HashMap<>();
-        for (Pool pool : pools) {
-            products.put(pool.getProductId(), pr.findById(pool.getProductId())
-                    .orElseThrow(ProductNotFoundException::new).getName());
-        }
-
-        mav.addObject("pools", pools);
-        mav.addObject("products", products);
-        return mav;
+    @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
+    public ModelAndView createRequest(
+            @PathVariable("id") final long poolId,
+            @RequestParam(value = "quantity") final long quantity,
+            @RequestParam(value = "email") final String customerEmail) {
+        final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
+        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        requestService.create(quantity, customer.getId(), poolId);
+        return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
+
 }

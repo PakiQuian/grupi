@@ -38,13 +38,11 @@ public class RequestController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/requests/create")
     public ModelAndView create(
-            @RequestParam(value = "quantity", required = true) final long quantity,
-            @RequestParam(value = "customerId", required = true) final long customerId,
-            @RequestParam(value = "poolId", required = true) final long poolId) {
+            @RequestParam(value = "quantity") final long quantity,
+            @RequestParam(value = "customerId") final long customerId,
+            @RequestParam(value = "poolId") final long poolId) {
         final Request c = rs.create(quantity, customerId, poolId);
-        final ModelAndView mav = new ModelAndView("redirect:/requests/" + c.getId());
-
-        return mav;
+        return new ModelAndView("redirect:/requests/" + c.getId());
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/requests/create-by-email")

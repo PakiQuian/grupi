@@ -3,8 +3,10 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.models.Pool;
+
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +29,6 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public List<Pool> getPools(final long productId) {
         return poolDao.getPools(productId);
-    }
-    @Override
-    public List<Pool> getPools() {
-        return poolDao.getPools();
     }
 
 }
