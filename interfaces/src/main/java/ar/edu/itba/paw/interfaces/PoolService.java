@@ -11,6 +11,8 @@ public interface PoolService {
 
     Optional<Pool> findById(final long id);
 
+    List<Pool> getPools();
+
     List<Pool> getPools(final long productId);
 
 }

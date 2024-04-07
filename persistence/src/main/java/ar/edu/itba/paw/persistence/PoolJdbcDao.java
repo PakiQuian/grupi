@@ -48,6 +48,14 @@ public class PoolJdbcDao implements PoolDao {
         return pools.stream().findFirst();
     }
 
+    @Override
+    public List<Pool> getPools() {
+        final List<Pool> list = jdbcTemplate.query("SELECT * FROM pool", ROW_MAPPER);
+        if (list.isEmpty())
+            return null;
+        return list;
+    }
+
     public List<Pool> getPools(final long productId) {
         final List<Pool> list = jdbcTemplate.query("SELECT * FROM pool WHERE product_id=? ", ROW_MAPPER, productId);
         if (list.isEmpty())
