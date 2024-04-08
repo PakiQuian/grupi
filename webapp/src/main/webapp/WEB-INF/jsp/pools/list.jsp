@@ -44,5 +44,28 @@
     </div>
 </div>
 </body>
+<script>
+    function validateForm(poolId) {
+        var quantity = document.getElementById("quantity_" + poolId).value;
+        var email = document.getElementById("email_" + poolId).value;
+        if (quantity === "" || email === "") {
+            alert("Please fill out both quantity and email fields.");
+            return false;
+        }
+        return true;
+    }
 
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('input', function () {
+            var quantity = this.querySelector('input[name="quantity"]').value;
+            var email = this.querySelector('input[name="email"]').value;
+            var submitBtn = this.querySelector('button[type="submit"]');
+            if (quantity !== "" && email !== "") {
+                submitBtn.removeAttribute("disabled");
+            } else {
+                submitBtn.setAttribute("disabled", "disabled");
+            }
+        });
+    });
+</script>
 </html>
