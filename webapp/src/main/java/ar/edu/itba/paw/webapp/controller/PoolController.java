@@ -39,10 +39,10 @@ public class PoolController {
     private ProductService productService;
 
     @RequestMapping("/pools")
-    public ModelAndView listPools() {
+    public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Long productId) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
-        List<Pool> pools = poolService.getPools();
+        List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
         Map<Long, Long> requestsCounts = new HashMap<>();
         Map<Long, Product> poolProduct = new HashMap<>();
 
@@ -60,6 +60,7 @@ public class PoolController {
         mav.addObject("pools", pools);
         mav.addObject("poolProduct", poolProduct);
         mav.addObject("requestsCounts", requestsCounts);
+        mav.addObject("products", productService.findProducts(null));
 
         return mav;
     }

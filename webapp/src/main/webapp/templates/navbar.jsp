@@ -16,7 +16,7 @@
                 <a class="nav-link" href="${baseURL}companies/create"><i class="fa-solid fa-building me-2"></i>I'm an enterprise</a>
             </li>
         </ul>
-        <form action="${baseURL}pools" class="d-flex" role="search">
+        <form action="${baseURL}products" class="d-flex" role="search">
             <input name="name" value="${param.name}" class="form-control me-2" type="search" placeholder="Product Name" aria-label="Search">
             <button class="btn btn-success" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>

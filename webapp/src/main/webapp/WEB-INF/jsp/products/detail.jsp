@@ -31,7 +31,7 @@
 
         <div class="container">
             <div class="row">
-                <div class="col-12 col-md-8">
+                <div class="col-md-8">
                     <div class="card shadow">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <div>
@@ -62,7 +62,7 @@
                                         <tr>
                                             <th scope="row">Company</th>
                                             <td>
-                                                <a href="${baseURL}companies/${product.company.id}">
+                                                <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none">
                                                     <c:out value="${product.company.name}"/>
                                                 </a>
                                             </td>
@@ -74,9 +74,9 @@
                     </div>
 
                     <div class="row mt-4">
-                        <c:forEach var="pool" items="${pools}">
-                            <div class="col-12 col-md-6 col-lg-4">
-                                <div class="card shadow mb-2">
+                        <c:forEach items="${pools}" var="pool">
+                            <div class="col-lg-4 col-md-6">
+                                <div class="card shadow mb-3">
                                     <div class="card-body">
                                         <div class="progress">
                                             <c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}"/>

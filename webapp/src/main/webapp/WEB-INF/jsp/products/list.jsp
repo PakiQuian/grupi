@@ -1,31 +1,57 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
-<html lang="en">
-<%@ include file="/templates/head.jsp" %>
-<body>
-<div class="container">
-    <a href="${baseURL}products/create" class="btn btn-primary">
-        <i class="fa-solid fa-plus me-2"></i>Create Product
-    </a>
+<html>
+    <%@ include file="/templates/head.jsp" %>
+    <body>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="card shadow mb-3">
+                        <div class="card-header"><i class="fa fa-bolt me-2"></i>Actions</div>
+                        <div class="card-body">
+                            <div class="d-grid">
+                                <a class="btn btn-primary" href="${baseURL}products/create">Create product</a>
+                            </div>
+                        </div>
+                    </div>
 
-    <div class="row">
-        <c:forEach items="${products}" var="product">
-            <div class="col-md-3 mb-3">
-                <div class="card shadow">
-                    <div class="card-body">
-                        <h5 class="card-title"><c:out value="${product.name}"/></h5>
-                        <p class="card-text"><c:out value="${product.description}"/></p>
-                        <p class="card-text">$<c:out value="${product.price}"/></p>
-                        <p class="card-text"><c:out value="${product.company.name}"/></p>
-                        <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa-solid fa-ellipsis"></i></a>
+                    <div class="card shadow mb-3">
+                        <div class="card-header"><i class="fa fa-filter me-2"></i>Filters</div>
+                        <div class="card-body">
+                            <form action="#list">
+                                <legend class="text-muted border-bottom">Product name</legend>
+                                <input type="text" name="name" value="${param.name}" class="form-control" placeholder="Search...">
+
+                                <div class="d-grid">
+                                    <button class="btn btn-secondary mt-3">Search</button>
+                                    <c:if test="${param.name != null}">
+                                        <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Clear search</a>
+                                    </c:if>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="row" id="list">
+                        <c:forEach items="${products}" var="product">
+                            <div class="col-md-4 col-sm-6">
+                                <div class="card shadow mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><c:out value="${product.name}"/></h5>
+                                        <p class="card-text"><c:out value="${product.description}"/></p>
+                                        <p class="card-text">$<c:out value="${product.price}"/></p>
+                                        <p class="card-text"><c:out value="${product.company.name}"/></p>
+                                        <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa-solid fa-ellipsis"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </c:forEach>
                     </div>
                 </div>
             </div>
-        </c:forEach>
-    </div>
-</div>
-
-
-</body>
+        </div>
+    </body>
 </html>

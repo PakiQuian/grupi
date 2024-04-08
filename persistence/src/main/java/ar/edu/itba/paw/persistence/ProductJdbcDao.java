@@ -68,7 +68,7 @@ public class ProductJdbcDao implements ProductDao {
                 jdbcTemplate.query("SELECT p.id, p.name, p.description, p.price, "
                         + "c.id company_id, c.name company_name FROM "
                         + "product p JOIN company c ON p.company_id = c.id "
-                        + "WHERE p.name LIKE ?", ROW_MAPPER_FULL, "%" + name + "%");
+                        + "WHERE p.name ILIKE ?", ROW_MAPPER_FULL, "%" + name + "%");
         if (list.isEmpty())
             return null;
         return list;

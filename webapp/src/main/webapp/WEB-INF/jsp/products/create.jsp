@@ -34,6 +34,7 @@
                                     </div>
 
                                     <div class="mt-2">
+                                        <a href="${baseURL}products" class="btn btn-secondary">Cancel</a>
                                         <button class="btn btn-outline-success">Create</button>
                                     </div>
                                 </fieldset>
