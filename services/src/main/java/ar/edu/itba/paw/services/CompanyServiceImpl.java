@@ -14,8 +14,8 @@ public class CompanyServiceImpl implements CompanyService {
     private CompanyDao companyDao;
 
     @Override
-    public Company create(final String name) {
-        return companyDao.create(name);
+    public Company create(final String name, final String address, final String email, final String phone) {
+        return companyDao.create(name, address, email, phone);
     }
 
     @Override
@@ -27,4 +27,5 @@ public class CompanyServiceImpl implements CompanyService {
     public Optional<Company> findByName(final String name) {
         return companyDao.findByName(name);
     }
+
 }

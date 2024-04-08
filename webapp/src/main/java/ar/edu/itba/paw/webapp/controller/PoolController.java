@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -81,9 +80,7 @@ public class PoolController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{
-                        new Message("success", "Request created successfully")
-                }
+                new Message[]{new Message("success", "Request created successfully")}
         );
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }

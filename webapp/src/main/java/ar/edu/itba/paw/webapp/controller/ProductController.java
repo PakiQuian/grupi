@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.interfaces.RequestService;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -81,7 +82,7 @@ public class ProductController {
             @RequestParam(value = "description") final String description,
             @RequestParam(value = "price") final double price,
             RedirectAttributes redirectAttributes) {
-        final Company company = companyService.findByName(companyName).orElseGet(() -> companyService.create(companyName));
+        final Company company = companyService.findByName(companyName).orElseThrow(CompanyNotFoundException::new);
         final Product product = productService.create(name, description, price, company.getId());
 
         redirectAttributes.addFlashAttribute(

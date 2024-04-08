@@ -6,7 +6,10 @@ CREATE TABLE IF NOT EXISTS customer (
 
 CREATE TABLE IF NOT EXISTS company (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(30) UNIQUE NOT NULL
+    name VARCHAR(30) UNIQUE NOT NULL,
+    address VARCHAR(100) NOT NULL,
+    email VARCHAR(30) UNIQUE NOT NULL,
+    phone VARCHAR(15) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS product (
@@ -15,7 +18,7 @@ CREATE TABLE IF NOT EXISTS product (
     description VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     company_id INTEGER REFERENCES company(id) ON DELETE CASCADE,
-    CONSTRAINT unique_company_name UNIQUE (company_id, name)
+    CONSTRAINT unique_product_for_company UNIQUE (company_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS pool (

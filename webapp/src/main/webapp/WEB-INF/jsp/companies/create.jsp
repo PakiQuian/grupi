@@ -18,8 +18,18 @@
                                             <input type="text" id="name" name="name" class="form-control" required>
                                         </div>
                                         <div class="col-md-6 mb-3">
+                                            <label for="address" class="form-label">Address</label>
+                                            <input type="text" id="address" name="address" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
                                             <label for="email" class="form-label">Email</label>
                                             <input type="email" id="email" name="email" class="form-control" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="phone" class="form-label">Phone number</label>
+                                            <input type="text" id="phone" name="phone" class="form-control" required>
                                         </div>
                                     </div>
 

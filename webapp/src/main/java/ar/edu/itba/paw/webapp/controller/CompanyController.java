@@ -4,8 +4,10 @@ import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.interfaces.EmailService;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
+import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,24 +27,29 @@ public class CompanyController {
     @Autowired
     private EmailService emailService;
 
+    @RequestMapping("/companies/{id}")
+    public ModelAndView detailCompany(@PathVariable("id") final long id) {
+        final ModelAndView mav = new ModelAndView("companies/detail");
+        mav.addObject("company", cm.findById(id).orElseThrow(CompanyNotFoundException::new));
+        return mav;
+    }
+
     @RequestMapping("/companies/create")
     public ModelAndView createCompany() {
         return new ModelAndView("companies/create");
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
-    public ModelAndView createCompany(@RequestParam(value = "name") final String name,
-                                      @RequestParam(value = "email") final String email,
-                                      RedirectAttributes redirectAttributes) {
-//                               @RequestParam(value = "contactName", required = true) final String contactName,
-//                               @RequestParam(value = "phoneNumber", required = true) final String phoneNumber,
-//                               @RequestParam(value = "bestProduct", required = true) final String bestProduct,
-//                               @RequestParam(value = "minPurchase", required = true) final int minPurchase,
-//                               @RequestParam(value = "price", required = true) final double price) {
-        final Company c = cm.create(name);
+    public ModelAndView createCompany(
+            @RequestParam(value = "name") final String name,
+            @RequestParam(value = "address") final String address,
+            @RequestParam(value = "email") final String email,
+            @RequestParam(value = "phone") final String phone,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Company c = cm.create(name, address, email, phone);
 
         Map<String, Object> params = new HashMap<>();
-
 
         params.put("name", name);
 //        params.put("contactName", contactName);

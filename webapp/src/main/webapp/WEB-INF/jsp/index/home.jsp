@@ -1,8 +1,8 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 
 <!DOCTYPE html>
-<html lang="es">
-<%@ include file="/templates/head.jsp" %>
+<html>
+    <%@ include file="/templates/head.jsp" %>
     <body>
         <div class="container">
             <div class="card shadow">
