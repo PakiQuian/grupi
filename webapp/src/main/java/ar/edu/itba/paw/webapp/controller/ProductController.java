@@ -4,18 +4,18 @@ import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.interfaces.RequestService;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Product;
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
@@ -79,18 +79,36 @@ public class ProductController {
             @RequestParam(value = "company_name") final String companyName,
             @RequestParam(value = "name") final String name,
             @RequestParam(value = "description") final String description,
-            @RequestParam(value = "price") final double price) {
+            @RequestParam(value = "price") final double price,
+            RedirectAttributes redirectAttributes) {
         final Company company = companyService.findByName(companyName).orElseGet(() -> companyService.create(companyName));
         final Product product = productService.create(name, description, price, company.getId());
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{
+                        new Message("success", "Product created successfully")
+                }
+        );
+
         return new ModelAndView("redirect:/products/" + product.getId());
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
     public ModelAndView createPoolForProduct(
             @PathVariable("id") final long productId,
-            @RequestParam(value = "min_quantity") final long minQuantity) {
+            @RequestParam(value = "min_quantity") final long minQuantity,
+            RedirectAttributes redirectAttributes) {
         productService.findById(productId).orElseThrow(ProductNotFoundException::new);
         poolService.create(minQuantity, productId);
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{
+                        new Message("success", "Pool created successfully")
+                }
+        );
+
         return new ModelAndView("redirect:/products/" + productId);
     }
 

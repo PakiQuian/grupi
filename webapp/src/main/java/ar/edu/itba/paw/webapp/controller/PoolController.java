@@ -2,10 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.models.Customer;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Product;
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
@@ -69,7 +67,8 @@ public class PoolController {
     public ModelAndView createRequest(
             @PathVariable("id") final long poolId,
             @RequestParam(value = "quantity") final long quantity,
-            @RequestParam(value = "email") final String customerEmail) {
+            @RequestParam(value = "email") final String customerEmail,
+            RedirectAttributes redirectAttributes) {
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         requestService.create(quantity, customer.getId(), poolId);
@@ -79,6 +78,14 @@ public class PoolController {
         String name = productService.findById(pool.getProductId()).get().getName();
         params.put("name", name);
         emailService.sendOrderEmail(customerEmail, locale, params);
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{
+                        new Message("success", "Request created successfully")
+                }
+        );
+
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 

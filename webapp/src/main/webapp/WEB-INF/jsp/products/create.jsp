@@ -19,7 +19,7 @@
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label for="name" class="form-label">Product name</label>
-                                            <input type="text" class="form-control" id="name" name="company_address" required>
+                                            <input type="text" class="form-control" id="name" name="name" required>
                                         </div>
                                     </div>
                                     <div class="row">

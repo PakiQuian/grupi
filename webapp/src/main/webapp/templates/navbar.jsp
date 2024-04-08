@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-md navbar-dark bg-dark fixed-top shadow px-4">
+<nav class="navbar navbar-expand-md navbar-dark bg-violet fixed-top shadow px-4">
     <a class="navbar-brand" href="${baseURL}"><i class="fa fa-house me-2"></i>Inicio</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -17,8 +17,8 @@
             </li>
         </ul>
         <form action="${baseURL}products" class="d-flex" role="search">
-            <input name="name" value="${param.name}" class="form-control me-2" type="search" placeholder="Product Name" aria-label="Search">
-            <button class="btn btn-success" type="submit"><i class="fa fa-magnifying-glass"></i></button>
+            <input name="name" value="${param.name}" class="form-control me-2 shadow-sm" type="search" placeholder="Product Name" aria-label="Search">
+            <button class="btn btn-light shadow-sm" type="submit"><i class="fa fa-magnifying-glass"></i></button>
         </form>
     </div>
 </nav>
