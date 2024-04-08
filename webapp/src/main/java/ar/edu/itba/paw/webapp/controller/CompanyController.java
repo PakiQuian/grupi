@@ -55,7 +55,7 @@ public class CompanyController {
 
 
         Locale locale = new Locale("es");
-        emailService.sendCompanyEmail(email, locale, params);
+        emailService.sendCompanyEmail( locale, params);
 
         return new ModelAndView("redirect:/companies/" + c.getId());
     }

@@ -65,10 +65,10 @@ public class EmailServiceImpl implements EmailService {
         sendHtmlMessage(to, subject, htmlBody);
     }
 
-    public void sendCompanyEmail(String to, Locale locale, Map<String, Object> params) {
+    public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
         sendMessageUsingThymeleafTemplate(
                 "CompanyTemplate",
-                to,
+                "groupbysharing@gmail.com",
                 "Solicitud de creación de " + params.get("name"),
                 locale,
                 params
