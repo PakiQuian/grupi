@@ -64,13 +64,6 @@ public class PoolController {
         return mav;
     }
 
-    @RequestMapping("/pools/{id}/requests/create")
-    public ModelAndView createRequest(@PathVariable("id") final long poolId) {
-        final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("pool", poolService.findById(poolId).orElseThrow(PoolNotFoundException::new));
-        return mav;
-    }
-
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequest(
             @PathVariable("id") final long poolId,

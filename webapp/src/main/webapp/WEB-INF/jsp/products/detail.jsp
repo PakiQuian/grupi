@@ -4,6 +4,31 @@
 <html lang="en">
     <%@ include file="/templates/head.jsp" %>
     <body>
+        <div class="modal fade" id="createPoolModal" tabindex="-1" aria-labelledby="createPoolModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form action="${baseURL}products/${product.id}/pools/create" method="post">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="createPoolModalLabel">Create pool</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <fieldset>
+                                <div class="mb-3">
+                                    <label for="min_quantity" class="form-label">Minimum quantity</label>
+                                    <input type="number" class="form-control" id="min_quantity" name="min_quantity" required>
+                                </div>
+                            </fieldset>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button class="btn btn-outline-success">Create</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <div class="container">
             <div class="row">
                 <div class="col-12 col-md-8">
@@ -13,9 +38,9 @@
                                 <i class="fa fa-circle-info me-2"></i>General information
                             </div>
                             <div>
-                                <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-sm btn-success">
+                                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#createPoolModal">
                                     <i class="fa fa-plus me-2"></i>Create Pool
-                                </a>
+                                </button>
                             </div>
                         </div>
                         <div class="card-body">

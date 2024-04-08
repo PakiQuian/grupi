@@ -14,8 +14,8 @@
     <link rel="stylesheet" href="${cssURL}">
 </head>
 <body>
-    <%@ include file="/templates/navbar.jsp" %>
     <c:url value="/" var="baseURL"/>
+    <%@ include file="/templates/navbar.jsp" %>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>

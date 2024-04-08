@@ -85,15 +85,8 @@ public class ProductController {
         return new ModelAndView("redirect:/products/" + product.getId());
     }
 
-    @RequestMapping("/products/{id}/pools/create")
-    public ModelAndView createPool(@PathVariable("id") final long productId) {
-        final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("product", productService.findById(productId).orElseThrow(ProductNotFoundException::new));
-        return mav;
-    }
-
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
-    public ModelAndView createPool(
+    public ModelAndView createPoolForProduct(
             @PathVariable("id") final long productId,
             @RequestParam(value = "min_quantity") final long minQuantity) {
         productService.findById(productId).orElseThrow(ProductNotFoundException::new);
