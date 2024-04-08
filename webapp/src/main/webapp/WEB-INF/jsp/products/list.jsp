@@ -36,6 +36,9 @@
 
                 <div class="col-lg-8">
                     <div class="row" id="list">
+                        <c:if test="${empty products}">
+                            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+                        </c:if>
                         <c:forEach items="${products}" var="product">
                             <div class="col-sm-6">
                                 <div class="card shadow mb-3">

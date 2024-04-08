@@ -21,6 +21,7 @@
                         commodo ex non
                         excepteur duis sunt velit enim. Voluptate laboris sint cupidatat ullamco ut ea consectetur et est culpa
                         et culpa duis.
+                        Images by <a href="https://storyset.com/people">People illustrations by Storyset</a>
                     </p>
                 </div>
             </div>
