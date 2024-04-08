@@ -37,14 +37,27 @@
                 <div class="col-lg-8">
                     <div class="row" id="list">
                         <c:forEach items="${products}" var="product">
-                            <div class="col-md-4 col-sm-6">
+                            <div class="col-sm-6">
                                 <div class="card shadow mb-3">
-                                    <div class="card-body">
-                                        <h5 class="card-title"><c:out value="${product.name}"/></h5>
-                                        <p class="card-text"><c:out value="${product.description}"/></p>
-                                        <p class="card-text">$<c:out value="${product.price}"/></p>
-                                        <p class="card-text"><c:out value="${product.company.name}"/></p>
-                                        <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa-solid fa-ellipsis"></i></a>
+                                    <div class="card-header">
+                                        <a href="${baseURL}companies/${product.companyId}" class="text-decoration-none">
+                                            <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
+                                        </a>
+                                    </div>
+                                    <div class="row g-0">
+                                        <div class="col-md-4">
+                                            <img src="https://media.istockphoto.com/id/499208007/photo/coca-cola-classic-in-a-glass-bottle.jpg?s=612x612&w=0&k=20&c=hQ2ub4bQdSRjPkreJBMHT5lwZdXyyRd4dtf8w0NWVUg=" class="card-img-top" alt="...">
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="card-body">
+                                                <h5 class="card-title"><c:out value="${product.name}"/></h5>
+                                                <p class="card-text"><c:out value="${product.description}"/></p>
+                                                <p class="card-text">
+                                                    <small class="text-muted">$<c:out value="${product.price}"/></small>
+                                                </p>
+                                                <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa fa-ellipsis"></i></a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
