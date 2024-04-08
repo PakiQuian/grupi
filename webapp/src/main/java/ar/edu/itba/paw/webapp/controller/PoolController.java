@@ -42,12 +42,10 @@ public class PoolController {
 
         List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
         Map<Long, Long> requestsCounts = new HashMap<>();
-        Map<Long, Product> poolProduct = new HashMap<>();
 
         if (pools != null) {
             pools.forEach(pool -> {
                 List<Request> requests = requestService.getRequests(pool.getId());
-                poolProduct.put(pool.getId(), productService.findById(pool.getProductId()).get());
                 if (requests != null) {
                     pool.setRequests(requests);
                     requestsCounts.put(pool.getId(), requests.stream().mapToLong(Request::getQuantity).sum());
@@ -56,7 +54,6 @@ public class PoolController {
         }
 
         mav.addObject("pools", pools);
-        mav.addObject("poolProduct", poolProduct);
         mav.addObject("requestsCounts", requestsCounts);
         mav.addObject("products", productService.findProducts(null));
 
@@ -68,16 +65,19 @@ public class PoolController {
             @PathVariable("id") final long poolId,
             @RequestParam(value = "quantity") final long quantity,
             @RequestParam(value = "email") final String customerEmail,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes
+    ) {
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         requestService.create(quantity, customer.getId(), poolId);
-        Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-        params.put("quantity", quantity);
-        String name = productService.findById(pool.getProductId()).get().getName();
-        params.put("name", name);
-        emailService.sendOrderEmail(customerEmail, locale, params);
+
+        // TODO: hacer que se cree en un thread aparte para no bloquear al usuario
+//        Map<String, Object> params = new HashMap<>();
+//        Locale locale = new Locale("es");
+//        params.put("quantity", quantity);
+//        String name = productService.findById(pool.getProductId()).get().getName();
+//        params.put("name", name);
+//        emailService.sendOrderEmail(customerEmail, locale, params);
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -85,7 +85,6 @@ public class PoolController {
                         new Message("success", "Request created successfully")
                 }
         );
-
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 

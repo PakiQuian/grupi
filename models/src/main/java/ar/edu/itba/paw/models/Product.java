@@ -9,7 +9,7 @@ public class Product {
     private Company company;
 
     public Product(final long id, final String name, final String description, final double price,
-            final long companyId) {
+                   final long companyId) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -18,7 +18,7 @@ public class Product {
     }
 
     public Product(final long id, final String name, final String description, final double price,
-            final Company company) {
+                   final Company company) {
         this(id, name, description, price, company.getId());
         this.company = company;
     }
@@ -46,4 +46,5 @@ public class Product {
     public Company getCompany() {
         return company;
     }
+
 }

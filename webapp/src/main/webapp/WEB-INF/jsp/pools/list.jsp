@@ -48,8 +48,8 @@
                         <div class="col-md-4 col-sm-6">
                             <div class="card shadow mb-3">
                                 <div class="card-header">
-                                    <a class="text-decoration-none" href="${baseURL}products/${pool.productId}">
-                                        <i class="fa fa-box-open me-2"></i>${poolProduct[pool.id].name}
+                                    <a class="text-decoration-none" href="${baseURL}products/${pool.product.id}">
+                                        <i class="fa fa-box-open me-2"></i>${pool.product.name}
                                     </a>
                                 </div>
                                 <div class="card-body">
