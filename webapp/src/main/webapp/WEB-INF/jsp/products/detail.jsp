@@ -2,129 +2,93 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<%@ include file="/templates/head.jsp" %>
-<body>
-<c:url value="/requests/create-by-email" var="createRequestUrl"/>
-
-<div class="container pb-5">
-    <div class="card shadow">
-        <div class="card-body">
-            <div class="row justify-content-between mb-2">
-                <div class="col">
-                    <h5 class="card-title"><c:out value="${product.name}"/></h5>
-                </div>
-                <div class="col-2 text-end">
-                    <c:url value="/" var="baseURL"/>
-                    <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary">Create Pool</a>
-                </div>
-            </div>
-            <div class="row mb-2">
-                <p class="card-text"><c:out value="${product.description}"/></p>
-            </div>
-            <div class="row mb-2">
-                <p class="card-text">$<c:out value="${product.price}"/></p>
-            </div>
-            <div class="row mb-2">
-                <p class="card-text"><c:out value="${product.company.name}"/></p>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mt-4">
-        <c:forEach var="pool" items="${pools}">
-            <div class="col-4">
-                <div class="card shadow">
-                    <div class="card-body">
-                        <div class="progress">
-                            <div class="progress-bar" role="progressbar"
-                                 style="width: ${requestsCounts[pool.id] * 100 / pool.minQuantity}%;"
-                                 aria-valuenow="${requestsCounts[pool.id] * 100 / pool.minQuantity}" aria-valuemin="0"
-                                 aria-valuemax="100"></div>
+    <%@ include file="/templates/head.jsp" %>
+    <body>
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-md-8">
+                    <div class="card shadow">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fa fa-circle-info me-2"></i>General information
+                            </div>
+                            <div>
+                                <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-sm btn-success">
+                                    <i class="fa fa-plus me-2"></i>Create Pool
+                                </a>
+                            </div>
                         </div>
-                        <p>Minimum amount for purchase: <c:out value="${pool.minQuantity}"/></p>
-                        <p>Current quantity: <c:out value="${requestsCounts[pool.id]}"/></p>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-borderless mb-0">
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row" style="width: 50%">Name</th>
+                                            <td><c:out value="${product.name}"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Description</th>
+                                            <td><c:out value="${product.description}"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Price</th>
+                                            <td>$<c:out value="${product.price}"/></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">Company</th>
+                                            <td>
+                                                <a href="${baseURL}companies/${product.company.id}">
+                                                    <c:out value="${product.company.name}"/>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
 
-                        <c:url value="/pools/${pool.id}/requests/create" var="createRequestUrl"/>
-                        <form id="poolForm_${pool.id}" action="${createRequestUrl}" method="post"
-                              onsubmit="return validateForm(${pool.id});">
-                            <div class="mb-3">
-                                <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
-                                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity"
-                                       min="1">
+                    <div class="row mt-4">
+                        <c:forEach var="pool" items="${pools}">
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <div class="card shadow mb-2">
+                                    <div class="card-body">
+                                        <div class="progress">
+                                            <c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}"/>
+                                            <div class="progress-bar
+                                                <c:if test="${percentage < 15}">bg-danger</c:if>
+                                                <c:if test="${percentage < 50}">bg-warning</c:if>
+                                                <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        <p class="text-center text-muted">${requestsCounts[pool.id]}/${pool.minQuantity}</p>
+
+                                        <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
+                                            <div class="mb-3">
+                                                <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
+                                                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="email_${pool.id}" class="form-label">Enter your email</label>
+                                                <input type="email" class="form-control" id="email_${pool.id}" name="email" required/>
+                                            </div>
+                                            <div class="d-grid mt-2">
+                                                <button class="btn btn-primary">
+                                                    <i class="fa fa-right-to-bracket me-2"></i>Join
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="mb-3">
-                                <label for="email_${pool.id}" class="form-label">Enter your email</label>
-                                <input type="email" class="form-control" id="email_${pool.id}" name="email">
-                            </div>
-                            <input type="hidden" name="poolId" value="${pool.id}">
-                            <button type="submit" class="btn btn-primary" id="joinBtn_${pool.id}" disabled>Join</button>
-                        </form>
+                        </c:forEach>
                     </div>
                 </div>
+
+                <div class="d-none d-md-block col-md-4">
+                    <%-- TODO: agregar imagenes --%>
+                    <img src="https://media.istockphoto.com/id/499208007/photo/coca-cola-classic-in-a-glass-bottle.jpg?s=612x612&w=0&k=20&c=hQ2ub4bQdSRjPkreJBMHT5lwZdXyyRd4dtf8w0NWVUg=" class="img-fluid rounded shadow" alt="Coca Cola">
+                </div>
             </div>
-
-            <%--            <div class="col-4">--%>
-            <%--                <div class="card shadow">--%>
-            <%--                    <img src="https://http2.mlstatic.com/D_NQ_NP_654406-MLA52216239219_102022-O.webp"--%>
-            <%--                         class="card-img-top" alt="Foto coca"/>--%>
-            <%--                    <div class="card-body">--%>
-            <%--                        <p class="card-text">--%>
-            <%--                            <c:out value="Minimum amount for purchase: ${pool.minQuantity}"/>--%>
-            <%--                        </p>--%>
-            <%--                        <div class="progress">--%>
-            <%--                            <div class="progress-bar" role="progressbar"--%>
-            <%--                                 style="width: ${requests[pool.id] * 100 / pool.minQuantity}%;"--%>
-            <%--                                 aria-valuenow="${requests[pool.id] * 100 / pool.minQuantity}" aria-valuemin="0"--%>
-            <%--                                 aria-valuemax="100">--%>
-            <%--                                    ${requests[pool.id] * 100 / pool.minQuantity}%--%>
-            <%--                            </div>--%>
-            <%--                        </div>--%>
-            <%--                        <p>Cantidad actual: <span id="currentAmount1"><c:out value="${requests[pool.id]}"/></span></p>--%>
-
-            <%--                        <form action="${createRequestUrl}" method="post">--%>
-            <%--                            <div class="mb-3">--%>
-            <%--                                <label for="quantity" class="form-label">Enter quantity</label>--%>
-            <%--                                <input type="number" class="form-control" id="quantity" name="quantity" min="1"--%>
-            <%--                                       value="1">--%>
-            <%--                            </div>--%>
-            <%--                            <div class="mb-3">--%>
-            <%--                                <label for="customerEmail" class="form-label">Enter email</label>--%>
-            <%--                                <input type="email" class="form-control" id="customerEmail"--%>
-            <%--                                       name="customerEmail">--%>
-            <%--                            </div>--%>
-            <%--                            <input type="hidden" name="poolId" value="${pool.id}">--%>
-            <%--                            <button type="submit" class="btn btn-primary">Make Request!</button>--%>
-            <%--                        </form>--%>
-            <%--                    </div>--%>
-            <%--                </div>--%>
-            <%--            </div>--%>
-        </c:forEach>
-    </div>
-</div>
-
-</body>
-<script>
-    function validateForm(poolId) {
-        var quantity = document.getElementById("quantity_" + poolId).value;
-        var email = document.getElementById("email_" + poolId).value;
-        if (quantity === "" || email === "") {
-            alert("Please fill out both quantity and email fields.");
-            return false;
-        }
-        return true;
-    }
-
-    document.querySelectorAll('form').forEach(function (form) {
-        form.addEventListener('input', function () {
-            var quantity = this.querySelector('input[name="quantity"]').value;
-            var email = this.querySelector('input[name="email"]').value;
-            var submitBtn = this.querySelector('button[type="submit"]');
-            if (quantity !== "" && email !== "") {
-                submitBtn.removeAttribute("disabled");
-            } else {
-                submitBtn.setAttribute("disabled", "disabled");
-            }
-        });
-    });
-</script>
+        </div>
+    </body>
 </html>

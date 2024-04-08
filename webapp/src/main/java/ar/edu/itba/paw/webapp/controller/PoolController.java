@@ -75,8 +75,7 @@ public class PoolController {
     public ModelAndView createRequest(
             @PathVariable("id") final long poolId,
             @RequestParam(value = "quantity") final long quantity,
-            @RequestParam(value = "email") final String customerEmail)
-    {
+            @RequestParam(value = "email") final String customerEmail) {
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         requestService.create(quantity, customer.getId(), poolId);
@@ -85,7 +84,7 @@ public class PoolController {
         params.put("quantity", quantity);
         String name = productService.findById(pool.getProductId()).get().getName();
         params.put("name", name);
-        emailService.sendOrderEmail(customerEmail,locale, params);
+        emailService.sendOrderEmail(customerEmail, locale, params);
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
