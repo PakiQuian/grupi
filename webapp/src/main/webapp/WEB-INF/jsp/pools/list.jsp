@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <%@ page contentType="text/html;charset=UTF-8"%>
 
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
