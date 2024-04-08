@@ -74,4 +74,14 @@ public class EmailServiceImpl implements EmailService {
                 params
         );
     }
+
+    public void sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate(
+                "OrderTemplate",
+                to,
+                "Solicitud de creación de " + params.get("name"),
+                locale,
+                params
+        );
+    }
 }

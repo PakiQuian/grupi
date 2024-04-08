@@ -26,4 +26,6 @@ public interface EmailService {
     void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params);
 
     void sendCompanyEmail( Locale locale, Map<String, Object> params);
+
+    void sendOrderEmail(String to, Locale locale, Map<String, Object> params);
 }

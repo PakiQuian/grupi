@@ -12,7 +12,7 @@
             <div class="col-4">
                 <div class="card shadow">
                     <div class="card-body">
-                        <p>ProductID: <c:out value="${pool.productId}"/></p>
+                        <p> <c:out value="${poolProduct[pool.id].name}"/></p>
                         <div class="progress">
                             <div class="progress-bar" role="progressbar"
                                  style="width: ${requestsCounts[pool.id] * 100 / pool.minQuantity}%;"
