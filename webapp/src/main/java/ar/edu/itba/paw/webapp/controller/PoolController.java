@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -68,15 +69,26 @@ public class PoolController {
     ) {
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        final Product product = productService.findById(pool.getProductId()).orElseThrow(PoolNotFoundException::new);
         requestService.create(quantity, customer.getId(), poolId);
 
-        // TODO: hacer que se cree en un thread aparte para no bloquear al usuario
-//        Map<String, Object> params = new HashMap<>();
-//        Locale locale = new Locale("es");
-//        params.put("quantity", quantity);
-//        String name = productService.findById(pool.getProductId()).get().getName();
-//        params.put("name", name);
-//        emailService.sendOrderEmail(customerEmail, locale, params);
+        double price = product.getPrice();
+        double total = price * quantity;
+        new Thread(() -> {
+            try {
+                Map<String, Object> params = new HashMap<>();
+                Locale locale = new Locale("es");
+                params.put("quantity", quantity);
+                String name = productService.findById(pool.getProductId()).get().getName();
+                params.put("name", name);
+                params.put("price", price);
+                params.put("total", total);
+                emailService.sendOrderEmail(customerEmail, locale, params);
+            } catch (Exception e) {
+                // Handle exception appropriately, e.g., logging
+                e.printStackTrace();
+            }
+        }).start();
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -84,5 +96,6 @@ public class PoolController {
         );
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
+
 
 }
