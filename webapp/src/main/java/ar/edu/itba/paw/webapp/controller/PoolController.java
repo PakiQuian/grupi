@@ -80,7 +80,7 @@ public class PoolController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{new Message("success", "Request created successfully")}
+                new Message[]{Message.success("Request created successfully")}
         );
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }

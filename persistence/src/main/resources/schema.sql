@@ -12,12 +12,18 @@ CREATE TABLE IF NOT EXISTS company (
     phone VARCHAR(15) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS image (
+     id SERIAL PRIMARY KEY,
+     bytes BYTEA NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS product (
     id SERIAL PRIMARY KEY,
     name VARCHAR(30),
     description VARCHAR(100) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     company_id INTEGER REFERENCES company(id) ON DELETE CASCADE,
+    image_id INTEGER REFERENCES image(id) ON DELETE CASCADE,
     CONSTRAINT unique_product_for_company UNIQUE (company_id, name)
 );
 

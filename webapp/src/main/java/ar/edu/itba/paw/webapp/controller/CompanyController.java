@@ -64,9 +64,7 @@ public class CompanyController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{
-                        new Message("success", "Company created successfully")
-                }
+                new Message[]{Message.success("Company created successfully")}
         );
 
         return new ModelAndView("redirect:/companies/" + c.getId());

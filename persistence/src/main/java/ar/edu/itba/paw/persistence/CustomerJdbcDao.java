@@ -19,14 +19,17 @@ public class CustomerJdbcDao implements CustomerDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Customer> ROW_MAPPER =
-            (rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("email"),
-                    rs.getString("address"));
+    private final static RowMapper<Customer> ROW_MAPPER = (rs, rowNum) -> new Customer(
+            rs.getLong("id"),
+            rs.getString("email"),
+            rs.getString("address")
+    );
 
     @Autowired
     public CustomerJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("customer")
+        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("customer")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -42,15 +45,13 @@ public class CustomerJdbcDao implements CustomerDao {
 
     @Override
     public Optional<Customer> findById(final long id) {
-        final List<Customer> customers =
-                jdbcTemplate.query("SELECT * FROM customer WHERE id=?", ROW_MAPPER, id);
+        final List<Customer> customers = jdbcTemplate.query("SELECT * FROM customer WHERE id=?", ROW_MAPPER, id);
         return customers.stream().findFirst();
     }
 
     @Override
     public Optional<Customer> findByEmail(final String email) {
-        final List<Customer> customers =
-                jdbcTemplate.query("SELECT * FROM customer WHERE email=?", ROW_MAPPER, email);
+        final List<Customer> customers = jdbcTemplate.query("SELECT * FROM customer WHERE email=?", ROW_MAPPER, email);
         return customers.stream().findFirst();
     }
 }

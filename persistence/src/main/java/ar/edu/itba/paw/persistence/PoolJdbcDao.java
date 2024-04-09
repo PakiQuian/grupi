@@ -36,14 +36,16 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getString("name"),
                     rs.getString("description"),
                     rs.getDouble("price"),
-                    rs.getLong("company_id")
+                    rs.getLong("company_id"),
+                    rs.getLong("image_id")
             )
     );
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("pool")
+        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("pool")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -66,9 +68,9 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public List<Pool> getPools() {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id " +
-                "FROM pool p " +
-                "JOIN product pr ON p.product_id = pr.id",
+                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id " +
+                        "FROM pool p " +
+                        "JOIN product pr ON p.product_id = pr.id",
                 ROW_MAPPER_FULL
         );
         if (list.isEmpty())
@@ -78,10 +80,10 @@ public class PoolJdbcDao implements PoolDao {
 
     public List<Pool> getPools(final long productId) {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id " +
-                "FROM pool p " +
-                "JOIN product pr ON p.product_id = pr.id " +
-                "WHERE product_id=?",
+                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id " +
+                        "FROM pool p " +
+                        "JOIN product pr ON p.product_id = pr.id " +
+                        "WHERE product_id=?",
                 ROW_MAPPER_FULL,
                 productId
         );

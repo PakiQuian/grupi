@@ -10,7 +10,7 @@
                     <div class="card shadow">
                         <div class="card-body">
                             <legend class="border-bottom fw-bold mb-4">Create product</legend>
-                            <form method="post">
+                            <form method="post" enctype="multipart/form-data">
                                 <fieldset>
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
@@ -31,6 +31,11 @@
                                             <label for="price" class="form-label">Product price</label>
                                             <input type="number" class="form-control" id="price" name="price" required>
                                         </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="image" class="form-label">Product image</label>
+                                        <input class="form-control" type="file" id="image" name="image">
                                     </div>
 
                                     <div class="mt-2">

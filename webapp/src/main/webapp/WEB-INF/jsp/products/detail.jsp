@@ -117,8 +117,7 @@
                 </div>
 
                 <div class="d-none d-md-block col-md-4">
-                    <%-- TODO: agregar imagenes --%>
-                    <img src="https://media.istockphoto.com/id/499208007/photo/coca-cola-classic-in-a-glass-bottle.jpg?s=612x612&w=0&k=20&c=hQ2ub4bQdSRjPkreJBMHT5lwZdXyyRd4dtf8w0NWVUg=" class="img-fluid rounded shadow" alt="...">
+                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded shadow" alt="...">
                 </div>
             </div>
         </div>

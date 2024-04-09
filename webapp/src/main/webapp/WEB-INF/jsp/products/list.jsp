@@ -49,7 +49,7 @@
                                     </div>
                                     <div class="row g-0">
                                         <div class="col-md-4">
-                                            <img src="https://media.istockphoto.com/id/499208007/photo/coca-cola-classic-in-a-glass-bottle.jpg?s=612x612&w=0&k=20&c=hQ2ub4bQdSRjPkreJBMHT5lwZdXyyRd4dtf8w0NWVUg=" class="card-img-top" alt="...">
+                                            <img src="${baseURL}images/${product.imageId}" class="card-img-top" alt="...">
                                         </div>
                                         <div class="col-md-8">
                                             <div class="card-body">

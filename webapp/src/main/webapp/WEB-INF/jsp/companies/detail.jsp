@@ -21,22 +21,22 @@
                     <div class="table-responsive">
                         <table class="table table-striped table-borderless mb-0">
                             <tbody>
-                            <tr>
-                                <th scope="row" style="width: 50%">Name</th>
-                                <td><c:out value="${company.name}"/></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">Address</th>
-                                <td><c:out value="${company.address}"/></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">Email</th>
-                                <td><c:out value="${company.email}"/></td>
-                            </tr>
-                            <tr>
-                                <th scope="row">Phone number</th>
-                                <td><c:out value="${company.phone}"/></td>
-                            </tr>
+                                <tr>
+                                    <th scope="row" style="width: 50%">Name</th>
+                                    <td><c:out value="${company.name}"/></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Address</th>
+                                    <td><c:out value="${company.address}"/></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Email</th>
+                                    <td><c:out value="${company.email}"/></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">Phone number</th>
+                                    <td><c:out value="${company.phone}"/></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>

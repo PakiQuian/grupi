@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.Request;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.HashMap;
@@ -17,17 +16,10 @@ import java.util.Map;
 public class IndexController {
 
     @Autowired
-    PoolService poolService;
+    private PoolService poolService;
 
     @Autowired
-    CustomerService customerService;
-
-    @Autowired
-    RequestService requestService;
-
-
-    @Autowired
-    private ProductService productService;
+    private RequestService requestService;
 
     @RequestMapping("/")
     public ModelAndView home() {

@@ -2,24 +2,23 @@ package ar.edu.itba.paw.models;
 
 public class Product {
 
-    private final long id, companyId;
+    private final long id, companyId, imageId;
     private final String name, description;
     private final double price;
 
     private Company company;
 
-    public Product(final long id, final String name, final String description, final double price,
-                   final long companyId) {
+    public Product(final long id, final String name, final String description, final double price, final long companyId, final long imageId) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.companyId = companyId;
+        this.imageId = imageId;
     }
 
-    public Product(final long id, final String name, final String description, final double price,
-                   final Company company) {
-        this(id, name, description, price, company.getId());
+    public Product(final long id, final String name, final String description, final double price, final Company company, final long imageId) {
+        this(id, name, description, price, company.getId(), imageId);
         this.company = company;
     }
 
@@ -45,6 +44,10 @@ public class Product {
 
     public Company getCompany() {
         return company;
+    }
+
+    public long getImageId() {
+        return imageId;
     }
 
 }

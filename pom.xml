@@ -22,6 +22,8 @@
     <mockito.version>2.25.1</mockito.version>
     <hsqldb.version>2.3.1</hsqldb.version>
     <org.thymeleaf.version>3.0.15.RELEASE</org.thymeleaf.version>
+    <commons-fileupload.version>1.4</commons-fileupload.version>
+    <commons-io.version>2.6</commons-io.version>
   </properties>
 
   <dependencyManagement>
@@ -102,6 +104,17 @@
         <version>${spring.version}</version>
       </dependency>
 
+      <dependency>
+        <groupId>commons-fileupload</groupId>
+        <artifactId>commons-fileupload</artifactId>
+        <version>${commons-fileupload.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>commons-io</groupId>
+        <artifactId>commons-io</artifactId>
+        <version>${commons-io.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 

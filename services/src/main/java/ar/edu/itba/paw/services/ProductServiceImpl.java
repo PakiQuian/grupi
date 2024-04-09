@@ -15,9 +15,8 @@ public class ProductServiceImpl implements ProductService {
     private ProductDao productDao;
 
     @Override
-    public Product create(final String name, final String description, final double price,
-            final long companyId) {
-        return productDao.create(name, description, price, companyId);
+    public Product create(final String name, final String description, final double price, final long companyId, final long imageId) {
+        return productDao.create(name, description, price, companyId, imageId);
     }
 
     @Override

@@ -6,8 +6,7 @@ import java.util.Optional;
 
 public interface ProductDao {
 
-    Product create(final String name, final String description, final double price,
-            final long companyId);
+    Product create(final String name, final String description, final double price, final long companyId, final long imageId);
 
     List<Product> findProducts();
 
