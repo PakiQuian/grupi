@@ -63,46 +63,18 @@
             </p>
         </div>
     </div>
-    <div class="col-lg-12">
-        <div class="row" id="list">
+    <div class="col-lg-8">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="list">
             <c:if test="${empty pools}">
                 <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
             </c:if>
             <c:forEach items="${pools}" var="pool">
-                <div class="col-md-4 col-sm-6">
-                    <div class="card shadow mb-3">
-                        <div class="card-header">
-                            <a class="text-decoration-none" href="${baseURL}products/${pool.product.id}">
-                                <i class="fa fa-box-open me-2"></i>${pool.product.name}
-                            </a>
-                        </div>
-                        <div class="card-body">
-                            <div class="progress">
-                                <c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}"/>
-                                <div class="progress-bar
-                                                <c:if test="${percentage < 15}">bg-danger</c:if>
-                                                <c:if test="${percentage < 50}">bg-warning</c:if>
-                                                <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                            <p class="text-center text-muted">${requestsCounts[pool.id]}/${pool.minQuantity}</p>
+                <div class="col">
 
-                            <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
-                                <div class="mb-3">
-                                    <label for="quantity_${pool.id}" class="form-label">Cantidad</label>
-                                    <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
-                                </div>
-                                <div class="mb-3">
-                                    <label for="email_${pool.id}" class="form-label">Mail</label>
-                                    <input type="email" class="form-control" id="email_${pool.id}" name="email" required/>
-                                </div>
-                                <div class="d-grid mt-2">
-                                    <button class="btn btn-primary">
-                                        <i class="fa fa-right-to-bracket me-2"></i>Unirse
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
+                    <c:set var="pool" value="${pool}" scope="request"/>
+                    <c:set var="requestsCounts" value="${requestsCounts}" scope="request"/>
+
+                    <jsp:include page="../components/poolcard.jsp" />
                 </div>
             </c:forEach>
         </div>
