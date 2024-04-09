@@ -12,6 +12,9 @@
     <!-- Main CSS -->
     <c:url value="/css/main.css" var="cssURL"/>
     <link rel="stylesheet" href="${cssURL}">
+
+    <c:url value="/media/favicon.ico" var="faviconURL"/>
+    <link rel="icon" type="image/x-icon" href="${faviconURL}">
 </head>
 <body>
     <c:url value="/" var="baseURL"/>
