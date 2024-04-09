@@ -54,7 +54,8 @@ public class CompanyController {
         params.put("name", name);
 //        params.put("contactName", contactName);
         params.put("email", email);
-//        params.put("phoneNumber", phoneNumber);
+        params.put("phone", phone);
+        params.put("address", address);
 //        params.put("bestProduct", bestProduct);
 //        params.put("minPurchase", minPurchase);
 //        params.put("price", price);

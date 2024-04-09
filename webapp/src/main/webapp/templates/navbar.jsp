@@ -10,14 +10,14 @@
                 <a class="nav-link" href="${baseURL}pools"><i class="fa fa-gavel me-2"></i>Pools</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${baseURL}products"><i class="fa fa-box-open me-2"></i>Products</a>
+                <a class="nav-link" href="${baseURL}products"><i class="fa fa-box-open me-2"></i>Productos</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${baseURL}companies/create"><i class="fa fa-building me-2"></i>I'm an enterprise</a>
+                <a class="nav-link" href="${baseURL}companies/create"><i class="fa fa-building me-2"></i>Soy una empresa</a>
             </li>
         </ul>
         <form action="${baseURL}products" class="d-flex" role="search">
-            <input name="name" value="${param.name}" class="form-control me-2 shadow-sm" type="search" placeholder="Product Name" aria-label="Search">
+            <input name="name" value="${param.name}" class="form-control me-2 shadow-sm" type="search" placeholder="Nombre del producto" aria-label="Search">
             <button class="btn btn-light shadow-sm" type="submit"><i class="fa fa-magnifying-glass"></i></button>
         </form>
     </div>

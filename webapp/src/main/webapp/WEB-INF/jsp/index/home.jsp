@@ -44,7 +44,7 @@
         </div>
     </div>
     <div class="card shadow mb-4">
-        <div class="card-header"><i class="fa fa-users me-2"></i>Group by Sharing</div>
+        <div class="card-header"><i class="fa fa-users me-2"></i>Ahorar</div>
         <div class="card-body">
             <p class="card-text">
                 Lorem ipsum dolor sit amet, officia excepteur ex fugiat reprehenderit enim labore culpa sint ad nisi
@@ -59,7 +59,7 @@
                 commodo ex non
                 excepteur duis sunt velit enim. Voluptate laboris sint cupidatat ullamco ut ea consectetur et est culpa
                 et culpa duis.
-                Images by <a href="https://storyset.com/people">People illustrations by Storyset</a>
+                Imaagenes por <a href="https://storyset.com/people">People illustrations by Storyset</a>
             </p>
         </div>
     </div>
@@ -88,16 +88,16 @@
 
                             <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
                                 <div class="mb-3">
-                                    <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
+                                    <label for="quantity_${pool.id}" class="form-label">Cantidad</label>
                                     <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="email_${pool.id}" class="form-label">Enter your email</label>
+                                    <label for="email_${pool.id}" class="form-label">Mail</label>
                                     <input type="email" class="form-control" id="email_${pool.id}" name="email" required/>
                                 </div>
                                 <div class="d-grid mt-2">
                                     <button class="btn btn-primary">
-                                        <i class="fa fa-right-to-bracket me-2"></i>Join
+                                        <i class="fa fa-right-to-bracket me-2"></i>Unirse
                                     </button>
                                 </div>
                             </form>

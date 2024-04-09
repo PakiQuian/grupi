@@ -16,25 +16,25 @@
             </c:if>
 
             <div class="card shadow">
-                <div class="card-header"><i class="fa fa-circle-info me-2"></i>General information</div>
+                <div class="card-header"><i class="fa fa-circle-info me-2"></i>Informacion General</div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-striped table-borderless mb-0">
                             <tbody>
                                 <tr>
-                                    <th scope="row" style="width: 50%">Name</th>
+                                    <th scope="row" style="width: 50%">Nombre</th>
                                     <td><c:out value="${company.name}"/></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Address</th>
+                                    <th scope="row">Direccion</th>
                                     <td><c:out value="${company.address}"/></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Email</th>
+                                    <th scope="row">Mail</th>
                                     <td><c:out value="${company.email}"/></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row">Phone number</th>
+                                    <th scope="row">Numero de telefono</th>
                                     <td><c:out value="${company.phone}"/></td>
                                 </tr>
                             </tbody>

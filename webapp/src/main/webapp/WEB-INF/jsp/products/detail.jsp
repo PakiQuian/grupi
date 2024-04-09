@@ -9,19 +9,19 @@
                 <div class="modal-content">
                     <form action="${baseURL}products/${product.id}/pools/create" method="post">
                         <div class="modal-header">
-                            <h1 class="modal-title fs-5" id="createPoolModalLabel">Create pool</h1>
+                            <h1 class="modal-title fs-5" id="createPoolModalLabel">Crear pool</h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <fieldset>
                                 <div class="mb-3">
-                                    <label for="min_quantity" class="form-label">Minimum quantity</label>
+                                    <label for="min_quantity" class="form-label">Cantidad minima</label>
                                     <input type="number" class="form-control" id="min_quantity" name="min_quantity" required>
                                 </div>
                             </fieldset>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                             <button class="btn btn-outline-success">Create</button>
                         </div>
                     </form>
@@ -45,7 +45,7 @@
                     <div class="card shadow">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <div>
-                                <i class="fa fa-circle-info me-2"></i>General information
+                                <i class="fa fa-circle-info me-2"></i>Informacion General
                             </div>
                             <div>
                                 <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#createPoolModal">
@@ -58,19 +58,19 @@
                                 <table class="table table-striped table-borderless mb-0">
                                     <tbody>
                                         <tr>
-                                            <th scope="row" style="width: 50%">Name</th>
+                                            <th scope="row" style="width: 50%">Nombre</th>
                                             <td><c:out value="${product.name}"/></td>
                                         </tr>
                                         <tr>
-                                            <th scope="row">Description</th>
+                                            <th scope="row">Descripcion</th>
                                             <td><c:out value="${product.description}"/></td>
                                         </tr>
                                         <tr>
-                                            <th scope="row">Price</th>
+                                            <th scope="row">Precio</th>
                                             <td>$<c:out value="${product.price}"/></td>
                                         </tr>
                                         <tr>
-                                            <th scope="row">Company</th>
+                                            <th scope="row">Compania</th>
                                             <td>
                                                 <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none">
                                                     <c:out value="${product.company.name}"/>
@@ -96,16 +96,16 @@
 
                                         <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
                                             <div class="mb-3">
-                                                <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
+                                                <label for="quantity_${pool.id}" class="form-label">Cantidad:</label>
                                                 <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
                                             </div>
                                             <div class="mb-3">
-                                                <label for="email_${pool.id}" class="form-label">Enter your email</label>
+                                                <label for="email_${pool.id}" class="form-label">Mail:</label>
                                                 <input type="email" class="form-control" id="email_${pool.id}" name="email" required/>
                                             </div>
                                             <div class="d-grid mt-2">
                                                 <button class="btn btn-primary">
-                                                    <i class="fa fa-right-to-bracket me-2"></i>Join
+                                                    <i class="fa fa-right-to-bracket me-2"></i>Unirse
                                                 </button>
                                             </div>
                                         </form>

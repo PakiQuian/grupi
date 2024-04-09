@@ -9,19 +9,19 @@
         <div class="row">
             <div class="col-lg-4">
                 <div class="card shadow mb-3">
-                    <div class="card-header"><i class="fa fa-bolt me-2"></i>Actions</div>
+                    <div class="card-header"><i class="fa fa-bolt me-2"></i>Acciones</div>
                     <div class="card-body">
                         <div class="d-grid">
-                            <a class="btn btn-primary" href="${baseURL}pools/create">Create pool</a>
+                            <a class="btn btn-primary" href="${baseURL}pools/create">Crear pool</a>
                         </div>
                     </div>
                 </div>
 
                 <div class="card shadow mb-3">
-                    <div class="card-header"><i class="fa fa-filter me-2"></i>Filters</div>
+                    <div class="card-header"><i class="fa fa-filter me-2"></i>Filtros</div>
                     <div class="card-body">
                         <form action="#list">
-                            <legend class="text-muted border-bottom">By product</legend>
+                            <legend class="text-muted border-bottom">Por producto</legend>
                             <div class="mt-2">
                                 <select name="product_id" id="product" class="form-control form-select">
                                     <option value="" <c:if test="${param.product_id != null}">selected</c:if>>---------</option>
@@ -32,9 +32,9 @@
                             </div>
 
                             <div class="d-grid">
-                                <button class="btn btn-secondary mt-3">Search</button>
+                                <button class="btn btn-secondary mt-3">Buscar</button>
                                 <c:if test="${param.product_id != null}">
-                                    <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Clear search</a>
+                                    <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Borrar busqueda</a>
                                 </c:if>
                             </div>
                         </form>
@@ -67,16 +67,16 @@
 
                                     <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
                                         <div class="mb-3">
-                                            <label for="quantity_${pool.id}" class="form-label">Enter quantity</label>
+                                            <label for="quantity_${pool.id}" class="form-label">Cantidad:</label>
                                             <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="email_${pool.id}" class="form-label">Enter your email</label>
+                                            <label for="email_${pool.id}" class="form-label">Mail:</label>
                                             <input type="email" class="form-control" id="email_${pool.id}" name="email" required/>
                                         </div>
                                         <div class="d-grid mt-2">
                                             <button class="btn btn-primary">
-                                                <i class="fa fa-right-to-bracket me-2"></i>Join
+                                                <i class="fa fa-right-to-bracket me-2"></i>Unirse
                                             </button>
                                         </div>
                                     </form>

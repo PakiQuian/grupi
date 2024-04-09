@@ -8,25 +8,25 @@
             <div class="row">
                 <div class="col-lg-4">
                     <div class="card shadow mb-3">
-                        <div class="card-header"><i class="fa fa-bolt me-2"></i>Actions</div>
+                        <div class="card-header"><i class="fa fa-bolt me-2"></i>Acciones</div>
                         <div class="card-body">
                             <div class="d-grid">
-                                <a class="btn btn-primary" href="${baseURL}products/create">Create product</a>
+                                <a class="btn btn-primary" href="${baseURL}products/create">Crear producto</a>
                             </div>
                         </div>
                     </div>
 
                     <div class="card shadow mb-3">
-                        <div class="card-header"><i class="fa fa-filter me-2"></i>Filters</div>
+                        <div class="card-header"><i class="fa fa-filter me-2"></i>Filtros</div>
                         <div class="card-body">
                             <form action="#list">
-                                <legend class="text-muted border-bottom">Product name</legend>
-                                <input type="text" name="name" value="${param.name}" class="form-control" placeholder="Search...">
+                                <legend class="text-muted border-bottom">Nombre del producto</legend>
+                                <input type="text" name="name" value="${param.name}" class="form-control" placeholder="Buscar...">
 
                                 <div class="d-grid">
-                                    <button class="btn btn-secondary mt-3">Search</button>
+                                    <button class="btn btn-secondary mt-3">Buscar</button>
                                     <c:if test="${param.name != null}">
-                                        <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Clear search</a>
+                                        <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Borrar busqueda</a>
                                     </c:if>
                                 </div>
                             </form>
