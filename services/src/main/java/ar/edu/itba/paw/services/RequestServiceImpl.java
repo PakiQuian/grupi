@@ -24,6 +24,7 @@ public class RequestServiceImpl implements RequestService {
     public Optional<Request> findById(final long id) {
         return requestDao.findById(id);
     }
+
     @Override
     public List<Request> getRequests(final long poolId){
         return requestDao.getRequests(poolId);

@@ -1,0 +1,92 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.CompanyDao;
+import ar.edu.itba.paw.models.Company;
+import org.junit.Assert;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.MockitoJUnitRunner;
+import java.util.Optional;
+
+@RunWith(MockitoJUnitRunner.class)
+public class CompanyServiceImplTest {
+
+    private static final long ID = 1;
+    private static final String NAME = "name";
+    private static final String ADDRESS = "address";
+    private static final String EMAIL = "email@email.com";
+    private static final String PHONE = "012456789";
+
+    @InjectMocks
+    private CompanyServiceImpl companyService = new CompanyServiceImpl();
+
+    @Mock
+    private CompanyDao mockDao;
+
+    @Test
+    public void testCreateCompany() {
+        Mockito.when(mockDao.create(Mockito.eq(NAME), Mockito.eq(ADDRESS), Mockito.eq(EMAIL), Mockito.eq(PHONE))).thenReturn(new Company(ID, NAME, ADDRESS, EMAIL, PHONE));
+
+        Company maybeCompany = companyService.create(NAME, ADDRESS, EMAIL, PHONE);
+
+        Assert.assertNotNull(maybeCompany);
+        Assert.assertEquals(ID, maybeCompany.getId());
+        Assert.assertEquals(NAME, maybeCompany.getName());
+        Assert.assertEquals(ADDRESS, maybeCompany.getAddress());
+        Assert.assertEquals(EMAIL, maybeCompany.getEmail());
+        Assert.assertEquals(PHONE, maybeCompany.getPhone());
+    }
+
+    @Test
+    public void testFindById() {
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE)));
+
+        Optional<Company> maybeCompany = companyService.findById(ID);
+
+        Assert.assertNotNull(maybeCompany);
+        Assert.assertTrue(maybeCompany.isPresent());
+        Assert.assertEquals(ID, maybeCompany.get().getId());
+        Assert.assertEquals(NAME, maybeCompany.get().getName());
+        Assert.assertEquals(ADDRESS, maybeCompany.get().getAddress());
+        Assert.assertEquals(EMAIL, maybeCompany.get().getEmail());
+        Assert.assertEquals(PHONE, maybeCompany.get().getPhone());
+    }
+
+    @Test
+    public void testFindByIdNotFound() {
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.empty());
+
+        Optional<Company> maybeCompany = companyService.findById(ID);
+
+        Assert.assertNotNull(maybeCompany);
+        Assert.assertFalse(maybeCompany.isPresent());
+    }
+
+    @Test
+    public void testFindByName() {
+        Mockito.when(mockDao.findByName(Mockito.eq(NAME))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE)));
+
+        Optional<Company> maybeCompany = companyService.findByName(NAME);
+
+        Assert.assertNotNull(maybeCompany);
+        Assert.assertTrue(maybeCompany.isPresent());
+        Assert.assertEquals(ID, maybeCompany.get().getId());
+        Assert.assertEquals(NAME, maybeCompany.get().getName());
+        Assert.assertEquals(ADDRESS, maybeCompany.get().getAddress());
+        Assert.assertEquals(EMAIL, maybeCompany.get().getEmail());
+        Assert.assertEquals(PHONE, maybeCompany.get().getPhone());
+    }
+
+    @Test
+    public void testFindByNameNotFound() {
+        Mockito.when(mockDao.findByName(Mockito.eq(NAME))).thenReturn(Optional.empty());
+
+        Optional<Company> maybeCompany = companyService.findByName(NAME);
+
+        Assert.assertNotNull(maybeCompany);
+        Assert.assertFalse(maybeCompany.isPresent());
+    }
+}
