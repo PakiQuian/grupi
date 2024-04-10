@@ -3,6 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.CompanyDao;
 import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.models.Company;
+
+import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,11 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Optional<Company> findByName(final String name) {
         return companyDao.findByName(name);
+    }
+
+    @Override
+    public List<Company> getAll() {
+        return companyDao.getAll();
     }
 
 }

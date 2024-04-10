@@ -58,4 +58,10 @@ public class CompanyJdbcDao implements CompanyDao {
         final List<Company> companies = jdbcTemplate.query("SELECT * FROM company WHERE name=?", ROW_MAPPER, name);
         return companies.stream().findFirst();
     }
+
+    @Override
+    public List<Company> getAll() {
+        return jdbcTemplate.query("SELECT * FROM company", ROW_MAPPER);
+    }
+
 }

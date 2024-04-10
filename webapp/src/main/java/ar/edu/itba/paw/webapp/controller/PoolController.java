@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 
+import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -60,29 +61,55 @@ public class PoolController {
         return mav;
     }
 
+    @RequestMapping("/pools/create")
+    public ModelAndView createPool() {
+        final ModelAndView mav = new ModelAndView("pools/create");
+        mav.addObject("products", productService.findProducts(null));
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path ="/pools/create")
+    public ModelAndView createPool(
+            @RequestParam("product_id") final long productId,
+            @RequestParam("min_quantity") final long minQuantity,
+            RedirectAttributes redirectAttributes
+    ) {
+        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
+        poolService.create(minQuantity, productId);
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{Message.success("La pool se creó correctamente")}
+        );
+        return new ModelAndView("redirect:/pools");
+    }
+
+
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
-    public ModelAndView createRequest(
+    public ModelAndView createRequestForPool(
             @PathVariable("id") final long poolId,
-            @RequestParam(value = "quantity") final long quantity,
-            @RequestParam(value = "email") final String customerEmail,
+            @RequestParam("quantity") final long quantity,
+            @RequestParam("email") final String customerEmail,
             RedirectAttributes redirectAttributes
     ) {
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(PoolNotFoundException::new);
+        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         requestService.create(quantity, customer.getId(), poolId);
 
         double price = product.getPrice();
         double total = price * quantity;
+
         new Thread(() -> {
             try {
                 Map<String, Object> params = new HashMap<>();
-                Locale locale = new Locale("es");
+
                 params.put("quantity", quantity);
-                String name = productService.findById(pool.getProductId()).get().getName();
-                params.put("name", name);
+                params.put("name", product.getName());
                 params.put("price", price);
                 params.put("total", total);
+
+                Locale locale = new Locale("es");
                 emailService.sendOrderEmail(customerEmail, locale, params);
             } catch (Exception e) {
                 // Handle exception appropriately, e.g., logging
@@ -92,7 +119,7 @@ public class PoolController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("Request created successfully")}
+                new Message[]{Message.success("La solicitud se creó correctamente")}
         );
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }

@@ -5,15 +5,7 @@
     <%@ include file="/templates/head.jsp" %>
     <body>
         <div class="container">
-            <c:if test="${not empty messages}">
-                <c:forEach var="message" items="${messages}">
-                    <div class="shadow alert alert-${message.type} alert-dismissible fade show" role="alert">
-                        <i class="fa-solid fa-circle-check"></i>
-                            ${message.message}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                </c:forEach>
-            </c:if>
+            <%@ include file="/templates/messages.jsp" %>
 
             <div class="card shadow">
                 <div class="card-header"><i class="fa fa-circle-info me-2"></i>Informacion General</div>

@@ -49,23 +49,25 @@ public class CompanyController {
     ) {
         final Company c = cm.create(name, address, email, phone);
 
-        Map<String, Object> params = new HashMap<>();
+        new Thread(() -> {
+            try {
+                Map<String, Object> params = new HashMap<>();
 
-        params.put("name", name);
-//        params.put("contactName", contactName);
-        params.put("email", email);
-        params.put("phone", phone);
-        params.put("address", address);
-//        params.put("bestProduct", bestProduct);
-//        params.put("minPurchase", minPurchase);
-//        params.put("price", price);
+                params.put("name", name);
+                params.put("email", email);
+                params.put("phone", phone);
+                params.put("address", address);
 
-        Locale locale = new Locale("es");
-        emailService.sendCompanyEmail(locale, params);
+                Locale locale = new Locale("es");
+                emailService.sendCompanyEmail(locale, params);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("Company created successfully")}
+                new Message[]{Message.success("La empresa se creó correctamente")}
         );
 
         return new ModelAndView("redirect:/companies/" + c.getId());

@@ -43,6 +43,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="card shadow mb-4">
                 <div class="card-header"><i class="fa fa-users me-2"></i>Ahorar</div>
                 <div class="card-body">
@@ -59,21 +60,20 @@
                         commodo ex non
                         excepteur duis sunt velit enim. Voluptate laboris sint cupidatat ullamco ut ea consectetur et est culpa
                         et culpa duis.
-                        Imaagenes por <a href="https://storyset.com/people">People illustrations by Storyset</a>
                     </p>
+                    <p>Im&aacute;genes provistas por <a href="https://storyset.com/people">People illustrations by Storyset</a></p>
                 </div>
             </div>
-            <div class="col-lg-8">
-                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="list">
-                    <c:if test="${empty pools}">
-                        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-                    </c:if>
-                    <c:forEach items="${pools}" var="pool">
-                        <div class="col">
-                            <%@ include file="/templates/poolcard.jsp" %>
-                        </div>
-                    </c:forEach>
-                </div>
+
+            <div class="row mt-4">
+                <c:if test="${empty pools}">
+                    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+                </c:if>
+                <c:forEach items="${pools}" var="pool">
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <%@ include file="/templates/poolcard.jsp" %>
+                    </div>
+                </c:forEach>
             </div>
         </div>
     </body>

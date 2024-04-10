@@ -73,25 +73,27 @@ public class ProductController {
 
     @RequestMapping("/products/create")
     public ModelAndView createProduct() {
-        return new ModelAndView("products/create");
+        final ModelAndView mav = new ModelAndView("products/create");
+        mav.addObject("companies", companyService.getAll());
+        return mav;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/products/create")
     public ModelAndView createProduct(
-            @RequestParam("company_name") final String companyName,
+            @RequestParam("company_id") final long companyId,
             @RequestParam("name") final String name,
             @RequestParam("description") final String description,
             @RequestParam("price") final double price,
             @RequestParam("image") final MultipartFile image,
             RedirectAttributes redirectAttributes
     ) throws IOException {
-        final Company company = companyService.findByName(companyName).orElseThrow(CompanyNotFoundException::new);
+        final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
         final Image productImage = imageService.create(image.getBytes());
         final Product product = productService.create(name, description, price, company.getId(), productImage.getId());
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("Product created successfully")}
+                new Message[]{Message.success("El producto se creó correctamente")}
         );
 
         return new ModelAndView("redirect:/products/" + product.getId());
@@ -108,7 +110,7 @@ public class ProductController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("Pool created successfully")}
+                new Message[]{Message.success("La pool se creó correctamente")}
         );
 
         return new ModelAndView("redirect:/products/" + productId);

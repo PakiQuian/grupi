@@ -14,8 +14,13 @@
                                 <fieldset>
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
-                                            <label for="company_name" class="form-label">Nombre de la empresa</label>
-                                            <input type="text" class="form-control" id="company_name" name="company_name" required>
+                                            <label for="company_id" class="form-label">Empresa</label>
+                                            <select name="company_id" id="company_id" class="form-control form-select" required>
+                                                <option value="" selected>---------</option>
+                                                <c:forEach items="${companies}" var="company">
+                                                    <option value="${company.id}" >${company.name}</option>
+                                                </c:forEach>
+                                            </select>
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label for="name" class="form-label">Nombre del producto</label>
@@ -35,7 +40,7 @@
 
                                     <div class="mb-3">
                                         <label for="image" class="form-label">Imagen del producto</label>
-                                        <input class="form-control" type="file" id="image" name="image">
+                                        <input class="form-control" type="file" id="image" name="image" required>
                                     </div>
 
                                     <div class="mt-2">

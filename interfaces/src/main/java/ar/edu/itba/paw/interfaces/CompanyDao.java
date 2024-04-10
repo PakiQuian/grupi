@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Company;
+
+import java.util.List;
 import java.util.Optional;
 
 public interface CompanyDao {
@@ -10,5 +12,7 @@ public interface CompanyDao {
     Optional<Company> findById(final long id);
 
     Optional<Company> findByName(final String name);
+
+    List<Company> getAll();
 
 }

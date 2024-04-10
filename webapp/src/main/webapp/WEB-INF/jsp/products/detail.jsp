@@ -30,15 +30,7 @@
         </div>
 
         <div class="container">
-            <c:if test="${not empty messages}">
-                <c:forEach var="message" items="${messages}">
-                    <div class="shadow alert alert-${message.type} alert-dismissible fade show" role="alert">
-                        <i class="fa-solid fa-circle-check"></i>
-                            ${message.message}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                </c:forEach>
-            </c:if>
+            <%@ include file="/templates/messages.jsp" %>
 
             <div class="row">
                 <div class="col-md-8">
@@ -94,7 +86,7 @@
                 </div>
 
                 <div class="d-none d-md-block col-md-4">
-                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded shadow" alt="...">
+                    <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
                 </div>
             </div>
         </div>

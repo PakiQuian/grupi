@@ -5,6 +5,8 @@
     <%@ include file="/templates/head.jsp" %>
     <body>
         <div class="container">
+            <%@ include file="/templates/messages.jsp" %>
+
             <div class="row">
                 <div class="col-lg-4">
                     <div class="card shadow mb-3">
