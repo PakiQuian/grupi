@@ -28,7 +28,7 @@
                                             <input type="email" id="email" name="email" class="form-control" required>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="phone" class="form-label">Numero de telefono (Formato: 1511111111)</label>
+                                            <label for="phone" class="form-label">Numero de telefono (Formato: 15XXXXXXXX)</label>
                                             <input type="text" id="phone" name="phone" pattern="(15|11)[0-9]{8}" class="form-control" required>
                                         </div>
                                     </div>

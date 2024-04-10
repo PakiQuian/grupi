@@ -4,66 +4,79 @@
 <html>
     <%@ include file="/templates/head.jsp" %>
     <body>
+        <div class="modal fade" id="notImplementedYet" tabindex="-1" aria-labelledby="createPoolModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="notImplementedYetLabel">Funcionalidad no dispnible</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info text-center">
+                            Esta funcionalidad todav&iacute;a no est&aacute; implementada<br>
+                            Se estar&aacute; implementando en futuras iteraciones
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="container">
+            <h2 class="text-center mb-5 mt-2">
+                <span class="text-muted">Si quieres ir</span> <span class="fw-bold">r&aacute;pido</span>, <span class="text-muted">ve</span> <span class="fw-bold">solo</span><br>
+                <span class="text-muted">Si quieres llegar</span> <span class="fw-bold">lejos</span>, <span class="text-muted">ve</span> <span class="fw-bold">acompa&ntilde;ado</span>
+            </h2>
+
+
             <div class="row mb-4">
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-hamburger fa-3x"></i>
                         <p class="mt-2">Comida</p>
                     </div>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Bebidas</p>
                     </div>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-wine-glass fa-3x"></i>
                         <p class="mt-2">Alcohol</p>
                     </div>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-tv fa-3x"></i>
                         <p class="mt-2">Electro</p>
                     </div>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-paw fa-3x"></i>
                         <p class="mt-2">Mascotas</p>
                     </div>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px;">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
                         <i class="fa-solid fa-soap fa-3x"></i>
                         <p class="mt-2">Higiene</p>
                     </div>
                 </div>
             </div>
 
-            <div class="card shadow mb-4">
+            <%-- <div class="card shadow mb-4">
                 <div class="card-header"><i class="fa fa-users me-2"></i>Ahorar</div>
                 <div class="card-body">
                     <p class="card-text">
-                        Lorem ipsum dolor sit amet, officia excepteur ex fugiat reprehenderit enim labore culpa sint ad nisi
-                        Lorem pariatur
-                        mollit ex esse exercitation amet. Nisi anim cupidatat excepteur officia. Reprehenderit nostrud nostrud
-                        ipsum Lorem est
-                        aliquip amet voluptate voluptate dolor minim nulla est proident. Nostrud officia pariatur ut officia.
-                        Sit irure elit
-                        esse ea nulla sunt ex occaecat reprehenderit commodo officia dolor Lorem duis laboris cupidatat officia
-                        voluptate. Culpa
-                        proident adipisicing id nulla nisi laboris ex in Lorem sunt duis officia eiusmod. Aliqua reprehenderit
-                        commodo ex non
-                        excepteur duis sunt velit enim. Voluptate laboris sint cupidatat ullamco ut ea consectetur et est culpa
-                        et culpa duis.
                     </p>
-                    <p>Im&aacute;genes provistas por <a href="https://storyset.com/people">People illustrations by Storyset</a></p>
                 </div>
-            </div>
+            </div> --%>
 
             <div class="row mt-4">
                 <c:if test="${empty pools}">
@@ -74,6 +87,10 @@
                         <%@ include file="/templates/poolcard.jsp" %>
                     </div>
                 </c:forEach>
+            </div>
+
+            <div class="text-center mt-4">
+                <small class="text-muted">Im&aacute;genes provistas por <a href="https://storyset.com">Storyset</a></small>
             </div>
         </div>
     </body>
