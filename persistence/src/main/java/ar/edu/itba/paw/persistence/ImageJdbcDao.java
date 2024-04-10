@@ -41,7 +41,7 @@ public class ImageJdbcDao implements ImageDao {
 
     @Override
     public Optional<Image> findById(final long id) {
-        final Image image = jdbcTemplate.queryForObject("SELECT id, bytes AS bytes FROM image WHERE id=?", ROW_MAPPER, id);
+        final Image image = jdbcTemplate.queryForObject("SELECT * FROM image WHERE id=?", ROW_MAPPER, id);
         return Optional.ofNullable(image);
     }
 

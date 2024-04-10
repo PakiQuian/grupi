@@ -3,9 +3,11 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.webapp.exception.PageNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.HashMap;
@@ -42,6 +44,11 @@ public class IndexController {
         mav.addObject("requestsCounts", requestsCounts);
 
         return mav;
+    }
+
+    @RequestMapping(value = "/{otherPath:[a-zA-Z0-9]+}", method = RequestMethod.GET)
+    public ModelAndView showError() throws PageNotFoundException {
+        throw new PageNotFoundException();
     }
 
 }

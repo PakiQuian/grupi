@@ -84,7 +84,7 @@ public class ProductJdbcDao implements ProductDao {
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id " +
-                        "WHERE p.name ILIKE ?",
+                        "WHERE LOWER(p.name) LIKE LOWER(?)",
                 ROW_MAPPER_FULL,
                 "%" + name + "%"
         );
