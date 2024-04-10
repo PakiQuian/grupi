@@ -35,10 +35,10 @@
                 </div>
 
                 <div class="col-lg-8">
+                    <c:if test="${empty products}">
+                        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+                    </c:if>
                     <div class="row" id="list">
-                        <c:if test="${empty products}">
-                            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-                        </c:if>
                         <c:forEach items="${products}" var="product">
                             <div class="col-sm-6">
                                 <div class="card shadow mb-3">
@@ -49,16 +49,20 @@
                                     </div>
                                     <div class="row g-0">
                                         <div class="col-md-4">
-                                            <img src="${baseURL}images/${product.imageId}" class="card-img-top" alt="...">
+                                            <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0" style="height: 135px; object-fit: cover" alt="...">
                                         </div>
                                         <div class="col-md-8">
                                             <div class="card-body">
-                                                <h5 class="card-title"><c:out value="${product.name}"/></h5>
+                                                <h5 class="card-title">
+                                                    <a href="${baseURL}products/${product.id}" class="text-decoration-none">
+                                                        <c:out value="${product.name}"/>
+                                                    </a>
+                                                </h5>
                                                 <p class="card-text"><c:out value="${product.description}"/></p>
                                                 <p class="card-text">
                                                     <small class="text-muted">$<c:out value="${product.price}"/></small>
                                                 </p>
-                                                <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa fa-ellipsis"></i></a>
+<%--                                                <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa fa-ellipsis"></i></a>--%>
                                             </div>
                                         </div>
                                     </div>

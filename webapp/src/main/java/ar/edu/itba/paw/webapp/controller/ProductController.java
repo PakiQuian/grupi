@@ -73,7 +73,6 @@ public class ProductController {
 
     @RequestMapping("/products/create")
     public ModelAndView createProduct() {
-        System.out.println("nashei");
         return new ModelAndView("products/create");
     }
 

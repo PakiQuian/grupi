@@ -4,12 +4,8 @@
         <span class="navbar-toggler-icon"></span>
     </button>
 
-    <div class="row collapse navbar-collapse d-flex justify-content-around ms-5 " id="navbarNav">
-        <form action="${baseURL}products" class="d-flex col-md-7" role="search">
-            <input name="name" value="${param.name}" class="form-control me-2 shadow-sm" type="search" placeholder="Nombre del producto" aria-label="Search">
-            <button class="btn btn-light shadow-sm" type="submit"><i class="fa fa-magnifying-glass"></i></button>
-        </form>
-        <ul class="navbar-nav mb-2 mb-md-0 col-md-4 d-flex justify-content-around">
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto mb-2 mb-md-0">
             <li class="nav-item">
                 <a class="nav-link" href="${baseURL}pools"><i class="fa fa-gavel me-2"></i>Pools</a>
             </li>
@@ -20,5 +16,9 @@
                 <a class="nav-link" href="${baseURL}companies/create"><i class="fa fa-building me-2"></i>Soy una empresa</a>
             </li>
         </ul>
+        <form action="${baseURL}products" class="d-flex" role="search">
+            <input name="name" value="${param.name}" class="form-control me-2 shadow-sm" type="search" placeholder="Nombre del producto" aria-label="Search">
+            <button class="btn btn-light shadow-sm" type="submit"><i class="fa fa-magnifying-glass"></i></button>
+        </form>
     </div>
 </nav>
