@@ -63,7 +63,7 @@ public class CompanyController {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        });
+        }).start();
 
         redirectAttributes.addFlashAttribute(
                 "messages",
