@@ -23,6 +23,7 @@ public class ProductServiceImplTest {
     private static final double PRICE = 1.0;
     private static final long COMPANY_ID = 1;
     private static final long IMAGE_ID = 1;
+    private static final String CATEGORY = "Higiene";
 
     @InjectMocks
     private ProductServiceImpl productService = new ProductServiceImpl();
@@ -38,11 +39,12 @@ public class ProductServiceImplTest {
                 Mockito.eq(DESCRIPTION),
                 Mockito.eq(PRICE),
                 Mockito.eq(COMPANY_ID),
-                Mockito.eq(IMAGE_ID)
+                Mockito.eq(IMAGE_ID),
+                    Mockito.eq(CATEGORY)
             )
-        ).thenReturn(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID));
+        ).thenReturn(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
 
-        Product maybeProduct = productService.create(NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID);
+        Product maybeProduct = productService.create(NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY);
 
         Assert.assertNotNull(maybeProduct);
         Assert.assertEquals(ID, maybeProduct.getId());
@@ -55,7 +57,7 @@ public class ProductServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY)));
 
         Optional<Product> maybeProduct = productService.findById(ID);
 
@@ -82,7 +84,7 @@ public class ProductServiceImplTest {
     @Test
     public void testFindProducts() {
         List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID));
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
 
         Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
 
@@ -112,7 +114,7 @@ public class ProductServiceImplTest {
     @Test
     public void testFindProductsNull() {
         List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID));
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 

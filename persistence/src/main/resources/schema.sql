@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS product (
     price DECIMAL(10, 2) NOT NULL,
     company_id INTEGER REFERENCES company(id) ON DELETE CASCADE,
     image_id INTEGER REFERENCES image(id) ON DELETE CASCADE,
+    category INTEGER REFERENCES category(name) ON DELETE CASCADE,
     CONSTRAINT unique_product_for_company UNIQUE (company_id, name)
 );
 
@@ -39,3 +40,28 @@ CREATE TABLE IF NOT EXISTS request (
     customer_id INTEGER REFERENCES customer(id) ON DELETE CASCADE,
     pool_id INTEGER REFERENCES pool(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS category (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(30) UNIQUE NOT NULL DEFAULT 'Otros'
+);
+
+INSERT INTO category (name) VALUES ('Comida')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO category (name) VALUES ('Bebidas')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO category (name) VALUES ('Alcohol')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO category (name) VALUES ('Electro')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO category (name) VALUES ('Mascotas')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO category (name) VALUES ('Higiene')
+ON CONFLICT (name) DO NOTHING;
+
+

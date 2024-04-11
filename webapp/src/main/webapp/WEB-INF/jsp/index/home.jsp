@@ -33,40 +33,70 @@
 
             <div class="row mb-4">
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
-                        <i class="fa-solid fa-hamburger fa-3x"></i>
+                    <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Comida">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
+                        <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Comida</p>
                     </div>
-                </div>
+                </button>
+            </form>
+        </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
+            <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Bebidas">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
                         <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Bebidas</p>
                     </div>
+                </button>
+            </form>
                 </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
-                        <i class="fa-solid fa-wine-glass fa-3x"></i>
+                    <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Alcohol">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
+                        <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Alcohol</p>
                     </div>
-                </div>
+                </button>
+            </form>
+        </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
-                        <i class="fa-solid fa-tv fa-3x"></i>
+            <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Electro">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
+                        <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Electro</p>
                     </div>
-                </div>
+                </button>
+            </form>
+        </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
-                        <i class="fa-solid fa-paw fa-3x"></i>
+            <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Mascotas">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
+                        <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Mascotas</p>
                     </div>
-                </div>
+                </button>
+            </form>
+        </div>
                 <div class="col-2 d-flex flex-column align-items-center">
-                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" data-bs-toggle="modal" data-bs-target="#notImplementedYet">
-                        <i class="fa-solid fa-soap fa-3x"></i>
+                    <form action="${baseURL}products">
+                <input type="hidden" name="category" value="Higiene">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-circle text-center pt-3" style="width: 120px; cursor: pointer" >
+                        <i class="fa-solid fa-bottle-water fa-3x"></i>
                         <p class="mt-2">Higiene</p>
                     </div>
+                </button>
+            </form>
                 </div>
             </div>
 

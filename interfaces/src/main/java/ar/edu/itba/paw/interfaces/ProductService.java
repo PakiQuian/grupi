@@ -6,9 +6,10 @@ import java.util.Optional;
 
 public interface ProductService {
 
-    Product create(final String name, final String description, final double price, final long companyId, final long imageId);
+    Product create(final String name, final String description, final double price, final long companyId, final long imageId, final String category);
 
     List<Product> findProducts(final String name);
+    List<Product> findProductsCat(final String category);
 
     Optional<Product> findById(final long id);
 }

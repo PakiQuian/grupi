@@ -37,7 +37,8 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getString("description"),
                     rs.getDouble("price"),
                     rs.getLong("company_id"),
-                    rs.getLong("image_id")
+                    rs.getLong("image_id"),
+                    rs.getString("category")
             )
     );
 
@@ -68,7 +69,7 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public List<Pool> getPools() {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category, pr.company_id, pr.image_id " +
                         "FROM pool p " +
                         "JOIN product pr ON p.product_id = pr.id",
                 ROW_MAPPER_FULL
@@ -80,7 +81,7 @@ public class PoolJdbcDao implements PoolDao {
 
     public List<Pool> getPools(final long productId) {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price,pr.category, pr.company_id, pr.image_id " +
                         "FROM pool p " +
                         "JOIN product pr ON p.product_id = pr.id " +
                         "WHERE product_id=?",

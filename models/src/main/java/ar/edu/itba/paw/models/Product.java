@@ -7,18 +7,20 @@ public class Product {
     private final double price;
 
     private Company company;
+    private final String category;
 
-    public Product(final long id, final String name, final String description, final double price, final long companyId, final long imageId) {
+    public Product(final long id, final String name, final String description, final double price, final long companyId, final long imageId, final String category) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.companyId = companyId;
         this.imageId = imageId;
+        this.category = category;
     }
 
-    public Product(final long id, final String name, final String description, final double price, final Company company, final long imageId) {
-        this(id, name, description, price, company.getId(), imageId);
+    public Product(final long id, final String name, final String description, final double price, final Company company, final long imageId, final String category) {
+        this(id, name, description, price, company.getId(), imageId,category);
         this.company = company;
     }
 

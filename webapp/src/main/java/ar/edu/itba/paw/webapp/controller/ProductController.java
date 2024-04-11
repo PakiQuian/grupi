@@ -39,10 +39,23 @@ public class ProductController {
     @Autowired
     private ImageService imageService;
 
+    @Autowired
+    private CategoryService categoryService;
+
     @RequestMapping("/products")
-    public ModelAndView listProducts(@RequestParam(value = "name", required = false) final String name) {
+    public ModelAndView listProducts(@RequestParam(value = "name", required = false) final String name,
+                                     @RequestParam(value = "category", required = false) final String category) {
         final ModelAndView mav = new ModelAndView("products/list");
+
+//        if (name != null){
         mav.addObject("products", productService.findProducts(name));
+        if (category != null) {
+            mav.addObject("products", productService.findProductsCat(category));
+        }
+//        } else if (category != null) {
+//            mav.addObject("products", productService.findProductsCat(Category.fromString(category)));
+//        }
+
         return mav;
     }
 
@@ -75,6 +88,7 @@ public class ProductController {
     public ModelAndView createProduct() {
         final ModelAndView mav = new ModelAndView("products/create");
         mav.addObject("companies", companyService.getAll());
+        mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
@@ -85,11 +99,12 @@ public class ProductController {
             @RequestParam("description") final String description,
             @RequestParam("price") final double price,
             @RequestParam("image") final MultipartFile image,
+            @RequestParam("category") final String category,
             RedirectAttributes redirectAttributes
     ) throws IOException {
         final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
         final Image productImage = imageService.create(image.getBytes());
-        final Product product = productService.create(name, description, price, company.getId(), productImage.getId());
+        final Product product = productService.create(name, description, price, company.getId(), productImage.getId(),category);
 
         redirectAttributes.addFlashAttribute(
                 "messages",

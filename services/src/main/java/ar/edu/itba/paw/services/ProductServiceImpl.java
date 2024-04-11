@@ -15,13 +15,18 @@ public class ProductServiceImpl implements ProductService {
     private ProductDao productDao;
 
     @Override
-    public Product create(final String name, final String description, final double price, final long companyId, final long imageId) {
-        return productDao.create(name, description, price, companyId, imageId);
+    public Product create(final String name, final String description, final double price, final long companyId, final long imageId,final String category) {
+        return productDao.create(name, description, price, companyId, imageId,category);
     }
 
     @Override
     public List<Product> findProducts(final String name) {
         return name != null ? productDao.findProducts(name) : productDao.findProducts();
+    }
+
+    @Override
+    public List<Product> findProductsCat(final String category) {
+        return category != null ? productDao.findProductsCat(category) : productDao.findProducts();
     }
 
     @Override

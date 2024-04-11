@@ -49,7 +49,7 @@ public class ProductJdbcDaoTest {
     public void testCreate() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
 
         assertNotNull(product);
         assertEquals(NAME, product.getName());
@@ -62,7 +62,7 @@ public class ProductJdbcDaoTest {
     public void testFindProducts() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
         final List<Product> foundProduct = productDao.findProducts();
 
         assertNotNull(foundProduct);
@@ -86,7 +86,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByName() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
         final List<Product> foundProduct = productDao.findProducts(NAME);
 
         assertNotNull(foundProduct);
@@ -109,7 +109,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByNameDifferentName() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
         final List<Product> foundProduct = productDao.findProducts("AAA");
 
         assertNull(foundProduct);
@@ -119,7 +119,7 @@ public class ProductJdbcDaoTest {
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
         final Optional<Product> foundProduct = productDao.findById(product.getId());
 
         assertNotNull(foundProduct);
@@ -144,7 +144,7 @@ public class ProductJdbcDaoTest {
     public void testFindByIdNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId());
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), "Higiene");
         final Optional<Product> foundProduct = productDao.findById(product.getId() + 1);
 
         assertNotNull(foundProduct);
