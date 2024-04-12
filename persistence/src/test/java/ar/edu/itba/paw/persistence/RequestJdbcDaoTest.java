@@ -42,19 +42,23 @@ public class RequestJdbcDaoTest {
     @Autowired
     private ImageJdbcDao imageDao;
 
+    @Autowired
+    private CategoryJdbcDao categoryDao;
+
     private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "request", "pool", "product", "company", "image", "customer");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "request", "pool", "product", "company", "image", "customer", "category");
     }
 
     @Test
     public void testCreate() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
         final Customer customer = customerDao.create("email", "address");
         final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
@@ -68,7 +72,8 @@ public class RequestJdbcDaoTest {
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
         final Customer customer = customerDao.create("email", "address");
         final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
@@ -95,7 +100,8 @@ public class RequestJdbcDaoTest {
     public void testFindByIdNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
         final Customer customer = customerDao.create("email", "address");
         final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
@@ -110,7 +116,8 @@ public class RequestJdbcDaoTest {
     public void testGetRequests() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
         final Customer customer = customerDao.create("email", "address");
         final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
@@ -135,7 +142,8 @@ public class RequestJdbcDaoTest {
     public void testGetRequestsNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
         final Customer customer = customerDao.create("email", "address");
         requestDao.create(QUANTITY, customer.getId(), pool.getId());

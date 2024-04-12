@@ -37,19 +37,23 @@ public class PoolJdbcDaoTest {
     @Autowired
     private ImageJdbcDao imageDao;
 
+    @Autowired
+    private CategoryJdbcDao categoryDao;
+
     private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pool", "product", "company", "image");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pool", "product", "company", "image", "category");
     }
 
     @Test
     public void testCreate() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), "Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
 
         assertNotNull(pool);
@@ -61,7 +65,8 @@ public class PoolJdbcDaoTest {
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
         final Pool foundPool = poolDao.findById(pool.getId()).orElse(null);
 
@@ -82,7 +87,8 @@ public class PoolJdbcDaoTest {
     public void testFindByIdNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
         final Pool foundPool = poolDao.findById(pool.getId() + 1).orElse(null);
 
@@ -93,7 +99,8 @@ public class PoolJdbcDaoTest {
     public void testGetPools() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
         final List<Pool> foundPool = poolDao.getPools();
 
@@ -115,7 +122,8 @@ public class PoolJdbcDaoTest {
     public void testGetPoolsByProductId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
         final List<Pool> foundPool = poolDao.getPools(product.getId());
 
@@ -137,7 +145,8 @@ public class PoolJdbcDaoTest {
     public void testGetPoolsByProductIdDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(),"Higiene");
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         poolDao.create(MIN_QUANTITY, product.getId());
         final List<Pool> foundPool = poolDao.getPools(product.getId() + 1);
 

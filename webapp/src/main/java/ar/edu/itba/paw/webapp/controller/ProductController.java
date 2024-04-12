@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,13 +45,13 @@ public class ProductController {
 
     @RequestMapping("/products")
     public ModelAndView listProducts(@RequestParam(value = "name", required = false) final String name,
-                                     @RequestParam(value = "category", required = false) final String category) {
+                                     @RequestParam(value = "category_id", required = false) final Long categoryId) {
         final ModelAndView mav = new ModelAndView("products/list");
 
 //        if (name != null){
         mav.addObject("products", productService.findProducts(name));
-        if (category != null) {
-            mav.addObject("products", productService.findProductsCat(category));
+        if (categoryId != null) {
+            mav.addObject("products", productService.findProductsCat(categoryId));
         }
 //        } else if (category != null) {
 //            mav.addObject("products", productService.findProductsCat(Category.fromString(category)));
@@ -99,12 +100,13 @@ public class ProductController {
             @RequestParam("description") final String description,
             @RequestParam("price") final double price,
             @RequestParam("image") final MultipartFile image,
-            @RequestParam("category") final String category,
+            @RequestParam("category_id") final long categoryId,
             RedirectAttributes redirectAttributes
     ) throws IOException {
         final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
         final Image productImage = imageService.create(image.getBytes());
-        final Product product = productService.create(name, description, price, company.getId(), productImage.getId(),category);
+        final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
+        final Product product = productService.create(name, description, price, company.getId(), productImage.getId(), category.getId());
 
         redirectAttributes.addFlashAttribute(
                 "messages",

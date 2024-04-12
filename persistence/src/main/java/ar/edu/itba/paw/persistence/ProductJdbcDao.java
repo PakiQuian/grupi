@@ -29,7 +29,7 @@ public class ProductJdbcDao implements ProductDao {
                     rs.getDouble("price"),
                     rs.getLong("company_id"),
                     rs.getLong("image_id"),
-                    rs.getString("category")
+                    rs.getLong("category_id")
             );
 
     private final static RowMapper<Product> ROW_MAPPER_FULL =
@@ -46,7 +46,7 @@ public class ProductJdbcDao implements ProductDao {
                             rs.getString("phone")
                     ),
                     rs.getLong("image_id"),
-                    rs.getString("category")
+                    rs.getLong("category_id")
             );
 
     @Autowired
@@ -58,22 +58,22 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public Product create(final String name, final String description, final double price, final long companyId, final long imageId, final String category) {
+    public Product create(final String name, final String description, final double price, final long companyId, final long imageId, final long categoryId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("name", name);
         args.put("description", description);
         args.put("price", price);
         args.put("company_id", companyId);
         args.put("image_id", imageId);
-        args.put("category", category);
+        args.put("category_id", categoryId);
         final Number productId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Product(productId.longValue(), name, description, price, companyId, imageId, category);
+        return new Product(productId.longValue(), name, description, price, companyId, imageId, categoryId);
     }
 
     @Override
     public List<Product> findProducts() {
         final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
+                "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id",
                 ROW_MAPPER_FULL
         );
@@ -85,7 +85,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public List<Product> findProducts(final String name) {
         final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price,  p.category, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
+                "SELECT p.id, p.name, p.description, p.prie,  p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id, p.category_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id " +
                         "WHERE LOWER(p.name) LIKE LOWER(?)",
                 ROW_MAPPER_FULL,
@@ -97,13 +97,13 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findProductsCat(final String category) {
+    public List<Product> findProductsCat(final long categoryId) {
         final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
+                "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id " +
-                        "WHERE p.category ILIKE ?",
+                        "WHERE p.category_id=?",
                 ROW_MAPPER_FULL,
-                "%" + category + "%"
+                categoryId
         );
         if (list.isEmpty())
             return null;
@@ -113,7 +113,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public Optional<Product> findById(final long id) {
         final List<Product> products = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
+                "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id " +
                         "WHERE p.id=?",
                 ROW_MAPPER_FULL,

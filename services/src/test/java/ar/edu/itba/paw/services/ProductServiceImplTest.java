@@ -23,7 +23,7 @@ public class ProductServiceImplTest {
     private static final double PRICE = 1.0;
     private static final long COMPANY_ID = 1;
     private static final long IMAGE_ID = 1;
-    private static final String CATEGORY = "Higiene";
+    private static final long CATEGORY_ID = 1;
 
     @InjectMocks
     private ProductServiceImpl productService = new ProductServiceImpl();
@@ -34,17 +34,17 @@ public class ProductServiceImplTest {
     @Test
     public void testCreateProduct() {
         Mockito.when(
-            mockDao.create(
-                Mockito.eq(NAME),
-                Mockito.eq(DESCRIPTION),
-                Mockito.eq(PRICE),
-                Mockito.eq(COMPANY_ID),
-                Mockito.eq(IMAGE_ID),
-                    Mockito.eq(CATEGORY)
-            )
-        ).thenReturn(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
+                mockDao.create(
+                        Mockito.eq(NAME),
+                        Mockito.eq(DESCRIPTION),
+                        Mockito.eq(PRICE),
+                        Mockito.eq(COMPANY_ID),
+                        Mockito.eq(IMAGE_ID),
+                        Mockito.eq(CATEGORY_ID)
+                )
+        ).thenReturn(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Product maybeProduct = productService.create(NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY);
+        Product maybeProduct = productService.create(NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID);
 
         Assert.assertNotNull(maybeProduct);
         Assert.assertEquals(ID, maybeProduct.getId());
@@ -57,7 +57,7 @@ public class ProductServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID)));
 
         Optional<Product> maybeProduct = productService.findById(ID);
 
@@ -84,7 +84,7 @@ public class ProductServiceImplTest {
     @Test
     public void testFindProducts() {
         List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
         Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
 
@@ -114,7 +114,7 @@ public class ProductServiceImplTest {
     @Test
     public void testFindProductsNull() {
         List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID,CATEGORY));
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
@@ -136,6 +136,49 @@ public class ProductServiceImplTest {
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
         List<Product> maybeProducts = productService.findProducts(null);
+
+        Assert.assertNotNull(maybeProducts);
+        Assert.assertTrue(maybeProducts.isEmpty());
+    }
+
+    @Test
+    public void testFindProductsByCat(){
+        List<Product> products = new ArrayList<>();
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
+
+        Mockito.when(mockDao.findProductsCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
+
+        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
+
+        Assert.assertNotNull(maybeProducts);
+        Assert.assertEquals(1, maybeProducts.size());
+        Assert.assertEquals(ID, maybeProducts.get(0).getId());
+        Assert.assertEquals(NAME, maybeProducts.get(0).getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.get(0).getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.get(0).getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.get(0).getCompanyId());
+    }
+
+    @Test
+    public void testFindProductsByCatEmpty(){
+        List<Product> products = new ArrayList<>();
+
+        Mockito.when(mockDao.findProductsCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
+
+        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
+
+        Assert.assertNotNull(maybeProducts);
+        Assert.assertTrue(maybeProducts.isEmpty());
+    }
+
+    @Test
+    public void testFindProductsByCatDifferentId(){
+        List<Product> products = new ArrayList<>();
+        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
+
+        Mockito.when(mockDao.findProducts()).thenReturn(products);
+
+        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID+1);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());

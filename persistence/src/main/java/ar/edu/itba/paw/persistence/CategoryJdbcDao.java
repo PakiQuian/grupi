@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.CategoryDao;
+import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Category;
@@ -29,6 +30,15 @@ public class CategoryJdbcDao implements CategoryDao {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("category")
                 .usingGeneratedKeyColumns("id");
+    }
+
+    @Override
+    public Category create(final String name) {
+        final Map<String, Object> args = new HashMap<>();
+        args.put("name", name);
+
+        final Number categoryId = simpleJdbcInsert.executeAndReturnKey(args);
+        return new Category(categoryId.longValue(), name);
     }
 
     @Override
