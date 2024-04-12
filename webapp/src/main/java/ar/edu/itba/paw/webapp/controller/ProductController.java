@@ -7,8 +7,6 @@ import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -44,8 +42,10 @@ public class ProductController {
     private CategoryService categoryService;
 
     @RequestMapping("/products")
-    public ModelAndView listProducts(@RequestParam(value = "name", required = false) final String name,
-                                     @RequestParam(value = "category_id", required = false) final Long categoryId) {
+    public ModelAndView listProducts(
+            @RequestParam(value = "name", required = false) final String name,
+            @RequestParam(value = "category_id", required = false) final Long categoryId
+    ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
 //        if (name != null){

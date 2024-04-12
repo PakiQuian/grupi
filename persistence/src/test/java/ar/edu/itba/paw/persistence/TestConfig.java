@@ -28,7 +28,6 @@ public class TestConfig {
         ds.setUrl("jdbc:hsqldb:mem:paw");
         ds.setUsername("ha");
         ds.setPassword("");
-
         return ds;
     }
 
@@ -37,16 +36,15 @@ public class TestConfig {
         final DataSourceInitializer initializer = new DataSourceInitializer();
         initializer.setDataSource(ds);
         initializer.setDatabasePopulator(dsPopulator());
-        //  initializer.setDatabaseCleaner(null);
+//        initializer.setDatabaseCleaner(null);
         return initializer;
     }
 
     @Bean
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
-
         populator.addScript(schemaSql);
-
         return populator;
     }
+
 }

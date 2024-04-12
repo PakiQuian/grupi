@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS image (
 
 CREATE TABLE IF NOT EXISTS category (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(30) UNIQUE NOT NULL DEFAULT 'Otros'
+    name VARCHAR(30) UNIQUE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS product (
@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS request (
     pool_id INTEGER REFERENCES pool(id) ON DELETE CASCADE
 );
 
+-- Insertar categorías por defecto
 INSERT INTO category (name) VALUES ('Comida')
 ON CONFLICT (name) DO NOTHING;
 
@@ -63,5 +64,3 @@ ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO category (name) VALUES ('Higiene')
 ON CONFLICT (name) DO NOTHING;
-
-

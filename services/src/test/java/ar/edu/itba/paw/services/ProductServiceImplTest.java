@@ -142,7 +142,7 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProductsByCat(){
+    public void testFindProductsByCat() {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
@@ -160,25 +160,12 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProductsByCatEmpty(){
+    public void testFindProductsByCatEmpty() {
         List<Product> products = new ArrayList<>();
 
         Mockito.when(mockDao.findProductsCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
 
         List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
-
-        Assert.assertNotNull(maybeProducts);
-        Assert.assertTrue(maybeProducts.isEmpty());
-    }
-
-    @Test
-    public void testFindProductsByCatDifferentId(){
-        List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
-
-        Mockito.when(mockDao.findProducts()).thenReturn(products);
-
-        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID+1);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());

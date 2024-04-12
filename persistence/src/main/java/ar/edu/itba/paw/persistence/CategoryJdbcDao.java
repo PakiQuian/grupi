@@ -4,12 +4,13 @@ import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Category;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -22,13 +23,16 @@ public class CategoryJdbcDao implements CategoryDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Category> ROW_MAPPER =
-            (rs, rowNum) -> new Category(rs.getLong("id"), rs.getString("name"));
+    private final static RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Category(
+            rs.getLong("id"),
+            rs.getString("name")
+    );
 
     @Autowired
     public CategoryJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
-        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate).withTableName("category")
+        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("category")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -43,19 +47,18 @@ public class CategoryJdbcDao implements CategoryDao {
 
     @Override
     public Optional<Category> findById(final long id) {
-        final List<Category> categories =
-                jdbcTemplate.query("SELECT * FROM category WHERE id=?", ROW_MAPPER, id);
+        final List<Category> categories = jdbcTemplate.query("SELECT * FROM category WHERE id=?", ROW_MAPPER, id);
         return categories.stream().findFirst();
     }
 
     @Override
     public Optional<Category> findByName(final String category) {
-        final List<Category> categories =
-                jdbcTemplate.query("SELECT * FROM category WHERE name=?", ROW_MAPPER, category);
+        final List<Category> categories = jdbcTemplate.query("SELECT * FROM category WHERE name=?", ROW_MAPPER, category);
         return categories.stream().findFirst();
     }
+
     @Override
-    public List<Category> getAll(){
+    public List<Category> getAll() {
         final List<Category> list = jdbcTemplate.query("SELECT * FROM category", ROW_MAPPER);
         if (list.isEmpty())
             return null;
