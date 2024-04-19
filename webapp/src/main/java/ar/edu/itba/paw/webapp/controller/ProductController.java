@@ -43,13 +43,13 @@ public class ProductController {
 
     @RequestMapping("/products")
     public ModelAndView listProducts(
-            @RequestParam(value = "name", required = false) final String name,
+            @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Long categoryId
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
 //        if (name != null){
-        mav.addObject("products", productService.findProducts(name));
+        mav.addObject("products", productService.findProducts(search));
         if (categoryId != null) {
             mav.addObject("products", productService.findProductsCat(categoryId));
         }

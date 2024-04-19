@@ -1,0 +1,51 @@
+package ar.edu.itba.paw.webapp.form;
+
+import javax.validation.constraints.Size;
+
+public class CompanyForm {
+
+    @Size(min = 1, max = 30)
+    private String name;
+
+    @Size(min = 1, max = 100)
+    private String address;
+
+    @Size(min = 1, max = 30)
+    private String email;
+
+    @Size(min = 1, max = 15)
+    private String phone;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(final String name) {
+        this.name = name;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(final String address) {
+        this.address = address;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(final String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(final String phone) {
+        this.phone = phone;
+    }
+
+}
