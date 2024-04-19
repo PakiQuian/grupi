@@ -11,7 +11,7 @@
     </c:if>
     <div class="card-body">
         <c:if test="${not inProductDetail}">
-            <p class="card-text">Precio: $${pool.product.price}</p>
+            <p class="card-text"><spring:message code="price"/>: $${pool.product.price}</p>
         </c:if>
         <div class="progress">
             <div class="progress-bar
@@ -23,15 +23,15 @@
         <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
             <fieldset>
                 <div class="mb-3">
-                    <label for="quantity_${pool.id}" class="form-label">Cantidad:</label>
+                    <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
                     <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required />
                 </div>
                 <div class="mb-4">
-                    <label for="email_${pool.id}" class="form-label">Mail:</label>
+                    <label for="email_${pool.id}" class="form-label"><spring:message code="email"/>:</label>
                     <input type="email" class="form-control" id="email_${pool.id}" name="email" required />
                 </div>
                 <div class="d-grid">
-                    <button class="btn btn-primary"><i class="fa fa-right-to-bracket me-2"></i>Unirse</button>
+                    <button class="btn btn-primary"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
                 </div>
             </fieldset>
         </form>
