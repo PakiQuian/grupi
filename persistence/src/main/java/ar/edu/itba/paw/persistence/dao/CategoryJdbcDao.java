@@ -1,8 +1,6 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.CategoryDao;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Category;
 
 import java.util.HashMap;

@@ -48,6 +48,12 @@ public class ProductController {
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("name", name);
+        conditions.put("category_id", categoryId);
+
+        mav.addObject("products", productService.findProducts(conditions));
+
 //        if (name != null){
         mav.addObject("products", productService.findProducts(name));
         if (categoryId != null) {

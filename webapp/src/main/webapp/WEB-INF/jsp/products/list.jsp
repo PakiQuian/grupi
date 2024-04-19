@@ -23,12 +23,12 @@
                         <div class="card-body">
                             <form action="#list">
                                 <legend class="text-muted border-bottom">Nombre del producto</legend>
-                                <input type="text" name="name" value="${param.name}" class="form-control" placeholder="Buscar...">
+                                <input type="text" name="name" value="<c:out value="${param.name}"/>" class="form-control" placeholder="Buscar...">
 
                                 <div class="d-grid">
                                     <button class="btn btn-secondary mt-3">Buscar</button>
                                     <c:if test="${param.name != null}">
-                                        <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Borrar busqueda</a>
+                                        <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2">Borrar b&uacute;squeda</a>
                                     </c:if>
                                 </div>
                             </form>
@@ -64,7 +64,6 @@
                                                 <p class="card-text">
                                                     <small class="text-muted">$<c:out value="${product.price}"/></small>
                                                 </p>
-<%--                                                <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa fa-ellipsis"></i></a>--%>
                                             </div>
                                         </div>
                                     </div>

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.ProductDao;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.models.Product;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,6 +25,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<Product> findProducts(final String name) {
         return name != null ? productDao.findProducts(name) : productDao.findProducts();
+    }
+
+    @Override
+    public List<Product> findProducts(final HashMap<String, Object> conditions) {
+        return productDao.findProducts(conditions);
     }
 
     @Override
