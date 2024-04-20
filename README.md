@@ -11,11 +11,14 @@ _TODO: Descripción útil del proyecto_
 ## Setup del entorno
 
 - **Unix:**
+
   - Correr los comandos `./tc i` para instalar e iniciar el servidor de **tomcat 9.0.87**.
   - Correr `./tc s` y `./tc p` para iniciar y parar el servidor de tomcat respectivamente.
   - Correr `./tc d` para empaquetar el proyecto y redeployarlo sobre el servidor en tomcat.
   - Si se usa un **IDE** como **IntelliJ IDEA**, simplemente generar el _run configuration_ para tomcat en versión local y como path indicar la ubicación de tomcat que es `$HOME/.local/share/tomcat/apache-tomcat-9.0.87/` por default.
+
 - **Windows:**
+
   - Con correr `tc.bat` se descarga tomcat en `%APPDATA%\Tomcat`. Buscar y setear la variable indicada.
   - Por ahora para correr, redeployar y todo, usar un **IDE** como **IntelliJ IDEA**.
 
@@ -44,40 +47,33 @@ Ahora para el manejo de todas las ramas y del repo en general, transcribo del [R
 Más abajo les dejo un [resumen](#resumiendo) de los comandos más usados.
 
 - To list/start/finish feature branches, use:
-
   ```bash
   git flow feature
   git flow feature start <name> [<base>]
   git flow feature finish <name>
   ```
-
   For feature branches, the `<base>` arg must be a commit on `develop`.
 
 - To push/pull a feature branch to the remote repository, use:
-
   ```bash
   git flow feature publish <name>
   git flow feature pull <remote> <name>
   ```
 
 - To list/start/finish release branches, use:
-
   ```bash
   git flow release
   git flow release start <release> [<base>]
   git flow release finish <release>
   ```
-
   For release branches, the `<base>` arg must be a commit on `develop`.
 
 - To list/start/finish hotfix branches, use:
-
   ```bash
   git flow hotfix
   git flow hotfix start <release> [<base>]
   git flow hotfix finish <release>
   ```
-
   For hotfix branches, the `<base>` arg must be a commit on `master`.
 
 - To list/start support branches, use:
