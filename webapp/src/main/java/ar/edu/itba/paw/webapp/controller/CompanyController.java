@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class CompanyController {
@@ -39,6 +41,16 @@ public class CompanyController {
         return new ModelAndView("companies/create");
     }
 
+    @Async
+    public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
+        try {
+            emailService.sendCompanyEmail(locale, params);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return CompletableFuture.completedFuture(null);
+    }
+
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
     public ModelAndView createCompany(
             @RequestParam(value = "name") final String name,
@@ -48,23 +60,13 @@ public class CompanyController {
             RedirectAttributes redirectAttributes
     ) {
         final Company c = cm.create(name, address, email, phone);
-
-        new Thread(() -> {
-            try {
-                Map<String, Object> params = new HashMap<>();
-
-                params.put("name", name);
-                params.put("email", email);
-                params.put("phone", phone);
-                params.put("address", address);
-
-                Locale locale = new Locale("es");
-                emailService.sendCompanyEmail(locale, params);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }).start();
-
+        Map<String, Object> params = new HashMap<>();
+        params.put("name", name);
+        params.put("email", email);
+        params.put("phone", phone);
+        params.put("address", address);
+        Locale locale = new Locale("es");
+        CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La empresa se creó correctamente")}

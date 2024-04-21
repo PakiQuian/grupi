@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class PoolController {
@@ -84,7 +85,14 @@ public class PoolController {
         return new ModelAndView("redirect:/pools");
     }
 
-
+    public CompletableFuture<Void> sendOrderEmailAsync(final String customerEmail, final Locale locale, final Map<String, Object> params) {
+        try {
+            emailService.sendOrderEmail(customerEmail, locale, params);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return CompletableFuture.completedFuture(null);
+    }
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
             @PathVariable("id") final long poolId,
@@ -100,22 +108,15 @@ public class PoolController {
         double price = product.getPrice();
         double total = price * quantity;
 
-        new Thread(() -> {
-            try {
-                Map<String, Object> params = new HashMap<>();
+        Map<String, Object> params = new HashMap<>();
+        params.put("quantity", quantity);
+        params.put("name", product.getName());
+        params.put("price", price);
+        params.put("total", total);
 
-                params.put("quantity", quantity);
-                params.put("name", product.getName());
-                params.put("price", price);
-                params.put("total", total);
+        Locale locale = new Locale("es");
 
-                Locale locale = new Locale("es");
-                emailService.sendOrderEmail(customerEmail, locale, params);
-            } catch (Exception e) {
-                // Handle exception appropriately, e.g., logging
-                e.printStackTrace();
-            }
-        }).start();
+        CompletableFuture.supplyAsync(() -> sendOrderEmailAsync(customerEmail, locale, params));
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -123,6 +124,5 @@ public class PoolController {
         );
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
-
 
 }
