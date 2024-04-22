@@ -5,16 +5,15 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.validation.Valid;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
@@ -43,13 +42,13 @@ public class ProductController {
 
     @RequestMapping("/products")
     public ModelAndView listProducts(
-            @RequestParam(value = "name", required = false) final String name,
+            @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Long categoryId
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
 //        if (name != null){
-        mav.addObject("products", productService.findProducts(name));
+        mav.addObject("products", productService.findProducts(search));
         if (categoryId != null) {
             mav.addObject("products", productService.findProductsCat(categoryId));
         }
@@ -86,27 +85,37 @@ public class ProductController {
     }
 
     @RequestMapping("/products/create")
-    public ModelAndView createProduct() {
+    public ModelAndView createProduct(@ModelAttribute("product_form") final ProductForm form) {
         final ModelAndView mav = new ModelAndView("products/create");
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
+
     @RequestMapping(method = RequestMethod.POST, path = "/products/create")
     public ModelAndView createProduct(
-            @RequestParam("company_id") final long companyId,
-            @RequestParam("name") final String name,
-            @RequestParam("description") final String description,
-            @RequestParam("price") final double price,
-            @RequestParam("image") final MultipartFile image,
-            @RequestParam("category_id") final long categoryId,
+            @Valid @ModelAttribute("product_form") final ProductForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) throws IOException {
-        final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
-        final Image productImage = imageService.create(image.getBytes());
-        final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
-        final Product product = productService.create(name, description, price, company.getId(), productImage.getId(), category.getId());
+
+        if (errors.hasErrors()) {
+            return createProduct(form);
+        }
+
+        final Company company = companyService.findById(form.getCompanyId()).orElseThrow(CompanyNotFoundException::new);
+        final Image productImage = imageService.create(form.getImage().getBytes());
+        final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
+
+        final Product product = productService.create(
+                form.getName(),
+                form.getDescription(),
+                form.getPrice(),
+                company.getId(),
+                productImage.getId(),
+                category.getId()
+        );
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -114,23 +123,6 @@ public class ProductController {
         );
 
         return new ModelAndView("redirect:/products/" + product.getId());
-    }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
-    public ModelAndView createPoolForProduct(
-            @PathVariable("id") final long productId,
-            @RequestParam("min_quantity") final long minQuantity,
-            RedirectAttributes redirectAttributes
-    ) {
-        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        poolService.create(minQuantity, productId);
-
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La pool se creó correctamente")}
-        );
-
-        return new ModelAndView("redirect:/products/" + productId);
     }
 
 }

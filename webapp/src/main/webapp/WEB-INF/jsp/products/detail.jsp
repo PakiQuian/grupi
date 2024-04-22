@@ -4,30 +4,6 @@
 <html>
 <%@ include file="/templates/head.jsp" %>
 <body>
-<div class="modal fade" id="createPoolModal" tabindex="-1" aria-labelledby="createPoolModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="${baseURL}products/${product.id}/pools/create" method="post">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="createPoolModalLabel">Crear pool</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <fieldset>
-                        <div class="mb-3">
-                            <label for="min_quantity" class="form-label">Cantidad minima</label>
-                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" required>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                    <button class="btn btn-outline-success">Create</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 <div class="container">
     <%@ include file="/templates/messages.jsp" %>
@@ -37,13 +13,12 @@
             <div class="card shadow">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
-                        <i class="fa fa-circle-info me-2"></i>Informacion General
+                        <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
-                                data-bs-target="#createPoolModal">
-                            <i class="fa fa-plus me-2"></i>Create Pool
-                        </button>
+                        <a href="${baseURL}pools/create" class="btn btn-sm btn-success">
+                            <i class="fa fa-plus me-2"></i><spring:message code="pool.create"/>
+                        </a>
                     </div>
                 </div>
                 <div class="card-body">
@@ -51,19 +26,19 @@
                         <table class="table table-striped table-borderless mb-0">
                             <tbody>
                             <tr>
-                                <th scope="row" style="width: 50%">Nombre</th>
+                                <th scope="row" style="width: 50%"><spring:message code="name"/></th>
                                 <td><c:out value="${product.name}"/></td>
                             </tr>
                             <tr>
-                                <th scope="row">Descripcion</th>
+                                <th scope="row"><spring:message code="description"/></th>
                                 <td><c:out value="${product.description}"/></td>
                             </tr>
                             <tr>
-                                <th scope="row">Precio</th>
+                                <th scope="row"><spring:message code="price"/></th>
                                 <td>$<c:out value="${product.price}"/></td>
                             </tr>
                             <tr>
-                                <th scope="row">Compania</th>
+                                <th scope="row"><spring:message code="company"/></th>
                                 <td>
                                     <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none">
                                         <c:out value="${product.company.name}"/>
@@ -71,7 +46,7 @@
                                 </td>
                             </tr>
                             <tr>
-                                <th scope="row">Categor&iacute;a</th>
+                                <th scope="row"><spring:message code="category"/></th>
                                 <td>
                                     <c:out value="${product.categoryId}"/>
                                 </td>

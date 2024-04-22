@@ -31,6 +31,10 @@
     <!-- File upload -->
     <commons-fileupload.version>1.5</commons-fileupload.version>
     <commons-io.version>2.7</commons-io.version>
+
+    <!-- Form validation -->
+    <javax.validation.api.version>2.0.1.Final</javax.validation.api.version>
+    <org.hibernate.validator.version>6.2.4.Final</org.hibernate.validator.version>
   </properties>
 
   <dependencyManagement>
@@ -121,6 +125,18 @@
         <groupId>commons-io</groupId>
         <artifactId>commons-io</artifactId>
         <version>${commons-io.version}</version>
+      </dependency>
+
+      <!-- Forms validation -->
+      <dependency>
+        <groupId>javax.validation</groupId>
+        <artifactId>validation-api</artifactId>
+        <version>${javax.validation.api.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.hibernate.validator</groupId>
+        <artifactId>hibernate-validator</artifactId>
+        <version>${org.hibernate.validator.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

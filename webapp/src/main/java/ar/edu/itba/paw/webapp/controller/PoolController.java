@@ -5,15 +5,16 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.CompanyForm;
+import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -62,7 +63,7 @@ public class PoolController {
     }
 
     @RequestMapping("/pools/create")
-    public ModelAndView createPool() {
+    public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
         mav.addObject("products", productService.findProducts(null));
         return mav;
@@ -70,20 +71,25 @@ public class PoolController {
 
     @RequestMapping(method = RequestMethod.POST, path ="/pools/create")
     public ModelAndView createPool(
-            @RequestParam("product_id") final long productId,
-            @RequestParam("min_quantity") final long minQuantity,
+            @Valid @ModelAttribute("pool_form") final PoolForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
-        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        poolService.create(minQuantity, productId);
+        if (errors.hasErrors()) {
+            return createPool(form);
+        }
+
+        final Pool pool = poolService.create(
+                form.getMinQuantity(),
+                form.getProductId()
+        );
 
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La pool se creó correctamente")}
         );
-        return new ModelAndView("redirect:/pools");
+        return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
-
 
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
