@@ -3,11 +3,17 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.webapp.auth.CustomerAuthUser;
+import ar.edu.itba.paw.webapp.auth.CustomerUserDetailsService;
+import ar.edu.itba.paw.webapp.exception.CustomerNotFoundException;
 import ar.edu.itba.paw.webapp.exception.PageNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.HashMap;
@@ -22,6 +28,9 @@ public class IndexController {
 
     @Autowired
     private RequestService requestService;
+
+    @Autowired
+    private CustomerService customerService;
 
     @RequestMapping("/")
     public ModelAndView home() {
@@ -46,9 +55,34 @@ public class IndexController {
         return mav;
     }
 
-    @RequestMapping(value = "/{otherPath:[a-zA-Z0-9]+}", method = RequestMethod.GET)
-    public ModelAndView showError() throws PageNotFoundException {
-        throw new PageNotFoundException();
+    @RequestMapping("/login")
+    public ModelAndView login() {
+        return new ModelAndView("index/login");
     }
+
+    @RequestMapping("/register")
+    public ModelAndView register() {
+        return new ModelAndView("index/register");
+    }
+
+    @RequestMapping(path = "/register", method = RequestMethod.POST)
+    public ModelAndView register(
+            @RequestParam("email") final String email,
+            @RequestParam("password") final String password,
+            @RequestParam("repeat_password") final String repeatPassword
+    ) {
+        if (!password.equals(repeatPassword)) {
+            return new ModelAndView("index/register", Map.of("error", "Passwords do not match"));
+        }
+
+        customerService.create(email, password, "");
+        return new ModelAndView("redirect:/login");
+    }
+
+    // TODO: arreglar 404
+//    @RequestMapping(value = "/{otherPath:[a-zA-Z0-9]+}", method = RequestMethod.GET)
+//    public ModelAndView showError() throws PageNotFoundException {
+//        throw new PageNotFoundException();
+//    }
 
 }

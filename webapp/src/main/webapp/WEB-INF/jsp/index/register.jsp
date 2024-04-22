@@ -1,0 +1,41 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+
+<!DOCTYPE html>
+<html>
+<%@ include file="/templates/head.jsp" %>
+<body>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+      <div class="card shadow rounded-4">
+        <div class="card-body">
+          <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
+          <legend class="fw-bold text-center mb-3">Group by sharing</legend>
+
+          <form method="post">
+            <fieldset>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Password: </label>
+                <input type="password" id="password" name="password" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="repeat_password" class="form-label">Repeat password: </label>
+                <input type="password" id="repeat_password" name="repeat_password" class="form-control" required>
+              </div>
+
+              <div class="mt-2 d-grid">
+                <button class="btn btn-primary">Register</button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

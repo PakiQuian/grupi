@@ -2,8 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
@@ -17,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -69,7 +66,7 @@ public class PoolController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path ="/pools/create")
+    @RequestMapping(method = RequestMethod.POST, path = "/pools/create")
     public ModelAndView createPool(
             @Valid @ModelAttribute("pool_form") final PoolForm form,
             final BindingResult errors,
@@ -98,36 +95,39 @@ public class PoolController {
             @RequestParam("email") final String customerEmail,
             RedirectAttributes redirectAttributes
     ) {
-        final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
-        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        requestService.create(quantity, customer.getId(), poolId);
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("Funcionalidad no implementada")});
+        return new ModelAndView("redirect:/pools/" + poolId);
 
-        double price = product.getPrice();
-        double total = price * quantity;
-
-        new Thread(() -> {
-            try {
-                Map<String, Object> params = new HashMap<>();
-
-                params.put("quantity", quantity);
-                params.put("name", product.getName());
-                params.put("price", price);
-                params.put("total", total);
-
-                Locale locale = new Locale("es");
-                emailService.sendOrderEmail(customerEmail, locale, params);
-            } catch (Exception e) {
-                // Handle exception appropriately, e.g., logging
-                e.printStackTrace();
-            }
-        }).start();
-
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La solicitud se creó correctamente")}
-        );
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+//        final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
+//        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+//        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
+//        requestService.create(quantity, customer.getId(), poolId);
+//
+//        double price = product.getPrice();
+//        double total = price * quantity;
+//
+//        new Thread(() -> {
+//            try {
+//                Map<String, Object> params = new HashMap<>();
+//
+//                params.put("quantity", quantity);
+//                params.put("name", product.getName());
+//                params.put("price", price);
+//                params.put("total", total);
+//
+//                Locale locale = new Locale("es");
+//                emailService.sendOrderEmail(customerEmail, locale, params);
+//            } catch (Exception e) {
+//                // Handle exception appropriately, e.g., logging
+//                e.printStackTrace();
+//            }
+//        }).start();
+//
+//        redirectAttributes.addFlashAttribute(
+//                "messages",
+//                new Message[]{Message.success("La solicitud se creó correctamente")}
+//        );
+//        return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
 
