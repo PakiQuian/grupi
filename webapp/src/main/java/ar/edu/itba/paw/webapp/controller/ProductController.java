@@ -103,7 +103,8 @@ public class ProductController {
                                     @RequestParam("image") final MultipartFile image,
                                     RedirectAttributes redirectAttributes
     ) throws IOException {
-        final Image productImage = imageService.create(image.getBytes());
+        System.out.println("asdadsfdsafdasf" + image.toString());
+        final Image productImage = (image.isEmpty())? imageService.findById(productService.findById(id).get().getImageId()).get(): imageService.create(image.getBytes());
 
         QueryHelper queryHelper = new QueryHelper();
         queryHelper.put("name",name);

@@ -39,7 +39,10 @@
                     <div>
                         <i class="fa fa-circle-info me-2"></i>Informacion General
                     </div>
-                    <div>
+                    <div class="d-flex">
+                        <div class="me-2">
+                            <a href="${baseURL}products/<c:out value="${product.id}"></c:out>/edit" class="btn btn-primary">Editar</a>
+                        </div>
                         <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
                                 data-bs-target="#createPoolModal">
                             <i class="fa fa-plus me-2"></i>Create Pool

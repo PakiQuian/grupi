@@ -80,7 +80,7 @@ public class ProductJdbcDao implements ProductDao {
                 (arguments != null)? argArr : null
         );
         Optional<Product> product = findById(id);
-        return new Product(product.get().getId(),
+        return new Product(id,
                 (String)arguments.get("name"),
                 (String)arguments.get("description"),
                 (double)arguments.get("price"),
