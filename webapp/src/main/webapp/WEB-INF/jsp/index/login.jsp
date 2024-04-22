@@ -4,21 +4,39 @@
 <html>
 <%@ include file="/templates/head.jsp" %>
 <body>
-  <form method="post">
-    <div>
-      <label for="email">Email: </label>
-      <input type="email" id="email" name="email" required>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-4 col-md-6">
+      <div class="card shadow rounded-4">
+        <div class="card-body">
+          <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
+          <legend class="fw-bold text-center mb-3">Group by sharing</legend>
+
+          <form method="post">
+            <fieldset>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Password: </label>
+                <input type="password" id="password" name="password" class="form-control" required>
+              </div>
+              <div class="form-check mb-3">
+                <input type="checkbox" name="rememberme" id="rememberme" class="form-check-input">
+                <label for="rememberme" class="form-check-label">Remember me on this device</label>
+              </div>
+
+              <div class="mt-2 d-grid">
+                <button class="btn btn-primary">Login</button>
+                <a class="btn btn-secondary mt-2" href="${baseURL}register">Don't have an account yet?</a>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
     </div>
-    <div>
-      <label for="password">Password: </label>
-      <input type="password" id="password" name="password" required>
-    </div>
-    <div>
-      <label><input type="checkbox" name="rememberme">Remember me on this device</label>
-    </div>
-    <div>
-      <button>Login</button>
-    </div>
-  </form>
+  </div>
+</div>
 </body>
 </html>
