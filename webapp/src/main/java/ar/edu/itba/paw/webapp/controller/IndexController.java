@@ -3,19 +3,20 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.webapp.auth.CustomerAuthUser;
 import ar.edu.itba.paw.webapp.auth.CustomerUserDetailsService;
 import ar.edu.itba.paw.webapp.exception.CustomerNotFoundException;
 import ar.edu.itba.paw.webapp.exception.PageNotFoundException;
+import ar.edu.itba.paw.webapp.form.RegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,21 +62,30 @@ public class IndexController {
     }
 
     @RequestMapping("/register")
-    public ModelAndView register() {
+    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form){
         return new ModelAndView("index/register");
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView register(
-            @RequestParam("email") final String email,
-            @RequestParam("password") final String password,
-            @RequestParam("repeat_password") final String repeatPassword
+            @Valid @ModelAttribute("register_form") final RegisterForm form,
+            final BindingResult errors
     ) {
-        if (!password.equals(repeatPassword)) {
-            return new ModelAndView("index/register", Map.of("error", "Passwords do not match"));
+
+        if (errors.hasErrors()) {
+            return register(form);
+        }
+        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
+            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
+            return register(form);
         }
 
-        customerService.create(email, password, "");
+        customerService.create(
+                form.getEmail(),
+                form.getPassword(),
+                ""
+        );
+
         return new ModelAndView("redirect:/login");
     }
 
