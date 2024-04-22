@@ -1,14 +1,15 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.CompanyIdExists;
+import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.Min;
+import javax.validation.constraints.Digits;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 public class ProductForm {
 
-    //TODO: Add validations
-
-    @Min(value = 0, message = "Company ID must exist")
+    @CompanyIdExists
     private int companyId;
 
     @Size(min = 1, max = 30)
@@ -17,11 +18,13 @@ public class ProductForm {
     @Size(min = 1, max = 100)
     private String description;
 
+    @Digits(integer = 8, fraction = 2)
     private double price;
 
-    @Min(value = 0, message = "Category ID must exist")
+    @CategoryIdExists
     private int categoryId;
 
+    @NotNull
     private MultipartFile image;
 
     public int getCompanyId() {

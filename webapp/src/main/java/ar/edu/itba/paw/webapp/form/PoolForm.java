@@ -1,15 +1,14 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
 import javax.validation.constraints.Min;
 
 public class PoolForm {
 
-    //TODO: Add validations
-
-    @Min(value = 0, message = "Product ID must exist")
+    @ProductIdExists
     private int productId;
 
-    @Min(value = 1, message = "Min quantity must be greater than zero")
+    @Min(value = 1)
     private int minQuantity;
 
     public int getProductId() {
