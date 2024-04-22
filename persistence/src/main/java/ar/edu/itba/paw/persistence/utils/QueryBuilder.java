@@ -37,4 +37,27 @@ public class QueryBuilder {
         return sb.toString();
     }
 
+    public static String buildUpdateQuery(HashMap<String, Object> conditions) {
+        if (conditions == null || conditions.isEmpty())
+            return "";
+
+        StringBuilder sb = new StringBuilder("");
+        for (Map.Entry<String, Object> condition : conditions.entrySet()) {
+            String key = condition.getKey();
+            Object value = condition.getValue();
+
+            if (value == null || key.equals("id")) {
+                continue;
+            }
+
+            sb.append(key)
+                    .append(" = ")
+                    .append("?");
+//                        .append(value);
+            sb.append(",");
+        }
+        sb.delete(sb.length() - 1, sb.length());
+        return sb.toString();
+    }
+
 }
