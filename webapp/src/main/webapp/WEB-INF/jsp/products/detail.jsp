@@ -4,30 +4,6 @@
 <html>
 <%@ include file="/templates/head.jsp" %>
 <body>
-<div class="modal fade" id="createPoolModal" tabindex="-1" aria-labelledby="createPoolModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="${baseURL}products/${product.id}/pools/create" method="post">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="createPoolModalLabel"><spring:message code="pool.create"/></h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <fieldset>
-                        <div class="mb-3">
-                            <label for="min_quantity" class="form-label"><spring:message code="pool.minimun_quantity"/>:</label>
-                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" required>
-                        </div>
-                    </fieldset>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code="close"/></button>
-                    <button class="btn btn-outline-success"><spring:message code="create"/></button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 <div class="container">
     <%@ include file="/templates/messages.jsp" %>
@@ -40,10 +16,9 @@
                         <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
-                                data-bs-target="#createPoolModal">
+                        <a href="${baseURL}pools/create" class="btn btn-sm btn-success">
                             <i class="fa fa-plus me-2"></i><spring:message code="pool.create"/>
-                        </button>
+                        </a>
                     </div>
                 </div>
                 <div class="card-body">

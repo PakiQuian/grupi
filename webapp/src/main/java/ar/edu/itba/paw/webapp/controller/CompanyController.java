@@ -22,7 +22,7 @@ import java.util.Map;
 public class CompanyController {
 
     @Autowired
-    private CompanyService cm;
+    private CompanyService companyService;
 
     @Autowired
     private EmailService emailService;
@@ -30,7 +30,7 @@ public class CompanyController {
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(@PathVariable("id") final long id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
-        mav.addObject("company", cm.findById(id).orElseThrow(CompanyNotFoundException::new));
+        mav.addObject("company", companyService.findById(id).orElseThrow(CompanyNotFoundException::new));
         return mav;
     }
 
@@ -49,7 +49,7 @@ public class CompanyController {
             return createCompany(form);
         }
 
-        final Company c = cm.create(
+        final Company company = companyService.create(
                 form.getName(),
                 form.getAddress(),
                 form.getEmail(),
@@ -77,7 +77,7 @@ public class CompanyController {
                 new Message[]{Message.success("La empresa se creó correctamente")}
         );
 
-        return new ModelAndView("redirect:/companies/" + c.getId());
+        return new ModelAndView("redirect:/companies/" + company.getId());
     }
 
 }
