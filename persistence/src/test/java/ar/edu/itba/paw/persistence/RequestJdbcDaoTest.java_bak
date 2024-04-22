@@ -60,8 +60,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = customerDao.create("email", "address");
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
         assertNotNull(request);
         assertEquals(QUANTITY, request.getQuantity());
@@ -75,8 +75,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = customerDao.create("email", "address");
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
         final Optional<Request> maybeRequest = requestDao.findById(request.getId());
 
@@ -103,8 +103,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = customerDao.create("email", "address");
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
         final Optional<Request> maybeRequest = requestDao.findById(request.getId()+1);
 
@@ -119,8 +119,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = customerDao.create("email", "address");
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId());
 
         assertNotNull(foundRequest);
@@ -145,8 +145,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = customerDao.create("email", "address");
+        requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId()+1);
 
         assertNull(foundRequest);

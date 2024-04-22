@@ -1,0 +1,80 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.models.User;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class UserJdbcDao implements UserDao {
+
+    private final JdbcTemplate jdbcTemplate;
+    private final SimpleJdbcInsert simpleJdbcInsert;
+
+    private final static RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(
+            rs.getLong("id"),
+            rs.getString("email"),
+            rs.getString("password"),
+            rs.getString("first_name"),
+            rs.getString("last_name"),
+            rs.getLong("company_id"),
+            rs.getLong("location_id")
+    );
+
+    @Autowired
+    public UserJdbcDao(final DataSource ds) {
+        jdbcTemplate = new JdbcTemplate(ds);
+        simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("users")
+                .usingGeneratedKeyColumns("id");
+    }
+
+    @Override
+    public User create(
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final Long companyId,
+            final Long locationId
+    ) {
+        final Map<String, Object> args = new HashMap<>();
+        args.put("email", email);
+        args.put("password", password);
+        args.put("first_name", firstName);
+        args.put("last_name", lastName);
+        args.put("company_id", companyId);
+        args.put("location_id", locationId);
+        System.out.println(args);
+
+        final Number customerId = simpleJdbcInsert.executeAndReturnKey(args);
+        return new User(customerId.longValue(), email, password, firstName, lastName, companyId, locationId);
+    }
+
+    @Override
+    public Optional<User> findById(final long id) {
+        final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE id=?", ROW_MAPPER, id);
+        return users.stream().findFirst();
+    }
+
+    @Override
+    public Optional<User> findByEmail(final String email) {
+        final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE email=?", ROW_MAPPER, email);
+        return users.stream().findFirst();
+    }
+
+    @Override
+    public void updatePassword(final String email, final String password) {
+        jdbcTemplate.update("UPDATE users SET password=? WHERE email=?", password, email);
+    }
+
+}

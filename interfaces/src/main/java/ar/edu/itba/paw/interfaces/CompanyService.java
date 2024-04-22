@@ -11,8 +11,6 @@ public interface CompanyService {
 
     Optional<Company> findById(final long id);
 
-    Optional<Company> findByName(final String name);
-
     List<Company> getAll();
 
 }

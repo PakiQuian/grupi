@@ -53,7 +53,7 @@ public class ProductJdbcDao implements ProductDao {
     public ProductJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("product")
+                .withTableName("products")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -74,7 +74,7 @@ public class ProductJdbcDao implements ProductDao {
     public List<Product> findProducts() {
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
-                        "FROM product p JOIN company c ON p.company_id = c.id",
+                        "FROM products p JOIN companies c ON p.company_id = c.id",
                 ROW_MAPPER_FULL
         );
         if (list.isEmpty())
@@ -86,7 +86,7 @@ public class ProductJdbcDao implements ProductDao {
     public List<Product> findProducts(final String name) {
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price,  p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id, p.category_id " +
-                        "FROM product p JOIN company c ON p.company_id = c.id " +
+                        "FROM products p JOIN companies c ON p.company_id = c.id " +
                         "WHERE LOWER(p.name) LIKE LOWER(?)",
                 ROW_MAPPER_FULL,
                 "%" + name + "%"
@@ -100,7 +100,7 @@ public class ProductJdbcDao implements ProductDao {
     public List<Product> findProductsCat(final long categoryId) {
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
-                        "FROM product p JOIN company c ON p.company_id = c.id " +
+                        "FROM products p JOIN companies c ON p.company_id = c.id " +
                         "WHERE p.category_id=?",
                 ROW_MAPPER_FULL,
                 categoryId
@@ -114,7 +114,7 @@ public class ProductJdbcDao implements ProductDao {
     public Optional<Product> findById(final long id) {
         final List<Product> products = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id " +
-                        "FROM product p JOIN company c ON p.company_id = c.id " +
+                        "FROM products p JOIN companies c ON p.company_id = c.id " +
                         "WHERE p.id=?",
                 ROW_MAPPER_FULL,
                 id

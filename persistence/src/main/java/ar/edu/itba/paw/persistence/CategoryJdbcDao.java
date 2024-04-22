@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.interfaces.CategoryDao;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Category;
 
 import java.util.HashMap;
@@ -32,7 +30,7 @@ public class CategoryJdbcDao implements CategoryDao {
     public CategoryJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("category")
+                .withTableName("categories")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -47,21 +45,16 @@ public class CategoryJdbcDao implements CategoryDao {
 
     @Override
     public Optional<Category> findById(final long id) {
-        final List<Category> categories = jdbcTemplate.query("SELECT * FROM category WHERE id=?", ROW_MAPPER, id);
-        return categories.stream().findFirst();
-    }
-
-    @Override
-    public Optional<Category> findByName(final String category) {
-        final List<Category> categories = jdbcTemplate.query("SELECT * FROM category WHERE name=?", ROW_MAPPER, category);
+        final List<Category> categories = jdbcTemplate.query("SELECT * FROM categories WHERE id=?", ROW_MAPPER, id);
         return categories.stream().findFirst();
     }
 
     @Override
     public List<Category> getAll() {
-        final List<Category> list = jdbcTemplate.query("SELECT * FROM category", ROW_MAPPER);
+        final List<Category> list = jdbcTemplate.query("SELECT * FROM categories", ROW_MAPPER);
         if (list.isEmpty())
             return null;
         return list;
     }
+
 }

@@ -11,8 +11,6 @@ public interface CategoryDao {
 
     Optional<Category> findById(final long id);
 
-    Optional<Category> findByName(final String name);
-
     List<Category> getAll();
 
 }

@@ -31,7 +31,7 @@ public class CompanyJdbcDao implements CompanyDao {
     public CompanyJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("company")
+                .withTableName("companies")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -49,19 +49,13 @@ public class CompanyJdbcDao implements CompanyDao {
 
     @Override
     public Optional<Company> findById(final long id) {
-        final List<Company> companies = jdbcTemplate.query("SELECT * FROM company WHERE id=?", ROW_MAPPER, id);
-        return companies.stream().findFirst();
-    }
-
-    @Override
-    public Optional<Company> findByName(final String name) {
-        final List<Company> companies = jdbcTemplate.query("SELECT * FROM company WHERE name=?", ROW_MAPPER, name);
+        final List<Company> companies = jdbcTemplate.query("SELECT * FROM companies WHERE id=?", ROW_MAPPER, id);
         return companies.stream().findFirst();
     }
 
     @Override
     public List<Company> getAll() {
-        return jdbcTemplate.query("SELECT * FROM company", ROW_MAPPER);
+        return jdbcTemplate.query("SELECT * FROM companies", ROW_MAPPER);
     }
 
 }
