@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -118,7 +119,7 @@ public class ProductServiceImplTest {
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts(null);
+        List<Product> maybeProducts = productService.findProducts((HashMap<String, Object>)null);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
@@ -135,7 +136,7 @@ public class ProductServiceImplTest {
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts(null);
+        List<Product> maybeProducts = productService.findProducts((HashMap<String, Object>)null);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());

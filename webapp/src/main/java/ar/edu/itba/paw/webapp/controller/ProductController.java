@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.utils.QueryHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -44,24 +45,26 @@ public class ProductController {
     @RequestMapping("/products")
     public ModelAndView listProducts(
             @RequestParam(value = "name", required = false) final String name,
-            @RequestParam(value = "category_id", required = false) final Long categoryId
+            @RequestParam(value = "category_id", required = false) final Long categoryId,
+            @RequestParam(value = "company_id", required = false) final Long companyId
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("name", name);
-        conditions.put("category_id", categoryId);
+//        HashMap<String, Object> conditions = new HashMap<>();
+        QueryHelper queryHelper = new QueryHelper();
+        queryHelper.put("p.name", name);
+        queryHelper.put("category_id", categoryId);
+        queryHelper.put("company_id", companyId);
 
-        mav.addObject("products", productService.findProducts(conditions));
+        mav.addObject("products", productService.findProducts(queryHelper.getConditions()));
 
-//        if (name != null){
-        mav.addObject("products", productService.findProducts(name));
-        if (categoryId != null) {
-            mav.addObject("products", productService.findProductsCat(categoryId));
-        }
-//        } else if (category != null) {
-//            mav.addObject("products", productService.findProductsCat(Category.fromString(category)));
+
+//        mav.addObject("products", productService.findProducts(name));
+//        if (categoryId != null) {
+//            mav.addObject("products", productService.findProductsCat(categoryId));
 //        }
+        mav.addObject("companies", companyService.getAll());
+        mav.addObject("categories", categoryService.getAll());
 
         return mav;
     }

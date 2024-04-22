@@ -89,12 +89,13 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public List<Product> findProducts(final HashMap<String, Object> conditions) {
+
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price,  p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id, p.category_id " +
                         "FROM product p JOIN company c ON p.company_id = c.id " +
                         QueryBuilder.buildWhereQuery(conditions),
 //                        "WHERE LOWER(p.name) LIKE LOWER(?)",
-                conditions.values().toArray(),
+                (conditions != null)? conditions.values().toArray() : null,
                 ROW_MAPPER_FULL
         );
         if (list.isEmpty())

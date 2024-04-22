@@ -24,6 +24,21 @@
                             <form action="#list">
                                 <legend class="text-muted border-bottom">Nombre del producto</legend>
                                 <input type="text" name="name" value="<c:out value="${param.name}"/>" class="form-control" placeholder="Buscar...">
+                                <label class="text-muted border-bottom mt-1" for="company_id" class="form-label">Empresa</label>
+                                <select name="company_id" id="company_id" class="form-control form-select">
+                                    <option value="" selected>---------</option>
+                                    <c:forEach items="${companies}" var="company">
+                                        <option value="${company.id}"><c:out value="${company.name}"/></option>
+                                    </c:forEach>
+                                </select>
+
+                                <label class="text-muted border-bottom mt-1" for="category_id" class="form-label">Categor&iacute;a</label>
+                                <select name="category_id" id="category_id" class="form-control form-select">
+                                    <option value="" selected>---------</option>
+                                    <c:forEach items="${categories}" var="category">
+                                        <option value="${category.id}"><c:out value="${category.name}"/></option>
+                                    </c:forEach>
+                                </select>
 
                                 <div class="d-grid">
                                     <button class="btn btn-secondary mt-3">Buscar</button>

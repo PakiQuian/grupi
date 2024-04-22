@@ -56,7 +56,7 @@ public class PoolController {
 
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
-        mav.addObject("products", productService.findProducts(null));
+        mav.addObject("products", productService.findProducts((HashMap<String, Object>)null));
 
         return mav;
     }
@@ -64,7 +64,7 @@ public class PoolController {
     @RequestMapping("/pools/create")
     public ModelAndView createPool() {
         final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("products", productService.findProducts(null));
+        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
         return mav;
     }
 
