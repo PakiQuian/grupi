@@ -8,16 +8,6 @@
 <div class="container">
     <div class="row mb-4">
         <div class="col-2 d-flex flex-column align-items-center">
-            <a href="${baseURL}products?category_id=1">
-                <button type="submit" class="btn">
-                    <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-                        <i class="fa-solid fa-hamburger fa-3x"></i>
-                        <p class="mt-2"><spring:message code="category.food"/></p>
-                    </div>
-                </button>
-            </a>
-        </div>
-        <div class="col-2 d-flex flex-column align-items-center">
             <a href="${baseURL}products?category_id=2">
                 <button type="submit" class="btn">
                     <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
@@ -63,6 +53,16 @@
                     <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
                         <i class="fa-solid fa-soap fa-3x"></i>
                         <p class="mt-2"><spring:message code="category.hygiene"/></p>
+                    </div>
+                </button>
+            </a>
+        </div>
+        <div class="col-2 d-flex flex-column align-items-center">
+            <a href="${baseURL}products?category_id=7">
+                <button type="submit" class="btn">
+                    <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
+                        <i class="fa-solid fa-hamburger fa-3x"></i>
+                        <p class="mt-2"><spring:message code="category.food"/></p>
                     </div>
                 </button>
             </a>
