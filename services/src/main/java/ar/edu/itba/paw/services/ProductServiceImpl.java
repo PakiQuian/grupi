@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.ProductDao;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.models.Product;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Product create(final String name, final String description, final double price, final long companyId, final long imageId, final long categoryId){
         return productDao.create(name, description, price, companyId, imageId, categoryId);
+    }
+
+    @Override
+    public Product edit(final HashMap<String, Object> arguments, final long id){
+        return productDao.edit(arguments,id);
     }
 
     @Override

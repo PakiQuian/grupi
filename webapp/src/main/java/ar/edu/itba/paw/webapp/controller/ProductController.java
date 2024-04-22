@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.utils.QueryHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -83,6 +84,44 @@ public class ProductController {
         mav.addObject("requestsCounts", requestsCounts);
 
         return mav;
+    }
+
+    @RequestMapping("/products/{id}/edit")
+    public ModelAndView editProduct(@PathVariable("id") final long id) {
+        final ModelAndView mav = new ModelAndView("products/detail/edit");
+        mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
+        mav.addObject("companies", companyService.getAll());
+        mav.addObject("categories", categoryService.getAll());
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
+    public ModelAndView editProduct(@PathVariable("id") final long id,
+                                    @RequestParam("name") final String name,
+                                    @RequestParam("description") final String description,
+                                    @RequestParam("price") final double price,
+                                    @RequestParam("image") final MultipartFile image,
+                                    RedirectAttributes redirectAttributes
+    ) throws IOException {
+        final Image productImage = imageService.create(image.getBytes());
+
+        QueryHelper queryHelper = new QueryHelper();
+        queryHelper.put("name",name);
+        queryHelper.put("description",description);
+        queryHelper.put("price",price);
+        queryHelper.put("image_id",productImage.getId());
+
+
+
+
+        final Product product = productService.edit(queryHelper.getConditions(),id);
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{Message.success("El producto se editó correctamente")}
+        );
+
+        return new ModelAndView("redirect:/products/" + product.getId());
     }
 
     @RequestMapping("/products/create")
