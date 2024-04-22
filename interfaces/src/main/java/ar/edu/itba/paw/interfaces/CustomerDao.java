@@ -10,5 +10,7 @@ public interface CustomerDao {
     Optional<Customer> findById(final long id);
 
     Optional<Customer> findByEmail(final String email);
-    
+
+    void updatePassword(final String email, final String encode);
+
 }

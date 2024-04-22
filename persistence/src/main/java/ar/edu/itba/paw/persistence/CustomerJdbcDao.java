@@ -56,4 +56,10 @@ public class CustomerJdbcDao implements CustomerDao {
         final List<Customer> customers = jdbcTemplate.query("SELECT * FROM customer WHERE email=?", ROW_MAPPER, email);
         return customers.stream().findFirst();
     }
+
+    @Override
+    public void updatePassword(final String email, final String password) {
+        jdbcTemplate.update("UPDATE customer SET password=? WHERE email=?", password, email);
+    }
+
 }
