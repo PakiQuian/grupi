@@ -22,6 +22,7 @@ public class CustomerJdbcDao implements CustomerDao {
     private final static RowMapper<Customer> ROW_MAPPER = (rs, rowNum) -> new Customer(
             rs.getLong("id"),
             rs.getString("email"),
+            rs.getString("password"),
             rs.getString("address")
     );
 
@@ -34,13 +35,14 @@ public class CustomerJdbcDao implements CustomerDao {
     }
 
     @Override
-    public Customer create(final String email, final String address) {
+    public Customer create(final String email, final String password, final String address) {
         final Map<String, Object> args = new HashMap<>();
         args.put("email", email);
+        args.put("password", password);
         args.put("address", address);
 
         final Number customerId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Customer(customerId.longValue(), email, address);
+        return new Customer(customerId.longValue(), email, password, address);
     }
 
     @Override

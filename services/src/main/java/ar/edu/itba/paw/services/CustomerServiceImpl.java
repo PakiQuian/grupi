@@ -14,8 +14,8 @@ public class CustomerServiceImpl implements CustomerService {
     private CustomerDao customerDao;
 
     @Override
-    public Customer create(final String email, final String address) {
-        return customerDao.create(email, address);
+    public Customer create(final String email, final String password, final String address) {
+        return customerDao.create(email, password, address);
     }
 
     @Override
