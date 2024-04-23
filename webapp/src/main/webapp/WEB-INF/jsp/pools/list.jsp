@@ -46,8 +46,7 @@
                                             ---------
                                         </option>
                                         <c:forEach items="${products}" var="product">
-                                            <option value="${product.id}"
-                                                    <c:if test="${param.product_id == product.id}">selected</c:if>><c:out value="${product.name}" /></option>
+                                            <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>><c:out value="${product.name}" /></option>
                                         </c:forEach>
                                     </select>
                                 </div>

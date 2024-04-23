@@ -3,6 +3,31 @@
 
 <c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}"/>
 
+<div class="modal fade" id="editPoolModal${pool.id}" tabindex="-1" aria-labelledby="editPoolModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="${baseURL}products/${pool.productId}/pools/${pool.id}/edit" method="post">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="editPoolModalLabel${pool.id}">Crear pool</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <fieldset>
+                        <div class="mb-3">
+                            <label for="min_quantity" class="form-label">Cantidad minima</label>
+                            <input type="number" class="form-control" id="min_quantity" name="min_quantity" required>
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button class="btn btn-outline-success">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div class="card shadow mb-3">
     <c:if test="${not inProductDetail}">
         <div class="card-header">
@@ -24,8 +49,7 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
                  aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
-        <p class="text-center text-muted"><c:out value="${requestsCounts[pool.id]}"/>/<c:out
-                value="${pool.minQuantity}"/></p>
+        <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${requestsCounts[pool.id]}"/>/<c:out value="${pool.minQuantity}"/> &#x270E;</p>
         <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
             <fieldset>
                 <div class="mb-3">

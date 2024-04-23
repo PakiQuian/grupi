@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.models.Pool;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,6 +20,11 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public Pool create(final int minQuantity, final int productId) {
         return poolDao.create(minQuantity, productId);
+    }
+
+    @Override
+    public Pool edit(final HashMap<String, Object> arguments, final int id) {
+        return poolDao.edit(arguments, id);
     }
 
     @Override

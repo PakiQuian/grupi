@@ -10,6 +10,8 @@ public interface ProductDao {
 
     Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int category);
 
+    Product edit(final HashMap<String, Object> arguments, final long id);
+
     List<Product> findProducts();
 
     List<Product> findProducts(final String name);
