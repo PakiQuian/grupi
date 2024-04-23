@@ -27,7 +27,7 @@
                                     <select name="product_id" id="product" class="form-control form-select">
                                         <option value="" <c:if test="${param.product_id != null}">selected</c:if>>---------</option>
                                         <c:forEach items="${products}" var="product">
-                                            <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>${product.name}</option>
+                                            <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>><c:out value="${product.name}"></c:out></option>
                                         </c:forEach>
                                     </select>
                                 </div>
