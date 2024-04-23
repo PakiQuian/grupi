@@ -3,13 +3,11 @@ package ar.edu.itba.paw.persistence.dao;
 import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.models.Pool;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -58,6 +56,21 @@ public class PoolJdbcDao implements PoolDao {
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Pool(poolId.longValue(), minQuantity, productId);
+    }
+
+    @Override
+    public Pool edit(final HashMap<String, Object> arguments, final long id){
+        ArrayList<Object> auxCol = new ArrayList<>(arguments.values());
+        auxCol.add((Object) id);
+        Object[] argArr = auxCol.toArray();
+        jdbcTemplate.update(
+                "UPDATE pool SET " +
+                        QueryBuilder.buildUpdateQuery(arguments) + " WHERE id=?",
+//                        "WHERE LOWER(p.name) LIKE LOWER(?)",
+                (arguments != null)? argArr : null
+        );
+        Optional<Pool> pool = findById(id);
+        return new Pool(id, (long)arguments.get("min_quantity"), pool.get().getProductId());
     }
 
     @Override

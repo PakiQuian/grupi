@@ -12,7 +12,6 @@ public class QueryHelper{
     public Object put(String condition, Object object) {
         if (object != null && !object.toString().equals("")) {
             conditions.put(condition, object);
-            System.out.println("PRINTING " + object);
         }
         return object;
     }

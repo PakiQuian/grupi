@@ -172,5 +172,27 @@ public class ProductController {
 
         return new ModelAndView("redirect:/products/" + productId);
     }
+    @RequestMapping(method = RequestMethod.POST, path = "/products/{productId}/pools/{poolId}/edit")
+    public ModelAndView editPoolForProduct(
+            @PathVariable("productId") final long productId,
+            @PathVariable("poolId") final long poolId,
+            @RequestParam("min_quantity") final long minQuantity,
+            RedirectAttributes redirectAttributes
+    ) {
+        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
+        QueryHelper queryHelper = new QueryHelper();
+        queryHelper.put("product_id",productId);
+        queryHelper.put("min_quantity",minQuantity);
+
+        poolService.edit(queryHelper.getConditions(),poolId);
+
+        redirectAttributes.addFlashAttribute(
+                "messages",
+                new Message[]{Message.success("La pool se editó correctamente")}
+        );
+
+        return new ModelAndView("redirect:/products/" + productId);
+    }
+
 
 }
