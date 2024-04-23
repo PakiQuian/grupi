@@ -1,6 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EmailService;
+import ar.edu.itba.paw.models.Customer;
+import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.Request;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,15 +12,18 @@ import org.springframework.context.MessageSource;
 import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 //@PropertySource("classpath:email.properties")
@@ -68,8 +75,28 @@ public class EmailServiceImpl implements EmailService {
         sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
     }
 
-    public void sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
-        sendMessageUsingThymeleafTemplate("OrderTemplate", to, "Solicitud de creación de " + params.get("name"), locale, params);
+//    public void sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
+//        sendMessageUsingThymeleafTemplate("OrderTemplate", to, "Solicitud de creación de " + params.get("name"), locale, params);
+//    }
+
+    @Async
+    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, Customer customer, Request request, String baseUrl) {
+        long quantity = request.getQuantity();
+        params.put("quantity", quantity);
+        params.put("name", product.getName());
+        params.put("price", product.getPrice());
+        params.put("total", product.getPrice() * quantity);
+        String link = baseUrl + "/products/" + pool.getId();
+        String imageURL = baseUrl + "/images/" + product.getImageId();
+        String editURL = baseUrl + "/pools/requests/" + request.getId() + "/edit";
+        params.put("poolLink", link);
+        params.put("image", imageURL);
+        params.put("editURL", editURL);
+        sendMessageUsingThymeleafTemplate("OrderTemplate", customer.getEmail(), "Solicitud de creación de " + product.getName(), locale, params);
+        return CompletableFuture.completedFuture(null);
     }
+
+
+
 
 }

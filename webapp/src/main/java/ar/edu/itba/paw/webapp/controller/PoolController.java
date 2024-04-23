@@ -2,10 +2,11 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
+import ar.edu.itba.paw.webapp.exception.*;
 
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -66,6 +67,7 @@ public class PoolController {
         return mav;
     }
 
+
     @RequestMapping("/pools/create")
     public ModelAndView createPool() {
         final ModelAndView mav = new ModelAndView("pools/create");
@@ -89,21 +91,16 @@ public class PoolController {
         return new ModelAndView("redirect:/pools");
     }
 
-    public CompletableFuture<Void> sendOrderEmailAsync(final String customerEmail, final Locale locale, final Map<String, Object> params) {
-        try {
-            emailService.sendOrderEmail(customerEmail, locale, params);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return CompletableFuture.completedFuture(null);
-    }
+
+
+
 
     @RequestMapping(method = RequestMethod.GET, path = "/pools/requests/{id}/edit")
     public ModelAndView editRequestForPool(
             @PathVariable("id") final long requestId,
             RedirectAttributes redirectAttributes
     ){
-        final Request request = requestService.findById(requestId).orElseThrow(RuntimeException::new);
+        final Request request = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         ModelAndView mav = new ModelAndView("pools/editRequest");
@@ -113,6 +110,7 @@ public class PoolController {
         mav.addObject("price", product.getPrice());
         mav.addObject("total", product.getPrice() * request.getQuantity());
         mav.addObject("image", product.getImageId());
+        mav.addObject("maxQuantity", pool.getMinQuantity() - requestService.getRequests(request.getPoolId()).stream().mapToLong(Request::getQuantity).sum() + request.getQuantity());
 
 
         return mav;
@@ -124,36 +122,19 @@ public class PoolController {
             @RequestParam("quantity") final long quantity,
             RedirectAttributes redirectAttributes
     ){
-        final Request req = requestService.findById(requestId).orElseThrow(RuntimeException::new);
+        final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         long productId = product.getId();
-        String customerEmail = customerService.findById(req.getCustomerId()).orElseThrow(RuntimeException::new).getEmail();
 
         req.setQuantity(quantity);
         requestService.update(req.getId(), req.getQuantity());
 
         Map<String, Object> params = new HashMap<>();
-        params.put("quantity", quantity);
-        params.put("name", product.getName());
-        params.put("price", product.getPrice());
-        params.put("total", product.getPrice() * quantity);
-
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        host += base;
-        String link = host + "/products/" + pool.getId();
-        String imageURL = host + "/images/" + product.getImageId();
-        String editURL = host + "/pools/requests/" + requestId + "/edit";
-        params.put("linkkk", link);
-        params.put("image", imageURL);
         params.put("edited", true);
-        params.put("editURL", editURL);
         Locale locale = new Locale("es");
 
-        CompletableFuture.supplyAsync(() -> sendOrderEmailAsync(customerEmail, locale, params));
+         emailService.sendOrderEmailAsync(locale, params, product, pool, customerService.findById(req.getCustomerId()).orElseThrow(CustomerNotFoundException::new), req, constructBaseUrl());
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -168,34 +149,14 @@ public class PoolController {
             @PathVariable("id") final long requestId,
             RedirectAttributes redirectAttributes
     ){
-        final Request req = requestService.findById(requestId).orElseThrow(RuntimeException::new);
+        final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        long quantity = req.getQuantity();
-        String customerEmail = customerService.findById(req.getCustomerId()).orElseThrow(RuntimeException::new).getEmail();
         requestService.delete(requestId);
         Map<String, Object> params = new HashMap<>();
-        params.put("quantity", quantity);
-        params.put("name", product.getName());
-        params.put("price", product.getPrice());
-        params.put("total", product.getPrice() * quantity);
-
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        host += base;
-        String link = host + "/products/" + pool.getId();
-        String imageURL = host + "/images/" + product.getImageId();
-        String editURL = host + "/pools/requests/" + requestId + "/edit";
-        params.put("linkkk", link);
-        params.put("image", imageURL);
-        params.put("edited", false);
-        params.put("editURL", editURL);
         Locale locale = new Locale("es");
-
-        CompletableFuture.supplyAsync(() -> sendOrderEmailAsync(customerEmail, locale, params));
-        redirectAttributes.addFlashAttribute(
+        params.put("edited", false);
+        emailService.sendOrderEmailAsync(locale, params, product, pool, customerService.findById(req.getCustomerId()).orElseThrow(CustomerNotFoundException::new), req, constructBaseUrl());        redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La solicitud se canceló correctamente")}
         );
@@ -203,7 +164,13 @@ public class PoolController {
     }
 
 
-
+    private String constructBaseUrl() {
+        StringBuffer url = request.getRequestURL();
+        String uri = request.getRequestURI();
+        String host = url.substring(0, url.indexOf(uri));
+        String base = servletContext.getContextPath();
+        return host + base;
+    }
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
             @PathVariable("id") final long poolId,
@@ -215,32 +182,10 @@ public class PoolController {
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
         final Request newRequest =  requestService.create(quantity, customer.getId(), poolId);
-        double price = product.getPrice();
-        double total = price * quantity;
-        long image = product.getImageId();
 
         Map<String, Object> params = new HashMap<>();
-        params.put("quantity", quantity);
-        params.put("name", product.getName());
-        params.put("price", price);
-        params.put("total", total);
-
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        host +=  base;
-        String link=  host + "/products/" + poolId;
-        String imageURL = host + "/images/" + image;
-        params.put("linkkk", link);
-        params.put("image", imageURL);
-        String editURL = host + "/pools/requests/" + newRequest.getId() + "/edit";
-        params.put("editURL", editURL);
-
         Locale locale = new Locale("es");
-
-        CompletableFuture.supplyAsync(() -> sendOrderEmailAsync(customerEmail, locale, params));
-
+        emailService.sendOrderEmailAsync(locale, params, product, pool, customer, newRequest, constructBaseUrl());
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La solicitud se creó correctamente")}

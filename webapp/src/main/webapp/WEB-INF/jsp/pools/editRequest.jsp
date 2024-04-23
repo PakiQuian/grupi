@@ -31,7 +31,7 @@
                         <li><strong>Producto:</strong> ${requestScope.name}</li>
                         <li><strong>Cantidad:</strong>
                             <form action="<c:url value='/pools/requests/${request.id}/update' />" method="post">
-                                <input id="quantity" type="number" name="quantity" value="${request.quantity}" oninput="updateTotal()">
+                                <input id="quantity" type="number" name="quantity" value="${request.quantity}" oninput="updateTotal()" min="1" max="${requestScope.maxQuantity}">
                                 <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
                             </form>
                         </li>
