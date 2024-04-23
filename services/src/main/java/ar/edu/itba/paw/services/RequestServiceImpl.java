@@ -30,5 +30,15 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.getRequests(poolId);
     }
 
+    @Override
+    public boolean delete(final long requestId){
+        return requestDao.delete(requestId);
+    }
+
+    @Override
+    public boolean update(final long requestId, final long quantity){
+        return requestDao.update(requestId, quantity);
+    }
+
 
 }

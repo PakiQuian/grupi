@@ -2,7 +2,8 @@ package ar.edu.itba.paw.models;
 
 public class Request {
 
-    private final long id, quantity, customerId, poolId;
+    private final long id, customerId, poolId;
+    private long quantity;
 
     public Request(final long id, final long quantity, final long customerId, final long poolId) {
         this.id = id;
@@ -25,6 +26,10 @@ public class Request {
 
     public long getPoolId() {
         return poolId;
+    }
+
+    public void setQuantity(long quantity) {
+        this.quantity = quantity;
     }
 }
 

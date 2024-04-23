@@ -10,4 +10,8 @@ public interface RequestService {
     Request create(final long quantity, final long customerId, final long poolId);
     public List<Request> getRequests(final long poolId);
     Optional<Request> findById(final long id);
+
+    boolean delete(final long requestId);
+
+    boolean update(final long requestId, final long quantity);
 }
