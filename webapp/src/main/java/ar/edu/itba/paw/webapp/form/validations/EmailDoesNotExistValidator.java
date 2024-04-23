@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
-import ar.edu.itba.paw.interfaces.CustomerService;
+import ar.edu.itba.paw.interfaces.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.validation.ConstraintValidator;
@@ -9,7 +9,7 @@ import javax.validation.ConstraintValidatorContext;
 public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoesNotExist, String>{
 
     @Autowired
-    private CustomerService customerService;
+    private UserService userService;
 
     @Override
     public void initialize(EmailDoesNotExist constraintAnnotation) {
@@ -19,6 +19,6 @@ public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoes
     public boolean isValid(String email, ConstraintValidatorContext constraintValidatorContext) {
         if (email == null)
             return false;
-        return customerService.findByEmail(email).isEmpty();
+        return userService.findByEmail(email).isEmpty();
     }
 }

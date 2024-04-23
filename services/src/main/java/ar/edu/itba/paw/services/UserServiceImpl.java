@@ -1,0 +1,48 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.User;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserServiceImpl implements UserService {
+
+    @Autowired
+    private UserDao userDao;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public User create(
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final Long companyId,
+            final Long locationId
+    ) {
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, companyId, locationId);
+    }
+
+    @Override
+    public Optional<User> findById(final long id) {
+        return userDao.findById(id);
+    }
+
+    @Override
+    public Optional<User> findByEmail(final String email) {
+        return userDao.findByEmail(email);
+    }
+
+    @Override
+    public void updatePassword(final String email, final String password) {
+        userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+}

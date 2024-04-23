@@ -26,11 +26,6 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Optional<Company> findByName(final String name) {
-        return companyDao.findByName(name);
-    }
-
-    @Override
     public List<Company> getAll() {
         return companyDao.getAll();
     }

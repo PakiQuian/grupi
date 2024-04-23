@@ -21,11 +21,6 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public Optional<Category> findByName(final String name) {
-        return categoryDao.findByName(name);
-    }
-
-    @Override
     public List<Category> getAll() {
         return categoryDao.getAll();
     }

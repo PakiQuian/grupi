@@ -9,7 +9,6 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -26,7 +25,7 @@ public class ImageJdbcDao implements ImageDao {
     public ImageJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
         simpleJdbcInsert = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("image")
+                .withTableName("images")
                 .usingGeneratedKeyColumns("id");
     }
 
@@ -41,7 +40,7 @@ public class ImageJdbcDao implements ImageDao {
 
     @Override
     public Optional<Image> findById(final long id) {
-        final Image image = jdbcTemplate.queryForObject("SELECT * FROM image WHERE id=?", ROW_MAPPER, id);
+        final Image image = jdbcTemplate.queryForObject("SELECT * FROM images WHERE id=?", ROW_MAPPER, id);
         return Optional.ofNullable(image);
     }
 

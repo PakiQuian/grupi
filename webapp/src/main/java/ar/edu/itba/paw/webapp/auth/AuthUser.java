@@ -5,11 +5,11 @@ import org.springframework.security.core.userdetails.User;
 
 import java.util.Collection;
 
-public class CustomerAuthUser extends User {
+public class AuthUser extends User {
 
     private static final long serialVersionUID = 5465377571748379930L;
 
-    public CustomerAuthUser(
+    public AuthUser(
             String username,
             String password,
             Collection<? extends GrantedAuthority> authorities
@@ -17,7 +17,7 @@ public class CustomerAuthUser extends User {
         super(username, password, authorities);
     }
 
-    public CustomerAuthUser(
+    public AuthUser(
             String username,
             String password,
             boolean enabled,

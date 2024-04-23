@@ -3,14 +3,8 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
-import ar.edu.itba.paw.models.Customer;
-import ar.edu.itba.paw.webapp.auth.CustomerAuthUser;
-import ar.edu.itba.paw.webapp.auth.CustomerUserDetailsService;
-import ar.edu.itba.paw.webapp.exception.CustomerNotFoundException;
-import ar.edu.itba.paw.webapp.exception.PageNotFoundException;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +25,7 @@ public class IndexController {
     private RequestService requestService;
 
     @Autowired
-    private CustomerService customerService;
+    private UserService userService;
 
     @RequestMapping("/")
     public ModelAndView home() {
@@ -80,10 +74,13 @@ public class IndexController {
             return register(form);
         }
 
-        customerService.create(
+        userService.create(
                 form.getEmail(),
                 form.getPassword(),
-                ""
+                "",
+                "",
+                null,
+                null
         );
 
         return new ModelAndView("redirect:/login");
