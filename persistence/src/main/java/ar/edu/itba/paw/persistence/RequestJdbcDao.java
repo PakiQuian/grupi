@@ -22,7 +22,7 @@ public class RequestJdbcDao implements RequestDao {
     private final static RowMapper<Request> ROW_MAPPER = (rs, rowNum) -> new Request(
             rs.getLong("id"),
             rs.getLong("quantity"),
-            rs.getLong("customer_id"),
+            rs.getLong("user_id"),
             rs.getLong("pool_id")
     );
 

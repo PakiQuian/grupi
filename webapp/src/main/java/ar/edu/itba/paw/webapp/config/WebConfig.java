@@ -34,8 +34,8 @@ import java.nio.charset.StandardCharsets;
 @PropertySource("classpath:application.properties")
 public class WebConfig implements WebMvcConfigurer {
 
-    @Value("classpath:schema.sql")
-    private Resource schemaSql;
+//    @Value("classpath:schema.sql")
+//    private Resource schemaSql;
 
     @Bean
     public ViewResolver viewResolver() {
@@ -86,14 +86,14 @@ public class WebConfig implements WebMvcConfigurer {
     public DataSourceInitializer dataSourceInitializer(final DataSource ds) {
         final DataSourceInitializer dsi = new DataSourceInitializer();
         dsi.setDataSource(ds);
-        dsi.setDatabasePopulator(databasePopulator());
+//        dsi.setDatabasePopulator(databasePopulator());
         return dsi;
     }
 
-    private DatabasePopulator databasePopulator() {
-        final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
-        dbp.addScript(schemaSql);
-        return dbp;
-    }
+//    private DatabasePopulator databasePopulator() {
+//        final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
+//        dbp.addScript(schemaSql);
+//        return dbp;
+//    }
 
 }

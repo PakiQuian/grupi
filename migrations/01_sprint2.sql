@@ -43,6 +43,11 @@ INSERT INTO categories (name) VALUES ('Comida') ON CONFLICT (name) DO NOTHING;
 INSERT INTO users (id, email, password, first_name, last_name, company_id, location_id)
 SELECT id, email, '1234', '', '', NULL, 1 FROM users_old;
 
+-- Change constraints on requests table
+ALTER TABLE requests DROP CONSTRAINT IF EXISTS request_customer_id_fkey;
+ALTER TABLE requests RENAME COLUMN customer_id TO user_id;
+ALTER TABLE requests ADD CONSTRAINT requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
 -- Drop old table
 DROP TABLE users_old;
 
