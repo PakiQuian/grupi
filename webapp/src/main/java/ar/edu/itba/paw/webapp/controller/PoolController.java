@@ -213,7 +213,8 @@ public class PoolController {
     ) {
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-
+        final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
+        final Request newRequest =  requestService.create(quantity, customer.getId(), poolId);
         double price = product.getPrice();
         double total = price * quantity;
         long image = product.getImageId();
@@ -233,6 +234,8 @@ public class PoolController {
         String imageURL = host + "/images/" + image;
         params.put("linkkk", link);
         params.put("image", imageURL);
+        String editURL = host + "/pools/requests/" + newRequest.getId() + "/edit";
+        params.put("editURL", editURL);
 
         Locale locale = new Locale("es");
 
