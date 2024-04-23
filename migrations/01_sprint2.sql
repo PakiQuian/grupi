@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
     first_name VARCHAR(30) NOT NULL DEFAULT '',
     last_name VARCHAR(30) NOT NULL DEFAULT '',
     company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
-    location_id INTEGER REFERENCES locations(id) ON DELETE SET NULL
+    location_id INTEGER DEFAULT 1 REFERENCES locations(id) ON DELETE SET DEFAULT
 );
 
 -- Insert default locations if they do not exist
