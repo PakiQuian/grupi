@@ -24,20 +24,24 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        final User customer = userService.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No user for email" + email));
+        final User user = userService.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No user for email" + email));
 
-        if (!BCRYPT_PATTERN.matcher(customer.getPassword()).matches()) {
-            // TODO: manejar la lógica de migración de contraseñas
-            userService.updatePassword(email, customer.getPassword());
+        if (!BCRYPT_PATTERN.matcher(user.getPassword()).matches()) {
+            userService.updatePassword(email, user.getPassword());
             return loadUserByUsername(email);
         }
 
         // TODO: manejar la lógica de los roles
         final Collection<GrantedAuthority> authorities = new HashSet<>();
         authorities.add(new SimpleGrantedAuthority("ROLE_EDITOR"));
-        authorities.add(new SimpleGrantedAuthority("ROLE_USE_ADMIN"));
+        if (user.getCompanyId() != null) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY"));
+            authorities.add(new SimpleGrantedAuthority("ROSE_COMPANY_" + user.getCompanyId()));
+        } else {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+        }
 
-        return new AuthUser(email, customer.getPassword(), authorities);
+        return new AuthUser(email, user.getPassword(), authorities);
     }
 
 }
