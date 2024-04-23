@@ -50,13 +50,13 @@ public class ProductController {
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-//        HashMap<String, Object> conditions = new HashMap<>();
-        QueryHelper queryHelper = new QueryHelper();
-        queryHelper.put("p.name", name);
-        queryHelper.put("category_id", categoryId);
-        queryHelper.put("company_id", companyId);
+        HashMap<String,Object> conditions = new HashMap<>();
 
-        mav.addObject("products", productService.findProducts(queryHelper.getConditions()));
+        QueryHelper.put(conditions,"p.name", name);
+        QueryHelper.put(conditions,"category_id", categoryId);
+        QueryHelper.put(conditions,"company_id", companyId);
+
+        mav.addObject("products", productService.findProducts(conditions));
 
 
 //        mav.addObject("products", productService.findProducts(name));
