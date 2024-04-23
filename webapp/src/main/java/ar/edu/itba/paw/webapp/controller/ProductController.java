@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import ar.edu.itba.paw.webapp.utils.QueryHelper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,13 +49,12 @@ public class ProductController {
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-//        HashMap<String, Object> conditions = new HashMap<>();
-        QueryHelper queryHelper = new QueryHelper();
-        queryHelper.put("p.name", name);
-        queryHelper.put("category_id", categoryId);
-        queryHelper.put("company_id", companyId);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", name);
+        conditions.put("category_id", categoryId);
+        conditions.put("company_id", companyId);
 
-        mav.addObject("products", productService.findProducts(queryHelper.getConditions()));
+        mav.addObject("products", productService.findProducts(conditions));
 
 
 //        mav.addObject("products", productService.findProducts(name));

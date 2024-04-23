@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence.utils;
 
-import java.sql.Array;
 import java.util.*;
 
 public class QueryBuilder {
@@ -41,7 +40,7 @@ public class QueryBuilder {
         if (conditions == null || conditions.isEmpty())
             return "";
 
-        StringBuilder sb = new StringBuilder("");
+        StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, Object> condition : conditions.entrySet()) {
             String key = condition.getKey();
             Object value = condition.getValue();
