@@ -17,5 +17,10 @@ public class Category {
     public String getName() {
         return name;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        return (this == o) || (o instanceof Category c && id == c.id);
+    }
 }
 

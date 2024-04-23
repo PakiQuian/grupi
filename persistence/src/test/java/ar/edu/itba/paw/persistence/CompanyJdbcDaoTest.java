@@ -12,6 +12,8 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
 
+import java.util.List;
+
 import static org.junit.Assert.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
@@ -81,9 +83,9 @@ public class CompanyJdbcDaoTest {
     @Test
     public void testGetAll() {
         final Company company1 = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
-        final Company company2 = companyDao.create(NAME + NAME, ADDRESS, EMAIL, PHONE);
+        final Company company2 = companyDao.create(NAME + "2", ADDRESS, EMAIL, PHONE);
 
-        final var companies = companyDao.getAll();
+        final List<Company> companies = companyDao.getAll();
 
         assertEquals(2, companies.size());
         assertEquals(companies.getFirst(), company1);
@@ -92,7 +94,7 @@ public class CompanyJdbcDaoTest {
 
     @Test
     public void testGetAllEmpty() {
-        final var companies = companyDao.getAll();
+        final List<Company> companies = companyDao.getAll();
 
         assertTrue(companies.isEmpty());
     }
