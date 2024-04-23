@@ -28,7 +28,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<Product> findProductsCat(final long categoryId) {
-        return productDao.findProductsCat(categoryId);
+        return productDao.findProductsByCat(categoryId);
     }
 
     @Override

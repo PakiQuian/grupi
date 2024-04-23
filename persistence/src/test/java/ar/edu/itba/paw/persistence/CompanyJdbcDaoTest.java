@@ -34,7 +34,7 @@ public class CompanyJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "company");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "companies");
     }
 
     @Test
@@ -46,7 +46,7 @@ public class CompanyJdbcDaoTest {
         assertEquals(ADDRESS, company.getAddress());
         assertEquals(EMAIL, company.getEmail());
         assertEquals(PHONE, company.getPhone());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "company"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "companies"));
     }
 
     @Test
@@ -60,7 +60,7 @@ public class CompanyJdbcDaoTest {
         assertEquals(company.getAddress(), foundCompany.getAddress());
         assertEquals(company.getEmail(), foundCompany.getEmail());
         assertEquals(company.getPhone(), foundCompany.getPhone());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "company"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "companies"));
     }
 
     @Test
@@ -79,31 +79,21 @@ public class CompanyJdbcDaoTest {
     }
 
     @Test
-    public void testFindByName() {
-        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
-        final Company foundCompany = companyDao.findByName(NAME).orElse(null);
+    public void testGetAll() {
+        final Company company1 = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
+        final Company company2 = companyDao.create(NAME + NAME, ADDRESS, EMAIL, PHONE);
 
-        assertNotNull(foundCompany);
-        assertEquals(company.getId(), foundCompany.getId());
-        assertEquals(company.getName(), foundCompany.getName());
-        assertEquals(company.getAddress(), foundCompany.getAddress());
-        assertEquals(company.getEmail(), foundCompany.getEmail());
-        assertEquals(company.getPhone(), foundCompany.getPhone());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "company"));
+        final var companies = companyDao.getAll();
+
+        assertEquals(2, companies.size());
+        assertEquals(companies.getFirst(), company1);
+        assertEquals(companies.getLast(), company2);
     }
 
     @Test
-    public void testFindByNameNotFound() {
-        final Company foundCompany = companyDao.findByName(NAME).orElse(null);
+    public void testGetAllEmpty() {
+        final var companies = companyDao.getAll();
 
-        assertNull(foundCompany);
-    }
-
-    @Test
-    public void testFindByNameNotFoundDifferentName() {
-        companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
-        final Company foundCompany = companyDao.findByName("AAA").orElse(null);
-
-        assertNull(foundCompany);
+        assertTrue(companies.isEmpty());
     }
 }

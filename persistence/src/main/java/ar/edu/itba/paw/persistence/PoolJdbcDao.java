@@ -25,7 +25,8 @@ public class PoolJdbcDao implements PoolDao {
     private final static RowMapper<Pool> ROW_MAPPER = (rs, rowNum) -> new Pool(
             rs.getLong("id"),
             rs.getLong("min_quantity"),
-            rs.getLong("product_id")
+            rs.getLong("product_id"),
+            rs.getBoolean("active")
     );
 
     private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
@@ -39,7 +40,8 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getLong("company_id"),
                     rs.getLong("image_id"),
                     rs.getLong("category_id")
-            )
+            ),
+            rs.getBoolean("active")
     );
 
     @Autowired
@@ -55,9 +57,10 @@ public class PoolJdbcDao implements PoolDao {
         final Map<String, Object> args = new HashMap<>();
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
+        args.put("active", true);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.longValue(), minQuantity, productId);
+        return new Pool(poolId.longValue(), minQuantity, productId, true);
     }
 
     @Override
@@ -69,7 +72,7 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public List<Pool> getPools() {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id",
                 ROW_MAPPER_FULL
         );
@@ -80,7 +83,7 @@ public class PoolJdbcDao implements PoolDao {
 
     public List<Pool> getPools(final long productId) {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id " +
                         "WHERE product_id=?",
                 ROW_MAPPER_FULL,

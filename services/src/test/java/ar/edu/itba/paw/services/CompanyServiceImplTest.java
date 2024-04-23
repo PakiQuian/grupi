@@ -22,6 +22,7 @@ public class CompanyServiceImplTest {
     private static final String ADDRESS = "address";
     private static final String EMAIL = "email@email.com";
     private static final String PHONE = "012456789";
+    private static final Boolean ACTIVE = false;
 
     @InjectMocks
     private CompanyServiceImpl companyService = new CompanyServiceImpl();
@@ -31,7 +32,7 @@ public class CompanyServiceImplTest {
 
     @Test
     public void testCreateCompany() {
-        Mockito.when(mockDao.create(Mockito.eq(NAME), Mockito.eq(ADDRESS), Mockito.eq(EMAIL), Mockito.eq(PHONE))).thenReturn(new Company(ID, NAME, ADDRESS, EMAIL, PHONE));
+        Mockito.when(mockDao.create(Mockito.eq(NAME), Mockito.eq(ADDRESS), Mockito.eq(EMAIL), Mockito.eq(PHONE))).thenReturn(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE));
 
         Company maybeCompany = companyService.create(NAME, ADDRESS, EMAIL, PHONE);
 
@@ -45,7 +46,7 @@ public class CompanyServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE)));
 
         Optional<Company> maybeCompany = companyService.findById(ID);
 
@@ -71,7 +72,7 @@ public class CompanyServiceImplTest {
     @Test
     public void testGetAll() {
         List<Company> companies = new ArrayList<>();
-        companies.add(new Company(ID, NAME, ADDRESS, EMAIL, PHONE));
+        companies.add(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE));
 
         Mockito.when(mockDao.getAll()).thenReturn(companies);
 
