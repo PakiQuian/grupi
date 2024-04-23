@@ -7,15 +7,10 @@ import java.util.Set;
 
 public class QueryHelper{
 
-    private HashMap<String, Object> conditions = new HashMap<>();
-
-    public Object put(String condition, Object object) {
+    public static Object put(HashMap<String,Object> conditions, String condition, Object object) {
         if (object != null && !object.toString().equals("")) {
             conditions.put(condition, object);
         }
         return object;
-    }
-    public HashMap<String, Object> getConditions(){
-        return conditions;
     }
 }

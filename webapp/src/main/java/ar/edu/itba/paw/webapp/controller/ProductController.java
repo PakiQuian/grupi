@@ -106,16 +106,17 @@ public class ProductController {
         System.out.println("asdadsfdsafdasf" + image.toString());
         final Image productImage = (image.isEmpty())? imageService.findById(productService.findById(id).get().getImageId()).get(): imageService.create(image.getBytes());
 
-        QueryHelper queryHelper = new QueryHelper();
-        queryHelper.put("name",name);
-        queryHelper.put("description",description);
-        queryHelper.put("price",price);
-        queryHelper.put("image_id",productImage.getId());
+        HashMap<String,Object> conditions = new HashMap<>();
+
+        QueryHelper.put(conditions,"name",name);
+        QueryHelper.put(conditions,"description",description);
+        QueryHelper.put(conditions,"price",price);
+        QueryHelper.put(conditions,"image_id",productImage.getId());
 
 
 
 
-        final Product product = productService.edit(queryHelper.getConditions(),id);
+        final Product product = productService.edit(conditions,id);
 
         redirectAttributes.addFlashAttribute(
                 "messages",
@@ -180,11 +181,11 @@ public class ProductController {
             RedirectAttributes redirectAttributes
     ) {
         productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        QueryHelper queryHelper = new QueryHelper();
-        queryHelper.put("product_id",productId);
-        queryHelper.put("min_quantity",minQuantity);
+        HashMap<String,Object> conditions = new HashMap<>();
+        QueryHelper.put(conditions,"product_id",productId);
+        QueryHelper.put(conditions,"min_quantity",minQuantity);
 
-        poolService.edit(queryHelper.getConditions(),poolId);
+        poolService.edit(conditions,poolId);
 
         redirectAttributes.addFlashAttribute(
                 "messages",
