@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.config;
 
+import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.auth.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,9 @@ import java.util.concurrent.TimeUnit;
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
+    private AccessValidator accessValidator;
+
+    @Autowired
     private UserDetailsServiceImpl userDetailsService;
 
     @Bean
@@ -39,7 +43,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .invalidSessionUrl("/login")
             .and().authorizeRequests()
                 .antMatchers("/login", "/register").anonymous()
-                .antMatchers("/products/create").hasRole("COMPANY")
+                .antMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
+                .antMatchers("/products/{id}/edit").access("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)")
+                .antMatchers("/products/{id}/delete").access("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id)")
                 .antMatchers("/**").authenticated()
             .and().formLogin()
                 .loginPage("/login")
