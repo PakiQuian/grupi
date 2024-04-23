@@ -9,6 +9,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -66,27 +69,33 @@ public class CompanyServiceImplTest {
     }
 
     @Test
-    public void testFindByName() {
-        Mockito.when(mockDao.findByName(Mockito.eq(NAME))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE)));
+    public void testGetAll() {
+        List<Company> companies = new ArrayList<>();
+        companies.add(new Company(ID, NAME, ADDRESS, EMAIL, PHONE));
 
-        Optional<Company> maybeCompany = companyService.findByName(NAME);
+        Mockito.when(mockDao.getAll()).thenReturn(companies);
 
-        Assert.assertNotNull(maybeCompany);
-        Assert.assertTrue(maybeCompany.isPresent());
-        Assert.assertEquals(ID, maybeCompany.get().getId());
-        Assert.assertEquals(NAME, maybeCompany.get().getName());
-        Assert.assertEquals(ADDRESS, maybeCompany.get().getAddress());
-        Assert.assertEquals(EMAIL, maybeCompany.get().getEmail());
-        Assert.assertEquals(PHONE, maybeCompany.get().getPhone());
+        List<Company> maybeCompanies = companyService.getAll();
+
+        Assert.assertNotNull(maybeCompanies);
+        Assert.assertEquals(1, maybeCompanies.size());
+        Assert.assertEquals(ID, maybeCompanies.getFirst().getId());
+        Assert.assertEquals(NAME, maybeCompanies.getFirst().getName());
+        Assert.assertEquals(ADDRESS, maybeCompanies.getFirst().getAddress());
+        Assert.assertEquals(EMAIL, maybeCompanies.getFirst().getEmail());
+        Assert.assertEquals(PHONE, maybeCompanies.getFirst().getPhone());
+
     }
 
     @Test
-    public void testFindByNameNotFound() {
-        Mockito.when(mockDao.findByName(Mockito.eq(NAME))).thenReturn(Optional.empty());
+    public void testGetAllEmpty() {
+        List<Company> companies = new ArrayList<>();
 
-        Optional<Company> maybeCompany = companyService.findByName(NAME);
+        Mockito.when(mockDao.getAll()).thenReturn(companies);
 
-        Assert.assertNotNull(maybeCompany);
-        Assert.assertFalse(maybeCompany.isPresent());
+        List<Company> maybeCompanies = companyService.getAll();
+
+        Assert.assertNotNull(maybeCompanies);
+        Assert.assertTrue(maybeCompanies.isEmpty());
     }
 }

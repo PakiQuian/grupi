@@ -92,11 +92,11 @@ public class ProductServiceImplTest {
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.get(0).getId());
-        Assert.assertEquals(NAME, maybeProducts.get(0).getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.get(0).getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.get(0).getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.get(0).getCompanyId());
+        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
+        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
     }
 
     @Test
@@ -122,11 +122,11 @@ public class ProductServiceImplTest {
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.get(0).getId());
-        Assert.assertEquals(NAME, maybeProducts.get(0).getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.get(0).getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.get(0).getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.get(0).getCompanyId());
+        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
+        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
     }
 
     @Test
@@ -152,11 +152,11 @@ public class ProductServiceImplTest {
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.get(0).getId());
-        Assert.assertEquals(NAME, maybeProducts.get(0).getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.get(0).getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.get(0).getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.get(0).getCompanyId());
+        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
+        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
     }
 
     @Test
@@ -170,5 +170,4 @@ public class ProductServiceImplTest {
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());
     }
-
 }

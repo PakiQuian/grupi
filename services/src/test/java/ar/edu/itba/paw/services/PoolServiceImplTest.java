@@ -72,9 +72,9 @@ public class PoolServiceImplTest {
 
         Assert.assertNotNull(maybePools);
         Assert.assertEquals(1, maybePools.size());
-        Assert.assertEquals(ID, maybePools.get(0).getId());
-        Assert.assertEquals(MIN_QUANTITY, maybePools.get(0).getMinQuantity());
-        Assert.assertEquals(PRODUCT_ID, maybePools.get(0).getProductId());
+        Assert.assertEquals(ID, maybePools.getFirst().getId());
+        Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
+        Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
     }
 
     @Test
@@ -100,9 +100,9 @@ public class PoolServiceImplTest {
 
         Assert.assertNotNull(maybePools);
         Assert.assertEquals(1, maybePools.size());
-        Assert.assertEquals(ID, maybePools.get(0).getId());
-        Assert.assertEquals(MIN_QUANTITY, maybePools.get(0).getMinQuantity());
-        Assert.assertEquals(PRODUCT_ID, maybePools.get(0).getProductId());
+        Assert.assertEquals(ID, maybePools.getFirst().getId());
+        Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
+        Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
     }
 
     @Test
