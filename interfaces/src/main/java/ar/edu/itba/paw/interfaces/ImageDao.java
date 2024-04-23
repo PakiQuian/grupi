@@ -8,6 +8,6 @@ public interface ImageDao {
 
     Image create(final byte[] bytes);
 
-    Optional<Image> findById(final long id);
+    Optional<Image> findById(final int id);
 
 }

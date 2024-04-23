@@ -9,7 +9,7 @@ public interface CompanyDao {
 
     Company create(final String name, final String address, final String email, final String phone);
 
-    Optional<Company> findById(final long id);
+    Optional<Company> findById(final int id);
 
     List<Company> getAll();
 

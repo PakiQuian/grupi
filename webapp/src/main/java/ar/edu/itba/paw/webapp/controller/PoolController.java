@@ -34,11 +34,11 @@ public class PoolController {
     private ProductService productService;
 
     @RequestMapping("/pools")
-    public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Long productId) {
+    public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Integer productId) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
         List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
-        Map<Long, Long> requestsCounts = new HashMap<>();
+        Map<Integer, Long> requestsCounts = new HashMap<>();
 
         if (pools != null) {
             pools.forEach(pool -> {
@@ -52,7 +52,7 @@ public class PoolController {
 
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
-        mav.addObject("products", productService.findProducts(null));
+        mav.addObject("products", productService.findProducts((HashMap<String, Object>)null));
 
         return mav;
     }
@@ -60,7 +60,7 @@ public class PoolController {
     @RequestMapping("/pools/create")
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("products", productService.findProducts(null));
+        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
         return mav;
     }
 
@@ -88,8 +88,8 @@ public class PoolController {
 
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
-            @PathVariable("id") final long poolId,
-            @RequestParam("quantity") final long quantity,
+            @PathVariable("id") final int poolId,
+            @RequestParam("quantity") final int quantity,
             @RequestParam("email") final String customerEmail,
             RedirectAttributes redirectAttributes
     ) {

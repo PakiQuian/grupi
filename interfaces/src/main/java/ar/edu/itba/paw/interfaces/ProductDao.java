@@ -1,18 +1,23 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Product;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 public interface ProductDao {
 
-    Product create(final String name, final String description, final double price, final long companyId, final long imageId, final long category);
+    Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int category);
 
     List<Product> findProducts();
 
     List<Product> findProducts(final String name);
 
-    List<Product> findProductsByCat(final long categoryId);
+    List<Product> findProducts(final HashMap<String, Object> conditions);
 
-    Optional<Product> findById(final long id);
+    List<Product> findProductsByCat(final int categoryId);
+
+    Optional<Product> findById(final int id);
+
 }

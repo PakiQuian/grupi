@@ -16,7 +16,7 @@ public class CategoryServiceImpl implements CategoryService {
     private CategoryDao categoryDao;
 
     @Override
-    public Optional<Category> findById(final long id) {
+    public Optional<Category> findById(final int id) {
         return categoryDao.findById(id);
     }
 

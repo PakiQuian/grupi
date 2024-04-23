@@ -17,10 +17,10 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class RequestServiceImplTest {
 
-    private final static long ID = 1;
-    private final static long QUANTITY = 1;
-    private final static long CUSTOMER_ID = 1;
-    private final static long POOL_ID = 1;
+    private final static int ID = 1;
+    private final static int QUANTITY = 1;
+    private final static int CUSTOMER_ID = 1;
+    private final static int POOL_ID = 1;
 
     @InjectMocks
     private RequestServiceImpl requestService = new RequestServiceImpl();

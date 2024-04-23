@@ -18,13 +18,13 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class UserServiceImplTest {
 
-    private final static long ID = 1;
+    private final static int ID = 1;
     private final static String EMAIL = "email";
     private final static String PASSWORD = "password";
     private final static String FIRST_NAME = "first name";
     private final static String LAST_NAME = "last name";
-    private final static Long COMPANY_ID = 1L;
-    private final static Long LOCATION_ID = 1L;
+    private final static Integer COMPANY_ID = 1;
+    private final static Integer LOCATION_ID = 1;
 
     @InjectMocks
     private UserServiceImpl userService = new UserServiceImpl();

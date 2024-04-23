@@ -2,18 +2,18 @@ package ar.edu.itba.paw.models;
 
 public class User {
 
-    private final long id;
+    private final int id;
     private final String email, password, firstName, lastName;
-    private final Long companyId, locationId;
+    private final Integer companyId, locationId;
 
     public User(
-            final long id,
+            final int id,
             final String email,
             final String password,
             final String firstName,
             final String lastName,
-            final Long companyId,
-            final Long locationId
+            final Integer companyId,
+            final Integer locationId
     ) {
         this.id = id;
         this.email = email;
@@ -24,7 +24,7 @@ public class User {
         this.locationId = locationId;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
@@ -44,11 +44,11 @@ public class User {
         return lastName;
     }
 
-    public Long getCompanyId() {
+    public Integer getCompanyId() {
         return companyId;
     }
 
-    public Long getLocationId() {
+    public Integer getLocationId() {
         return locationId;
     }
 

@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.ImageDao;
 import ar.edu.itba.paw.models.Image;
@@ -19,7 +19,7 @@ public class ImageJdbcDao implements ImageDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Image> ROW_MAPPER = (rs, rowNum) -> new Image(rs.getLong("id"), rs.getBytes("bytes"));
+    private final static RowMapper<Image> ROW_MAPPER = (rs, rowNum) -> new Image(rs.getInt("id"), rs.getBytes("bytes"));
 
     @Autowired
     public ImageJdbcDao(final DataSource ds) {
@@ -35,11 +35,11 @@ public class ImageJdbcDao implements ImageDao {
         args.put("bytes", bytes);
 
         final Number imageId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Image(imageId.longValue(), bytes);
+        return new Image(imageId.intValue(), bytes);
     }
 
     @Override
-    public Optional<Image> findById(final long id) {
+    public Optional<Image> findById(final int id) {
         final Image image = jdbcTemplate.queryForObject("SELECT * FROM images WHERE id=?", ROW_MAPPER, id);
         return Optional.ofNullable(image);
     }

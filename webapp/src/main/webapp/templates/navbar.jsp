@@ -19,7 +19,7 @@
             </li>
         </ul>
         <form action="${baseURL}products" class="d-flex" role="search">
-            <input name="search" value="${param.search}" class="form-control me-2 shadow-sm" type="search" placeholder="<spring:message code="navbar.search.placeholder"/>" aria-label="Search">
+            <input name="search" value="<c:out value="${param.search}"/>" class="form-control me-2 shadow-sm" type="search" placeholder="<spring:message code="navbar.search.placeholder"/>" aria-label="Search">
             <button class="btn btn-light shadow-sm" type="submit"><i class="fa fa-magnifying-glass"></i></button>
         </form>
     </div>

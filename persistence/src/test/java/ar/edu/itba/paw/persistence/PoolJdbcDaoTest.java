@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.dao.*;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,7 +21,7 @@ import static org.junit.Assert.*;
 @ContextConfiguration(classes = TestConfig.class)
 public class PoolJdbcDaoTest {
 
-    private static final long MIN_QUANTITY = 10;
+    private static final int MIN_QUANTITY = 10;
 
     @Autowired
     private DataSource ds;
@@ -152,4 +153,5 @@ public class PoolJdbcDaoTest {
 
         assertNull(foundPool);
     }
+
 }

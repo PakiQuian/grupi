@@ -7,8 +7,7 @@ import java.util.Optional;
 
 public interface CategoryService {
 
-
-    Optional<Category> findById(final long id);
+    Optional<Category> findById(final int id);
 
     List<Category> getAll();
 

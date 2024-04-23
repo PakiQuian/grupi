@@ -11,19 +11,20 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ProductServiceImplTest {
 
-    private static final long ID = 1;
+    private static final int ID = 1;
     private static final String NAME = "name";
     private static final String DESCRIPTION = "description";
     private static final double PRICE = 1.0;
-    private static final long COMPANY_ID = 1;
-    private static final long IMAGE_ID = 1;
-    private static final long CATEGORY_ID = 1;
+    private static final int COMPANY_ID = 1;
+    private static final int IMAGE_ID = 1;
+    private static final int CATEGORY_ID = 1;
 
     @InjectMocks
     private ProductServiceImpl productService = new ProductServiceImpl();
@@ -118,7 +119,7 @@ public class ProductServiceImplTest {
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts(null);
+        List<Product> maybeProducts = productService.findProducts((String) null);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
@@ -135,7 +136,7 @@ public class ProductServiceImplTest {
 
         Mockito.when(mockDao.findProducts()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts(null);
+        List<Product> maybeProducts = productService.findProducts((String) null);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());

@@ -1,7 +1,8 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.RequestDao;
 import ar.edu.itba.paw.models.Request;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +21,10 @@ public class RequestJdbcDao implements RequestDao {
     private final SimpleJdbcInsert simpleJdbcInsert;
 
     private final static RowMapper<Request> ROW_MAPPER = (rs, rowNum) -> new Request(
-            rs.getLong("id"),
-            rs.getLong("quantity"),
-            rs.getLong("user_id"),
-            rs.getLong("pool_id")
+            rs.getInt("id"),
+            rs.getInt("quantity"),
+            rs.getInt("user_id"),
+            rs.getInt("pool_id")
     );
 
     @Autowired
@@ -35,26 +36,28 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public Request create(final long quantity, final long userId, final long poolId) {
+    public Request create(final int quantity, final int userId, final int poolId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("quantity", quantity);
         args.put("user_id", userId);
         args.put("pool_id", poolId);
 
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Request(requestId.longValue(), quantity, userId, poolId);
+        return new Request(requestId.intValue(), quantity, userId, poolId);
     }
 
     @Override
-    public Optional<Request> findById(final long id) {
+    public Optional<Request> findById(final int id) {
         final List<Request> requests = jdbcTemplate.query("SELECT * FROM requests WHERE id=?", ROW_MAPPER, id);
         return requests.stream().findFirst();
     }
+
     @Override
-    public List<Request> getRequests(final long poolId){
+    public List<Request> getRequests(final int poolId){
         final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE pool_id=? ", ROW_MAPPER, poolId);
         if (list.isEmpty())
             return null;
         return list;
     }
+
 }

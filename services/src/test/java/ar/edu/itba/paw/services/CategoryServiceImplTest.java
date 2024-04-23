@@ -17,7 +17,7 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class CategoryServiceImplTest {
 
-    private static final long ID = 1;
+    private static final int ID = 1;
     private static final String NAME = "name";
 
     @InjectMocks

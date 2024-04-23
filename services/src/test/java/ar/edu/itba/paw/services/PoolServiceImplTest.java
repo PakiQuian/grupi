@@ -16,9 +16,9 @@ import java.util.Optional;
 @RunWith(MockitoJUnitRunner.class)
 public class PoolServiceImplTest {
 
-    private static final long ID = 1;
-    private static final long MIN_QUANTITY = 1;
-    private static final long PRODUCT_ID = 1;
+    private static final int ID = 1;
+    private static final int MIN_QUANTITY = 1;
+    private static final int PRODUCT_ID = 1;
     private static final boolean ACTIVE = true;
 
     @InjectMocks

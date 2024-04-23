@@ -21,7 +21,7 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Optional<Company> findById(final long id) {
+    public Optional<Company> findById(final int id) {
         return companyDao.findById(id);
     }
 

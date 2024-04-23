@@ -4,33 +4,33 @@ import java.util.List;
 
 public class Pool {
 
-    private final long id, minQuantity, productId;
-    private boolean active;
+    private final int id, minQuantity, productId;
+    private final boolean active;
 
     private Product product;
     private List<Request> requests;
 
-    public Pool(final long id, final long minQuantity, final long productId, final boolean active) {
+    public Pool(final int id, final int minQuantity, final int productId, final boolean active) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;
         this.active = active;
     }
 
-    public Pool(final long id, final long minQuantity, final Product product, final boolean active) {
+    public Pool(final int id, final int minQuantity, final Product product, final boolean active) {
         this(id, minQuantity, product.getId(), active);
         this.product = product;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
-    public long getMinQuantity() {
+    public int getMinQuantity() {
         return minQuantity;
     }
 
-    public long getProductId() {
+    public int getProductId() {
         return productId;
     }
 

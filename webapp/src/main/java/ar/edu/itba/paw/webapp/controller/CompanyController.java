@@ -28,7 +28,7 @@ public class CompanyController {
     private EmailService emailService;
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(@PathVariable("id") final long id) {
+    public ModelAndView detailCompany(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
         mav.addObject("company", companyService.findById(id).orElseThrow(CompanyNotFoundException::new));
         return mav;

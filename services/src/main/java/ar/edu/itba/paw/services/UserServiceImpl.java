@@ -24,14 +24,14 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final Long companyId,
-            final Long locationId
+            final Integer companyId,
+            final Integer locationId
     ) {
         return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, companyId, locationId);
     }
 
     @Override
-    public Optional<User> findById(final long id) {
+    public Optional<User> findById(final int id) {
         return userDao.findById(id);
     }
 

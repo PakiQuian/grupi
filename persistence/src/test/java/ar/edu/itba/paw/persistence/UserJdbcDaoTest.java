@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.persistence.dao.UserJdbcDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,8 +23,8 @@ public class UserJdbcDaoTest {
     private final static String PASSWORD = "password";
     private final static String FIRST_NAME = "first name";
     private final static String LAST_NAME = "last name";
-    private final static Long COMPANY_ID = null;
-    private final static Long LOCATION_ID = null;
+    private final static Integer COMPANY_ID = null;
+    private final static Integer LOCATION_ID = null;
 
     @Autowired
     private DataSource ds;

@@ -32,7 +32,7 @@ public class IndexController {
         final ModelAndView mav = new ModelAndView("index/home");
 
         List<Pool> pools = poolService.getPools();
-        Map<Long, Long> requestsCounts = new HashMap<>();
+        Map<Integer, Long> requestsCounts = new HashMap<>();
 
         if (pools != null) {
             pools.forEach(pool -> {

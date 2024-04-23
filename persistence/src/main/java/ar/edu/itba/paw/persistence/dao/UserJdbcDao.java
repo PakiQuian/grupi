@@ -1,7 +1,8 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.models.User;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,14 +22,14 @@ public class UserJdbcDao implements UserDao {
     private final SimpleJdbcInsert simpleJdbcInsert;
 
     private final static RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(
-            rs.getLong("id"),
+            rs.getInt("id"),
             rs.getString("email"),
             rs.getString("password"),
             rs.getString("first_name"),
             rs.getString("last_name"),
-            rs.getObject("company_id", Long.class),
+            rs.getObject("company_id", Integer.class),
             //TODO: Al agregar Location cambiar a getLong
-            rs.getObject("location_id", Long.class)
+            rs.getObject("location_id", Integer.class)
     );
 
     @Autowired
@@ -45,8 +46,8 @@ public class UserJdbcDao implements UserDao {
             final String password,
             final String firstName,
             final String lastName,
-            final Long companyId,
-            final Long locationId
+            final Integer companyId,
+            final Integer locationId
     ) {
         final Map<String, Object> args = new HashMap<>();
         args.put("email", email);
@@ -57,11 +58,11 @@ public class UserJdbcDao implements UserDao {
         args.put("location_id", locationId);
 
         final Number customerId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new User(customerId.longValue(), email, password, firstName, lastName, companyId, locationId);
+        return new User(customerId.intValue(), email, password, firstName, lastName, companyId, locationId);
     }
 
     @Override
-    public Optional<User> findById(final long id) {
+    public Optional<User> findById(final int id) {
         final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE id=?", ROW_MAPPER, id);
         return users.stream().findFirst();
     }

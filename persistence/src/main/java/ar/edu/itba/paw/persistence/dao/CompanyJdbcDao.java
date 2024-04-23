@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.CompanyDao;
 import ar.edu.itba.paw.models.Company;
@@ -20,7 +20,7 @@ public class CompanyJdbcDao implements CompanyDao {
     private final SimpleJdbcInsert simpleJdbcInsert;
 
     private final static RowMapper<Company> ROW_MAPPER = (rs, rowNum) -> new Company(
-            rs.getLong("id"),
+            rs.getInt("id"),
             rs.getString("name"),
             rs.getString("address"),
             rs.getString("email"),
@@ -45,11 +45,11 @@ public class CompanyJdbcDao implements CompanyDao {
         args.put("phone", phone);
         args.put("active", false);
         final Number companyId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Company(companyId.longValue(), name, address, email, phone, false);
+        return new Company(companyId.intValue(), name, address, email, phone, false);
     }
 
     @Override
-    public Optional<Company> findById(final long id) {
+    public Optional<Company> findById(final int id) {
         final List<Company> companies = jdbcTemplate.query("SELECT * FROM companies WHERE id=?", ROW_MAPPER, id);
         return companies.stream().findFirst();
     }

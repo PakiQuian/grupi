@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.dao;
 
 import java.util.HashMap;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -21,34 +22,32 @@ public class ProductJdbcDao implements ProductDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Product> ROW_MAPPER =
-            (rs, rowNum) -> new Product(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("description"),
-                    rs.getDouble("price"),
-                    rs.getLong("company_id"),
-                    rs.getLong("image_id"),
-                    rs.getLong("category_id")
-            );
+    private final static RowMapper<Product> ROW_MAPPER = (rs, rowNum) -> new Product(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getString("description"),
+                rs.getDouble("price"),
+                rs.getInt("company_id"),
+                rs.getInt("image_id"),
+                rs.getInt("category_id")
+    );
 
-    private final static RowMapper<Product> ROW_MAPPER_FULL =
-            (rs, rowNum) -> new Product(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("description"),
-                    rs.getDouble("price"),
-                    new Company(
-                            rs.getLong("company_id"),
-                            rs.getString("company_name"),
-                            rs.getString("address"),
-                            rs.getString("email"),
-                            rs.getString("phone"),
-                            rs.getBoolean("active")
-                    ),
-                    rs.getLong("image_id"),
-                    rs.getLong("category_id")
-            );
+    private final static RowMapper<Product> ROW_MAPPER_FULL = (rs, rowNum) -> new Product(
+            rs.getInt("id"),
+            rs.getString("name"),
+            rs.getString("description"),
+            rs.getDouble("price"),
+            new Company(
+                    rs.getInt("company_id"),
+                    rs.getString("company_name"),
+                    rs.getString("address"),
+                    rs.getString("email"),
+                    rs.getString("phone"),
+                    rs.getBoolean("active")
+            ),
+            rs.getInt("image_id"),
+            rs.getInt("category_id")
+    );
 
     @Autowired
     public ProductJdbcDao(final DataSource ds) {
@@ -59,7 +58,7 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public Product create(final String name, final String description, final double price, final long companyId, final long imageId, final long categoryId) {
+    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("name", name);
         args.put("description", description);
@@ -67,8 +66,9 @@ public class ProductJdbcDao implements ProductDao {
         args.put("company_id", companyId);
         args.put("image_id", imageId);
         args.put("category_id", categoryId);
+
         final Number productId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Product(productId.longValue(), name, description, price, companyId, imageId, categoryId);
+        return new Product(productId.intValue(), name, description, price, companyId, imageId, categoryId);
     }
 
     @Override
@@ -98,7 +98,23 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findProductsByCat(final long categoryId) {
+    public List<Product> findProducts(final HashMap<String, Object> conditions) {
+
+        final List<Product> list = jdbcTemplate.query(
+                "SELECT p.id, p.name, p.description, p.price,  p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, p.image_id, p.category_id " +
+                        "FROM products p JOIN companies c ON p.company_id = c.id " +
+                        QueryBuilder.buildWhereQuery(conditions),
+//                        "WHERE LOWER(p.name) LIKE LOWER(?)",
+                (conditions != null)? conditions.values().toArray() : null,
+                ROW_MAPPER_FULL
+        );
+        if (list.isEmpty())
+            return null;
+        return list;
+    }
+
+    @Override
+    public List<Product> findProductsByCat(final int categoryId) {
         final List<Product> list = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, p.image_id " +
                         "FROM products p JOIN companies c ON p.company_id = c.id " +
@@ -112,7 +128,7 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public Optional<Product> findById(final long id) {
+    public Optional<Product> findById(final int id) {
         final List<Product> products = jdbcTemplate.query(
                 "SELECT p.id, p.name, p.description, p.price, p.category_id, c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, p.image_id, c.active " +
                         "FROM products p JOIN companies c ON p.company_id = c.id " +

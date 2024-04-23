@@ -43,29 +43,36 @@ public class ProductController {
     @RequestMapping("/products")
     public ModelAndView listProducts(
             @RequestParam(value = "search", required = false) final String search,
-            @RequestParam(value = "category_id", required = false) final Long categoryId
+            @RequestParam(value = "category_id", required = false) final Integer categoryId,
+            @RequestParam(value = "company_id", required = false) final Integer companyId
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-//        if (name != null){
-        mav.addObject("products", productService.findProducts(search));
-        if (categoryId != null) {
-            mav.addObject("products", productService.findProductsCat(categoryId));
-        }
-//        } else if (category != null) {
-//            mav.addObject("products", productService.findProductsCat(Category.fromString(category)));
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", search);
+        conditions.put("category_id", categoryId);
+        conditions.put("company_id", companyId);
+
+        mav.addObject("products", productService.findProducts(conditions));
+
+
+//        mav.addObject("products", productService.findProducts(name));
+//        if (categoryId != null) {
+//            mav.addObject("products", productService.findProductsCat(categoryId));
 //        }
+        mav.addObject("companies", companyService.getAll());
+        mav.addObject("categories", categoryService.getAll());
 
         return mav;
     }
 
     @RequestMapping("/products/{id}")
-    public ModelAndView detailProduct(@PathVariable("id") final long id) {
+    public ModelAndView detailProduct(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("products/detail");
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
 
         List<Pool> pools = poolService.getPools(id);
-        Map<Long, Long> requestsCounts = new HashMap<>();
+        Map<Integer, Long> requestsCounts = new HashMap<>();
 
         if (pools != null) {
             pools.forEach(pool -> {

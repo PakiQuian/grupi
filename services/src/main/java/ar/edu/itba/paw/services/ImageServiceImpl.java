@@ -20,7 +20,7 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
-    public Optional<Image> findById(final long id) {
+    public Optional<Image> findById(final int id) {
         return imageDao.findById(id);
     }
 

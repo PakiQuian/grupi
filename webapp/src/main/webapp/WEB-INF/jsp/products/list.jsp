@@ -24,7 +24,22 @@
         <div class="card-body">
           <form action="#list">
             <legend class="text-muted border-bottom"><spring:message code="filters.product.name"/></legend>
-            <input type="text" name="search" value="${param.search}" class="form-control" placeholder="<spring:message code="product.search.placeholder"/>">
+            <input type="text" name="search" value="<c:out value="${param.search}"/>" class="form-control" placeholder="<spring:message code="product.search.placeholder"/>">
+                                <label class="text-muted border-bottom mt-1" for="company_id" class="form-label">Empresa</label>
+                                <select name="company_id" id="company_id" class="form-control form-select">
+                                    <option value="" selected>---------</option>
+                                    <c:forEach items="${companies}" var="company">
+                                        <option value="${company.id}"><c:out value="${company.name}"/></option>
+                                    </c:forEach>
+                                </select>
+
+                                <label class="text-muted border-bottom mt-1" for="category_id" class="form-label">Categor&iacute;a</label>
+                                <select name="category_id" id="category_id" class="form-control form-select">
+                                    <option value="" selected>---------</option>
+                                    <c:forEach items="${categories}" var="category">
+                                        <option value="${category.id}"><c:out value="${category.name}"/></option>
+                                    </c:forEach>
+                                </select>
 
             <div class="d-grid">
               <button class="btn btn-secondary mt-3"><spring:message code="search"/></button>
@@ -65,8 +80,7 @@
                     <p class="card-text">
                       <small class="text-muted">$<c:out value="${product.price}"/></small>
                     </p>
-                      <%--                                                <a href="${baseURL}products/${product.id}" class="btn btn-primary d-flex justify-content-center"><i class="fa fa-ellipsis"></i></a>--%>
-                  </div>
+                      </div>
                 </div>
               </div>
             </div>
