@@ -1,11 +1,11 @@
 <c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}" />
 
-<div class="modal fade" id="editPoolModal" tabindex="-1" aria-labelledby="editPoolModalLabel" aria-hidden="true">
+<div class="modal fade" id="editPoolModal${pool.id}" tabindex="-1" aria-labelledby="editPoolModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="${baseURL}products/${pool.product.id}/pools/${pool.id}/edit" method="post">
+            <form action="${baseURL}products/${pool.productId}/pools/${pool.id}/edit" method="post">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="editPoolModalLabel">Crear pool</h1>
+                    <h1 class="modal-title fs-5" id="editPoolModalLabel${pool.id}">Crear pool</h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -45,7 +45,7 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
         </div>
         <p class="text-center text-muted" data-bs-toggle="modal"
-           data-bs-target="#editPoolModal" type="button"><c:out value="${requestsCounts[pool.id]}" />/<c:out value="${pool.minQuantity}" />  &#x270E;</p>
+           data-bs-target="#editPoolModal${pool.id}" type="button"><c:out value="${requestsCounts[pool.id]}" />/<c:out value="${pool.minQuantity}" />  &#x270E;</p>
         <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
             <fieldset>
                 <div class="mb-3">
