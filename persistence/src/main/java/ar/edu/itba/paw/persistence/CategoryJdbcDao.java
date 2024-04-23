@@ -51,10 +51,7 @@ public class CategoryJdbcDao implements CategoryDao {
 
     @Override
     public List<Category> getAll() {
-        final List<Category> list = jdbcTemplate.query("SELECT * FROM categories", ROW_MAPPER);
-        if (list.isEmpty())
-            return null;
-        return list;
+        return jdbcTemplate.query("SELECT * FROM categories", ROW_MAPPER);
     }
 
 }

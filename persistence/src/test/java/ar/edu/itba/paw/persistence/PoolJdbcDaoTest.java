@@ -45,7 +45,7 @@ public class PoolJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pool", "product", "company", "image", "category");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pools", "products", "companies", "images", "categories");
     }
 
     @Test
@@ -58,7 +58,7 @@ public class PoolJdbcDaoTest {
 
         assertNotNull(pool);
         assertEquals(MIN_QUANTITY, pool.getMinQuantity());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "pool"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "pools"));
     }
 
     @Test

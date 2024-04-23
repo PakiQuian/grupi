@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.RequestDao;
-import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
 import org.junit.Assert;
 import org.junit.Test;
@@ -38,7 +37,7 @@ public class RequestServiceImplTest {
         Assert.assertNotNull(maybeRequest);
         Assert.assertEquals(ID, maybeRequest.getId());
         Assert.assertEquals(QUANTITY, maybeRequest.getQuantity());
-        Assert.assertEquals(CUSTOMER_ID, maybeRequest.getCustomerId());
+        Assert.assertEquals(CUSTOMER_ID, maybeRequest.getUserId());
         Assert.assertEquals(POOL_ID, maybeRequest.getPoolId());
     }
 
@@ -52,7 +51,7 @@ public class RequestServiceImplTest {
         Assert.assertTrue(maybeRequest.isPresent());
         Assert.assertEquals(ID, maybeRequest.get().getId());
         Assert.assertEquals(QUANTITY, maybeRequest.get().getQuantity());
-        Assert.assertEquals(CUSTOMER_ID, maybeRequest.get().getCustomerId());
+        Assert.assertEquals(CUSTOMER_ID, maybeRequest.get().getUserId());
         Assert.assertEquals(POOL_ID, maybeRequest.get().getPoolId());
     }
 
@@ -77,10 +76,10 @@ public class RequestServiceImplTest {
 
         Assert.assertNotNull(maybeRequests);
         Assert.assertEquals(1, maybeRequests.size());
-        Assert.assertEquals(ID, maybeRequests.get(0).getId());
-        Assert.assertEquals(QUANTITY, maybeRequests.get(0).getQuantity());
-        Assert.assertEquals(CUSTOMER_ID, maybeRequests.get(0).getCustomerId());
-        Assert.assertEquals(POOL_ID, maybeRequests.get(0).getPoolId());
+        Assert.assertEquals(ID, maybeRequests.getFirst().getId());
+        Assert.assertEquals(QUANTITY, maybeRequests.getFirst().getQuantity());
+        Assert.assertEquals(CUSTOMER_ID, maybeRequests.getFirst().getUserId());
+        Assert.assertEquals(POOL_ID, maybeRequests.getFirst().getPoolId());
     }
 
     @Test

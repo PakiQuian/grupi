@@ -24,7 +24,8 @@ public class CompanyJdbcDao implements CompanyDao {
             rs.getString("name"),
             rs.getString("address"),
             rs.getString("email"),
-            rs.getString("phone")
+            rs.getString("phone"),
+            rs.getBoolean("active")
     );
 
     @Autowired
@@ -42,9 +43,9 @@ public class CompanyJdbcDao implements CompanyDao {
         args.put("address", address);
         args.put("email", email);
         args.put("phone", phone);
-
+        args.put("active", false);
         final Number companyId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Company(companyId.longValue(), name, address, email, phone);
+        return new Company(companyId.longValue(), name, address, email, phone, false);
     }
 
     @Override

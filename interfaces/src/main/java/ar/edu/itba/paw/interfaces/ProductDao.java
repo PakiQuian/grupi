@@ -12,7 +12,7 @@ public interface ProductDao {
 
     List<Product> findProducts(final String name);
 
-    List<Product> findProductsCat(final long categoryId);
+    List<Product> findProductsByCat(final long categoryId);
 
     Optional<Product> findById(final long id);
 }

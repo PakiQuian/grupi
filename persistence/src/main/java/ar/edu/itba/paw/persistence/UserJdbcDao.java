@@ -26,8 +26,9 @@ public class UserJdbcDao implements UserDao {
             rs.getString("password"),
             rs.getString("first_name"),
             rs.getString("last_name"),
-            rs.getLong("company_id"),
-            rs.getLong("location_id")
+            rs.getObject("company_id", Long.class),
+            //TODO: Al agregar Location cambiar a getLong
+            rs.getObject("location_id", Long.class)
     );
 
     @Autowired
@@ -54,7 +55,6 @@ public class UserJdbcDao implements UserDao {
         args.put("last_name", lastName);
         args.put("company_id", companyId);
         args.put("location_id", locationId);
-        System.out.println(args);
 
         final Number customerId = simpleJdbcInsert.executeAndReturnKey(args);
         return new User(customerId.longValue(), email, password, firstName, lastName, companyId, locationId);
