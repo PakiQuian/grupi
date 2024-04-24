@@ -14,7 +14,7 @@ public class Message {
     }
 
     public static Message error(final String message) {
-        return new Message("error", "skull", message);
+        return new Message("danger", "skull", message);
     }
 
     public static Message warning(final String message) {
@@ -36,4 +36,5 @@ public class Message {
     public String getMessage() {
         return message;
     }
+
 }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence.dao;
 import java.util.*;
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -33,12 +34,17 @@ public class ProductJdbcDao implements ProductDao {
                     rs.getBoolean("active")
             ),
             rs.getInt("image_id"),
-            rs.getInt("category_id")
+            new Category(
+                    rs.getInt("category_id"),
+                    rs.getString("category_name")
+            )
     );
 
-    private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-            "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-            "FROM products p JOIN companies c ON p.company_id = c.id ";
+    private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.image_id, " +
+            "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, " +
+            "ca.id AS category_id, ca.name AS category_name " +
+            "FROM products p, companies c, categories ca " +
+            "WHERE p.company_id = c.id AND p.category_id = ca.id ";
 
     @Autowired
     public ProductJdbcDao(final DataSource ds) {
@@ -64,23 +70,6 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
-//        ArrayList<Object> auxCol = new ArrayList<>(arguments.values());
-//        auxCol.add((Object) id);
-//        Object[] argArr = auxCol.toArray();
-//        jdbcTemplate.update(
-//                    "UPDATE product SET " +
-//                        QueryBuilder.buildUpdateQuery(arguments) + " WHERE id=?",
-////                        "WHERE LOWER(p.name) LIKE LOWER(?)",
-//                (arguments != null)? argArr : null
-//        );
-//        Optional<Product> product = findById(id);
-//        return new Product(id,
-//                (String)arguments.get("name"),
-//                (String)arguments.get("description"),
-//                (double)arguments.get("price"),
-//                product.get().getCompanyId(),
-//                (int)arguments.get("image_id"),
-//                product.get().getCategoryId());
         jdbcTemplate.update(
                 "UPDATE products SET name=?, description=?, price=?, category_id=?, image_id=? WHERE id=?",
                 name, description, price, categoryId, imageId, id
@@ -98,7 +87,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public List<Product> findProducts(final String name) {
         final List<Product> list = jdbcTemplate.query(
-                BASE_QUERY + "WHERE LOWER(p.name) LIKE LOWER(?)",
+                BASE_QUERY + "AND LOWER(p.name) LIKE LOWER(?)",
                 ROW_MAPPER_FULL,
                 "%" + name + "%"
         );
@@ -119,7 +108,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public List<Product> findProductsByCat(final int categoryId) {
         final List<Product> list = jdbcTemplate.query(
-                BASE_QUERY + "WHERE p.category_id=?",
+                BASE_QUERY + "AND p.category_id=?",
                 ROW_MAPPER_FULL,
                 categoryId
         );
@@ -131,7 +120,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public Optional<Product> findById(final int id) {
         final List<Product> products = jdbcTemplate.query(
-                BASE_QUERY + "WHERE p.id=?",
+                BASE_QUERY + "AND p.id=?",
                 ROW_MAPPER_FULL,
                 id
         );

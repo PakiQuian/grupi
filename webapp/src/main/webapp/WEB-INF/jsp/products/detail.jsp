@@ -48,7 +48,7 @@
               <tr>
                 <th scope="row"><spring:message code="category"/></th>
                 <td>
-                  <c:out value="${product.categoryId}"/>
+                  <c:out value="${product.category.name}"/>
                 </td>
               </tr>
               </tbody>
