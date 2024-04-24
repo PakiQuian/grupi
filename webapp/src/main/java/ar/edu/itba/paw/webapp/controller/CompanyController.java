@@ -2,8 +2,10 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.interfaces.EmailService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,9 @@ public class CompanyController extends BaseController {
 
     @Autowired
     private CompanyService companyService;
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     private EmailService emailService;
@@ -60,13 +65,16 @@ public class CompanyController extends BaseController {
         if (errors.hasErrors()) {
             return createCompany(form);
         }
-
         final Company company = companyService.create(
                 form.getName(),
                 form.getAddress(),
                 form.getEmail(),
                 form.getPhone()
         );
+
+        User user = getAuthUser();
+        userService.edit(user.getId(), user.getFirstName(), user.getLastName(), company.getId(), user.getLocationId());
+
         Map<String, Object> params = new HashMap<>();
         params.put("name", form.getName());
         params.put("email", form.getEmail());

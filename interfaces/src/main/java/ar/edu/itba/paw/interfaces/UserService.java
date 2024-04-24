@@ -16,4 +16,6 @@ public interface UserService {
 
     boolean changePassword(final int id, final String oldPassword, final String newPassword);
 
+    void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
+
 }

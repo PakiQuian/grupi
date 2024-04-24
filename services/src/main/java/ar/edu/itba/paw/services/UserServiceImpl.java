@@ -55,4 +55,9 @@ public class UserServiceImpl implements UserService {
         return false;
     }
 
+    @Override
+    public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
+        userDao.edit(id, firstName, lastName, companyId, locationId);
+    }
+
 }

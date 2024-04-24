@@ -21,8 +21,8 @@ public class ExceptionController extends BaseController {
         return new ModelAndView("errors/404");
     }
 
-//    @ExceptionHandler(Exception.class)
-//    public ModelAndView handleErrorsExceptions(Exception ex) {
-//        return new ModelAndView("errors/500");
-//    }
+    @ExceptionHandler(Exception.class)
+    public ModelAndView handleErrorsExceptions(Exception ex) {
+        return new ModelAndView("errors/500");
+    }
 }

@@ -14,4 +14,6 @@ public interface UserDao {
 
     void updatePassword(final String email, final String password);
 
+    void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
+
 }
