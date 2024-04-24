@@ -5,7 +5,7 @@ import javax.validation.constraints.Min;
 
 public class PoolForm {
 
-    @ProductIdExists
+//    @ProductIdExists
     private int productId;
 
     @Min(value = 1)
