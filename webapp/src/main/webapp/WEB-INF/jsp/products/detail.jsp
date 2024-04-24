@@ -16,8 +16,8 @@
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
           <div>
-            <a href="${baseURL}pools/create" class="btn btn-sm btn-success">
-              <i class="fa fa-plus me-2"></i><spring:message code="pool.create"/>
+            <a href="${baseURL}products/${product.id}/edit" class="btn btn-sm btn-success">
+              <spring:message code="edit"/>
             </a>
           </div>
         </div>

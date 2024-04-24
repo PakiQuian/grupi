@@ -1,16 +1,13 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.CompanyIdExists;
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
-public class ProductForm {
 
-    @CompanyIdExists
-    private int companyId;
+public class ProductForm {
 
     @Size(min = 1, max = 30)
     private String name;
@@ -26,14 +23,6 @@ public class ProductForm {
 
     @NotNull
     private MultipartFile image;
-
-    public int getCompanyId() {
-        return companyId;
-    }
-
-    public void setCompanyId(final int companyId) {
-        this.companyId = companyId;
-    }
 
     public String getName() {
         return name;

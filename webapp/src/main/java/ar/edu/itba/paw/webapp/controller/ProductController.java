@@ -89,7 +89,6 @@ public class ProductController extends BaseController {
     @RequestMapping("/products/create")
     public ModelAndView createProduct(@ModelAttribute("product_form") final ProductForm form) {
         final ModelAndView mav = new ModelAndView("products/create");
-        mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
         return mav;
     }
@@ -104,7 +103,8 @@ public class ProductController extends BaseController {
             return createProduct(form);
         }
 
-        final Company company = companyService.findById(form.getCompanyId()).orElseThrow(CompanyNotFoundException::new);
+        final User user = getAuthUser();
+        final Company company = companyService.findById(user.getCompanyId()).orElseThrow(CompanyNotFoundException::new);
         final Image productImage = imageService.create(form.getImage().getBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
