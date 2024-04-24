@@ -24,7 +24,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
 @Controller
-public class PoolController {
+public class PoolController extends BaseController {
 
     @Autowired
     private PoolService poolService;

@@ -45,4 +45,14 @@ public class UserServiceImpl implements UserService {
         userDao.updatePassword(email, passwordEncoder.encode(password));
     }
 
+    @Override
+    public boolean changePassword(int id, String oldPassword, String newPassword) {
+        final Optional<User> user = userDao.findById(id);
+        if (user.isPresent() && passwordEncoder.matches(oldPassword, user.get().getPassword())) {
+            userDao.updatePassword(user.get().getEmail(), newPassword);
+            return true;
+        }
+        return false;
+    }
+
 }

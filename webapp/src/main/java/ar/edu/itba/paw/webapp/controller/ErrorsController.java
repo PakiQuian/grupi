@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
-public class ErrorsController {
+public class ErrorsController extends BaseController {
 
     @RequestMapping("/errors/403")
     @ResponseStatus(code = HttpStatus.FORBIDDEN)

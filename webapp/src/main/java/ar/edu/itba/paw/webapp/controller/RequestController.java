@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @Controller
-public class RequestController {
+public class RequestController extends BaseController {
 
     @Autowired
     private UserService userService;
