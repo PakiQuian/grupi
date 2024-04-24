@@ -1,5 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
 <html>
@@ -25,25 +25,26 @@
           <form action="#list">
             <legend class="text-muted border-bottom"><spring:message code="filters.product.name"/></legend>
             <input type="text" name="search" value="<c:out value="${param.search}"/>" class="form-control" placeholder="<spring:message code="product.search.placeholder"/>">
-                                <label class="text-muted border-bottom mt-1" for="company_id" class="form-label">Empresa</label>
-                                <select name="company_id" id="company_id" class="form-control form-select">
-                                    <option value="" selected>---------</option>
-                                    <c:forEach items="${companies}" var="company">
-                                        <option value="${company.id}"><c:out value="${company.name}"/></option>
-                                    </c:forEach>
-                                </select>
 
-                                <label class="text-muted border-bottom mt-1" for="category_id" class="form-label">Categor&iacute;a</label>
-                                <select name="category_id" id="category_id" class="form-control form-select">
-                                    <option value="" selected>---------</option>
-                                    <c:forEach items="${categories}" var="category">
-                                        <option value="${category.id}"><c:out value="${category.name}"/></option>
-                                    </c:forEach>
-                                </select>
+            <legend class="text-muted border-bottom mt-3"><spring:message code="company"/></legend>
+            <select name="company_id" class="form-control form-select">
+              <option value="" <c:if test="${param.copmany_id == null}">selected</c:if>>---------</option>
+              <c:forEach items="${companies}" var="company">
+              <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>><c:out value="${company.name}"/></option>
+              </c:forEach>
+            </select>
+
+            <legend class="text-muted border-bottom mt-3"><spring:message code="category"/></legend>
+            <select name="category_id" class="form-control form-select">
+              <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
+              <c:forEach items="${categories}" var="category">
+                <option value="${category.id}" <c:if test="${param.category_id == category.id}">selected</c:if>><c:out value="${category.name}"/></option>
+              </c:forEach>
+            </select>
 
             <div class="d-grid">
               <button class="btn btn-secondary mt-3"><spring:message code="search"/></button>
-              <c:if test="${param.search != null}">
+              <c:if test="${param.search != null or param.company_id != null or param.category_id != null}">
                 <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-secondary mt-2"><spring:message code="search.clear"/></a>
               </c:if>
             </div>
@@ -54,7 +55,8 @@
 
     <div class="col-lg-8">
       <c:if test="${empty products}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+             alt="Empty list">
       </c:if>
       <div class="row" id="list">
         <c:forEach items="${products}" var="product">
@@ -67,7 +69,8 @@
               </div>
               <div class="row g-0">
                 <div class="col-md-4">
-                  <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0" style="height: 135px; object-fit: cover" alt="...">
+                  <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0"
+                       style="height: 135px; object-fit: cover" alt="...">
                 </div>
                 <div class="col-md-8">
                   <div class="card-body">
@@ -80,7 +83,7 @@
                     <p class="card-text">
                       <small class="text-muted">$<c:out value="${product.price}"/></small>
                     </p>
-                      </div>
+                  </div>
                 </div>
               </div>
             </div>
