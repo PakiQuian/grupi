@@ -36,6 +36,10 @@ public class ProductJdbcDao implements ProductDao {
             rs.getInt("category_id")
     );
 
+    private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
+            "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
+            "FROM products p JOIN companies c ON p.company_id = c.id ";
+
     @Autowired
     public ProductJdbcDao(final DataSource ds) {
         jdbcTemplate = new JdbcTemplate(ds);
@@ -81,12 +85,7 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public List<Product> findProducts() {
-        final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-                        "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-                        "FROM products p JOIN companies c ON p.company_id = c.id",
-                ROW_MAPPER_FULL
-        );
+        final List<Product> list = jdbcTemplate.query(BASE_QUERY, ROW_MAPPER_FULL);
         if (list.isEmpty())
             return null;
         return list;
@@ -95,10 +94,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public List<Product> findProducts(final String name) {
         final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-                        "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-                        "FROM products p JOIN companies c ON p.company_id = c.id " +
-                        "WHERE LOWER(p.name) LIKE LOWER(?)",
+                BASE_QUERY + "WHERE LOWER(p.name) LIKE LOWER(?)",
                 ROW_MAPPER_FULL,
                 "%" + name + "%"
         );
@@ -109,13 +105,8 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public List<Product> findProducts(final HashMap<String, Object> conditions) {
-        final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-                        "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-                        "FROM products p JOIN companies c ON p.company_id = c.id " +
-                        QueryBuilder.buildWhereQuery(conditions),
-                ROW_MAPPER_FULL
-        );
+        final String query = String.format("%s %s", BASE_QUERY, QueryBuilder.buildWhereQuery(conditions));
+        final List<Product> list = jdbcTemplate.query(query, ROW_MAPPER_FULL);
         if (list.isEmpty())
             return null;
         return list;
@@ -124,10 +115,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public List<Product> findProductsByCat(final int categoryId) {
         final List<Product> list = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-                        "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-                        "FROM products p JOIN companies c ON p.company_id = c.id " +
-                        "WHERE p.category_id=?",
+                BASE_QUERY + "WHERE p.category_id=?",
                 ROW_MAPPER_FULL,
                 categoryId
         );
@@ -139,10 +127,7 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public Optional<Product> findById(final int id) {
         final List<Product> products = jdbcTemplate.query(
-                "SELECT p.id, p.name, p.description, p.price, p.category_id, p.image_id, " +
-                        "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active " +
-                        "FROM products p JOIN companies c ON p.company_id = c.id " +
-                        "WHERE p.id=?",
+                BASE_QUERY + "WHERE p.id=?",
                 ROW_MAPPER_FULL,
                 id
         );

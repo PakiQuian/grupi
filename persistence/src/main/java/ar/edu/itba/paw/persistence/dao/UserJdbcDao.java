@@ -28,7 +28,6 @@ public class UserJdbcDao implements UserDao {
             rs.getString("first_name"),
             rs.getString("last_name"),
             rs.getObject("company_id", Integer.class),
-            //TODO: Al agregar Location cambiar a getLong
             rs.getObject("location_id", Integer.class)
     );
 
