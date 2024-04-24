@@ -5,7 +5,7 @@ import javax.validation.constraints.Min;
 
 public class PoolForm {
 
-//    @ProductIdExists
+    @ProductIdExists
     private int productId;
 
     @Min(value = 1)
@@ -15,7 +15,7 @@ public class PoolForm {
         return productId;
     }
 
-    public void setProduct(final int productId) {
+    public void setProductId(final int productId) {
         this.productId = productId;
     }
 
