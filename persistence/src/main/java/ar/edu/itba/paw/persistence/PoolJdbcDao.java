@@ -25,7 +25,10 @@ public class PoolJdbcDao implements PoolDao {
     private final static RowMapper<Pool> ROW_MAPPER = (rs, rowNum) -> new Pool(
             rs.getLong("id"),
             rs.getLong("min_quantity"),
-            rs.getLong("product_id")
+            rs.getLong("product_id"),
+            // TODO: cambiar a int
+            rs.getLong("location_id"),
+            rs.getBoolean("active")
     );
 
     private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
@@ -39,7 +42,10 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getLong("company_id"),
                     rs.getLong("image_id"),
                     rs.getLong("category_id")
-            )
+            ),
+            // TODO: cambiar a int
+            rs.getLong("location_id"),
+            rs.getBoolean("active")
     );
 
     @Autowired
@@ -51,13 +57,14 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public Pool create(final long minQuantity, final long productId) {
+    public Pool create(final long minQuantity, final long productId, final long locationId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
+        args.put("location_id", locationId);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.longValue(), minQuantity, productId);
+        return new Pool(poolId.longValue(), minQuantity, productId, locationId, true);
     }
 
     @Override

@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface PoolService {
 
-    Pool create(final long minQuantity, final long productId);
+    Pool create(final long minQuantity, final long productId, final long locationId);
 
     Optional<Pool> findById(final long id);
 

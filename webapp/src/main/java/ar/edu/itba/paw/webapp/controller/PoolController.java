@@ -76,7 +76,8 @@ public class PoolController {
 
         final Pool pool = poolService.create(
                 form.getMinQuantity(),
-                form.getProductId()
+                form.getProductId(),
+                1
         );
 
         redirectAttributes.addFlashAttribute(
