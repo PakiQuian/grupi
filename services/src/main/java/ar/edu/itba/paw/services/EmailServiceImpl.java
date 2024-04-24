@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.CustomerService;
 import ar.edu.itba.paw.interfaces.EmailService;
+import ar.edu.itba.paw.interfaces.RequestService;
 import ar.edu.itba.paw.models.Customer;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
@@ -19,10 +21,7 @@ import org.thymeleaf.context.Context;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 @Service
@@ -42,6 +41,11 @@ public class EmailServiceImpl implements EmailService {
 
     @Autowired
     private MessageSource messageSource;
+
+    @Autowired
+    CustomerService customerService;
+    @Autowired
+    RequestService requestService;
 
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
@@ -74,25 +78,50 @@ public class EmailServiceImpl implements EmailService {
     public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
         sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
     }
-
-//    public void sendOrderEmail(String to, Locale locale, Map<String, Object> params) {
-//        sendMessageUsingThymeleafTemplate("OrderTemplate", to, "Solicitud de creación de " + params.get("name"), locale, params);
-//    }
-
-    @Async
-    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, Customer customer, Request request, String baseUrl) {
-        long quantity = request.getQuantity();
-        params.put("quantity", quantity);
+//dejo el customer por si mas adelante queremos hacer un mail personalizado. ej: Hola Felipe...
+    private void setMailParams(Map<String, Object> params, Product product, Pool pool, Customer customer, Request request, String baseUrl) {
+        if(request!=null) {
+            long quantity = request.getQuantity();
+            params.put("quantity", quantity);
+            params.put("total", product.getPrice() * quantity);
+            String editURL = baseUrl + "/pools/requests/" + request.getId() + "/edit";
+            params.put("editURL", editURL);
+        }
         params.put("name", product.getName());
         params.put("price", product.getPrice());
-        params.put("total", product.getPrice() * quantity);
         String link = baseUrl + "/products/" + pool.getId();
         String imageURL = baseUrl + "/images/" + product.getImageId();
-        String editURL = baseUrl + "/pools/requests/" + request.getId() + "/edit";
+
         params.put("poolLink", link);
         params.put("image", imageURL);
-        params.put("editURL", editURL);
-        sendMessageUsingThymeleafTemplate("OrderTemplate", customer.getEmail(), "Solicitud de creación de " + product.getName(), locale, params);
+
+
+    }
+    @Async
+    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, Customer customer, Request request, String baseUrl) {
+        setMailParams(params, product, pool, customer, request, baseUrl);
+        sendMessageUsingThymeleafTemplate("OrderTemplate", customer.getEmail(), "Informacion sobre Pool de " + product.getName(), locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Async
+    public CompletableFuture<Void> sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl) {
+        setMailParams(params, product, pool, null, null, baseUrl);
+
+        Set<String> uniqueEmails = new HashSet<>();
+
+        for (Request request : requestService.getRequests(pool.getId())) {
+            Customer customer = customerService.findById(request.getCustomerId()).orElseThrow(NoSuchElementException::new);
+            uniqueEmails.add(customer.getEmail());
+        }
+        for (String email : uniqueEmails) {
+            try {
+                sendMessageUsingThymeleafTemplate("CompletePoolTemplate", email, "Pool de " + product.getName() + " completado", locale, params);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send email to {} with subject {}", email, "Solicitud de creación de " + product.getName(), e);
+            }
+        }
+
         return CompletableFuture.completedFuture(null);
     }
 

@@ -34,4 +34,6 @@ public interface EmailService {
     void sendCompanyEmail( Locale locale, Map<String, Object> params);
 
      CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, Customer customer, Request request, String baseUrl);
+
+    CompletableFuture<Void> sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl);
 }

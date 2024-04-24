@@ -40,7 +40,6 @@
                     </ul>
                 </div>
                 <div class="card-footer">
-                    <!-- Buttons or additional content here -->
                 </div>
             </div>
         </div>

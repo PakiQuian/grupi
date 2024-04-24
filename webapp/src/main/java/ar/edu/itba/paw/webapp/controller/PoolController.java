@@ -6,20 +6,17 @@ import ar.edu.itba.paw.webapp.exception.*;
 
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class PoolController {
@@ -93,7 +90,9 @@ public class PoolController {
 
 
 
-
+    private long getRequestsCount(Pool pool) {
+       return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
+    }
 
     @RequestMapping(method = RequestMethod.GET, path = "/pools/requests/{id}/edit")
     public ModelAndView editRequestForPool(
@@ -110,7 +109,7 @@ public class PoolController {
         mav.addObject("price", product.getPrice());
         mav.addObject("total", product.getPrice() * request.getQuantity());
         mav.addObject("image", product.getImageId());
-        mav.addObject("maxQuantity", pool.getMinQuantity() - requestService.getRequests(request.getPoolId()).stream().mapToLong(Request::getQuantity).sum() + request.getQuantity());
+        mav.addObject("maxQuantity", pool.getMinQuantity() - getRequestsCount(pool) + request.getQuantity());
 
 
         return mav;
@@ -135,7 +134,9 @@ public class PoolController {
         Locale locale = new Locale("es");
 
          emailService.sendOrderEmailAsync(locale, params, product, pool, customerService.findById(req.getCustomerId()).orElseThrow(CustomerNotFoundException::new), req, constructBaseUrl());
-
+        if(pool.getMinQuantity() <= getRequestsCount(pool)){
+            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        }
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La solicitud se actualizó correctamente")}
@@ -186,6 +187,9 @@ public class PoolController {
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");
         emailService.sendOrderEmailAsync(locale, params, product, pool, customer, newRequest, constructBaseUrl());
+        if(pool.getMinQuantity() <= getRequestsCount(pool)){
+            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        }
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La solicitud se creó correctamente")}
