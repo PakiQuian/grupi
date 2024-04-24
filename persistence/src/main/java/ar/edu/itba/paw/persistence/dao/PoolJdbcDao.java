@@ -54,6 +54,7 @@ public class PoolJdbcDao implements PoolDao {
         final Map<String, Object> args = new HashMap<>();
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
+        args.put("location_id", 1);
         args.put("active", true);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);

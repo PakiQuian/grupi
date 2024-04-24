@@ -33,15 +33,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         // TODO: manejar la lógica de los roles
         final Collection<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_EDITOR"));
         if (user.getCompanyId() != null) {
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY"));
-            authorities.add(new SimpleGrantedAuthority("ROSE_COMPANY_" + user.getCompanyId()));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
         } else {
             authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
         }
 
-        return new AuthUser(email, user.getPassword(), authorities);
+        return new AuthUser(user.getId(), email, user.getPassword(), authorities);
     }
 
 }

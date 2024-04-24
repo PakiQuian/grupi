@@ -34,12 +34,12 @@ public class Pool {
         return productId;
     }
 
-    public boolean isActive() {
-        return active;
-    }
-
     public Product getProduct() {
         return product;
+    }
+
+    public boolean isActive() {
+        return active;
     }
 
     public List<Request> getRequests() {
