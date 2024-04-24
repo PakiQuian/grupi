@@ -23,7 +23,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Product edit(final HashMap<String, Object> arguments, final long id){
+    public Product edit(final HashMap<String, Object> arguments, final int id){
         return productDao.edit(arguments,id);
     }
 

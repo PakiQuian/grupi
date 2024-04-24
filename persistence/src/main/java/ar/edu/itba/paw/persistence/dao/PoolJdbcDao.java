@@ -7,7 +7,6 @@ import java.util.*;
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.Product;
-import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;

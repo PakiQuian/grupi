@@ -10,7 +10,7 @@ public interface ProductService {
 
     Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId);
 
-    Product edit(final HashMap<String, Object> arguments, final long id);
+    Product edit(final HashMap<String, Object> arguments, final int id);
 
     List<Product> findProducts(final String name);
 

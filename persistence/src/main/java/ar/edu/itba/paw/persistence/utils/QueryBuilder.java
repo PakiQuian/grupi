@@ -13,26 +13,23 @@ public class QueryBuilder {
             String key = condition.getKey();
             Object value = condition.getValue();
 
-            if (value == null) {
+            if (value == null || (value instanceof String v && v.isEmpty()))
                 continue;
-            }
 
             if (value instanceof String) {
                 sb.append("LOWER(")
                         .append(key)
-                        .append(") LIKE LOWER(CONCAT('%',")
-                        .append("?")
-//                        .append(value)
-                        .append(",'%'))");
+                        .append(") LIKE LOWER('%")
+                        .append(value)
+                        .append("%')");
             } else {
                 sb.append(key)
                         .append(" = ")
-                        .append("?");
-//                        .append(value);
+                        .append(value);
             }
-            sb.append(" AND ");
+            sb.append(" AND  ");
         }
-        sb.delete(sb.length() - 5, sb.length());
+        sb.delete(sb.length() - 6, sb.length());
         return sb.toString();
     }
 
