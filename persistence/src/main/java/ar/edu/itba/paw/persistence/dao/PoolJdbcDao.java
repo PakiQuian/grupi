@@ -61,21 +61,9 @@ public class PoolJdbcDao implements PoolDao {
         return new Pool(poolId.intValue(), minQuantity, productId, true);
     }
 
-    // TODO: editar pool
     @Override
-    public Pool edit(final HashMap<String, Object> arguments, final int id) {
-        return null;
-//        ArrayList<Object> auxCol = new ArrayList<>(arguments.values());
-//        auxCol.add((Object) id);
-//        Object[] argArr = auxCol.toArray();
-//        jdbcTemplate.update(
-//                "UPDATE pool SET " +
-//                        QueryBuilder.buildUpdateQuery(arguments) + " WHERE id=?",
-////                        "WHERE LOWER(p.name) LIKE LOWER(?)",
-//                (arguments != null)? argArr : null
-//        );
-//        Optional<Pool> pool = findById(id);
-//        return new Pool(id, (int) arguments.get("min_quantity"), pool.get().getProductId());
+    public void edit(final int id, final int minQuantity) {
+        jdbcTemplate.update("UPDATE pools SET min_quantity=? WHERE id=?", minQuantity, id);
     }
 
     @Override

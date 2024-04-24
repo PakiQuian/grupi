@@ -26,4 +26,5 @@ public class PoolForm {
     public void setMinQuantity(final int minQuantity) {
         this.minQuantity = minQuantity;
     }
+
 }

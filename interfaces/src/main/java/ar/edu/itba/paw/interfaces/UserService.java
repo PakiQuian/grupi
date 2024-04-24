@@ -14,4 +14,6 @@ public interface UserService {
 
     void updatePassword(final String email, final String password);
 
+    boolean changePassword(final int id, final String oldPassword, final String newPassword);
+
 }

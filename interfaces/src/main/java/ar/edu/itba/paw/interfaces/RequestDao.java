@@ -13,7 +13,8 @@ public interface RequestDao {
 
     Optional<Request> findById(final int id);
 
-    boolean delete(final long requestId);
+    void delete(final int id);
 
-    boolean update(final long requestId, final long quantity);
+    void edit(final int id, final long quantity);
+
 }

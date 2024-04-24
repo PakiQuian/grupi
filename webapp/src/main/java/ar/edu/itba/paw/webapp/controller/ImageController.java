@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import ar.edu.itba.paw.webapp.exception.ImageNotFoundException;
 
 @Controller
-public class ImageController {
+public class ImageController extends BaseController {
 
     @Autowired
     private ImageService imageService;

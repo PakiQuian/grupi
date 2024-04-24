@@ -31,14 +31,13 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public boolean delete(final long requestId){
-        return requestDao.delete(requestId);
+    public void delete(final int id){
+        requestDao.delete(id);
     }
 
     @Override
-    public boolean update(final long requestId, final long quantity){
-        return requestDao.update(requestId, quantity);
+    public void edit(final int id, final long quantity){
+        requestDao.edit(id, quantity);
     }
-
 
 }

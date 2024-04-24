@@ -23,8 +23,8 @@ public class PoolServiceImpl implements PoolService {
     }
 
     @Override
-    public Pool edit(final HashMap<String, Object> arguments, final int id) {
-        return poolDao.edit(arguments, id);
+    public void edit(final int id, final int minQuantity) {
+        poolDao.edit(id, minQuantity);
     }
 
     @Override

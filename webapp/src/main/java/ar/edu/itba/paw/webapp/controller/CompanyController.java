@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 @Controller
-public class CompanyController {
+public class CompanyController extends BaseController {
 
     @Autowired
     private CompanyService companyService;

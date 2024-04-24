@@ -1,0 +1,26 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.AuthUser;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+@Controller
+public abstract class BaseController {
+
+    @Autowired
+    private UserService userService;
+
+    @ModelAttribute("auth_user")
+    public User getAuthUser() {
+        Object auth = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(auth instanceof AuthUser u)) {
+            return null;
+        }
+        return userService.findById(u.getUserId()).orElseGet(null);
+    }
+
+}
