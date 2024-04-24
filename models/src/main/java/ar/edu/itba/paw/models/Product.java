@@ -7,6 +7,7 @@ public class Product {
     private final double price;
 
     private Company company;
+    private Category category;
 
     public Product(final int id, final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
         this.id = id;
@@ -18,9 +19,10 @@ public class Product {
         this.categoryId = categoryId;
     }
 
-    public Product(final int id, final String name, final String description, final double price, final Company company, final int imageId, final int categoryId) {
-        this(id, name, description, price, company.getId(), imageId,categoryId);
+    public Product(final int id, final String name, final String description, final double price, final Company company, final int imageId, final Category category) {
+        this(id, name, description, price, company.getId(), imageId, category.getId());
         this.company = company;
+        this.category = category;
     }
 
     public int getId() {
@@ -53,6 +55,10 @@ public class Product {
 
     public int getCategoryId(){
         return categoryId;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
 }

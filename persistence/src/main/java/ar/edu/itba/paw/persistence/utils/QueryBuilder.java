@@ -8,7 +8,7 @@ public class QueryBuilder {
         if (conditions == null || conditions.isEmpty())
             return "";
 
-        StringBuilder sb = new StringBuilder("WHERE ");
+        StringBuilder sb = new StringBuilder(" AND  ");
         for (Map.Entry<String, Object> condition : conditions.entrySet()) {
             String key = condition.getKey();
             Object value = condition.getValue();

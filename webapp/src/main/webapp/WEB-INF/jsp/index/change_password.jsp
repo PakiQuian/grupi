@@ -6,6 +6,8 @@
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
+  <%@ include file="/templates/messages.jsp" %>
+
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
       <div class="card shadow">
