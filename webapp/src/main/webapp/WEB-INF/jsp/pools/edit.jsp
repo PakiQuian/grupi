@@ -1,0 +1,33 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+
+<!DOCTYPE html>
+<html>
+<%@ include file="/templates/head.jsp" %>
+<body>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-md-12">
+      <div class="card shadow">
+        <div class="card-body">
+          <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.edit"/></legend>
+          <form method="post">
+            <fieldset>
+              <div class="mb-3">
+                <label for="min_quantity" class="form-label"><spring:message code="pool.minimun_quantity"/></label>
+                <input name="min_quantity" id="min_quantity" type="number" class="form-control" value="<c:out value="${pool.minQuantity}"/>" required>
+              </div>
+
+              <div class="mt-2">
+                <a href="${baseURL}products/${pool.productId}" class="btn btn-secondary"><spring:message code="cancel"/></a>
+                <button class="btn btn-outline-success"><spring:message code="edit"/></button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

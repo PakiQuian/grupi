@@ -2,18 +2,20 @@ package ar.edu.itba.paw.models;
 
 public class Company {
 
-    private final long id;
+    private final int id;
     private final String name, address, email, phone;
+    private final boolean active;
 
-    public Company(final long id, final String name, final String address, final String email, final String phone) {
+    public Company(final int id, final String name, final String address, final String email, final String phone, final boolean active) {
         this.id = id;
         this.name = name;
         this.address = address;
         this.email = email;
         this.phone = phone;
+        this.active = active;
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
@@ -31,6 +33,15 @@ public class Company {
 
     public String getPhone() {
         return phone;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return (this == o) || (o instanceof Company c && id == c.id);
     }
 
 }

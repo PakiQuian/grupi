@@ -7,7 +7,14 @@ import java.util.Optional;
 
 public interface RequestService {
 
-    Request create(final long quantity, final long customerId, final long poolId);
-    public List<Request> getRequests(final long poolId);
-    Optional<Request> findById(final long id);
+    Request create(final int quantity, final int customerId, final int poolId);
+
+    List<Request> getRequests(final int poolId);
+
+    Optional<Request> findById(final int id);
+
+    void delete(final int id);
+
+    void edit(final int id, final long quantity);
+
 }

@@ -6,8 +6,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
 
 @ControllerAdvice
-public class ExceptionController {
+public class ExceptionController extends BaseController {
 
+    // TODO: esto esta medio raro, hay que cambiarlo
     @ExceptionHandler(
             {CompanyNotFoundException.class,
 //                  CostumerNotFoundException.class,
@@ -20,8 +21,8 @@ public class ExceptionController {
         return new ModelAndView("errors/404");
     }
 
-//    @ExceptionHandler(Exception.class)
-//    public ModelAndView handleErrorsExceptions(Exception ex) {
-//        return new ModelAndView("errors/500");
-//    }
+    @ExceptionHandler(Exception.class)
+    public ModelAndView handleErrorsExceptions(Exception ex) {
+        return new ModelAndView("errors/500");
+    }
 }

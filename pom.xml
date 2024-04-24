@@ -10,8 +10,8 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.source>1.8</maven.compiler.source>
-    <maven.compiler.target>1.8</maven.compiler.target>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
 
     <!-- Spring base -->
     <org.springframework.version>5.3.33</org.springframework.version>
@@ -31,6 +31,18 @@
     <!-- File upload -->
     <commons-fileupload.version>1.5</commons-fileupload.version>
     <commons-io.version>2.7</commons-io.version>
+
+    <!-- Form validation -->
+    <javax.validation.api.version>2.0.1.Final</javax.validation.api.version>
+    <org.hibernate.validator.version>6.2.4.Final</org.hibernate.validator.version>
+
+    <!-- Security -->
+    <org.springframework.security.version>4.1.0.RELEASE</org.springframework.security.version>
+
+    <!-- Logging -->
+    <org.slf4j.version>1.7.5</org.slf4j.version>
+    <ch.qos.logback.version>1.1.2</ch.qos.logback.version>
+    <org.logback-extensions.logback-ext-spring.version>0.1.1</org.logback-extensions.logback-ext-spring.version>
   </properties>
 
   <dependencyManagement>
@@ -121,6 +133,63 @@
         <groupId>commons-io</groupId>
         <artifactId>commons-io</artifactId>
         <version>${commons-io.version}</version>
+      </dependency>
+
+      <!-- Forms validation -->
+      <dependency>
+        <groupId>javax.validation</groupId>
+        <artifactId>validation-api</artifactId>
+        <version>${javax.validation.api.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.hibernate.validator</groupId>
+        <artifactId>hibernate-validator</artifactId>
+        <version>${org.hibernate.validator.version}</version>
+      </dependency>
+
+      <!-- Security -->
+      <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-core</artifactId>
+        <version>${org.springframework.security.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-web</artifactId>
+        <version>${org.springframework.security.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-config</artifactId>
+        <version>${org.springframework.security.version}</version>
+      </dependency>
+
+      <!-- Logging -->
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>slf4j-api</artifactId>
+        <version>${org.slf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.slf4j</groupId>
+        <artifactId>jcl-over-slf4j</artifactId>
+        <version>${org.slf4j.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-classic</artifactId>
+        <version>${ch.qos.logback.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>ch.qos.logback</groupId>
+        <artifactId>logback-core</artifactId>
+        <version>${ch.qos.logback.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.logback-extensions</groupId>
+        <artifactId>logback-ext-spring</artifactId>
+        <version>${org.logback-extensions.logback-ext-spring.version}</version>
+        <scope>runtime</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>

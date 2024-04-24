@@ -9,9 +9,7 @@ public interface CategoryDao {
 
     Category create(final String name);
 
-    Optional<Category> findById(final long id);
-
-    Optional<Category> findByName(final String name);
+    Optional<Category> findById(final int id);
 
     List<Category> getAll();
 

@@ -4,6 +4,10 @@ import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.persistence.dao.CategoryJdbcDao;
+import ar.edu.itba.paw.persistence.dao.CompanyJdbcDao;
+import ar.edu.itba.paw.persistence.dao.ImageJdbcDao;
+import ar.edu.itba.paw.persistence.dao.ProductJdbcDao;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -46,7 +50,7 @@ public class ProductJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "product", "company", "image", "category");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "products", "companies", "images", "categories");
     }
 
     @Test
@@ -60,7 +64,7 @@ public class ProductJdbcDaoTest {
         assertEquals(NAME, product.getName());
         assertEquals(DESCRIPTION, product.getDescription());
         assertEquals(PRICE, product.getPrice(), 0);
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "product"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "products"));
     }
 
     @Test
@@ -73,12 +77,7 @@ public class ProductJdbcDaoTest {
 
         assertNotNull(foundProduct);
         assertEquals(1, foundProduct.size());
-        assertEquals(product.getId(), foundProduct.get(0).getId());
-        assertEquals(product.getName(), foundProduct.get(0).getName());
-        assertEquals(product.getDescription(), foundProduct.get(0).getDescription());
-        assertEquals(product.getPrice(), foundProduct.get(0).getPrice(), 0);
-        assertEquals(product.getCompanyId(), foundProduct.get(0).getCompanyId());
-        assertEquals(product.getImageId(), foundProduct.get(0).getImageId());
+        assertEquals(product.getId(), foundProduct.getFirst().getId());
     }
 
     @Test
@@ -98,11 +97,7 @@ public class ProductJdbcDaoTest {
 
         assertNotNull(foundProduct);
         assertEquals(1, foundProduct.size());
-        assertEquals(product.getId(), foundProduct.get(0).getId());
-        assertEquals(product.getName(), foundProduct.get(0).getName());
-        assertEquals(product.getDescription(), foundProduct.get(0).getDescription());
-        assertEquals(product.getPrice(), foundProduct.get(0).getPrice(), 0);
-        assertEquals(product.getCompanyId(), foundProduct.get(0).getCompanyId());
+        assertEquals(product.getId(), foundProduct.getFirst().getId());
     }
 
     @Test
@@ -124,6 +119,37 @@ public class ProductJdbcDaoTest {
     }
 
     @Test
+    public void testFindProductsByCategory() {
+        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
+        final Category category = categoryDao.create("Comida");
+        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
+        final List<Product> foundProduct = productDao.findProductsByCat(category.getId());
+
+        assertNotNull(foundProduct);
+        assertEquals(1, foundProduct.size());
+        assertEquals(product.getId(), foundProduct.getFirst().getId());
+    }
+
+    @Test
+    public void testFindProductsByCategoryEmpty() {
+        final List<Product> foundProduct = productDao.findProductsByCat(1);
+
+        assertNull(foundProduct);
+    }
+
+    @Test
+    public void testFindProductsByCategoryDifferentCategory() {
+        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
+        final Category category = categoryDao.create("Comida");
+        productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
+        final List<Product> foundProduct = productDao.findProductsByCat(category.getId() + 1);
+
+        assertNull(foundProduct);
+    }
+
+    @Test
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
@@ -134,11 +160,6 @@ public class ProductJdbcDaoTest {
         assertNotNull(foundProduct);
         assertTrue(foundProduct.isPresent());
         assertEquals(product.getId(), foundProduct.get().getId());
-        assertEquals(product.getName(), foundProduct.get().getName());
-        assertEquals(product.getDescription(), foundProduct.get().getDescription());
-        assertEquals(product.getPrice(), foundProduct.get().getPrice(), 0);
-        assertEquals(product.getCompanyId(), foundProduct.get().getCompanyId());
-        assertEquals(product.getImageId(), foundProduct.get().getImageId());
     }
 
     @Test

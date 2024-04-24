@@ -16,19 +16,28 @@ public class RequestServiceImpl implements RequestService {
     private RequestDao requestDao;
 
     @Override
-    public Request create(final long quantity, final long customerId, final long poolId) {
+    public Request create(final int quantity, final int customerId, final int poolId) {
         return requestDao.create(quantity, customerId, poolId);
     }
 
     @Override
-    public Optional<Request> findById(final long id) {
+    public Optional<Request> findById(final int id) {
         return requestDao.findById(id);
     }
 
     @Override
-    public List<Request> getRequests(final long poolId){
+    public List<Request> getRequests(final int poolId){
         return requestDao.getRequests(poolId);
     }
 
+    @Override
+    public void delete(final int id){
+        requestDao.delete(id);
+    }
+
+    @Override
+    public void edit(final int id, final long quantity){
+        requestDao.edit(id, quantity);
+    }
 
 }

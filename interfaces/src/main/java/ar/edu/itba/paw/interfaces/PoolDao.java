@@ -2,17 +2,20 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Pool;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 public interface PoolDao {
 
-    Pool create(final long minQuantity, final long productId);
+    Pool create(final int minQuantity, final int productId);
 
-    Optional<Pool> findById(final long id);
+    void edit(final int id, final int minQuantity);
+
+    Optional<Pool> findById(final int id);
 
     List<Pool> getPools();
 
-    List<Pool> getPools(final long productId);
+    List<Pool> getPools(final int productId);
 
 }

@@ -9,13 +9,13 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import ar.edu.itba.paw.webapp.exception.ImageNotFoundException;
 
 @Controller
-public class ImageController {
+public class ImageController extends BaseController {
 
     @Autowired
     private ImageService imageService;
 
     @RequestMapping(value = "/images/{id}", produces = {"image/jpg", "image/jpeg", "image/png"})
-    public @ResponseBody byte[] getImage(@PathVariable("id") final long id) {
+    public @ResponseBody byte[] getImage(@PathVariable("id") final int id) {
         return imageService.findById(id).orElseThrow(ImageNotFoundException::new).getBytes();
     }
 

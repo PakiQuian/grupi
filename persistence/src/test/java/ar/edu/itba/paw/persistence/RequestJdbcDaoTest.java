@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.dao.*;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -19,13 +20,13 @@ import static org.junit.Assert.*;
 @ContextConfiguration(classes = TestConfig.class)
 public class RequestJdbcDaoTest {
 
-    private static final long QUANTITY = 10;
+    private static final int QUANTITY = 10;
 
     @Autowired
     private DataSource ds;
 
     @Autowired
-    private CustomerJdbcDao customerDao;
+    private UserJdbcDao userDao;
 
     @Autowired
     private RequestJdbcDao requestDao;
@@ -50,7 +51,7 @@ public class RequestJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "request", "pool", "product", "company", "image", "customer", "category");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users", "requests", "pools", "products", "companies", "images", "categories");
     }
 
     @Test
@@ -60,13 +61,14 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
         assertNotNull(request);
         assertEquals(QUANTITY, request.getQuantity());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "request"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests"));
     }
+
 
     @Test
     public void testFindById() {
@@ -75,16 +77,16 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = userDao.create("email", "password", "firstName", "lastName", null, null);
 
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
         final Optional<Request> maybeRequest = requestDao.findById(request.getId());
 
         assertNotNull(maybeRequest);
         assertTrue(maybeRequest.isPresent());
         assertEquals(request.getId(), maybeRequest.get().getId());
         assertEquals(request.getQuantity(), maybeRequest.get().getQuantity());
-        assertEquals(request.getCustomerId(), maybeRequest.get().getCustomerId());
+        assertEquals(request.getUserId(), maybeRequest.get().getUserId());
         assertEquals(request.getPoolId(), maybeRequest.get().getPoolId());
     }
 
@@ -103,8 +105,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
         final Optional<Request> maybeRequest = requestDao.findById(request.getId()+1);
 
@@ -119,16 +121,16 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        final Request request = requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
+        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId());
 
         assertNotNull(foundRequest);
         assertEquals(1, foundRequest.size());
-        assertEquals(request.getId(), foundRequest.get(0).getId());
-        assertEquals(request.getQuantity(), foundRequest.get(0).getQuantity());
-        assertEquals(request.getCustomerId(), foundRequest.get(0).getCustomerId());
-        assertEquals(request.getPoolId(), foundRequest.get(0).getPoolId());
+        assertEquals(request.getId(), foundRequest.getFirst().getId());
+        assertEquals(request.getQuantity(), foundRequest.getFirst().getQuantity());
+        assertEquals(request.getUserId(), foundRequest.getFirst().getUserId());
+        assertEquals(request.getPoolId(), foundRequest.getFirst().getPoolId());
     }
 
     @Test
@@ -145,8 +147,8 @@ public class RequestJdbcDaoTest {
         final Category category = categoryDao.create("Comida");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId());
-        final Customer customer = customerDao.create("email", "address");
-        requestDao.create(QUANTITY, customer.getId(), pool.getId());
+        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
+        requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId()+1);
 
         assertNull(foundRequest);

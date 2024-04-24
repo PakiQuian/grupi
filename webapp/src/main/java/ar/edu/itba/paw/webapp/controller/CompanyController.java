@@ -2,75 +2,92 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.interfaces.EmailService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Controller
-public class CompanyController {
+public class CompanyController extends BaseController {
 
     @Autowired
-    private CompanyService cm;
+    private CompanyService companyService;
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     private EmailService emailService;
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(@PathVariable("id") final long id) {
+    public ModelAndView detailCompany(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
-        mav.addObject("company", cm.findById(id).orElseThrow(CompanyNotFoundException::new));
+        mav.addObject("company", companyService.findById(id).orElseThrow(CompanyNotFoundException::new));
         return mav;
     }
 
     @RequestMapping("/companies/create")
-    public ModelAndView createCompany() {
+    public ModelAndView createCompany(@ModelAttribute("company_form") final CompanyForm form) {
         return new ModelAndView("companies/create");
+    }
+
+    @Async
+    public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
+        try {
+            emailService.sendCompanyEmail(locale, params);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return CompletableFuture.completedFuture(null);
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
     public ModelAndView createCompany(
-            @RequestParam(value = "name") final String name,
-            @RequestParam(value = "address") final String address,
-            @RequestParam(value = "email") final String email,
-            @RequestParam(value = "phone") final String phone,
+            @Valid @ModelAttribute("company_form") final CompanyForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
-        final Company c = cm.create(name, address, email, phone);
+        if (errors.hasErrors()) {
+            return createCompany(form);
+        }
+        final Company company = companyService.create(
+                form.getName(),
+                form.getAddress(),
+                form.getEmail(),
+                form.getPhone()
+        );
 
-        new Thread(() -> {
-            try {
-                Map<String, Object> params = new HashMap<>();
+        User user = getAuthUser();
+        userService.edit(user.getId(), user.getFirstName(), user.getLastName(), company.getId(), user.getLocationId());
 
-                params.put("name", name);
-                params.put("email", email);
-                params.put("phone", phone);
-                params.put("address", address);
-
-                Locale locale = new Locale("es");
-                emailService.sendCompanyEmail(locale, params);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }).start();
-
+        Map<String, Object> params = new HashMap<>();
+        params.put("name", form.getName());
+        params.put("email", form.getEmail());
+        params.put("phone", form.getPhone());
+        params.put("address", form.getAddress());
+        Locale locale = new Locale("es");
+        CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
         redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La empresa se creó correctamente")}
         );
 
-        return new ModelAndView("redirect:/companies/" + c.getId());
+        return new ModelAndView("redirect:/companies/" + company.getId());
     }
 
 }
