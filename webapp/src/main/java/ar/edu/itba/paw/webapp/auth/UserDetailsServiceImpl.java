@@ -34,11 +34,14 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         // TODO: manejar la lógica de los roles
         final Collection<GrantedAuthority> authorities = new HashSet<>();
         if (user.getCompanyId() != null) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
         } else {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));
         }

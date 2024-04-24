@@ -84,7 +84,7 @@ public class EmailServiceImpl implements EmailService {
             long quantity = request.getQuantity();
             params.put("quantity", quantity);
             params.put("total", product.getPrice() * quantity);
-            String editURL = baseUrl + "/pools/requests/" + request.getId() + "/edit";
+            String editURL = baseUrl + "/requests/" + request.getId() + "/edit";
             params.put("editURL", editURL);
         }
         params.put("name", product.getName());

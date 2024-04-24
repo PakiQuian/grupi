@@ -155,21 +155,4 @@ public class ProductController {
         return new ModelAndView("redirect:/products/" + id);
     }
 
-//    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
-//    public ModelAndView createPoolForProduct(
-//            @PathVariable("id") final long productId,
-//            @RequestParam("min_quantity") final long minQuantity,
-//            RedirectAttributes redirectAttributes
-//    ) {
-//        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-//        poolService.create(minQuantity, productId);
-//
-//        redirectAttributes.addFlashAttribute(
-//                "messages",
-//                new Message[]{Message.success("La pool se creó correctamente")}
-//        );
-//
-//        return new ModelAndView("redirect:/products/" + productId);
-//    }
-
 }

@@ -41,11 +41,24 @@ public class PoolController {
     @Autowired
     private ProductService productService;
 
+    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
 
     @Autowired
     private HttpServletRequest request;
+
+    private long getRequestsCount(Pool pool) {
+        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
+    }
+
+    private String constructBaseUrl() {
+        StringBuffer url = request.getRequestURL();
+        String uri = request.getRequestURI();
+        String host = url.substring(0, url.indexOf(uri));
+        String base = servletContext.getContextPath();
+        return host + base;
+    }
 
     @RequestMapping("/pools")
     public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Integer productId) {
@@ -140,89 +153,6 @@ public class PoolController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se creó correctamente")});
         return new ModelAndView("redirect:/pools");
-    }
-
-
-    // TODO: revisar! esto no debería ser así ni estar acá
-    private long getRequestsCount(Pool pool) {
-        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
-    }
-
-    @RequestMapping(method = RequestMethod.GET, path = "/pools/requests/{id}/edit")
-    public ModelAndView editRequestForPool(
-            @PathVariable("id") final int requestId,
-            RedirectAttributes redirectAttributes
-    ) {
-        final Request request = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
-        Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        ModelAndView mav = new ModelAndView("pools/editRequest");
-        mav.addObject("request", request);
-        mav.addObject("name", product.getName());
-        mav.addObject("quantity", request.getQuantity());
-        mav.addObject("price", product.getPrice());
-        mav.addObject("total", product.getPrice() * request.getQuantity());
-        mav.addObject("image", product.getImageId());
-        mav.addObject("maxQuantity", pool.getMinQuantity() - getRequestsCount(pool) + request.getQuantity());
-
-
-        return mav;
-    }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/pools/requests/{id}/update")
-    public ModelAndView updateRequestForPool(
-            @PathVariable("id") final int requestId,
-            @RequestParam("quantity") final int quantity,
-            RedirectAttributes redirectAttributes
-    ) {
-        final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
-        Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        long productId = product.getId();
-
-        req.setQuantity(quantity);
-        requestService.update(req.getId(), req.getQuantity());
-
-        Map<String, Object> params = new HashMap<>();
-        params.put("edited", true);
-        Locale locale = new Locale("es");
-
-        emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());
-        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
-        }
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se actualizó correctamente")});
-        return new ModelAndView("redirect:/pools?product_id=" + productId);
-    }
-
-
-    @RequestMapping(method = RequestMethod.POST, path = "/pools/requests/{id}/cancel")
-    public ModelAndView cancelRequestForPool(
-            @PathVariable("id") final int requestId,
-            RedirectAttributes redirectAttributes
-    ) {
-        final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
-        Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        requestService.delete(requestId);
-        Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-        params.put("edited", false);
-        emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La solicitud se canceló correctamente")}
-        );
-        return new ModelAndView("redirect:/pools");
-    }
-
-
-    private String constructBaseUrl() {
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
     }
 
 }

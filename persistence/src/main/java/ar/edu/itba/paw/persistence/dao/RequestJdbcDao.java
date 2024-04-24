@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -53,7 +54,7 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public List<Request> getRequests(final int poolId){
+    public List<Request> getRequests(final int poolId) {
         final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE pool_id=? ", ROW_MAPPER, poolId);
         if (list.isEmpty())
             return null;
@@ -61,16 +62,13 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public boolean delete(final long requestId) {
-        final String deleteQuery = "DELETE FROM request WHERE id=?";
-        int deletedRows = jdbcTemplate.update(deleteQuery, requestId);
-        return deletedRows > 0;
+    public void delete(final int id) {
+        jdbcTemplate.update("DELETE FROM requests WHERE id=?", id);
     }
 
     @Override
-    public boolean update(final long requestId, final long quantity){
-        final String updateQuery = "UPDATE request SET quantity=? WHERE id=?";
-        int updatedRows = jdbcTemplate.update(updateQuery, quantity, requestId);
-        return updatedRows > 0;
+    public void edit(final int id, final long quantity) {
+        jdbcTemplate.update("UPDATE requests SET quantity=? WHERE id=?", quantity, id);
     }
+
 }
