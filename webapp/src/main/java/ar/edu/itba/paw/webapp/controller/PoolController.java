@@ -49,7 +49,9 @@ public class PoolController extends BaseController {
     private HttpServletRequest request;
 
     private long getRequestsCount(Pool pool) {
-        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
+        List<Request> requests = requestService.getRequests(pool.getId());
+        if (requests == null) return 0;
+        return requests.stream().mapToLong(Request::getQuantity).sum();
     }
 
     private String constructBaseUrl() {
@@ -140,6 +142,13 @@ public class PoolController extends BaseController {
         final AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         final User user = userService.findById(authUser.getUserId()).orElseThrow(UserNotFoundException::new);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+
+
+        if (quantity > pool.getMinQuantity() - getRequestsCount(pool)) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La cantidad solicitada supera la máxima permitida")});
+            return new ModelAndView("redirect:/pools");
+        }
+
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Request request = requestService.create(quantity, user.getId(), poolId);
 

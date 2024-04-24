@@ -89,7 +89,7 @@ public class EmailServiceImpl implements EmailService {
         }
         params.put("name", product.getName());
         params.put("price", product.getPrice());
-        String link = baseUrl + "/products/" + pool.getId();
+        String link = baseUrl + "/products/" + pool.getProductId();
         String imageURL = baseUrl + "/images/" + product.getImageId();
 
         params.put("poolLink", link);
