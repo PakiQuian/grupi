@@ -55,8 +55,7 @@
 
     <div class="col-lg-8">
       <c:if test="${empty products}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-             alt="Empty list">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <div class="row" id="list">
         <c:forEach items="${products}" var="product">
@@ -69,8 +68,7 @@
               </div>
               <div class="row g-0">
                 <div class="col-md-4">
-                  <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0"
-                       style="height: 135px; object-fit: cover" alt="...">
+                  <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0" style="height: 135px; object-fit: cover" alt="...">
                 </div>
                 <div class="col-md-8">
                   <div class="card-body">

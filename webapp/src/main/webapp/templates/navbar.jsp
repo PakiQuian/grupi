@@ -20,16 +20,18 @@
           <a class="nav-link" href="${baseURL}companies/create"><i class="fa fa-building me-2"></i><spring:message code="navbar.company"/></a>
         </li>
       </ul>
-      <div class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <i class="fa fa-user me-2"></i><c:out value="${auth_user.email}"/>
-        </a>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="${baseURL}profile"><i class="fa fa-cog me-2"></i><spring:message code="profile"/></a></li>
-          <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="${baseURL}logout"><i class="fa fa-power-off me-2"></i><spring:message code="logout"/></a></li>
-        </ul>
-      </div>
+      <ul class="navbar-nav">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa fa-user me-2"></i><c:out value="${auth_user.email}"/>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="${baseURL}profile"><i class="fa fa-cog me-2"></i><spring:message code="profile"/></a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="${baseURL}logout"><i class="fa fa-power-off me-2"></i><spring:message code="logout"/></a></li>
+          </ul>
+        </li>
+      </ul>
     </c:if>
   </div>
 </nav>
