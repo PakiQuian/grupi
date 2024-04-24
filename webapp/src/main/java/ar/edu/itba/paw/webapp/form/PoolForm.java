@@ -15,7 +15,7 @@ public class PoolForm {
         return productId;
     }
 
-    public void setProduct(final int productId) {
+    public void setProductId(final int productId) {
         this.productId = productId;
     }
 
