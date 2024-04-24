@@ -63,24 +63,28 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public Product edit(final HashMap<String, Object> arguments, final int id) {
-        ArrayList<Object> auxCol = new ArrayList<>(arguments.values());
-        auxCol.add((Object) id);
-        Object[] argArr = auxCol.toArray();
+    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
+//        ArrayList<Object> auxCol = new ArrayList<>(arguments.values());
+//        auxCol.add((Object) id);
+//        Object[] argArr = auxCol.toArray();
+//        jdbcTemplate.update(
+//                    "UPDATE product SET " +
+//                        QueryBuilder.buildUpdateQuery(arguments) + " WHERE id=?",
+////                        "WHERE LOWER(p.name) LIKE LOWER(?)",
+//                (arguments != null)? argArr : null
+//        );
+//        Optional<Product> product = findById(id);
+//        return new Product(id,
+//                (String)arguments.get("name"),
+//                (String)arguments.get("description"),
+//                (double)arguments.get("price"),
+//                product.get().getCompanyId(),
+//                (int)arguments.get("image_id"),
+//                product.get().getCategoryId());
         jdbcTemplate.update(
-                    "UPDATE product SET " +
-                        QueryBuilder.buildUpdateQuery(arguments) + " WHERE id=?",
-//                        "WHERE LOWER(p.name) LIKE LOWER(?)",
-                (arguments != null)? argArr : null
+                "UPDATE products SET name=?, description=?, price=?, category_id=?, image_id=? WHERE id=?",
+                name, description, price, categoryId, imageId, id
         );
-        Optional<Product> product = findById(id);
-        return new Product(id,
-                (String)arguments.get("name"),
-                (String)arguments.get("description"),
-                (double)arguments.get("price"),
-                product.get().getCompanyId(),
-                (int)arguments.get("image_id"),
-                product.get().getCategoryId());
     }
 
     @Override
