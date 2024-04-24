@@ -13,4 +13,7 @@ public interface RequestService {
 
     Optional<Request> findById(final int id);
 
+    boolean delete(final long requestId);
+
+    boolean update(final long requestId, final long quantity);
 }

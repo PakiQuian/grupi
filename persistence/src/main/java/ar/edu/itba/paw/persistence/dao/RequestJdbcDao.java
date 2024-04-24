@@ -60,4 +60,17 @@ public class RequestJdbcDao implements RequestDao {
         return list;
     }
 
+    @Override
+    public boolean delete(final long requestId) {
+        final String deleteQuery = "DELETE FROM request WHERE id=?";
+        int deletedRows = jdbcTemplate.update(deleteQuery, requestId);
+        return deletedRows > 0;
+    }
+
+    @Override
+    public boolean update(final long requestId, final long quantity){
+        final String updateQuery = "UPDATE request SET quantity=? WHERE id=?";
+        int updatedRows = jdbcTemplate.update(updateQuery, quantity, requestId);
+        return updatedRows > 0;
+    }
 }
