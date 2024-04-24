@@ -10,7 +10,7 @@ public interface PoolDao {
 
     Pool create(final int minQuantity, final int productId);
 
-    Pool edit(final HashMap<String, Object> arguments, final int id);
+    void edit(final int id, final int minQuantity);
 
     Optional<Pool> findById(final int id);
 

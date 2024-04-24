@@ -84,7 +84,7 @@
         </c:if>
         <c:forEach items="${pools}" var="pool">
             <div class="col-lg-3 col-md-4 col-sm-6">
-                <%@ include file="/templates/poolcard.jsp" %>
+                <%@ include file="/templates/pool_card.jsp" %>
             </div>
         </c:forEach>
     </div>

@@ -133,6 +133,7 @@ public class ProductController {
         return mav;
     }
 
+    // TODO: PASAR A FORMS
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
@@ -143,15 +144,6 @@ public class ProductController {
             @RequestParam("image") final MultipartFile image,
             RedirectAttributes redirectAttributes
     ) throws IOException {
-//        final Image productImage = (image.isEmpty())? imageService.findById(productService.findById(id).get().getImageId()).get(): imageService.create(image.getBytes());
-//
-//        HashMap<String,Object> conditions = new HashMap<>();
-//
-//        conditions.put("name", name);
-//        conditions.put("description", description);
-//        conditions.put("price", price);
-//        conditions.put("image_id", productImage.getId());
-
         int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getImageId();
         if (!image.isEmpty()) {
             imageId = imageService.create(image.getBytes()).getId();
@@ -159,15 +151,10 @@ public class ProductController {
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
         productService.edit(id, name, description, price, category.getId(), imageId);
 
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("El producto se editó correctamente")}
-        );
-
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("El producto se editó correctamente")});
         return new ModelAndView("redirect:/products/" + id);
     }
 
-    // TODO: edit pool
 //    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
 //    public ModelAndView createPoolForProduct(
 //            @PathVariable("id") final long productId,
@@ -184,27 +171,5 @@ public class ProductController {
 //
 //        return new ModelAndView("redirect:/products/" + productId);
 //    }
-//    @RequestMapping(method = RequestMethod.POST, path = "/products/{productId}/pools/{poolId}/edit")
-//    public ModelAndView editPoolForProduct(
-//            @PathVariable("productId") final long productId,
-//            @PathVariable("poolId") final long poolId,
-//            @RequestParam("min_quantity") final long minQuantity,
-//            RedirectAttributes redirectAttributes
-//    ) {
-//        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-//        HashMap<String,Object> conditions = new HashMap<>();
-//        QueryHelper.put(conditions,"product_id",productId);
-//        QueryHelper.put(conditions,"min_quantity",minQuantity);
-//
-//        poolService.edit(conditions,poolId);
-//
-//        redirectAttributes.addFlashAttribute(
-//                "messages",
-//                new Message[]{Message.success("La pool se editó correctamente")}
-//        );
-//
-//        return new ModelAndView("redirect:/products/" + productId);
-//    }
-
 
 }

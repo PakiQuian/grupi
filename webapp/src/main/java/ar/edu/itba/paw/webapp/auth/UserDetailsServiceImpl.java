@@ -35,8 +35,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         final Collection<GrantedAuthority> authorities = new HashSet<>();
         if (user.getCompanyId() != null) {
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
         } else {
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));
         }
 
         return new AuthUser(user.getId(), email, user.getPassword(), authorities);

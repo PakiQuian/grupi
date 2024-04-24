@@ -6,45 +6,41 @@
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-10 col-md-12">
-            <div class="card shadow">
-                <div class="card-body">
-                    <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.create"/></legend>
-                    <form:form modelAttribute="pool_form" method="post" enctype="multipart/form-data">
-                        <fieldset>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <form:label path="productId" cssClass="form-label"><spring:message code="product"/></form:label>
-                                    <form:select path="productId" cssClass="form-select form-control"
-                                                 required="required">
-                                        <form:option value="-1" label="---------"/>
-                                        <c:forEach items="${products}" var="product">
-                                            <form:option value="${product.id}"
-                                                         label="${product.name} (${product.company.name})"/>
-                                        </c:forEach>
-                                    </form:select>
-                                    <form:errors path="productId" cssClass="text-danger" element="p"/>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <form:label path="minQuantity" cssClass="form-label"><spring:message
-                                            code="pool.minimun_quantity"/></form:label>
-                                    <form:input path="minQuantity" type="number" cssClass="form-control"
-                                                required="required"/>
-                                    <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
-                                </div>
-                                <div class="mt-2">
-                                    <a href="${baseURL}pools" class="btn btn-secondary"><spring:message
-                                            code="cancel"/></a>
-                                    <button class="btn btn-outline-success"><spring:message code="create"/></button>
-                                </div>
-                            </div>
-                        </fieldset>
-                    </form:form>
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-md-12">
+      <div class="card shadow">
+        <div class="card-body">
+          <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.create"/></legend>
+          <form:form modelAttribute="pool_form" method="post">
+            <fieldset>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <form:label path="productId" cssClass="form-label"><spring:message code="product"/></form:label>
+                  <form:select path="productId" cssClass="form-select form-control" required="required">
+                    <form:option value="-1" label="---------"/>
+                    <c:forEach items="${products}" var="product">
+                      <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                    </c:forEach>
+                  </form:select>
+                  <form:errors path="productId" cssClass="text-danger" element="p"/>
                 </div>
-            </div>
+                <div class="col-md-6 mb-3">
+                  <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                  <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
+                  <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <a href="${baseURL}pools" class="btn btn-secondary"><spring:message code="cancel"/></a>
+                <button class="btn btn-outline-success"><spring:message code="create"/></button>
+              </div>
+            </fieldset>
+          </form:form>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 </body>
 </html>

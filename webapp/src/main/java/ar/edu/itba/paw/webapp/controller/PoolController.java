@@ -91,14 +91,37 @@ public class PoolController {
                 form.getProductId()
         );
 
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La pool se creó correctamente")}
-        );
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se creó correctamente")});
+        return new ModelAndView("redirect:/products/" + pool.getProductId());
+    }
+
+    @RequestMapping("/pools/{id}/edit")
+    public ModelAndView editPool(@PathVariable("id") final int id) {
+        final ModelAndView mav = new ModelAndView("pools/edit");
+        mav.addObject("pool", poolService.findById(id).orElseThrow(PoolNotFoundException::new));
+        return mav;
+    }
+
+    // TODO: PASAR A FORMS
+    @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/edit")
+    public ModelAndView editPool(
+            @PathVariable("id") final int id,
+            @RequestParam("min_quantity") final int minQuantity,
+            RedirectAttributes redirectAttributes
+    ) {
+        poolService.edit(id, minQuantity);
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se actualizó correctamente")});
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
 
+
+
+
+
+    // TODO: revisar! esto no debería ser así ni estar acá
     private long getRequestsCount(Pool pool) {
        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
     }
@@ -146,10 +169,7 @@ public class PoolController {
         if(pool.getMinQuantity() <= getRequestsCount(pool)){
             emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
         }
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La solicitud se actualizó correctamente")}
-        );
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se actualizó correctamente")});
         return new ModelAndView("redirect:/pools?product_id=" + productId);
     }
 

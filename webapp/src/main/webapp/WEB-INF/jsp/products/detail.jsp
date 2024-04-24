@@ -61,7 +61,7 @@
                 <c:forEach items="${pools}" var="pool">
                     <div class="col-lg-4 col-md-6">
                         <c:set value="${true}" var="inProductDetail"/>
-                        <%@ include file="/templates/poolcard.jsp" %>
+                        <%@ include file="/templates/pool_card.jsp" %>
                     </div>
                 </c:forEach>
             </div>
