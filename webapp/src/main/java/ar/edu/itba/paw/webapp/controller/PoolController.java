@@ -2,11 +2,13 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.exception.*;
 
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +66,7 @@ public class PoolController {
 
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
-        mav.addObject("products", productService.findProducts((HashMap<String, Object>)null));
+        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
 
         return mav;
     }
@@ -116,21 +118,41 @@ public class PoolController {
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
+    @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
+    public ModelAndView createRequestForPool(
+            @PathVariable("id") final int poolId,
+            @RequestParam("quantity") final int quantity,
+            RedirectAttributes redirectAttributes
+    ) {
+        final AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        final User user = userService.findById(authUser.getUserId()).orElseThrow(UserNotFoundException::new);
+        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
+        final Request request = requestService.create(quantity, user.getId(), poolId);
 
+        Map<String, Object> params = new HashMap<>();
+        Locale locale = new Locale("es");
+        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
 
+        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
+            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        }
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se creó correctamente")});
+        return new ModelAndView("redirect:/pools");
+    }
 
 
     // TODO: revisar! esto no debería ser así ni estar acá
     private long getRequestsCount(Pool pool) {
-       return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
+        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
     }
 
     @RequestMapping(method = RequestMethod.GET, path = "/pools/requests/{id}/edit")
     public ModelAndView editRequestForPool(
             @PathVariable("id") final int requestId,
             RedirectAttributes redirectAttributes
-    ){
+    ) {
         final Request request = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
@@ -152,7 +174,7 @@ public class PoolController {
             @PathVariable("id") final int requestId,
             @RequestParam("quantity") final int quantity,
             RedirectAttributes redirectAttributes
-    ){
+    ) {
         final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
@@ -165,8 +187,8 @@ public class PoolController {
         params.put("edited", true);
         Locale locale = new Locale("es");
 
-         emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());
-        if(pool.getMinQuantity() <= getRequestsCount(pool)){
+        emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());
+        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
             emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
         }
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se actualizó correctamente")});
@@ -178,7 +200,7 @@ public class PoolController {
     public ModelAndView cancelRequestForPool(
             @PathVariable("id") final int requestId,
             RedirectAttributes redirectAttributes
-    ){
+    ) {
         final Request req = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         Pool pool = poolService.findById(req.getPoolId()).orElseThrow(PoolNotFoundException::new);
         Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
@@ -186,7 +208,8 @@ public class PoolController {
         Map<String, Object> params = new HashMap<>();
         Locale locale = new Locale("es");
         params.put("edited", false);
-        emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());        redirectAttributes.addFlashAttribute(
+        emailService.sendOrderEmailAsync(locale, params, product, pool, userService.findById(req.getUserId()).orElseThrow(UserNotFoundException::new), req, constructBaseUrl());
+        redirectAttributes.addFlashAttribute(
                 "messages",
                 new Message[]{Message.success("La solicitud se canceló correctamente")}
         );
@@ -200,67 +223,6 @@ public class PoolController {
         String host = url.substring(0, url.indexOf(uri));
         String base = servletContext.getContextPath();
         return host + base;
-    }
-    @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
-    public ModelAndView createRequestForPool(
-            @PathVariable("id") final int poolId,
-            @RequestParam("quantity") final int quantity,
-            @RequestParam("email") final String customerEmail,
-            RedirectAttributes redirectAttributes
-    ) {
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("Funcionalidad no implementada")});
-        return new ModelAndView("redirect:/pools/" + poolId);
-
-//        final Customer customer = customerService.findByEmail(customerEmail).orElseGet(() -> customerService.create(customerEmail, ""));
-//        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
-//        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-//        requestService.create(quantity, customer.getId(), poolId);
-//
-//        double price = product.getPrice();
-//        double total = price * quantity;
-//
-//        new Thread(() -> {
-//            try {
-//                Map<String, Object> params = new HashMap<>();
-//
-//                params.put("quantity", quantity);
-//                params.put("name", product.getName());
-//                params.put("price", price);
-//                params.put("total", total);
-//
-//                Locale locale = new Locale("es");
-//                emailService.sendOrderEmail(customerEmail, locale, params);
-//            } catch (Exception e) {
-//                // Handle exception appropriately, e.g., logging
-//                e.printStackTrace();
-//            }
-//        }).start();
-//
-//        redirectAttributes.addFlashAttribute(
-//                "messages",
-//                new Message[]{Message.success("La solicitud se creó correctamente")}
-//        );
-//        return new ModelAndView("redirect:/products/" + pool.getProductId());
-
-
-//    TODO: Reviser tema mail porque esto deberia cambiar
-
-//        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
-//        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-//        final User customer = userService.findByEmail(customerEmail).orElseGet(() -> userService.create(customerEmail, ""));
-//        final Request newRequest =  requestService.create(quantity, customer.getId(), poolId);
-//
-//        Map<String, Object> params = new HashMap<>();
-//        Locale locale = new Locale("es");
-//        emailService.sendOrderEmailAsync(locale, params, product, pool, user, newRequest, constructBaseUrl());
-//        if(pool.getMinQuantity() <= getRequestsCount(pool)){
-//            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
-//        }
-//        redirectAttributes.addFlashAttribute(
-//                "messages",
-//                new Message[]{Message.success("La solicitud se creó correctamente")}
-//        );
-//        return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
 }

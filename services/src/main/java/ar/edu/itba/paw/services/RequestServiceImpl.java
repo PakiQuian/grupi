@@ -40,5 +40,4 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.update(requestId, quantity);
     }
 
-
 }

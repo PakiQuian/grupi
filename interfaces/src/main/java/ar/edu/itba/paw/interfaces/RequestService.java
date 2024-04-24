@@ -16,4 +16,5 @@ public interface RequestService {
     boolean delete(final long requestId);
 
     boolean update(final long requestId, final long quantity);
+
 }
