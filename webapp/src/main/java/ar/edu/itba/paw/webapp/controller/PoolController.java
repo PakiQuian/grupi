@@ -102,7 +102,11 @@ public class PoolController extends BaseController {
         if (errors.hasErrors()) {
             return createPool(form);
         }
-
+        final User user = getAuthUser();
+        if(user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La pool no se creó, no sos el dueño de la empresa del producto seleccionado")});
+            return new ModelAndView("redirect:/products/" );
+        }
         final Pool pool = poolService.create(
                 form.getMinQuantity(),
                 form.getProductId()

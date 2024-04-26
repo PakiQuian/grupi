@@ -19,7 +19,9 @@
                   <form:select path="productId" cssClass="form-select form-control" required="required">
                     <form:option value="-1" label="---------"/>
                     <c:forEach items="${products}" var="product">
-                      <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                      <c:if test="${product.companyId == auth_user.companyId}">
+                        <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                      </c:if>
                     </c:forEach>
                   </form:select>
                   <form:errors path="productId" cssClass="text-danger" element="p"/>
