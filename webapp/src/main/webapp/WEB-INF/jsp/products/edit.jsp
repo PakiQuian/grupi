@@ -45,7 +45,7 @@
               <div class="row">
                 <div class="mt-2">
                   <a href="${baseURL}products" class="btn btn-secondary"><spring:message code="cancel"/></a>
-                  <button class="btn btn-outline-success"><spring:message code="create"/></button>
+                  <button class="btn btn-outline-success"><spring:message code="save"/></button>
                 </div>
               </div>
             </fieldset>

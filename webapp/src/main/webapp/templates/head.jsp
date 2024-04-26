@@ -20,11 +20,11 @@
 <c:url value="/" var="baseURL"/>
 <%@ include file="/templates/navbar.jsp" %>
 
-<div class="container">
-  <div class="alert alert-warning text-center shadow">
-    <span class="fw-bold"><spring:message code="password_old_warning"/>:</span> <spring:message code="password_old_message"/>
-  </div>
-</div>
+<%--<div class="container">--%>
+<%--  <div class="alert alert-warning text-center shadow">--%>
+<%--    <span class="fw-bold"><spring:message code="password_old_warning"/>:</span> <spring:message code="password_old_message"/>--%>
+<%--  </div>--%>
+<%--</div>--%>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>

@@ -16,6 +16,11 @@
           <c:if test="${param.error != null}">
             <div class="alert alert-danger text-center"><spring:message code="invalid_login"/></div>
           </c:if>
+          <c:if test="${not empty messages}">
+            <c:forEach var="message" items="${messages}">
+              <div class="alert alert-success text-center">${message.message}</div>
+            </c:forEach>
+          </c:if>
 
           <form method="post">
             <fieldset>

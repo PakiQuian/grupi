@@ -10,20 +10,24 @@
     <td>&nbsp;</td>
     <td class="container" style="display: block; max-width: 580px; padding: 10px; margin: 0 auto;">
       <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px; background: #ffffff; border-radius: 3px; color: black;">
-
+        <div style="text-align: center; margin-top: 10px;">
+          <a th:href="${baseURL}" style="color: #007bff; text-decoration: none; font-weight: bold; margin-right: 20px;">Home</a>
+          <a th:href="@{${baseURL}+'/products'}" style="color: #007bff; text-decoration: none; font-weight: bold; margin-right: 20px;">Products</a>
+          <a th:href="@{${baseURL}+'/pools'}" style="color: #007bff; text-decoration: none; font-weight: bold;">Pools</a>
+        </div>
         <h1>Pool de <span th:text="${name}"></span> completado</h1>
 
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;" width="100%">
           <tr>
             <td style="font-size: 14px;">
               <p style="margin-bottom: 15px;">Detalles del pool completado:</p>
-              <div style="margin-bottom: 15px;">
-                <img th:src="@{${image}}" class="card-img-top rounded-0" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" alt="..." />
-              </div>
+<!--              <div style="margin-bottom: 15px;">-->
+<!--                <img th:src="@{${image}}" class="card-img-top rounded-0" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" alt="..." />-->
+<!--              </div>-->
               <ul>
                 <li><strong>Producto:</strong> <span th:text="${name}"></span></li>
                 <li><strong>Descripción:</strong> <span th:text="${description}"></span></li>
-                <li><strong>Precio:</strong> <span th:text="${price}"></span></li>
+                <li><strong>Precio:</strong> $<span th:text="${price}"></span></li>
               </ul>
               <div style="text-align: center;">
                 <a th:href="@{${poolLink}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;">Ver más detalles</a>
