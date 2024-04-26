@@ -13,9 +13,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.servlet.ServletContext;
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
@@ -29,7 +32,21 @@ public class IndexController extends BaseController {
 
     @Autowired
     private UserService userService;
+    @Autowired
+    private EmailService emailService;
+    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
+    @Autowired
+    private ServletContext servletContext;
 
+    @Autowired
+    private HttpServletRequest servletRequest;
+    private String constructBaseUrl() {
+        StringBuffer url = servletRequest.getRequestURL();
+        String uri = servletRequest.getRequestURI();
+        String host = url.substring(0, url.indexOf(uri));
+        String base = servletContext.getContextPath();
+        return host + base;
+    }
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
@@ -66,7 +83,8 @@ public class IndexController extends BaseController {
     @RequestMapping(path = "/register", method = RequestMethod.POST)
     public ModelAndView register(
             @Valid @ModelAttribute("register_form") final RegisterForm form,
-            final BindingResult errors
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes
     ) {
 
         if (errors.hasErrors()) {
@@ -86,6 +104,9 @@ public class IndexController extends BaseController {
                 null
         );
 
+        Locale locale = new Locale("es");
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, constructBaseUrl());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("Registro exitoso!")});
         return new ModelAndView("redirect:/login");
     }
 

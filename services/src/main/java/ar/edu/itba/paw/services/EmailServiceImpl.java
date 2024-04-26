@@ -79,6 +79,8 @@ public class EmailServiceImpl implements EmailService {
         sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
     }
 
+
+
 //dejo el user por si mas adelante queremos hacer un mail personalizado. ej: Hola Felipe...
     private void setMailParams(Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
         if(request!=null) {
@@ -95,6 +97,7 @@ public class EmailServiceImpl implements EmailService {
 
         params.put("poolLink", link);
         params.put("image", imageURL);
+        params.put("baseURL", baseUrl);
     }
 
     @Async
@@ -125,6 +128,14 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Async
+    public CompletableFuture<Void> sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("baseURL", baseUrl);
+        sendMessageUsingThymeleafTemplate("WelcomeTemplate", email, "Bienvenido a GroupBySharing", new Locale("es"), params);
         return CompletableFuture.completedFuture(null);
     }
 

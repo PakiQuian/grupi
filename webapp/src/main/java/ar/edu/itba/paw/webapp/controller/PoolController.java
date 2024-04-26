@@ -46,7 +46,7 @@ public class PoolController extends BaseController {
     private ServletContext servletContext;
 
     @Autowired
-    private HttpServletRequest request;
+    private HttpServletRequest servletRequest;
 
     private long getRequestsCount(Pool pool) {
         List<Request> requests = requestService.getRequests(pool.getId());
@@ -55,8 +55,8 @@ public class PoolController extends BaseController {
     }
 
     private String constructBaseUrl() {
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
+        StringBuffer url = servletRequest.getRequestURL();
+        String uri = servletRequest.getRequestURI();
         String host = url.substring(0, url.indexOf(uri));
         String base = servletContext.getContextPath();
         return host + base;

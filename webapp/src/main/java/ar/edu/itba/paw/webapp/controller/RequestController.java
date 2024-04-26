@@ -44,15 +44,15 @@ public class RequestController extends BaseController {
     private ServletContext servletContext;
 
     @Autowired
-    private HttpServletRequest request;
+    private HttpServletRequest servletRequest;
 
     private long getRequestsCount(Pool pool) {
         return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
     }
 
     private String constructBaseUrl() {
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
+        StringBuffer url = servletRequest.getRequestURL();
+        String uri = servletRequest.getRequestURI();
         String host = url.substring(0, url.indexOf(uri));
         String base = servletContext.getContextPath();
         return host + base;
@@ -65,13 +65,18 @@ public class RequestController extends BaseController {
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final ModelAndView mav = new ModelAndView("requests/edit");
 
+//        mav.addObject("request", request);
+//        mav.addObject("name", product.getName());
+//        mav.addObject("quantity", request.getQuantity());
+//        mav.addObject("price", product.getPrice());
+//        mav.addObject("total", product.getPrice() * request.getQuantity());
+//        mav.addObject("image", product.getImageId());
+//        mav.addObject("requestCount", pool.getMinQuantity() - getRequestsCount(pool) + request.getQuantity());
+        mav.addObject("requestCount", getRequestsCount(pool));
         mav.addObject("request", request);
-        mav.addObject("name", product.getName());
-        mav.addObject("quantity", request.getQuantity());
-        mav.addObject("price", product.getPrice());
-        mav.addObject("total", product.getPrice() * request.getQuantity());
-        mav.addObject("image", product.getImageId());
-        mav.addObject("maxQuantity", pool.getMinQuantity() - getRequestsCount(pool) + request.getQuantity());
+        mav.addObject("product", product);
+        mav.addObject("pool", pool);
+
 
         return mav;
     }

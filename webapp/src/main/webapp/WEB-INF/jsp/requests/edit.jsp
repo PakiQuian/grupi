@@ -1,5 +1,5 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
+<c:set var="percentage" scope="session" value="${requestCount * 100 / pool.minQuantity}"/>
 <!DOCTYPE html>
 <html>
 <%@ include file="/templates/head.jsp" %>
@@ -28,14 +28,14 @@
               <tbody>
               <tr>
                 <th scope="row" style="width: 50%"><spring:message code="product"/></th>
-                <td><c:out value="${name}"/></td>
+                <td><c:out value="${product.name}"/></td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="quantity"/></th>
                 <td>
                   <form method="post">
                     <div class="input-group">
-                      <input type="number" id="quantity" name="quantity" class="form-control" value="<c:out value="${request.quantity}"/>" oninput="updateTotal()" min="1" max="${maxQuantity}">
+                      <input type="number" id="quantity" name="quantity" class="form-control" value="<c:out value="${request.quantity}"/>" oninput="updateTotal()" min="1" max="${pool.minQuantity - requestCount + request.quantity}">
                       <button class="btn btn-primary">Guardar cambios</button>
                     </div>
                   </form>
@@ -43,12 +43,12 @@
               </tr>
               <tr>
                 <th scope="row"><spring:message code="price"/></th>
-                <td>$<c:out value="${price}"/></td>
+                <td>$<c:out value="${product.price}"/></td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="total"/></th>
                 <td>
-                  $<span id="total">${price * request.quantity}</span>
+                  $<span id="total">${product.price * request.quantity}</span>
                 </td>
               </tr>
               </tbody>
@@ -59,7 +59,17 @@
     </div>
     <div class="col-md-4">
       <div class="card">
-        <img src="${baseURL}images/${image}" class="card-img-top rounded-0" style="height: 100%; object-fit: cover" alt="...">
+        <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0" style="height: 100%; object-fit: cover" alt="...">
+        <div class="progress">
+          <div class="progress-bar
+        <c:if test="${percentage < 15}">bg-danger</c:if>
+        <c:if test="${percentage >= 15 && percentage < 50}">bg-warning</c:if>
+        <c:if test="${percentage >= 50}">bg-success</c:if>"
+               role="progressbar" style="width: ${percentage}%;"
+               aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100">
+          </div>
+        </div>
+        <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${requestCount}"/>/<c:out value="${pool.minQuantity}"/></p>
       </div>
     </div>
   </div>
@@ -68,7 +78,7 @@
 <script>
     function updateTotal() {
         var quantity = parseInt(document.getElementById('quantity').value);
-        var price = parseFloat('${price}');
+        var price = parseFloat('${product.price}');
         var total = quantity * price;
         document.getElementById('total').innerText = total.toFixed(2);
     }
