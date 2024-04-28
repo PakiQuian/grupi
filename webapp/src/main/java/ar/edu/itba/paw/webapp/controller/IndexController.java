@@ -63,7 +63,6 @@ public class IndexController extends BaseController {
                 }
             });
         }
-
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
 

@@ -16,9 +16,11 @@
         <li class="nav-item">
           <a class="nav-link" href="${baseURL}products"><i class="fa fa-box-open me-2"></i><spring:message code="navbar.products"/></a>
         </li>
+        <c:if test="${auth_user.companyId == null}">
         <li class="nav-item">
           <a class="nav-link" href="${baseURL}companies/create"><i class="fa fa-building me-2"></i><spring:message code="navbar.company"/></a>
         </li>
+        </c:if>
       </ul>
       <ul class="navbar-nav">
         <li class="nav-item dropdown">
