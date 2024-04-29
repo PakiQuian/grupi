@@ -25,13 +25,20 @@
     <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${requestsCounts[pool.id]}"/>/<c:out value="${pool.minQuantity}"/></p>
     <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
       <fieldset>
+
         <div class="mb-3">
+          <c:if test="${auth_user.companyId == null}">
           <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
           <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
+          </c:if>
         </div>
         <div class="d-grid">
+          <c:if test="${auth_user.companyId == null}">
           <button class="btn btn-sm btn-primary"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
+          </c:if>
+          <c:if test="${auth_user.companyId == pool.product.companyId}">
           <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
+          </c:if>
         </div>
       </fieldset>
     </form>

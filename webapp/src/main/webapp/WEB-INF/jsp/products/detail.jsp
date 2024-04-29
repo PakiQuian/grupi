@@ -16,9 +16,11 @@
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
           <div>
+            <c:if test="${auth_user.companyId == product.companyId}">
             <a href="${baseURL}products/${product.id}/edit" class="btn btn-sm btn-success">
               <spring:message code="edit"/>
             </a>
+            </c:if>
           </div>
         </div>
         <div class="card-body">
