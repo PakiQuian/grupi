@@ -58,10 +58,16 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="d-none d-md-block col-md-4">
+      <div >
+        <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
+      </div>
 
       <div class="row mt-4">
         <c:forEach items="${pools}" var="pool">
-          <div class="col-lg-4 col-md-6">
+          <div>
             <c:set value="${true}" var="inProductDetail"/>
             <%@ include file="/templates/pool_card.jsp" %>
           </div>
@@ -69,9 +75,8 @@
       </div>
     </div>
 
-    <div class="d-none d-md-block col-md-4">
-      <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
-    </div>
+
+
   </div>
 </div>
 </body>
