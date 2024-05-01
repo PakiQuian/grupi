@@ -40,4 +40,14 @@ public class RequestServiceImpl implements RequestService {
         requestDao.edit(id, quantity);
     }
 
+    @Override
+    public List<Request> getRequestsByUser(final int userId){
+        return requestDao.getRequestsByUser(userId);
+    }
+
+    @Override
+    public Request getRequestsByUserFromProduct(final int userId, final int productId){
+        return requestDao.getRequestsByUserFromProduct(userId, productId);
+    }
+
 }

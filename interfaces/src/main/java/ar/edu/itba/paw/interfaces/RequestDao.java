@@ -17,4 +17,8 @@ public interface RequestDao {
 
     void edit(final int id, final long quantity);
 
+    List<Request> getRequestsByUser(final int userId);
+
+    Request getRequestsByUserFromProduct(final int userId, final int productId);
+
 }

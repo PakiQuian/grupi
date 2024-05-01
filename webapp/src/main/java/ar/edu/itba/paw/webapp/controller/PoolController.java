@@ -152,11 +152,16 @@ public class PoolController extends BaseController {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La cantidad solicitada supera la máxima permitida")});
             return new ModelAndView("redirect:/pools");
         }
-
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        final Request request = requestService.create(quantity, user.getId(), poolId);
-
         Map<String, Object> params = new HashMap<>();
+        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
+        final Request request = Optional.ofNullable(requestService.getRequestsByUserFromProduct(user.getId(), product.getId()))
+                .map(existingRequest -> {
+                    requestService.edit(existingRequest.getId(), existingRequest.getQuantity() + quantity);
+                    params.put("edited", true);
+                    return existingRequest;
+                })
+                .orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
+
         Locale locale = new Locale("es");
         emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
 

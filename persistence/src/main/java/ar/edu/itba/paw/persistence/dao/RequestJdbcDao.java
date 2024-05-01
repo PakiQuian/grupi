@@ -71,4 +71,20 @@ public class RequestJdbcDao implements RequestDao {
         jdbcTemplate.update("UPDATE requests SET quantity=? WHERE id=?", quantity, id);
     }
 
+    @Override
+    public List<Request> getRequestsByUser(final int userId) {
+        final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE user_id=? ", ROW_MAPPER, userId);
+        if (list.isEmpty())
+            return null;
+        return list;
+    }
+
+    @Override
+    public Request getRequestsByUserFromProduct(final int userId, final int productId) {
+        final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE user_id=? AND pool_id IN (SELECT id FROM pools WHERE product_id=?)", ROW_MAPPER, userId, productId);
+        if (list.isEmpty())
+            return null;
+        return list.get(0);
+    }
+
 }
