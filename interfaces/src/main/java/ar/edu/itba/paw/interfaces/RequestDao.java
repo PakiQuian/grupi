@@ -1,9 +1,11 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
 
 import java.util.List;
 import java.util.Optional;
+import utils.Pair;
 
 public interface RequestDao {
 
@@ -20,5 +22,7 @@ public interface RequestDao {
     List<Request> getRequestsByUser(final int userId);
 
     Request getRequestsByUserFromProduct(final int userId, final int productId);
+
+
 
 }

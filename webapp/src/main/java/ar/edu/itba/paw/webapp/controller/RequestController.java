@@ -65,13 +65,6 @@ public class RequestController extends BaseController {
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final ModelAndView mav = new ModelAndView("requests/edit");
 
-//        mav.addObject("request", request);
-//        mav.addObject("name", product.getName());
-//        mav.addObject("quantity", request.getQuantity());
-//        mav.addObject("price", product.getPrice());
-//        mav.addObject("total", product.getPrice() * request.getQuantity());
-//        mav.addObject("image", product.getImageId());
-//        mav.addObject("requestCount", pool.getMinQuantity() - getRequestsCount(pool) + request.getQuantity());
         mav.addObject("requestCount", getRequestsCount(pool));
         mav.addObject("request", request);
         mav.addObject("product", product);

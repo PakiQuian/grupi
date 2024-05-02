@@ -18,7 +18,7 @@
     <div class="progress">
       <div class="progress-bar
                 <c:if test="${percentage < 15}">bg-danger</c:if>
-                <c:if test="${percentage < 50}">bg-warning</c:if>
+                <c:if test="${percentage >= 15 && percentage < 50}">bg-warning</c:if>
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
@@ -28,19 +28,36 @@
 
         <div class="mb-3">
           <c:if test="${auth_user.companyId == null}">
-          <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-          <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required/>
+            <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
+            <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
           </c:if>
+        </div>
+        <div class="mb-3" id="total_${pool.id}_container" style="display: none;">
+          <label for="total_${pool.id}" class="form-label"><spring:message code="total"/>:</label>
+          <p class="form-control-plaintext" id="total_${pool.id}" style="display: inline;">$0.00</p>
         </div>
         <div class="d-grid">
           <c:if test="${auth_user.companyId == null}">
-          <button class="btn btn-sm btn-primary"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
+            <button class="btn btn-sm btn-primary"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
           </c:if>
           <c:if test="${auth_user.companyId == pool.product.companyId}">
-          <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
+            <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
           </c:if>
         </div>
       </fieldset>
     </form>
   </div>
 </div>
+
+<script>
+  function updateTotal(poolId, price) {
+    var quantity = parseInt(document.getElementById('quantity_' + poolId).value);
+    if (isNaN(quantity)) {
+      document.getElementById('total_' + poolId + '_container').style.display = 'none';
+      return;
+    }
+    var total = quantity * parseFloat(price);
+    document.getElementById('total_' + poolId).innerText = '$' + total.toFixed(2);
+    document.getElementById('total_' + poolId + '_container').style.display = 'block';
+  }
+</script>

@@ -12,6 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import utils.Pair;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 public class IndexController extends BaseController {
@@ -52,17 +54,7 @@ public class IndexController extends BaseController {
         final ModelAndView mav = new ModelAndView("index/home");
 
         List<Pool> pools = poolService.getPools();
-        Map<Integer, Long> requestsCounts = new HashMap<>();
-
-        if (pools != null) {
-            pools.forEach(pool -> {
-                List<Request> requests = requestService.getRequests(pool.getId());
-                if (requests != null) {
-                    pool.setRequests(requests);
-                    requestsCounts.put(pool.getId(), requests.stream().mapToLong(Request::getQuantity).sum());
-                }
-            });
-        }
+        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
 
@@ -111,8 +103,16 @@ public class IndexController extends BaseController {
 
     @RequestMapping("/profile")
     public ModelAndView profile() {
-        return new ModelAndView("index/profile");
+        List<Pair<Request, Pool>> list = requestService.getRequestsByUserWithPool(getAuthUser().getId());
+        List<Pool> pools = list.stream().map(Pair::getRight).collect(Collectors.toList());
+        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
+        ModelAndView modelAndView = new ModelAndView("index/profile");
+        modelAndView.addObject("requests", list);
+        modelAndView.addObject("pools", pools);
+        modelAndView.addObject("requestsCounts", requestsCounts);
+        return modelAndView;
     }
+
 
     @RequestMapping("/change_password")
     public ModelAndView changePassword() {

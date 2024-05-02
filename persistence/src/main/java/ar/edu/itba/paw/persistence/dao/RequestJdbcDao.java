@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.RequestDao;
+import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
 
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+import utils.Pair;
 
 @Repository
 public class RequestJdbcDao implements RequestDao {
@@ -86,5 +88,7 @@ public class RequestJdbcDao implements RequestDao {
             return null;
         return list.get(0);
     }
+
+
 
 }

@@ -67,17 +67,7 @@ public class PoolController extends BaseController {
         final ModelAndView mav = new ModelAndView("pools/list");
 
         List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
-        Map<Integer, Long> requestsCounts = new HashMap<>();
-
-        if (pools != null) {
-            pools.forEach(pool -> {
-                List<Request> requests = requestService.getRequests(pool.getId());
-                if (requests != null) {
-                    pool.setRequests(requests);
-                    requestsCounts.put(pool.getId(), requests.stream().mapToLong(Request::getQuantity).sum());
-                }
-            });
-        }
+        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
 
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
