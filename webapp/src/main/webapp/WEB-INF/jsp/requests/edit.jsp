@@ -1,11 +1,14 @@
+<%@page contentType="text/html;charset=UTF-8"%>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="percentage" scope="session" value="${requestCount * 100 / pool.minQuantity}"/>
+
 <!DOCTYPE html>
 <html>
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
+  <c:set var="percentage" scope="session" value="${requestCount * 100 / pool.minQuantity}"/>
 
   <div class="row">
     <div class="col-md-8">
