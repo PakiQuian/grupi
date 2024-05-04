@@ -1,5 +1,4 @@
 <%@page contentType="text/html;charset=UTF-8"%>
-
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -20,10 +19,15 @@
                   <form:label path="productId" cssClass="form-label"><spring:message code="product"/></form:label>
                   <form:select path="productId" cssClass="form-select form-control" required="required">
                     <form:option value="-1" label="---------"/>
-                    <c:forEach items="${products}" var="product">
-                      <c:if test="${product.companyId == auth_user.companyId}">
-                        <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
-                      </c:if>
+                    <c:forEach items="${products}" var="prod">
+                      <c:choose>
+                        <c:when test="${prod.id eq param.productId}">
+                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})" selected="selected"/>
+                        </c:when>
+                        <c:otherwise>
+                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
+                        </c:otherwise>
+                      </c:choose>
                     </c:forEach>
                   </form:select>
                   <form:errors path="productId" cssClass="text-danger" element="p"/>

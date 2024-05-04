@@ -66,6 +66,14 @@
       <div >
         <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
       </div>
+      <c:if test="${auth_user.companyId == product.companyId && pools==null}">
+        <div class="d-grid">
+          <a class="btn btn-primary" href="${baseURL}pools/create?productId=${product.id}">
+            <spring:message code="pool.create"/>
+          </a>
+        </div>
+      </c:if>
+
 
       <div class="row mt-4">
         <c:forEach items="${pools}" var="pool">
