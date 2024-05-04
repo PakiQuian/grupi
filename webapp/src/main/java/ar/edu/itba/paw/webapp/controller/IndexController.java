@@ -100,6 +100,15 @@ public class IndexController extends BaseController {
     @RequestMapping("/profile")
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
+        if(getAuthUser().getCompanyId()!=null){
+            List<Pool> list =  poolService.getPools().stream().filter(pool -> Integer.valueOf(pool.getProduct().getCompany().getId()).
+                    equals(getAuthUser().getCompanyId())).collect(Collectors.toList());
+            Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+            mav.addObject("pools", list);
+            mav.addObject("requestsCounts", requestsCounts);
+            return mav;
+
+        }
         List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
         if(req==null){
             return mav;

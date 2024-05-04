@@ -36,22 +36,39 @@
       </div>
     </div>
   </div>
-  <div class="col-lg-8">
-    <c:if test="${empty requests}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-    </c:if>
-    <div class="row" id="list">
-      <c:forEach items="${requests}" var="list">
-        <div class="col-md-4 col-sm-6">
-          <c:set var="pool" value="${list.pool}" />
-          <c:set var="quantity" value="${list.quantity}" />
-          <c:set var="request" value="${list}" />
-          <c:set var="inProfile" value="true" />
-          <%@ include file="/templates/pool_card.jsp" %>
-        </div>
-      </c:forEach>
+  <c:if test="${auth_user.companyId==null}">
+    <div class="col-lg-8">
+      <c:if test="${empty requests}">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      </c:if>
+      <div class="row" id="list">
+        <c:forEach items="${requests}" var="list">
+          <div class="col-md-4 col-sm-6">
+            <c:set var="pool" value="${list.pool}" />
+            <c:set var="quantity" value="${list.quantity}" />
+            <c:set var="request" value="${list}" />
+            <c:set var="inProfile" value="true" />
+            <%@ include file="/templates/pool_card.jsp" %>
+          </div>
+        </c:forEach>
+      </div>
     </div>
-  </div>
+  </c:if>
+
+  <c:if test="${auth_user.companyId!=null}">
+    <div class="col-lg-8">
+      <c:if test="${empty pools}">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      </c:if>
+      <div class="row" id="list">
+        <c:forEach items="${pools}" var="pool">
+          <div class="col-md-4 col-sm-6">
+            <%@ include file="/templates/pool_card.jsp" %>
+          </div>
+        </c:forEach>
+      </div>
+    </div>
+  </c:if>
 
 
 
