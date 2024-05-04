@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.RequestDao;
 import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.Request;
 
 import java.util.HashMap;
@@ -15,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import utils.Pair;
+
 
 @Repository
 public class RequestJdbcDao implements RequestDao {
@@ -29,6 +30,29 @@ public class RequestJdbcDao implements RequestDao {
             rs.getInt("user_id"),
             rs.getInt("pool_id")
     );
+
+    private final static RowMapper<Request> ROW_MAPPER_FULL = (rs, rowNum) -> new Request(
+            rs.getInt("id"),
+            rs.getInt("quantity"),
+            rs.getInt("user_id"),
+            rs.getInt("pool_id"),
+            new Pool(
+                    rs.getInt("pool_id"),
+                    rs.getInt("min_quantity"),
+                    new Product(
+                            rs.getInt("product_id"),
+                            rs.getString("name"),
+                            rs.getString("description"),
+                            rs.getDouble("price"),
+                            rs.getInt("company_id"),
+                            rs.getInt("image_id"),
+                            rs.getInt("category_id")
+                    ),
+                    rs.getBoolean("active")
+            )
+    );
+
+
 
     @Autowired
     public RequestJdbcDao(final DataSource ds) {
@@ -75,11 +99,23 @@ public class RequestJdbcDao implements RequestDao {
 
     @Override
     public List<Request> getRequestsByUser(final int userId) {
-        final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE user_id=? ", ROW_MAPPER, userId);
-        if (list.isEmpty())
+        final List<Request> list = jdbcTemplate.query(
+                "SELECT r.id, r.quantity, r.user_id, r.pool_id, " +
+                        "p.id AS pool_id, p.min_quantity, p.active, " +
+                        "pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                        "FROM requests r " +
+                        "JOIN pools p ON r.pool_id = p.id " +
+                        "JOIN products pr ON p.product_id = pr.id " +
+                        "WHERE r.user_id = ?",
+                ROW_MAPPER_FULL,
+                userId
+        );
+        if (list.isEmpty()) {
             return null;
+        }
         return list;
     }
+
 
     @Override
     public Request getRequestsByUserFromProduct(final int userId, final int productId) {

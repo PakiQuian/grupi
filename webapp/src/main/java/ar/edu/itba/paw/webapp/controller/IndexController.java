@@ -12,15 +12,11 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import utils.Pair;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
@@ -103,14 +99,17 @@ public class IndexController extends BaseController {
 
     @RequestMapping("/profile")
     public ModelAndView profile() {
-        List<Pair<Request, Pool>> list = requestService.getRequestsByUserWithPool(getAuthUser().getId());
-        List<Pool> pools = list.stream().map(Pair::getRight).collect(Collectors.toList());
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
-        ModelAndView modelAndView = new ModelAndView("index/profile");
-        modelAndView.addObject("requests", list);
-        modelAndView.addObject("pools", pools);
-        modelAndView.addObject("requestsCounts", requestsCounts);
-        return modelAndView;
+        ModelAndView mav = new ModelAndView("index/profile");
+        List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
+        if(req==null){
+            return mav;
+        }
+        List<Pool> list = req.stream().map(Request::getPool).toList();
+        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+
+        mav.addObject("requests", req);
+        mav.addObject("requestsCounts", requestsCounts);
+        return mav;
     }
 
 

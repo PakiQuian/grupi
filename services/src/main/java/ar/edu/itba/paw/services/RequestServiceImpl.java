@@ -10,7 +10,6 @@ import java.util.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import utils.Pair;
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -54,17 +53,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Request getRequestsByUserFromProduct(final int userId, final int productId){
         return requestDao.getRequestsByUserFromProduct(userId, productId);
-    }
-
-    @Override
-    public List<Pair<Request, Pool>> getRequestsByUserWithPool(final int userId) {
-        List<Pair<Request, Pool>> list = new ArrayList<>();
-        List<Request> requests = getRequestsByUser(userId);
-        requests.forEach(request -> {
-            Optional<Pool> p = PoolService.findById(request.getPoolId());
-            p.ifPresent(pool -> list.add(new Pair<>(request, pool)));
-        });
-        return list;
     }
 
     @Override
