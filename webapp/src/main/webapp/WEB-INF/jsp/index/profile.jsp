@@ -56,7 +56,7 @@
   </c:if>
 
   <c:if test="${auth_user.companyId!=null}">
-    <h1>My Pools:</h1>
+    <h1><spring:message code="my_pools"/></h1>
     <div class="col-lg-8">
       <c:if test="${empty pools}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
@@ -70,7 +70,7 @@
       </div>
     </div>
 
-    <h1>My Products</h1>
+    <h1><spring:message code="my_products"/></h1>
     <div class="col-lg-8">
       <c:if test="${empty products}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">

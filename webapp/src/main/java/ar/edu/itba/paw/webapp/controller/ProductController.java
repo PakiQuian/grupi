@@ -67,6 +67,9 @@ public class ProductController extends BaseController {
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
 
         List<Pool> pools = poolService.getPools(id);
+        if(pools==null){
+            return  mav;
+        }
         Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
 
         mav.addObject("pools", pools);
