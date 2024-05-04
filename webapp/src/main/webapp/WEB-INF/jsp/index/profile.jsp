@@ -56,6 +56,7 @@
   </c:if>
 
   <c:if test="${auth_user.companyId!=null}">
+    <h1>My Pools:</h1>
     <div class="col-lg-8">
       <c:if test="${empty pools}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
@@ -68,6 +69,7 @@
         </c:forEach>
       </div>
     </div>
+
   </c:if>
 
 

@@ -42,4 +42,9 @@ public class PoolServiceImpl implements PoolService {
         return poolDao.getPools(productId);
     }
 
+    @Override
+    public List<Pool> getPoolsFromCompany(final int companyId) {
+        return poolDao.getPoolsFromCompany(companyId);
+    }
+
 }
