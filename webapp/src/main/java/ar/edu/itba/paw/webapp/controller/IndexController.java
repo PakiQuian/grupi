@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Request;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -32,6 +29,9 @@ public class IndexController extends BaseController {
     private UserService userService;
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private ProductService productService;
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
@@ -103,6 +103,8 @@ public class IndexController extends BaseController {
         if(getAuthUser().getCompanyId()!=null){
             List<Pool> list =  poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
             Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+            List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
+            mav.addObject("products", products);
             mav.addObject("pools", list);
             mav.addObject("requestsCounts", requestsCounts);
             return mav;

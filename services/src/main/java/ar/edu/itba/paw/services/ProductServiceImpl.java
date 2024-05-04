@@ -47,4 +47,9 @@ public class ProductServiceImpl implements ProductService {
         return productDao.findById(id);
     }
 
+    @Override
+    public List<Product> getProductsByCompany(final int companyId) {
+        return productDao.getProductsByCompany(companyId);
+    }
+
 }

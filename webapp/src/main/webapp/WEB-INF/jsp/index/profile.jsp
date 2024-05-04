@@ -70,6 +70,20 @@
       </div>
     </div>
 
+    <h1>My Products</h1>
+    <div class="col-lg-8">
+      <c:if test="${empty products}">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      </c:if>
+      <div class="row" id="list">
+        <c:forEach items="${products}" var="product">
+          <div class="col-sm-6">
+            <%@ include file="/templates/product_card.jsp" %>
+          </div>
+        </c:forEach>
+      </div>
+    </div>
+
   </c:if>
 
 
