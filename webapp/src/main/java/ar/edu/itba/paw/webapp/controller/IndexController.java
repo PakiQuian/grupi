@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Request;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.RegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -12,15 +9,11 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import utils.Pair;
 
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
@@ -36,6 +29,9 @@ public class IndexController extends BaseController {
     private UserService userService;
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private ProductService productService;
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
@@ -103,14 +99,27 @@ public class IndexController extends BaseController {
 
     @RequestMapping("/profile")
     public ModelAndView profile() {
-        List<Pair<Request, Pool>> list = requestService.getRequestsByUserWithPool(getAuthUser().getId());
-        List<Pool> pools = list.stream().map(Pair::getRight).collect(Collectors.toList());
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
-        ModelAndView modelAndView = new ModelAndView("index/profile");
-        modelAndView.addObject("requests", list);
-        modelAndView.addObject("pools", pools);
-        modelAndView.addObject("requestsCounts", requestsCounts);
-        return modelAndView;
+        ModelAndView mav = new ModelAndView("index/profile");
+        if(getAuthUser().getCompanyId()!=null){
+            List<Pool> list =  poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
+            Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+            List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
+            mav.addObject("products", products);
+            mav.addObject("pools", list);
+            mav.addObject("requestsCounts", requestsCounts);
+            return mav;
+
+        }
+        List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
+        if(req==null){
+            return mav;
+        }
+        List<Pool> list = req.stream().map(Request::getPool).toList();
+        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+
+        mav.addObject("requests", req);
+        mav.addObject("requestsCounts", requestsCounts);
+        return mav;
     }
 
 

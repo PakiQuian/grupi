@@ -127,4 +127,16 @@ public class ProductJdbcDao implements ProductDao {
         return products.stream().findFirst();
     }
 
+    @Override
+    public List<Product> getProductsByCompany(final int companyId) {
+        final List<Product> list = jdbcTemplate.query(
+                BASE_QUERY + "AND p.company_id=?",
+                ROW_MAPPER_FULL,
+                companyId
+        );
+        if (list.isEmpty())
+            return null;
+        return list;
+    }
+
 }

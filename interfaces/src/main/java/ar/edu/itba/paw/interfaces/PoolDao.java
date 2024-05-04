@@ -18,4 +18,6 @@ public interface PoolDao {
 
     List<Pool> getPools(final int productId);
 
+    List<Pool> getPoolsFromCompany(final int companyId);
+
 }

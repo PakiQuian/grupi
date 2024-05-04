@@ -17,4 +17,6 @@ public interface PoolService {
 
     List<Pool> getPools(final int productId);
 
+    List<Pool> getPoolsFromCompany(final int companyId);
+
 }

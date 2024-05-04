@@ -22,4 +22,6 @@ public interface ProductDao {
 
     Optional<Product> findById(final int id);
 
+    List<Product> getProductsByCompany(final int companyId);
+
 }

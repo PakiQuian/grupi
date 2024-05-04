@@ -30,9 +30,9 @@
 
             <legend class="text-muted border-bottom mt-3"><spring:message code="company"/></legend>
             <select name="company_id" class="form-control form-select">
-              <option value="" <c:if test="${param.copmany_id == null}">selected</c:if>>---------</option>
+              <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
               <c:forEach items="${companies}" var="company">
-              <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>><c:out value="${company.name}"/></option>
+                <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>><c:out value="${company.name}"/></option>
               </c:forEach>
             </select>
 
@@ -62,31 +62,7 @@
       <div class="row" id="list">
         <c:forEach items="${products}" var="product">
           <div class="col-sm-6">
-            <div class="card shadow mb-3">
-              <div class="card-header">
-                <a href="${baseURL}companies/${product.companyId}" class="text-decoration-none">
-                  <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
-                </a>
-              </div>
-              <div class="row g-0">
-                <div class="col-md-4">
-                  <img src="${baseURL}images/${product.imageId}" class="card-img-top rounded-0" style="height: 135px; object-fit: cover" alt="...">
-                </div>
-                <div class="col-md-8">
-                  <div class="card-body">
-                    <h5 class="card-title">
-                      <a href="${baseURL}products/${product.id}" class="text-decoration-none">
-                        <c:out value="${product.name}"/>
-                      </a>
-                    </h5>
-                    <p class="card-text"><c:out value="${product.description}"/></p>
-                    <p class="card-text">
-                      <small class="text-muted">$<c:out value="${product.price}"/></small>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <%@ include file="/templates/product_card.jsp" %>
           </div>
         </c:forEach>
       </div>
