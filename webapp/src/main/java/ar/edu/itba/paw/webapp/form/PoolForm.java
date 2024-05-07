@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
+
 import javax.validation.constraints.Min;
 
 public class PoolForm {

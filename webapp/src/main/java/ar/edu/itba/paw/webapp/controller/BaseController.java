@@ -24,7 +24,7 @@ public abstract class BaseController {
         if (!(auth instanceof AuthUser u)) {
             return null;
         }
-        return userService.findById(u.getUserId()).orElseGet(null);
+        return userService.findById(u.getUserId()).orElse(null);
     }
 
 }

@@ -107,9 +107,9 @@ public class PoolJdbcDaoTest {
 
         assertNotNull(foundPool);
         assertEquals(1, foundPool.size());
-        assertEquals(pool.getId(), foundPool.get(0).getId());
-        assertEquals(pool.getMinQuantity(), foundPool.get(0).getMinQuantity());
-        assertEquals(pool.getProductId(), foundPool.get(0).getProductId());
+        assertEquals(pool.getId(), foundPool.getFirst().getId());
+        assertEquals(pool.getMinQuantity(), foundPool.getFirst().getMinQuantity());
+        assertEquals(pool.getProductId(), foundPool.getFirst().getProductId());
     }
 
     @Test

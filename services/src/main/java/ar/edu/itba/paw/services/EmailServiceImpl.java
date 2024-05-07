@@ -10,7 +10,6 @@ import ar.edu.itba.paw.models.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.MessageSource;
 import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -82,7 +81,7 @@ public class EmailServiceImpl implements EmailService {
 
 
 
-//dejo el user por si mas adelante queremos hacer un mail personalizado. ej: Hola Felipe...
+    // Dejo el user por si más adelante queremos hacer un mail personalizado. Ej: Hola Felipe...
     private void setMailParams(Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
         if(request!=null) {
             long quantity = request.getQuantity();

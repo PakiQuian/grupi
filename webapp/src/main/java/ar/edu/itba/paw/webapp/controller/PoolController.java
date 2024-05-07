@@ -6,7 +6,6 @@ import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.exception.*;
 
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,9 +15,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
@@ -93,9 +89,9 @@ public class PoolController extends BaseController {
             return createPool(form);
         }
         final User user = getAuthUser();
-        if(user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
+        if (user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La pool no se creó, no sos el dueño de la empresa del producto seleccionado")});
-            return new ModelAndView("redirect:/products/" );
+            return new ModelAndView("redirect:/products/");
         }
         final Pool pool = poolService.create(
                 form.getMinQuantity(),

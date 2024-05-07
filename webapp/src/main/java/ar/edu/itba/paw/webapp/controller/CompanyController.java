@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
@@ -17,7 +16,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -62,11 +60,7 @@ public class CompanyController extends BaseController {
 
     @Async
     public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
-        try {
-            emailService.sendCompanyEmail(locale, params);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        emailService.sendCompanyEmail(locale, params);
         return CompletableFuture.completedFuture(null);
     }
 

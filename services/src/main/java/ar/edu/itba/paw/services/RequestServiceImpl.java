@@ -61,12 +61,5 @@ public class RequestServiceImpl implements RequestService {
         return requests.stream().mapToLong(Request::getQuantity).sum();
     }
 
-    @Override
-    public Map<Integer, Long> getRequestsCounts(List<Pool> pools) {
-        Map<Integer, Long> requestsCounts = new HashMap<>();
-        pools.forEach(pool -> requestsCounts.put(pool.getId(), getRequestCount(pool)));
-        return requestsCounts;
-    }
-
 
 }

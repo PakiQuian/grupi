@@ -124,7 +124,7 @@ public class RequestJdbcDao implements RequestDao {
         final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE user_id=? AND pool_id IN (SELECT id FROM pools WHERE product_id=?)", ROW_MAPPER, userId, productId);
         if (list.isEmpty())
             return null;
-        return list.get(0);
+        return list.getFirst();
     }
 
 }

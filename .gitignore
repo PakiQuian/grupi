@@ -25,7 +25,6 @@ replay_pid*
 ## Maven
 ##############################
 target/
-dist/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -61,7 +60,6 @@ out/
 ## Eclipse
 ##############################
 .settings/
-bin/
 tmp/
 .metadata
 .classpath
@@ -92,7 +90,6 @@ Thumbs.db
 *.log
 *.app
 *.exe
-*.war
 *.mp4
 *.tiff
 *.avi

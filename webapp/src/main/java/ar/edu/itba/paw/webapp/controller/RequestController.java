@@ -75,7 +75,6 @@ public class RequestController extends BaseController {
         mav.addObject("product", product);
         mav.addObject("pool", pool);
 
-
         return mav;
     }
 
