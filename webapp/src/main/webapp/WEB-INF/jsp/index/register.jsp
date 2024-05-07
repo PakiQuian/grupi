@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -29,9 +29,32 @@
                 <form:errors path="password" cssClass="text-danger" element="p"/>
               </div>
               <div class="mb-3">
-                <form:label path="passwordConfirmation" cssClass="form-label"><spring:message code="repeat_password"/></form:label>
+                <form:label path="passwordConfirmation" cssClass="form-label"><spring:message
+                  code="repeat_password"/></form:label>
                 <form:input path="passwordConfirmation" type="password" cssClass="form-control" required="required"/>
                 <form:errors path="passwordConfirmation" cssClass="text-danger" element="p"/>
+              </div>
+              <div class="mb-3">
+                <form:label path="firstName" cssClass="form-label"><spring:message
+                  code="first_name"/></form:label>
+                <form:input path="firstName" type="text" cssClass="form-control" required="required"/>
+                <form:errors path="firstName" cssClass="text-danger" element="p"/>
+              </div>
+              <div class="mb-3">
+                <form:label path="lastName" cssClass="form-label"><spring:message
+                  code="last_name"/></form:label>
+                <form:input path="lastName" type="text" cssClass="form-control" required="required"/>
+                <form:errors path="lastName" cssClass="text-danger" element="p"/>
+              </div>
+              <div class="mb-3">
+                <form:label path="locationId" cssClass="form-label"><spring:message code="prefered_location"/></form:label>
+                <form:select path="locationId" cssClass="form-select form-control" required="required">
+                  <form:option value="-1" label="---------"/>
+                  <c:forEach items="${locations}" var="location">
+                    <form:option value="${location.id}" label="${location.name}"/>
+                  </c:forEach>
+                </form:select>
+                <form:errors path="locationId" cssClass="text-danger" element="p"/>
               </div>
               <div class="mt-2 d-grid">
                 <button class="btn btn-primary"><spring:message code="register"/></button>

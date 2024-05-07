@@ -34,6 +34,9 @@ public class IndexController extends BaseController {
     private CategoryService categoryService;
 
     @Autowired
+    private LocationService locationService;
+
+    @Autowired
     private ProductService productService;
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
@@ -70,7 +73,9 @@ public class IndexController extends BaseController {
 
     @RequestMapping("/register")
     public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form){
-        return new ModelAndView("index/register");
+        ModelAndView mav = new ModelAndView("index/register");
+        mav.addObject("locations", locationService.getAll());
+        return mav;
     }
 
     @RequestMapping(path = "/register", method = RequestMethod.POST)
@@ -91,10 +96,10 @@ public class IndexController extends BaseController {
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
-                "",
-                "",
+                form.getFirstName(),
+                form.getLastName(),
                 null,
-                null
+                form.getLocationId()
         );
 
         Locale locale = new Locale("es");
