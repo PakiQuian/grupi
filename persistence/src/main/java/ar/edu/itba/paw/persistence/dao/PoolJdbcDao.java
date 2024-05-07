@@ -7,6 +7,7 @@ import java.util.*;
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -112,4 +113,12 @@ public class PoolJdbcDao implements PoolDao {
         return list;
     }
 
+    public List<Pool> getPools(final HashMap<String, Object> conditions) {
+        final String query = String.format(
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                        "FROM pools p JOIN products pr ON p.product_id = pr.id %s",
+                QueryBuilder.buildWhereQuery(conditions, false)
+        );
+        return jdbcTemplate.query(query, ROW_MAPPER_FULL);
+    }
 }
