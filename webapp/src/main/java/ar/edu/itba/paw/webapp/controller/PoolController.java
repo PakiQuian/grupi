@@ -41,6 +41,9 @@ public class PoolController extends BaseController {
     @Autowired
     private ProductService productService;
 
+    @Autowired
+    private LocationService locationService;
+
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
@@ -80,6 +83,7 @@ public class PoolController extends BaseController {
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
         mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+        mav.addObject("locations", locationService.getAll());
         return mav;
     }
 
@@ -99,7 +103,8 @@ public class PoolController extends BaseController {
         }
         final Pool pool = poolService.create(
                 form.getMinQuantity(),
-                form.getProductId()
+                form.getProductId(),
+                form.getLocationId()
         );
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});

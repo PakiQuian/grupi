@@ -18,8 +18,8 @@ public class PoolServiceImpl implements PoolService {
     private PoolDao poolDao;
 
     @Override
-    public Pool create(final int minQuantity, final int productId) {
-        return poolDao.create(minQuantity, productId);
+    public Pool create(final int minQuantity, final int productId, final int locationId) {
+        return poolDao.create(minQuantity, productId, locationId);
     }
 
     @Override

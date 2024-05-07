@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface PoolService {
 
-    Pool create(final int minQuantity, final int productId);
+    Pool create(final int minQuantity, final int productId, final int locationId);
 
     void edit(final int id, final int minQuantity);
 

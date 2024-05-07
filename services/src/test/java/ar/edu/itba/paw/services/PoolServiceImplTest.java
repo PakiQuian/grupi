@@ -19,6 +19,7 @@ public class PoolServiceImplTest {
     private static final int ID = 1;
     private static final int MIN_QUANTITY = 1;
     private static final int PRODUCT_ID = 1;
+    private static final int LOCATION_ID = 1;
     private static final boolean ACTIVE = true;
 
     @InjectMocks
@@ -29,19 +30,20 @@ public class PoolServiceImplTest {
 
     @Test
     public void testCreatePool() {
-        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID), Mockito.eq(LOCATION_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
-        Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID);
+        Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID, LOCATION_ID);
 
         Assert.assertNotNull(maybePool);
         Assert.assertEquals(ID, maybePool.getId());
         Assert.assertEquals(MIN_QUANTITY, maybePool.getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePool.getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePool.getLocationId());
     }
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE)));
 
         Optional<Pool> maybePool = poolService.findById(ID);
 
@@ -50,6 +52,7 @@ public class PoolServiceImplTest {
         Assert.assertEquals(ID, maybePool.get().getId());
         Assert.assertEquals(MIN_QUANTITY, maybePool.get().getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePool.get().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePool.get().getLocationId());
     }
 
     @Test
@@ -65,7 +68,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetPools() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
         Mockito.when(mockDao.getPools()).thenReturn(pools);
 
@@ -76,6 +79,7 @@ public class PoolServiceImplTest {
         Assert.assertEquals(ID, maybePools.getFirst().getId());
         Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePools.getFirst().getLocationId());
     }
 
     @Test
@@ -93,7 +97,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetPoolsByProductId() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
         Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
 
@@ -104,6 +108,7 @@ public class PoolServiceImplTest {
         Assert.assertEquals(ID, maybePools.getFirst().getId());
         Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePools.getFirst().getLocationId());
     }
 
     @Test

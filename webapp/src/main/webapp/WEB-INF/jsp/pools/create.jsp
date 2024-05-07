@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -22,7 +22,8 @@
                     <c:forEach items="${products}" var="prod">
                       <c:choose>
                         <c:when test="${prod.id eq param.productId}">
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})" selected="selected"/>
+                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"
+                                       selected="selected"/>
                         </c:when>
                         <c:otherwise>
                           <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
@@ -33,9 +34,23 @@
                   <form:errors path="productId" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                  <form:label path="minQuantity" cssClass="form-label"><spring:message
+                    code="pool.minimun_quantity"/></form:label>
                   <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
                   <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
+                  <form:select path="locationId" cssClass="form-select form-control" required="required">
+                    <form:option value="-1" label="---------"/>
+                    <c:forEach items="${locations}" var="location">
+                      <form:option value="${location.id}" label="${location.name}"/>
+                    </c:forEach>
+                  </form:select>
+                  <form:errors path="locationId" cssClass="text-danger" element="p"/>
                 </div>
               </div>
 

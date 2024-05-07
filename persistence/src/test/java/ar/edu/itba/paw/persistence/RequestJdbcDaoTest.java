@@ -46,6 +46,9 @@ public class RequestJdbcDaoTest {
     @Autowired
     private CategoryJdbcDao categoryDao;
 
+    @Autowired
+    private LocationJdbcDao locationDao;
+
     private JdbcTemplate jdbcTemplate;
 
     @Before
@@ -59,8 +62,9 @@ public class RequestJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
+        final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
@@ -75,8 +79,9 @@ public class RequestJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
+        final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", null, null);
 
         final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
@@ -103,8 +108,9 @@ public class RequestJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
+        final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
@@ -119,8 +125,9 @@ public class RequestJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
+        final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId());
@@ -145,8 +152,9 @@ public class RequestJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
+        final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         requestDao.create(QUANTITY, user.getId(), pool.getId());
         final List<Request> foundRequest = requestDao.getRequests(pool.getId()+1);

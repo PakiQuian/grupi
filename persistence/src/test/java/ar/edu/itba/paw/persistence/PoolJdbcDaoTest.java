@@ -41,6 +41,9 @@ public class PoolJdbcDaoTest {
     @Autowired
     private CategoryJdbcDao categoryDao;
 
+    @Autowired
+    private LocationJdbcDao locationDao;
+
     private JdbcTemplate jdbcTemplate;
 
     @Before
@@ -54,8 +57,9 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
+        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
 
         assertNotNull(pool);
         assertEquals(MIN_QUANTITY, pool.getMinQuantity());
@@ -67,14 +71,16 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
+        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final Pool foundPool = poolDao.findById(pool.getId()).orElse(null);
 
         assertNotNull(foundPool);
         assertEquals(pool.getId(), foundPool.getId());
         assertEquals(pool.getMinQuantity(), foundPool.getMinQuantity());
         assertEquals(pool.getProductId(), foundPool.getProductId());
+        assertEquals(pool.getLocationId(), foundPool.getLocationId());
     }
 
     @Test
@@ -89,8 +95,9 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
+        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final Pool foundPool = poolDao.findById(pool.getId() + 1).orElse(null);
 
         assertNull(foundPool);
@@ -101,15 +108,17 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
+        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final List<Pool> foundPool = poolDao.getPools();
 
         assertNotNull(foundPool);
         assertEquals(1, foundPool.size());
-        assertEquals(pool.getId(), foundPool.get(0).getId());
-        assertEquals(pool.getMinQuantity(), foundPool.get(0).getMinQuantity());
-        assertEquals(pool.getProductId(), foundPool.get(0).getProductId());
+        assertEquals(pool.getId(), foundPool.getFirst().getId());
+        assertEquals(pool.getMinQuantity(), foundPool.getFirst().getMinQuantity());
+        assertEquals(pool.getProductId(), foundPool.getFirst().getProductId());
+        assertEquals(pool.getLocationId(), foundPool.getFirst().getLocationId());
     }
 
     @Test
@@ -124,15 +133,17 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId());
+        final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final List<Pool> foundPool = poolDao.getPools(product.getId());
 
         assertNotNull(foundPool);
         assertEquals(1, foundPool.size());
-        assertEquals(pool.getId(), foundPool.get(0).getId());
-        assertEquals(pool.getMinQuantity(), foundPool.get(0).getMinQuantity());
-        assertEquals(pool.getProductId(), foundPool.get(0).getProductId());
+        assertEquals(pool.getId(), foundPool.getFirst().getId());
+        assertEquals(pool.getMinQuantity(), foundPool.getFirst().getMinQuantity());
+        assertEquals(pool.getProductId(), foundPool.getFirst().getProductId());
+        assertEquals(pool.getLocationId(), foundPool.getFirst().getLocationId());
     }
 
     @Test
@@ -147,8 +158,9 @@ public class PoolJdbcDaoTest {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida");
+        final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        poolDao.create(MIN_QUANTITY, product.getId());
+        poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final List<Pool> foundPool = poolDao.getPools(product.getId() + 1);
 
         assertNull(foundPool);
