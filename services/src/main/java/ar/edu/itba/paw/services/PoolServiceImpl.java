@@ -18,8 +18,8 @@ public class PoolServiceImpl implements PoolService {
     private PoolDao poolDao;
 
     @Override
-    public Pool create(final int minQuantity, final int productId) {
-        return poolDao.create(minQuantity, productId);
+    public Pool create(final int minQuantity, final int productId, final int locationId) {
+        return poolDao.create(minQuantity, productId, locationId);
     }
 
     @Override
@@ -40,6 +40,11 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public List<Pool> getPools(final int productId) {
         return poolDao.getPools(productId);
+    }
+
+    @Override
+    public List<Pool> getPools(final HashMap<String, Object> conditions) {
+        return poolDao.getPools(conditions);
     }
 
     @Override

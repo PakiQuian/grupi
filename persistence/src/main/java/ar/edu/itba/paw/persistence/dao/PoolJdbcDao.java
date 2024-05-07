@@ -7,6 +7,7 @@ import java.util.*;
 import javax.sql.DataSource;
 
 import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -23,6 +24,7 @@ public class PoolJdbcDao implements PoolDao {
             rs.getInt("id"),
             rs.getInt("min_quantity"),
             rs.getInt("product_id"),
+            rs.getInt("location_id"),
             rs.getBoolean("active")
     );
 
@@ -38,6 +40,7 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getInt("image_id"),
                     rs.getInt("category_id")
             ),
+            rs.getInt("location_id"),
             rs.getBoolean("active")
     );
 
@@ -50,15 +53,15 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public Pool create(final int minQuantity, final int productId) {
+    public Pool create(final int minQuantity, final int productId, final int locationId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
-        args.put("location_id", 1);
+        args.put("location_id", locationId);
         args.put("active", true);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.intValue(), minQuantity, productId, true);
+        return new Pool(poolId.intValue(), minQuantity, productId, locationId, true);
     }
 
     @Override
@@ -82,7 +85,7 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public List<Pool> getPools() {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id",
                 ROW_MAPPER_FULL
         );
@@ -93,7 +96,7 @@ public class PoolJdbcDao implements PoolDao {
 
     public List<Pool> getPools(final int productId) {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id " +
                         "WHERE product_id=?",
                 ROW_MAPPER_FULL,
@@ -106,7 +109,7 @@ public class PoolJdbcDao implements PoolDao {
 
     public List<Pool> getPoolsFromCompany(final int companyId) {
         final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id " +
                         "WHERE pr.company_id=?",
                 ROW_MAPPER_FULL,
@@ -117,4 +120,12 @@ public class PoolJdbcDao implements PoolDao {
         return list;
     }
 
+    public List<Pool> getPools(final HashMap<String, Object> conditions) {
+        final String query = String.format(
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                        "FROM pools p JOIN products pr ON p.product_id = pr.id %s",
+                QueryBuilder.buildWhereQuery(conditions, false)
+        );
+        return jdbcTemplate.query(query, ROW_MAPPER_FULL);
+    }
 }

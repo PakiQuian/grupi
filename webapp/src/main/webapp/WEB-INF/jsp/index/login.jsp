@@ -20,7 +20,7 @@
           </c:if>
           <c:if test="${not empty messages}">
             <c:forEach var="message" items="${messages}">
-              <div class="alert alert-success text-center">${message.message}</div>
+              <div class="alert alert-success text-center">${message.code}</div>
             </c:forEach>
           </c:if>
 

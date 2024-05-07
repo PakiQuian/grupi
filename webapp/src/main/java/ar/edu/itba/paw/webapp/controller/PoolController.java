@@ -41,6 +41,9 @@ public class PoolController extends BaseController {
     @Autowired
     private ProductService productService;
 
+    @Autowired
+    private LocationService locationService;
+
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
@@ -63,14 +66,21 @@ public class PoolController extends BaseController {
     }
 
     @RequestMapping("/pools")
-    public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Integer productId) {
+    public ModelAndView listPools(
+            @RequestParam(value = "product_id", required = false) final Integer productId,
+            @RequestParam(value = "location_id", required = false) final Integer locationId
+    ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
-        List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.id", productId);
+        conditions.put("p.location_id", locationId);
+
+        List<Pool> pools = poolService.getPools(conditions);
 
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
+        mav.addObject("locations", locationService.getAll());
+        mav.addObject("requestsCounts", requestService.getRequestsCounts(pools));
         mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
 
         return mav;
@@ -80,6 +90,7 @@ public class PoolController extends BaseController {
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
         mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+        mav.addObject("locations", locationService.getAll());
         return mav;
     }
 
@@ -99,7 +110,8 @@ public class PoolController extends BaseController {
         }
         final Pool pool = poolService.create(
                 form.getMinQuantity(),
-                form.getProductId()
+                form.getProductId(),
+                form.getLocationId()
         );
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});

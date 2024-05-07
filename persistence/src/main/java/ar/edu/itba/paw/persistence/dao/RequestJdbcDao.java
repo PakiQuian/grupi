@@ -49,6 +49,7 @@ public class RequestJdbcDao implements RequestDao {
                             rs.getInt("image_id"),
                             rs.getInt("category_id")
                     ),
+                    rs.getInt("location_id"),
                     rs.getBoolean("active")
             )
     );
@@ -119,7 +120,7 @@ public class RequestJdbcDao implements RequestDao {
     public List<Request> getRequestsByUser(final int userId) {
         final List<Request> list = jdbcTemplate.query(
                 "SELECT r.id, r.quantity, r.user_id, r.pool_id, " +
-                        "p.id AS pool_id, p.min_quantity, p.active, " +
+                        "p.id AS pool_id, p.min_quantity, p.location_id, p.active, " +
                         "pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM requests r " +
                         "JOIN pools p ON r.pool_id = p.id " +

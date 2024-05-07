@@ -4,11 +4,11 @@ import java.util.*;
 
 public class QueryBuilder {
 
-    public static String buildWhereQuery(HashMap<String, Object> conditions) {
+    public static String buildWhereQuery(HashMap<String, Object> conditions, boolean concat) {
         if (conditions == null || conditions.isEmpty())
             return "";
 
-        StringBuilder sb = new StringBuilder(" AND  ");
+        StringBuilder sb = new StringBuilder(concat ? " AND  " : " WHERE ");
         for (Map.Entry<String, Object> condition : conditions.entrySet()) {
             String key = condition.getKey();
             Object value = condition.getValue();

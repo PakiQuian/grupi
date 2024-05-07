@@ -1,0 +1,28 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.LocationDao;
+import ar.edu.itba.paw.interfaces.LocationService;
+import ar.edu.itba.paw.models.Location;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class LocationServiceImpl implements LocationService {
+
+    @Autowired
+    private LocationDao locationDao;
+
+    @Override
+    public Optional<Location> findById(final int id) {
+        return locationDao.findById(id);
+    }
+
+    @Override
+    public List<Location> getAll() {
+        return locationDao.getAll();
+    }
+
+}

@@ -28,9 +28,19 @@
             <legend class="text-muted border-bottom"><spring:message code="filters.product"/></legend>
             <div class="mt-2">
               <select name="product_id" id="product" class="form-control form-select">
-                <option value="" <c:if test="${param.product_id != null}">selected</c:if>>---------</option>
+                <option value="" <c:if test="${param.product_id == null}">selected</c:if>>---------</option>
                 <c:forEach items="${products}" var="product">
                   <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>${product.name}</option>
+                </c:forEach>
+              </select>
+            </div>
+
+            <legend class="text-muted border-bottom mt-2"><spring:message code="location"/></legend>
+            <div class="mt-2">
+              <select name="location_id" id="location" class="form-control form-select">
+                <option value="" <c:if test="${param.location_id == null}">selected</c:if>>---------</option>
+                <c:forEach items="${locations}" var="location">
+                  <option value="${location.id}" <c:if test="${param.location_id == location.id}">selected</c:if>>${location.name}</option>
                 </c:forEach>
               </select>
             </div>

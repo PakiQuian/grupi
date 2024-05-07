@@ -98,7 +98,7 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public List<Product> findProducts(final HashMap<String, Object> conditions) {
-        final String query = String.format("%s %s", BASE_QUERY, QueryBuilder.buildWhereQuery(conditions));
+        final String query = String.format("%s %s", BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         final List<Product> list = jdbcTemplate.query(query, ROW_MAPPER_FULL);
         if (list.isEmpty())
             return null;

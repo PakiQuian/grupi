@@ -31,6 +31,11 @@
             <th scope="row"><spring:message code="full_name"/></th>
             <td><c:out value="${auth_user.firstName} ${auth_user.lastName}"/></td>
           </tr>
+          <tr>
+            <!-- TODO: Join location and user -->
+            <th scope="row"><spring:message code="prefered_location"/></th>
+            <td><c:out value="${auth_user.locationId}"/></td>
+          </tr>
           </tbody>
         </table>
       </div>
