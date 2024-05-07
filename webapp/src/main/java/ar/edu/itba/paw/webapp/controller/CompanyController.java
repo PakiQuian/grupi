@@ -94,7 +94,7 @@ public class CompanyController extends BaseController {
         CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("La empresa se creó correctamente")}
+                new Message[]{Message.success("company_created")}
         );
 
         return new ModelAndView("redirect:/companies/" + company.getId());

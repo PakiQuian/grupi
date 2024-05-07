@@ -111,7 +111,7 @@ public class ProductController extends BaseController {
 
         redirectAttributes.addFlashAttribute(
                 "messages",
-                new Message[]{Message.success("El producto se creó correctamente")}
+                new Message[]{Message.success("product_created")}
         );
 
         return new ModelAndView("redirect:/products/" + product.getId());
@@ -143,7 +143,7 @@ public class ProductController extends BaseController {
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
         productService.edit(id, name, description, price, category.getId(), imageId);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("El producto se editó correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
         return new ModelAndView("redirect:/products/" + id);
     }
 

@@ -14,7 +14,6 @@ import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 public class IndexController extends BaseController {
@@ -27,8 +26,12 @@ public class IndexController extends BaseController {
 
     @Autowired
     private UserService userService;
+
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private CategoryService categoryService;
 
     @Autowired
     private ProductService productService;
@@ -51,8 +54,11 @@ public class IndexController extends BaseController {
 
         List<Pool> pools = poolService.getPools();
         Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
+        List<Category> categories = categoryService.getAll();
+
         mav.addObject("pools", pools);
         mav.addObject("requestsCounts", requestsCounts);
+        mav.addObject("categories", categories);
 
         return mav;
     }
@@ -93,7 +99,7 @@ public class IndexController extends BaseController {
 
         Locale locale = new Locale("es");
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, constructBaseUrl());
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("Registro exitoso!")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfull_register")});
         return new ModelAndView("redirect:/login");
     }
 
@@ -136,7 +142,7 @@ public class IndexController extends BaseController {
     ) {
         final User user = getAuthUser();
         if (!userService.changePassword(user.getId(), oldPassword, newPassword)) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("Contraseña incorrecta")});
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("wrong_password")});
             return new ModelAndView("redirect:/change_password");
         }
         return new ModelAndView("redirect:/profile");

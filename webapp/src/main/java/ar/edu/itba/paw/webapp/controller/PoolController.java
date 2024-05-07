@@ -94,7 +94,7 @@ public class PoolController extends BaseController {
         }
         final User user = getAuthUser();
         if(user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La pool no se creó, no sos el dueño de la empresa del producto seleccionado")});
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("pool_created_not_owner")});
             return new ModelAndView("redirect:/products/" );
         }
         final Pool pool = poolService.create(
@@ -102,7 +102,7 @@ public class PoolController extends BaseController {
                 form.getProductId()
         );
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se creó correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
@@ -123,7 +123,7 @@ public class PoolController extends BaseController {
         poolService.edit(id, minQuantity);
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se actualizó correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
@@ -139,7 +139,7 @@ public class PoolController extends BaseController {
 
 
         if (quantity > pool.getMinQuantity() - getRequestsCount(pool)) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La cantidad solicitada supera la máxima permitida")});
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("request_quantity_exceeded")});
             return new ModelAndView("redirect:/pools");
         }
         Map<String, Object> params = new HashMap<>();
@@ -159,7 +159,7 @@ public class PoolController extends BaseController {
             emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
         }
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se creó correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         return new ModelAndView("redirect:/pools");
     }
 

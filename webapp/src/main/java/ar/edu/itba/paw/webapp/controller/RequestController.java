@@ -96,7 +96,7 @@ public class RequestController extends BaseController {
             emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
         }
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se actualizó correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
         return new ModelAndView("redirect:/pools");
     }
 
@@ -118,7 +118,7 @@ public class RequestController extends BaseController {
 
         emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se canceló correctamente")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         return new ModelAndView("redirect:/pools");
     }
 
