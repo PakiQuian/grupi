@@ -24,5 +24,5 @@ public interface RequestDao {
     Request getRequestsByUserFromProduct(final int userId, final int productId);
 
 
-
+    List<Request> getRequestsWithUsers(int poolId);
 }

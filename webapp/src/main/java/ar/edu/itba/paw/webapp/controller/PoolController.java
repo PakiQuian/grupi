@@ -109,7 +109,10 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/{id}/edit")
     public ModelAndView editPool(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("pools/edit");
-        mav.addObject("pool", poolService.findById(id).orElseThrow(PoolNotFoundException::new));
+        Pool pool =poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        List<Request> requests = requestService.getRequestsWithUsers(id);
+        mav.addObject("pool", pool);
+        mav.addObject("requests", requests);
         return mav;
     }
 

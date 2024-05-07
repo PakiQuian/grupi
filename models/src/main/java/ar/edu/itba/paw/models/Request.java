@@ -7,6 +7,8 @@ public class Request {
 
     private Pool pool;
 
+    private User user;
+
     public Request(final int id, final int quantity, final int userId, final int poolId) {
         this.id = id;
         this.quantity = quantity;
@@ -18,6 +20,12 @@ public class Request {
         this(id, quantity, userId, poolId);
         this.pool = pool;
 
+    }
+
+
+    public Request(int id, int quantity, int userId, int poolId, User user) {
+        this(id, quantity, userId, poolId);
+        this.user = user;
     }
 
     public int getId() {
@@ -42,6 +50,10 @@ public class Request {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public User getUser() {
+        return user;
     }
 }
 

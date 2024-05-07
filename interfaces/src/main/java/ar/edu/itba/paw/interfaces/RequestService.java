@@ -26,4 +26,5 @@ public interface RequestService {
      long getRequestCount(Pool pool);
 
      Map<Integer, Long> getRequestsCounts(List<Pool> pools);
+    List<Request> getRequestsWithUsers(final int poolId);
 }

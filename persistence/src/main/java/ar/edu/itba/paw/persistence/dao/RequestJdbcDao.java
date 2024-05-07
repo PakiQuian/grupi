@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
 
+import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -51,6 +52,23 @@ public class RequestJdbcDao implements RequestDao {
                     rs.getBoolean("active")
             )
     );
+
+    private final static RowMapper<Request> ROW_MAPPER_USER = (rs, rowNum) -> new Request(
+            rs.getInt("id"),
+            rs.getInt("quantity"),
+            rs.getInt("user_id"),
+            rs.getInt("pool_id"),
+            new User(
+                    rs.getInt("id"),
+                    rs.getString("email"),
+                    rs.getString("password"),
+                    rs.getString("first_name"),
+                    rs.getString("last_name"),
+                    (Integer) rs.getObject("company_id"),
+                    (Integer) rs.getObject("location_id")
+            )
+    );
+
 
 
 
@@ -123,6 +141,22 @@ public class RequestJdbcDao implements RequestDao {
         if (list.isEmpty())
             return null;
         return list.get(0);
+    }
+
+    @Override
+    public List<Request> getRequestsWithUsers(int poolId){
+        final List<Request> list = jdbcTemplate.query(
+                "SELECT r.id, r.quantity, r.user_id, r.pool_id, " +
+                        "u.id, u.email, u.password, u.first_name, u.last_name, u.company_id, u.location_id " +
+                        "FROM requests r " +
+                        "JOIN users u ON r.user_id = u.id " +
+                        "WHERE r.pool_id = ?",
+                ROW_MAPPER_USER,
+                poolId
+        );
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 
 

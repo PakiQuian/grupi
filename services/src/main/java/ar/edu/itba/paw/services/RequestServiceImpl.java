@@ -36,6 +36,11 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
+    public List<Request> getRequestsWithUsers(final int poolId){
+        return requestDao.getRequestsWithUsers(poolId);
+    }
+
+    @Override
     public void delete(final int id){
         requestDao.delete(id);
     }

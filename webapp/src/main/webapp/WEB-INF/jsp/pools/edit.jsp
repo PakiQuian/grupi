@@ -30,6 +30,25 @@
       </div>
     </div>
   </div>
+  <div class="row">
+    <c:forEach var="request" items="${requests}">
+      <c:set var="total" value="${pool.product.price * request.quantity}"/>
+      <div class="col-lg-3">
+        <div class="card shadow mb-3">
+          <div class="card-body">
+            <h6 class="card-title"><spring:message code="requestId"/>: ${request.id}</h6>
+            <p class="card-text"><spring:message code="quantity"/>: ${request.quantity}</p>
+            <p class="card-text"><spring:message code="email"/>: ${request.user.email}</p>
+            <p class="card-text"><spring:message code="name"/>: ${request.user.firstName} ${request.user.lastName}</p>
+            <p class="card-text"><spring:message code="total"/>: $${total}</p>
+          </div>
+        </div>
+      </div>
+    </c:forEach>
+  </div>
+
+
+
 </div>
 </body>
 </html>
