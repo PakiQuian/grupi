@@ -38,6 +38,7 @@ public class IndexController extends BaseController {
 
     @Autowired
     private HttpServletRequest servletRequest;
+
     private String constructBaseUrl() {
         StringBuffer url = servletRequest.getRequestURL();
         String uri = servletRequest.getRequestURI();
@@ -45,6 +46,7 @@ public class IndexController extends BaseController {
         String base = servletContext.getContextPath();
         return host + base;
     }
+
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
@@ -63,7 +65,7 @@ public class IndexController extends BaseController {
     }
 
     @RequestMapping("/register")
-    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form){
+    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form) {
         return new ModelAndView("index/register");
     }
 
@@ -100,8 +102,8 @@ public class IndexController extends BaseController {
     @RequestMapping("/profile")
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
-        if(getAuthUser().getCompanyId()!=null){
-            List<Pool> list =  poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
+        if (getAuthUser().getCompanyId() != null) {
+            List<Pool> list = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
             Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
             List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
             mav.addObject("products", products);
@@ -111,7 +113,7 @@ public class IndexController extends BaseController {
 
         }
         List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
-        if(req==null){
+        if (req == null) {
             return mav;
         }
         List<Pool> list = req.stream().map(Request::getPool).toList();

@@ -5,8 +5,6 @@ import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.Request;
 import ar.edu.itba.paw.models.User;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;

@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
 
 import java.util.List;
