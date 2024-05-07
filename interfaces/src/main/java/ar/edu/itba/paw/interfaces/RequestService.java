@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Request;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface RequestService {
@@ -20,5 +22,7 @@ public interface RequestService {
     List<Request> getRequestsByUser(final int userId);
 
     Request getRequestsByUserFromProduct(final int userId, final int productId);
+
+    Map<Integer, Long> getRequestsCounts(List<Pool> pools);
 
 }

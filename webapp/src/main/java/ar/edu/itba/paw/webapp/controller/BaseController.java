@@ -11,8 +11,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @Controller
 public abstract class BaseController {
 
+    protected final UserService userService;
+
     @Autowired
-    private UserService userService;
+    public BaseController(UserService userService) {
+        this.userService = userService;
+    }
 
     @ModelAttribute("auth_user")
     public User getAuthUser() {

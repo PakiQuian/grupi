@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.interfaces.RequestDao;
 import ar.edu.itba.paw.interfaces.RequestService;
 import ar.edu.itba.paw.models.Pool;
@@ -14,11 +13,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class RequestServiceImpl implements RequestService {
 
-    @Autowired
-    private RequestDao requestDao;
+    private final RequestDao requestDao;
 
     @Autowired
-    private PoolService PoolService;
+    public RequestServiceImpl(final RequestDao requestDao) {
+        this.requestDao = requestDao;
+    }
 
     @Override
     public Request create(final int quantity, final int customerId, final int poolId) {
@@ -59,6 +59,13 @@ public class RequestServiceImpl implements RequestService {
         List<Request> requests = getRequests(pool.getId());
         if (requests == null) return 0;
         return requests.stream().mapToLong(Request::getQuantity).sum();
+    }
+
+    @Override
+    public Map<Integer, Long> getRequestsCounts(List<Pool> pools) {
+        Map<Integer, Long> requestsCounts = new HashMap<>();
+        pools.forEach(pool -> requestsCounts.put(pool.getId(), getRequestCount(pool)));
+        return requestsCounts;
     }
 
 

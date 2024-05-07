@@ -30,6 +30,15 @@ public class EmailServiceImpl implements EmailService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
+    private final UserService userService;
+    private final RequestService requestService;
+
+    @Autowired
+    public EmailServiceImpl(final UserService userService, final RequestService requestService) {
+        this.userService = userService;
+        this.requestService = requestService;
+    }
+
     @Autowired
     private JavaMailSender emailSender;
 
@@ -38,14 +47,6 @@ public class EmailServiceImpl implements EmailService {
 
     @Autowired
     private Environment environment;
-
-    @Autowired
-    private MessageSource messageSource;
-
-    @Autowired
-    UserService userService;
-    @Autowired
-    RequestService requestService;
 
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {

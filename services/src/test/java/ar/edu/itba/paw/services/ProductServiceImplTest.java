@@ -27,7 +27,7 @@ public class ProductServiceImplTest {
     private static final int CATEGORY_ID = 1;
 
     @InjectMocks
-    private ProductServiceImpl productService = new ProductServiceImpl();
+    private ProductServiceImpl productService;
 
     @Mock
     private ProductDao mockDao;

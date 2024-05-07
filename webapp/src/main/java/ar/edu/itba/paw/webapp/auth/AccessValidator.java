@@ -16,17 +16,18 @@ import java.util.Optional;
 @Component
 public class AccessValidator {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final ProductService productService;
+    private final PoolService poolService;
+    private final RequestService requestService;
 
     @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private PoolService poolService;
-
-    @Autowired
-    private RequestService requestService;
+    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService) {
+        this.userService = userService;
+        this.productService = productService;
+        this.poolService = poolService;
+        this.requestService = requestService;
+    }
 
     public boolean isProductOwner(AuthUser user, String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));

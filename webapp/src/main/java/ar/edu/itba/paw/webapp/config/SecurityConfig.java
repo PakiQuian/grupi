@@ -21,11 +21,14 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    @Autowired
-    private AccessValidator accessValidator;
+    private final AccessValidator accessValidator;
+    private final UserDetailsServiceImpl userDetailsService;
 
     @Autowired
-    private UserDetailsServiceImpl userDetailsService;
+    public SecurityConfig(final AccessValidator accessValidator, final UserDetailsServiceImpl userDetailsService) {
+        this.accessValidator = accessValidator;
+        this.userDetailsService = userDetailsService;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

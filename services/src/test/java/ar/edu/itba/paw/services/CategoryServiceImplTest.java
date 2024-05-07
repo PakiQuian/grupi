@@ -21,7 +21,7 @@ public class CategoryServiceImplTest {
     private static final String NAME = "name";
 
     @InjectMocks
-    private CategoryServiceImpl categoryService = new CategoryServiceImpl();
+    private CategoryServiceImpl categoryService;
 
     @Mock
     private CategoryDao mockDao;

@@ -26,20 +26,25 @@ import java.util.*;
 @Controller
 public class PoolController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final EmailService emailService;
+    private final ProductService productService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
+    public PoolController(
+            final PoolService poolService,
+            final UserService userService,
+            final RequestService requestService,
+            final EmailService emailService,
+            final ProductService productService
+    ) {
+        super(userService);
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.emailService = emailService;
+        this.productService = productService;
+    }
 
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired

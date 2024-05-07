@@ -25,7 +25,7 @@ public class CompanyServiceImplTest {
     private static final Boolean ACTIVE = false;
 
     @InjectMocks
-    private CompanyServiceImpl companyService = new CompanyServiceImpl();
+    private CompanyServiceImpl companyService;
 
     @Mock
     private CompanyDao mockDao;

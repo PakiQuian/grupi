@@ -11,8 +11,12 @@ import java.util.Optional;
 @Service
 public class ImageServiceImpl implements ImageService {
 
+    private final ImageDao imageDao;
+
     @Autowired
-    private ImageDao imageDao;
+    public ImageServiceImpl(final ImageDao imageDao) {
+        this.imageDao = imageDao;
+    }
 
     @Override
     public Image create(final byte[] bytes) {

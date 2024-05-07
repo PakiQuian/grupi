@@ -12,8 +12,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class CompanyServiceImpl implements CompanyService {
 
+    private final CompanyDao companyDao;
+
     @Autowired
-    private CompanyDao companyDao;
+    public CompanyServiceImpl(final CompanyDao companyDao) {
+        this.companyDao = companyDao;
+    }
 
     @Override
     public Company create(final String name, final String address, final String email, final String phone) {

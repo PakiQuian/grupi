@@ -14,8 +14,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProductServiceImpl implements ProductService {
 
+    private final ProductDao productDao;
+
     @Autowired
-    private ProductDao productDao;
+    public ProductServiceImpl(final ProductDao productDao) {
+        this.productDao = productDao;
+    }
 
     @Override
     public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId){

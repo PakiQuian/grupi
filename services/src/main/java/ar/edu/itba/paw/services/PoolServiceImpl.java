@@ -14,8 +14,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class PoolServiceImpl implements PoolService {
 
+    private final PoolDao poolDao;
+
     @Autowired
-    private PoolDao poolDao;
+    public PoolServiceImpl(final PoolDao poolDao) {
+        this.poolDao = poolDao;
+    }
 
     @Override
     public Pool create(final int minQuantity, final int productId) {

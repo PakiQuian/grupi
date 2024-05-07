@@ -27,7 +27,7 @@ public class UserServiceImplTest {
     private final static Integer LOCATION_ID = 1;
 
     @InjectMocks
-    private UserServiceImpl userService = new UserServiceImpl();
+    private UserServiceImpl userService;
 
     @Mock
     private UserDao mockDao;

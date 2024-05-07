@@ -23,8 +23,7 @@ public class PoolJdbcDao implements PoolDao {
             rs.getInt("id"),
             rs.getInt("min_quantity"),
             rs.getInt("product_id"),
-            rs.getBoolean("active"),
-            rs.getInt("requests_count")
+            rs.getBoolean("active")
     );
 
     private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
@@ -69,7 +68,7 @@ public class PoolJdbcDao implements PoolDao {
         args.put("active", true);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.intValue(), minQuantity, productId, true, 0);
+        return new Pool(poolId.intValue(), minQuantity, productId, true);
     }
 
     @Override

@@ -24,20 +24,25 @@ import java.util.Map;
 @Controller
 public class RequestController extends BaseController {
 
-    @Autowired
-    private UserService userService;
+    private final ProductService productService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final EmailService emailService;
 
     @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private PoolService poolService;
-
-    @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private EmailService emailService;
+    public RequestController(
+            final UserService userService,
+            final ProductService productService,
+            final PoolService poolService,
+            final RequestService requestService,
+            final EmailService emailService
+    ) {
+        super(userService);
+        this.productService = productService;
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.emailService = emailService;
+    }
 
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired

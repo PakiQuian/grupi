@@ -19,13 +19,18 @@ import org.thymeleaf.templateresolver.ITemplateResolver;
 
 import java.util.Objects;
 import java.util.Properties;
-@ComponentScan({"ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence"})
+
+@ComponentScan({
+        "ar.edu.itba.paw.webapp.controller",
+        "ar.edu.itba.paw.services",
+        "ar.edu.itba.paw.persistence"
+})
 @EnableWebMvc
 @EnableAsync
 @PropertySource("classpath:application.properties")
 @Configuration
 public class EmailConfig {
+
     @Autowired
     private Environment environment;
 
@@ -73,4 +78,5 @@ public class EmailConfig {
         templateEngine.setTemplateEngineMessageSource(messageSource);
         return templateEngine;
     }
+
 }

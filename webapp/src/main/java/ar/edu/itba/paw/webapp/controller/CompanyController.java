@@ -25,21 +25,25 @@ import java.util.concurrent.CompletableFuture;
 @Controller
 public class CompanyController extends BaseController {
 
-    @Autowired
-    private CompanyService companyService;
+    private final CompanyService companyService;
+    private final EmailService emailService;
+    private final ProductService productService;
+    private final PoolService poolService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private PoolService poolService;
-
+    public CompanyController(
+            final CompanyService companyService,
+            final UserService userService,
+            final EmailService emailService,
+            final ProductService productService,
+            final PoolService poolService
+    ) {
+        super(userService);
+        this.companyService = companyService;
+        this.emailService = emailService;
+        this.productService = productService;
+        this.poolService = poolService;
+    }
 
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(@PathVariable("id") final int id) {

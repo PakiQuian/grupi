@@ -23,7 +23,7 @@ public class RequestServiceImplTest {
     private final static int POOL_ID = 1;
 
     @InjectMocks
-    private RequestServiceImpl requestService = new RequestServiceImpl();
+    private RequestServiceImpl requestService;
 
     @Mock
     private RequestDao mockDao;

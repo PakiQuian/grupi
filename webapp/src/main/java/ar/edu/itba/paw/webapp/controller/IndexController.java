@@ -19,19 +19,26 @@ import java.util.stream.Collectors;
 @Controller
 public class IndexController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final EmailService emailService;
+    private final ProductService productService;
 
     @Autowired
-    private RequestService requestService;
+    public IndexController(
+            final PoolService poolService,
+            final RequestService requestService,
+            final UserService userService,
+            final EmailService emailService,
+            final ProductService productService
+    ) {
+        super(userService);
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.emailService = emailService;
+        this.productService = productService;
+    }
 
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
     // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
     @Autowired
     private ServletContext servletContext;
@@ -115,7 +122,6 @@ public class IndexController extends BaseController {
         mav.addObject("requests", requests);
         return mav;
     }
-
 
     @RequestMapping("/change_password")
     public ModelAndView changePassword() {
