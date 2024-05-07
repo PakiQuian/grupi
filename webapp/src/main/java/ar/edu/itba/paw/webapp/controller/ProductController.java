@@ -66,15 +66,12 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/detail");
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
 
+        // TODO: revisar esta cosa
         List<Pool> pools = poolService.getPools(id);
-        if(pools==null){
-            return  mav;
+        if (pools == null) {
+            return mav;
         }
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
-
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
-
         return mav;
     }
 

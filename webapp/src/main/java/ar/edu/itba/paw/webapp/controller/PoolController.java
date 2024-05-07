@@ -65,14 +65,9 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools")
     public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Integer productId) {
         final ModelAndView mav = new ModelAndView("pools/list");
-
         List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
-
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
         mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
-
         return mav;
     }
 

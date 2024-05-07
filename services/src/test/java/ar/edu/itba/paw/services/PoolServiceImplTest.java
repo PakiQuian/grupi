@@ -20,6 +20,7 @@ public class PoolServiceImplTest {
     private static final int MIN_QUANTITY = 1;
     private static final int PRODUCT_ID = 1;
     private static final boolean ACTIVE = true;
+    private static int REQUESTS_COUNT = 0;
 
     @InjectMocks
     private PoolServiceImpl poolService = new PoolServiceImpl();
@@ -29,7 +30,7 @@ public class PoolServiceImplTest {
 
     @Test
     public void testCreatePool() {
-        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE, REQUESTS_COUNT));
 
         Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID);
 
@@ -41,7 +42,7 @@ public class PoolServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE, REQUESTS_COUNT)));
 
         Optional<Pool> maybePool = poolService.findById(ID);
 
@@ -65,7 +66,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetPools() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE, REQUESTS_COUNT));
 
         Mockito.when(mockDao.getPools()).thenReturn(pools);
 
@@ -93,7 +94,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetPoolsByProductId() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE, REQUESTS_COUNT));
 
         Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
 

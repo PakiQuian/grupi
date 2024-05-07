@@ -23,7 +23,8 @@ public class PoolJdbcDao implements PoolDao {
             rs.getInt("id"),
             rs.getInt("min_quantity"),
             rs.getInt("product_id"),
-            rs.getBoolean("active")
+            rs.getBoolean("active"),
+            rs.getInt("requests_count")
     );
 
     private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
@@ -38,8 +39,18 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getInt("image_id"),
                     rs.getInt("category_id")
             ),
-            rs.getBoolean("active")
+            rs.getBoolean("active"),
+            rs.getInt("requests_count")
     );
+
+    private static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, " +
+            "pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id, pr.category_id, " +
+            "COALESCE(SUM(r.quantity), 0) AS requests_count " +
+            "FROM products pr, pools p " +
+            "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
+            "WHERE p.product_id = pr.id ";
+
+    private static final String BASE_QUERY_END = "GROUP BY p.id, pr.id";
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
@@ -58,7 +69,7 @@ public class PoolJdbcDao implements PoolDao {
         args.put("active", true);
 
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.intValue(), minQuantity, productId, true);
+        return new Pool(poolId.intValue(), minQuantity, productId, true, 0);
     }
 
     @Override
@@ -74,37 +85,21 @@ public class PoolJdbcDao implements PoolDao {
 
     @Override
     public List<Pool> getPools() {
-        final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id",
-                ROW_MAPPER_FULL
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + BASE_QUERY_END, ROW_MAPPER_FULL);
         if (list.isEmpty())
             return null;
         return list;
     }
 
     public List<Pool> getPools(final int productId) {
-        final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE product_id=?",
-                ROW_MAPPER_FULL,
-                productId
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND product_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, productId);
         if (list.isEmpty())
             return null;
         return list;
     }
 
     public List<Pool> getPoolsFromCompany(final int companyId) {
-        final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE pr.company_id=?",
-                ROW_MAPPER_FULL,
-                companyId
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND company_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, companyId);
         if (list.isEmpty())
             return null;
         return list;

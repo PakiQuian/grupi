@@ -50,12 +50,8 @@ public class IndexController extends BaseController {
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-
         List<Pool> pools = poolService.getPools();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
-
         return mav;
     }
 
@@ -103,24 +99,20 @@ public class IndexController extends BaseController {
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
         if (getAuthUser().getCompanyId() != null) {
-            List<Pool> list = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
-            Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+            List<Pool> pools = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
             List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
+            mav.addObject("pools", pools);
             mav.addObject("products", products);
-            mav.addObject("pools", list);
-            mav.addObject("requestsCounts", requestsCounts);
             return mav;
 
         }
-        List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
-        if (req == null) {
+
+        // TODO: revisar esta cosa
+        List<Request> requests = requestService.getRequestsByUser(getAuthUser().getId());
+        if (requests == null) {
             return mav;
         }
-        List<Pool> list = req.stream().map(Request::getPool).toList();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
-
-        mav.addObject("requests", req);
-        mav.addObject("requestsCounts", requestsCounts);
+        mav.addObject("requests", requests);
         return mav;
     }
 

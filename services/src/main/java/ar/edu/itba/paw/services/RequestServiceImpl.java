@@ -55,18 +55,10 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.getRequestsByUserFromProduct(userId, productId);
     }
 
-    @Override
-    public long getRequestCount(Pool pool) {
+    private long getRequestCount(Pool pool) {
         List<Request> requests = getRequests(pool.getId());
         if (requests == null) return 0;
         return requests.stream().mapToLong(Request::getQuantity).sum();
-    }
-
-    @Override
-    public Map<Integer, Long> getRequestsCounts(List<Pool> pools) {
-        Map<Integer, Long> requestsCounts = new HashMap<>();
-        pools.forEach(pool -> requestsCounts.put(pool.getId(), getRequestCount(pool)));
-        return requestsCounts;
     }
 
 

@@ -35,9 +35,8 @@ public class RequestJdbcDao implements RequestDao {
             rs.getInt("id"),
             rs.getInt("quantity"),
             rs.getInt("user_id"),
-            rs.getInt("pool_id"),
             new Pool(
-                    rs.getInt("pool_id"),
+                    rs.getInt("id"),
                     rs.getInt("min_quantity"),
                     new Product(
                             rs.getInt("product_id"),
@@ -48,11 +47,25 @@ public class RequestJdbcDao implements RequestDao {
                             rs.getInt("image_id"),
                             rs.getInt("category_id")
                     ),
-                    rs.getBoolean("active")
+                    rs.getBoolean("active"),
+                    rs.getInt("requests_count")
             )
     );
 
-
+    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.user_id, " +
+            "x.pool_id, x.min_quantity, x.active, " +
+            "x.product_id, x.name, x.description, x.price, x.category_id, x.company_id, x.image_id, " +
+            "x.requests_count " +
+            "FROM requests re, ( " +
+            "   SELECT p.id AS pool_id, p.min_quantity, p.active, " +
+            "   pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id, " +
+            "   COALESCE(SUM(r.quantity), 0) AS requests_count " +
+            "   FROM products pr, pools p " +
+            "   LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
+            "   WHERE p.product_id = pr.id " +
+            "   GROUP BY p.id, pr.id " +
+            ") x " +
+            "WHERE re.pool_id = x.pool_id ";
 
     @Autowired
     public RequestJdbcDao(final DataSource ds) {
@@ -99,23 +112,12 @@ public class RequestJdbcDao implements RequestDao {
 
     @Override
     public List<Request> getRequestsByUser(final int userId) {
-        final List<Request> list = jdbcTemplate.query(
-                "SELECT r.id, r.quantity, r.user_id, r.pool_id, " +
-                        "p.id AS pool_id, p.min_quantity, p.active, " +
-                        "pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM requests r " +
-                        "JOIN pools p ON r.pool_id = p.id " +
-                        "JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE r.user_id = ?",
-                ROW_MAPPER_FULL,
-                userId
-        );
+        final List<Request> list = jdbcTemplate.query(BASE_QUERY + "AND re.user_id = ?", ROW_MAPPER_FULL, userId);
         if (list.isEmpty()) {
             return null;
         }
         return list;
     }
-
 
     @Override
     public Request getRequestsByUserFromProduct(final int userId, final int productId) {
@@ -124,7 +126,5 @@ public class RequestJdbcDao implements RequestDao {
             return null;
         return list.get(0);
     }
-
-
 
 }

@@ -1,6 +1,7 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@page contentType="text/html;charset=UTF-8"%>
-<c:set var="percentage" scope="session" value="${requestsCounts[pool.id] * 100 / pool.minQuantity}"/>
+
+<c:set var="percentage" scope="session" value="${pool.requestsCount * 100 / pool.minQuantity}"/>
 
 <div class="card shadow mb-3">
   <c:if test="${not inProductDetail}">
@@ -29,7 +30,7 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
-    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${requestsCounts[pool.id]}"/>/<c:out value="${pool.minQuantity}"/></p>
+    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
     <c:choose>
     <c:when test="${inProfile}">
     <form action="${baseURL}requests/${request.id}/edit" method="post">
@@ -44,13 +45,13 @@
             <c:if test="${inProfile}">
               <div class="mb-3">
                 <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" value="${list.quantity}" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
+                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" value="${list.quantity}" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
               </div>
             </c:if>
             <c:if test="${not inProfile}">
               <div class="mb-3">
                 <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - requestsCounts[pool.id]}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
+                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
               </div>
             </c:if>
           </c:if>

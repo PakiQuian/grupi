@@ -1,24 +1,23 @@
 package ar.edu.itba.paw.models;
 
-import java.util.List;
-
 public class Pool {
 
     private final int id, minQuantity, productId;
     private final boolean active;
+    private final int requestsCount;
 
     private Product product;
-    private List<Request> requests;
 
-    public Pool(final int id, final int minQuantity, final int productId, final boolean active) {
+    public Pool(final int id, final int minQuantity, final int productId, final boolean active, final int requestsCount) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;
         this.active = active;
+        this.requestsCount = requestsCount;
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final boolean active) {
-        this(id, minQuantity, product.getId(), active);
+    public Pool(final int id, final int minQuantity, final Product product, final boolean active, final int requestsCount) {
+        this(id, minQuantity, product.getId(), active, requestsCount);
         this.product = product;
     }
 
@@ -42,12 +41,8 @@ public class Pool {
         return active;
     }
 
-    public List<Request> getRequests() {
-        return requests;
-    }
-
-    public void setRequests(List<Request> requests) {
-        this.requests = requests;
+    public int getRequestsCount() {
+        return requestsCount;
     }
 
 }
