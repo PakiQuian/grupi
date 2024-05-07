@@ -3,9 +3,7 @@ package ar.edu.itba.paw.webapp.form;
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
 
-import javax.validation.constraints.Email;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.NotNull;
+import javax.validation.constraints.*;
 
 public class RegisterForm {
 
@@ -22,11 +20,11 @@ public class RegisterForm {
     @LocationIdExists
     private int locationId;
 
-    @Max(30)
+    @Size(min = 1, max = 30)
     @NotNull
     private String firstName;
 
-    @Max(30)
+    @Size(min = 1, max = 30)
     @NotNull
     private String lastName;
 
