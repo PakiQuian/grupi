@@ -36,6 +36,7 @@
     <form action="${baseURL}requests/${request.id}/edit" method="post">
       </c:when>
       <c:otherwise>
+        <!-- TODO: Hacer form posta -->
       <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
         </c:otherwise>
         </c:choose>

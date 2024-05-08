@@ -97,7 +97,7 @@ public class IndexController extends BaseController {
         Locale locale = new Locale("es");
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfull_register")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
         return new ModelAndView("redirect:/login");
     }
 

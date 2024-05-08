@@ -7,6 +7,7 @@
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
+  <%@ include file="/templates/messages.jsp" %>
   <div class="row justify-content-center">
     <div class="col-lg-4 col-md-6">
       <div class="card shadow rounded-4">
@@ -16,11 +17,6 @@
 
           <c:if test="${param.error != null}">
             <div class="alert alert-danger text-center"><spring:message code="invalid_login"/></div>
-          </c:if>
-          <c:if test="${not empty messages}">
-            <c:forEach var="message" items="${messages}">
-              <div class="alert alert-success text-center">${message.code}</div>
-            </c:forEach>
           </c:if>
 
           <form method="post">

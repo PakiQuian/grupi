@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.Email;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -11,6 +12,7 @@ public class CompanyForm {
     @Size(min = 1, max = 100)
     private String address;
 
+    @Email
     @Size(min = 1, max = 30)
     private String email;
 

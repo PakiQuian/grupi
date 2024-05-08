@@ -47,7 +47,8 @@
                 <form:errors path="lastName" cssClass="text-danger" element="p"/>
               </div>
               <div class="mb-3">
-                <form:label path="locationId" cssClass="form-label"><spring:message code="prefered_location"/></form:label>
+                <form:label path="locationId" cssClass="form-label"><spring:message
+                  code="prefered_location"/></form:label>
                 <form:select path="locationId" cssClass="form-select form-control" required="required">
                   <form:option value="-1" label="---------"/>
                   <c:forEach items="${locations}" var="location">
