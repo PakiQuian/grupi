@@ -20,25 +20,46 @@
       </div>
     </div>
     <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-striped table-borderless mb-0">
-          <tbody>
-          <tr>
-            <th scope="row" style="width: 50%"><spring:message code="email"/></th>
-            <td><c:out value="${auth_user.email}"/></td>
-          </tr>
-          <tr>
-            <th scope="row"><spring:message code="full_name"/></th>
-            <td><c:out value="${auth_user.firstName} ${auth_user.lastName}"/></td>
-          </tr>
-          <tr>
-            <!-- TODO: Join location and user -->
-            <th scope="row"><spring:message code="prefered_location"/></th>
-            <td><c:out value="${auth_user.locationId}"/></td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
+      <form method="post" action="${baseURL}profile/edit">
+        <div class="table-responsive">
+          <table class="table table-striped table-borderless mb-0">
+            <tbody>
+            <tr>
+              <th scope="row" style="width: 50%"><spring:message code="email"/></th>
+              <td><c:out value="${auth_user.email}"/></td>
+            </tr>
+            <tr>
+              <th scope="row"><spring:message code="first_name"/></th>
+              <td><input type="text" name="first_name" value="${auth_user.firstName}" /></td>
+            </tr>
+            <tr>
+              <th scope="row"><spring:message code="last_name"/></th>
+              <td><input type="text" name="last_name" value="${auth_user.lastName}" /></td>
+            </tr>
+            <tr>
+              <th scope="row"><spring:message code="prefered_location"/></th>
+              <td>
+                <div class="mb-3">
+                  <label path="locationId" cssClass="form-label"><spring:message code="prefered_location"/></label>
+                  <select name="prefered_location" class="form-select form-control" required="required">
+                    <option value="-1" label="---------"/>
+                    <c:forEach items="${locations}" var="location">
+                      <option value="${location.id}" label="${location.name}"
+                              <c:if test="${location.id eq auth_user.locationId}">
+                                selected
+                              </c:if>
+                      />
+                    </c:forEach>
+                  </select>
+                  <errors path="locationId" cssClass="text-danger" element="p"/>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="submit" class="btn btn-primary"><spring:message code="save"/></button>
+      </form>
     </div>
   </div>
   <c:if test="${auth_user.companyId==null}">
@@ -90,13 +111,7 @@
     </div>
 
   </c:if>
-
-
-
 </div>
-<script>
 
-
-</script>
 </body>
 </html>

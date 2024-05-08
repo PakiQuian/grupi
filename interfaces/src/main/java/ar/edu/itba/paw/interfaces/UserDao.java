@@ -16,4 +16,6 @@ public interface UserDao {
 
     void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
 
+
+    void editUser(int id, String firstName, String lastName, Integer locationId);
 }

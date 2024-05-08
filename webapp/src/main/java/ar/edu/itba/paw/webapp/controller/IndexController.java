@@ -127,10 +127,20 @@ public class IndexController extends BaseController {
         }
         List<Pool> list = req.stream().map(Request::getPool).toList();
         Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
-
+        mav.addObject("locations", locationService.getAll());
         mav.addObject("requests", req);
         mav.addObject("requestsCounts", requestsCounts);
         return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, value ="/profile/edit")
+    public ModelAndView editProfile(
+            @RequestParam("first_name") final String firstName,
+            @RequestParam("last_name") final String lastName,
+            @RequestParam("prefered_location") final Integer locationId
+    ) {
+        userService.editUser(getAuthUser().getId(), firstName, lastName, locationId);
+        return new ModelAndView("redirect:/profile");
     }
 
 

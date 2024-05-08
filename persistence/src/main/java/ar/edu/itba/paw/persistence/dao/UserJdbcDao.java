@@ -84,5 +84,12 @@ public class UserJdbcDao implements UserDao {
                 firstName, lastName, companyId, locationId, id
         );
     }
+    @Override
+    public void editUser(final int id, final String firstName, final String lastName, final Integer locationId) {
+        jdbcTemplate.update(
+                "UPDATE users SET first_name=?, last_name=?, location_id=? WHERE id=?",
+                firstName, lastName, locationId, id
+        );
+    }
 
 }
