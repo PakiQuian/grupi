@@ -21,7 +21,11 @@ public class CategoryJdbcDao implements CategoryDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Category(rs.getInt("id"), rs.getString("name"));
+    private final static RowMapper<Category> ROW_MAPPER = (rs, rowNum) -> new Category(
+            rs.getInt("id"),
+            rs.getString("name"),
+            rs.getString("icon_name")
+            );
 
     @Autowired
     public CategoryJdbcDao(final DataSource ds) {
@@ -32,12 +36,13 @@ public class CategoryJdbcDao implements CategoryDao {
     }
 
     @Override
-    public Category create(final String name) {
+    public Category create(final String name, final String iconName) {
         final Map<String, Object> args = new HashMap<>();
         args.put("name", name);
+        args.put("icon_name", iconName);
 
         final Number categoryId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Category(categoryId.intValue(), name);
+        return new Category(categoryId.intValue(), name, iconName);
     }
 
     @Override

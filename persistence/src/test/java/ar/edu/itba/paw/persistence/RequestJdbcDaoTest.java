@@ -61,7 +61,7 @@ public class RequestJdbcDaoTest {
     public void testCreate() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId(), location.getId());
@@ -78,7 +78,7 @@ public class RequestJdbcDaoTest {
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId(), location.getId());
@@ -107,7 +107,7 @@ public class RequestJdbcDaoTest {
     public void testFindByIdNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId(), location.getId());
@@ -124,7 +124,7 @@ public class RequestJdbcDaoTest {
     public void testGetRequests() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId(), location.getId());
@@ -151,7 +151,7 @@ public class RequestJdbcDaoTest {
     public void testGetRequestsNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(100, product.getId(), location.getId());

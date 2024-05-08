@@ -23,6 +23,7 @@ import static org.junit.Assert.*;
 public class CategoryJdbcDaoTest {
 
     private static final String NAME = "name";
+    private static final String ICON_NAME = "iconName";
 
     @Autowired
     private DataSource ds;
@@ -40,21 +41,23 @@ public class CategoryJdbcDaoTest {
 
     @Test
     public void testCreate() {
-        final Category category = categoryDao.create(NAME);
+        final Category category = categoryDao.create(NAME, ICON_NAME);
 
         assertNotNull(category);
         assertEquals(NAME, category.getName());
+        assertEquals(ICON_NAME, category.getIconName());
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "categories"));
     }
 
     @Test
     public void testFindById() {
-        final Category category = categoryDao.create(NAME);
+        final Category category = categoryDao.create(NAME, ICON_NAME);
         final Category foundCategory = categoryDao.findById(category.getId()).orElse(null);
 
         assertNotNull(foundCategory);
         assertEquals(category.getId(), foundCategory.getId());
         assertEquals(category.getName(), foundCategory.getName());
+        assertEquals(category.getIconName(), foundCategory.getIconName());
     }
 
     @Test
@@ -66,7 +69,7 @@ public class CategoryJdbcDaoTest {
 
     @Test
     public void testFindByIdDifferentId() {
-        final Category category = categoryDao.create(NAME);
+        final Category category = categoryDao.create(NAME, ICON_NAME);
         final Category foundCategory = categoryDao.findById(category.getId() + 1).orElse(null);
 
         assertNull(foundCategory);
@@ -74,8 +77,8 @@ public class CategoryJdbcDaoTest {
 
     @Test
     public void testGetAll() {
-        final Category cat = categoryDao.create(NAME);
-        final Category cat2 = categoryDao.create(NAME + "2");
+        final Category cat = categoryDao.create(NAME, ICON_NAME);
+        final Category cat2 = categoryDao.create(NAME + "2", ICON_NAME);
 
         final List<Category> categories = categoryDao.getAll();
 

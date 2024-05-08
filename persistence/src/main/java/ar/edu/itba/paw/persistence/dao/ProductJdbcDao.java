@@ -36,7 +36,8 @@ public class ProductJdbcDao implements ProductDao {
             rs.getInt("image_id"),
             new Category(
                     rs.getInt("category_id"),
-                    rs.getString("category_name")
+                    rs.getString("category_name"),
+                    rs.getString("icon_name")
             )
     );
 

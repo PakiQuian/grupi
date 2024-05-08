@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface CategoryDao {
 
-    Category create(final String name);
+    Category create(final String name, final String iconName);
 
     Optional<Category> findById(final int id);
 

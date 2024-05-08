@@ -57,7 +57,7 @@ public class ProductJdbcDaoTest {
     public void testCreate() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
 
         assertNotNull(product);
@@ -71,7 +71,7 @@ public class ProductJdbcDaoTest {
     public void testFindProducts() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final List<Product> foundProduct = productDao.findProducts();
 
@@ -91,7 +91,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByName() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final List<Product> foundProduct = productDao.findProducts(NAME);
 
@@ -111,7 +111,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByNameDifferentName() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final List<Product> foundProduct = productDao.findProducts("AAA");
 
@@ -122,7 +122,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByCategory() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final List<Product> foundProduct = productDao.findProductsByCat(category.getId());
 
@@ -142,7 +142,7 @@ public class ProductJdbcDaoTest {
     public void testFindProductsByCategoryDifferentCategory() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final List<Product> foundProduct = productDao.findProductsByCat(category.getId() + 1);
 
@@ -153,7 +153,7 @@ public class ProductJdbcDaoTest {
     public void testFindById() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final Optional<Product> foundProduct = productDao.findById(product.getId());
 
@@ -174,7 +174,7 @@ public class ProductJdbcDaoTest {
     public void testFindByIdNotFoundDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
+        final Category category = categoryDao.create("Comida", "hamburger");
         final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
         final Optional<Product> foundProduct = productDao.findById(product.getId() + 1);
 

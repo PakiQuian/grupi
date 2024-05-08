@@ -13,26 +13,18 @@
         console.log("${categories}");
     </script>
     <c:forEach items="${categories}" var="category">
-      <div class="col-2 d-flex flex-column align-items-center">
-        <a href="${baseURL}products?category_id=${category.id}" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-              <%--              <i class="fa-solid fa-${category.icon} fa-3x"></i>--%>
-              <%--              fa-wine-glass fa-tv fa-paw fa-soap fa-hamburger --%>
-            <i class="fa-solid fa-bottle-water fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.${category.name}"/></p>
-          </div>
-        </a>
-      </div>
+      <c:if test="${category.name != 'Otros'}">
+        <div class="col-2 d-flex flex-column align-items-center">
+          <a href="${baseURL}products?category_id=${category.id}" class="btn">
+            <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
+              <i class="fa-solid fa-${category.iconName} fa-3x"></i>
+              <p class="mt-2"><spring:message code="category.${category.name}"/></p>
+            </div>
+          </a>
+        </div>
+      </c:if>
     </c:forEach>
   </div>
-
-    <%-- <div class="card shadow mb-4">
-        <div class="card-header"><i class="fa fa-users me-2"></i>Ahorar</div>
-        <div class="card-body">
-            <p class="card-text">
-            </p>
-        </div>
-    </div> --%>
 
     <div class="row mt-4">
       <c:if test="${empty pools}">
