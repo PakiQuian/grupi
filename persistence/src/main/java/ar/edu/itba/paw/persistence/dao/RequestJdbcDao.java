@@ -70,7 +70,7 @@ public class RequestJdbcDao implements RequestDao {
     );
 
     private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.user_id, " +
-            "x.pool_id, x.min_quantity, x.active, " +
+            "x.pool_id, x.min_quantity, x.active, x.location_id, " +
             "x.product_id, x.name, x.description, x.price, x.category_id, x.company_id, x.image_id, " +
             "x.requests_count " +
             "FROM requests re, ( " +
