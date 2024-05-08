@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -17,6 +20,9 @@ public class CompanyForm {
     @Pattern(regexp = "15(-[0-9]{4}){2}")
     @Size(min = 1, max = 15)
     private String phone;
+
+    @NotNull
+    private MultipartFile image;
 
     public String getName() {
         return name;
@@ -48,6 +54,14 @@ public class CompanyForm {
 
     public void setPhone(final String phone) {
         this.phone = phone;
+    }
+
+    public MultipartFile getImage() {
+        return image;
+    }
+
+    public void setImage(final MultipartFile image) {
+        this.image = image;
     }
 
 }

@@ -23,3 +23,5 @@ UPDATE categories SET icon_name = 'soap' WHERE name = 'Higiene';
 
 -- Insert migration 2 applied on migrations table
 INSERT INTO migrations (id) VALUES (2);
+
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS image_id INTEGER;

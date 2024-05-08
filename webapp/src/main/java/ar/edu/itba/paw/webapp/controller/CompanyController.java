@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Message;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
@@ -14,6 +15,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -25,6 +27,7 @@ public class CompanyController extends BaseController {
     private final EmailService emailService;
     private final ProductService productService;
     private final PoolService poolService;
+    private final ImageService imageService;
 
     @Autowired
     public CompanyController(
@@ -32,13 +35,15 @@ public class CompanyController extends BaseController {
             final UserService userService,
             final EmailService emailService,
             final ProductService productService,
-            final PoolService poolService
+            final PoolService poolService,
+            final ImageService imageService
     ) {
         super(userService);
         this.companyService = companyService;
         this.emailService = emailService;
         this.productService = productService;
         this.poolService = poolService;
+        this.imageService = imageService;
     }
 
     @RequestMapping("/companies/{id}")
@@ -61,15 +66,17 @@ public class CompanyController extends BaseController {
             @Valid @ModelAttribute("company_form") final CompanyForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
-    ) {
+    ) throws IOException  {
         if (errors.hasErrors()) {
             return createCompany(form);
         }
+        final Image productImage = imageService.create(form.getImage().getBytes());
         final Company company = companyService.create(
                 form.getName(),
                 form.getAddress(),
                 form.getEmail(),
-                form.getPhone()
+                form.getPhone(),
+                productImage.getId()
         );
 
         User user = getAuthUser();

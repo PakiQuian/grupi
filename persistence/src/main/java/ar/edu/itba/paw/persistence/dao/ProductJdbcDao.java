@@ -31,7 +31,8 @@ public class ProductJdbcDao implements ProductDao {
                     rs.getString("address"),
                     rs.getString("email"),
                     rs.getString("phone"),
-                    rs.getBoolean("active")
+                    rs.getBoolean("active"),
+                    rs.getInt("image_id")
             ),
             rs.getInt("image_id"),
             new Category(

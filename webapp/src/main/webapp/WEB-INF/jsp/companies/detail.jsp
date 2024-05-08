@@ -9,8 +9,8 @@
     <body>
         <div class="container">
             <%@ include file="/templates/messages.jsp" %>
-
-            <div class="card shadow">
+            <div class="row">
+            <div class="card shadow col-md-8">
                 <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -38,6 +38,10 @@
                 </div>
             </div>
 
+            <div class="d-none d-md-block col-md-4">
+                <img src="${baseURL}images/${company.imageId}" class="w-100 rounded shadow" alt="...">
+            </div>
+            </div>
                 <h1><spring:message code="pools"/></h1>
                 <div class="col-lg-8">
                     <c:if test="${empty pools}">

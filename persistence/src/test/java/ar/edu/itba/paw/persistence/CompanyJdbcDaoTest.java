@@ -25,6 +25,7 @@ public class CompanyJdbcDaoTest {
     private static final String ADDRESS = "address";
     private static final String EMAIL = "email";
     private static final String PHONE = "phone";
+    private static final int IMAGE = 1;
 
     @Autowired
     private DataSource ds;
@@ -42,7 +43,7 @@ public class CompanyJdbcDaoTest {
 
     @Test
     public void testCreate() {
-        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
+        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE, IMAGE);
 
         assertNotNull(company);
         assertEquals(NAME, company.getName());
@@ -54,7 +55,7 @@ public class CompanyJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
+        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE, IMAGE);
         final Company foundCompany = companyDao.findById(company.getId()).orElse(null);
 
         assertNotNull(foundCompany);
@@ -75,7 +76,7 @@ public class CompanyJdbcDaoTest {
 
     @Test
     public void testFindByIdNotFoundDifferentId() {
-        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
+        final Company company = companyDao.create(NAME, ADDRESS, EMAIL, PHONE, IMAGE);
         final Company foundCompany = companyDao.findById(company.getId() + 1).orElse(null);
 
         assertNull(foundCompany);
@@ -83,8 +84,8 @@ public class CompanyJdbcDaoTest {
 
     @Test
     public void testGetAll() {
-        final Company company1 = companyDao.create(NAME, ADDRESS, EMAIL, PHONE);
-        final Company company2 = companyDao.create(NAME + "2", ADDRESS, EMAIL, PHONE);
+        final Company company1 = companyDao.create(NAME, ADDRESS, EMAIL, PHONE, IMAGE);
+        final Company company2 = companyDao.create(NAME + "2", ADDRESS, EMAIL, PHONE, IMAGE);
 
         final List<Company> companies = companyDao.getAll();
 

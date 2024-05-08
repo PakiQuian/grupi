@@ -59,7 +59,7 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testCreate() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email","phone", 1);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -76,7 +76,7 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email","phone", 1);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -105,7 +105,7 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testFindByIdNotFoundDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email","phone", 1);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -122,7 +122,7 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testGetRequests() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email","phone", 1);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -149,7 +149,7 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testGetRequestsNotFoundDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email","phone", 1);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");

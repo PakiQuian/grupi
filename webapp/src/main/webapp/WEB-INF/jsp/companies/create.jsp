@@ -14,7 +14,7 @@
       <div class="card shadow">
         <div class="card-body">
           <legend class="border-bottom fw-bold mb-4"><spring:message code="company.create"/></legend>
-          <form:form modelAttribute="company_form" method="post">
+          <form:form modelAttribute="company_form" method="post" enctype="multipart/form-data">
             <fieldset>
               <div class="row">
                 <div class="col-md-6 mb-3">
@@ -39,6 +39,11 @@
                   <form:input path="phone" type="text" cssClass="form-control" placeholder="15-XXXX-XXXX" required="required" />
                   <form:errors path="phone" cssClass="text-danger" element="p" />
                 </div>
+              </div>
+              <div class="mb-3">
+                <form:label path="image" cssClass="form-label"><spring:message code="image"/></form:label>
+                <form:input path="image" type="file" cssClass="form-control" required="required"/>
+                <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="mt-2">
