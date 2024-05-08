@@ -10,10 +10,10 @@
     <td>&nbsp;</td>
     <td class="container" style="display: block; max-width: 580px; padding: 10px; margin: 0 auto;">
       <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px; background: #ffffff; border-radius: 3px; color: black;">
-        <div style="text-align: center; margin-top: 10px;">
-          <a th:href="${baseURL}" style="color: #007bff; text-decoration: none; font-weight: bold; margin-right: 20px;">Home</a>
-          <a th:href="@{${baseURL}+'/products'}" style="color: #007bff; text-decoration: none; font-weight: bold; margin-right: 20px;">Products</a>
-          <a th:href="@{${baseURL}+'/pools'}" style="color: #007bff; text-decoration: none; font-weight: bold;">Pools</a>
+        <div style="text-align: center; margin-top: 10px; background-color: #565ac6">
+          <a th:href="${baseURL}" style="color: #ffffff; text-decoration: none; font-weight: bold; margin-right: 20px;">Home</a>
+          <a th:href="@{${baseURL}+'/products'}" style="color: #ffffff; text-decoration: none; font-weight: bold; margin-right: 20px;">Products</a>
+          <a th:href="@{${baseURL}+'/pools'}" style="color: #ffffff; text-decoration: none; font-weight: bold;">Pools</a>
         </div>
         <h1>Pool de <span th:text="${name}"></span> completado</h1>
 
@@ -30,7 +30,7 @@
                 <li><strong>Precio:</strong> $<span th:text="${price}"></span></li>
               </ul>
               <div style="text-align: center;">
-                <a th:href="@{${poolLink}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;">Ver más detalles</a>
+                <a th:href="@{${baseURL}+'/products/'+${productId}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;">Ver más detalles</a>
               </div>
             </td>
           </tr>

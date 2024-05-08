@@ -18,28 +18,32 @@ import javax.validation.Valid;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 public class ProductController extends BaseController {
 
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
+    private final PoolService poolService;
+    private final CompanyService companyService;
+    private final ImageService imageService;
+    private final CategoryService categoryService;
 
     @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private PoolService poolService;
-
-    @Autowired
-    private CompanyService companyService;
-
-    @Autowired
-    private ImageService imageService;
-
-    @Autowired
-    private CategoryService categoryService;
+    public ProductController(
+            final UserService userService,
+            final ProductService productService,
+            final PoolService poolService,
+            final CompanyService companyService,
+            final ImageService imageService,
+            final CategoryService categoryService
+    ) {
+        super(userService);
+        this.productService = productService;
+        this.poolService = poolService;
+        this.companyService = companyService;
+        this.imageService = imageService;
+        this.categoryService = categoryService;
+    }
 
     @RequestMapping("/products")
     public ModelAndView listProducts(
@@ -66,15 +70,12 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/detail");
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
 
+        // TODO: revisar esta cosa
         List<Pool> pools = poolService.getPools(id);
-        if(pools==null){
-            return  mav;
+        if (pools == null) {
+            return mav;
         }
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
-
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
-
         return mav;
     }
 

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.models.Pool;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,8 +13,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class PoolServiceImpl implements PoolService {
 
+    private final PoolDao poolDao;
+
     @Autowired
-    private PoolDao poolDao;
+    public PoolServiceImpl(final PoolDao poolDao) {
+        this.poolDao = poolDao;
+    }
 
     @Override
     public Pool create(final int minQuantity, final int productId, final int locationId) {

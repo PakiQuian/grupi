@@ -12,8 +12,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class CategoryServiceImpl implements CategoryService {
 
+    private final CategoryDao categoryDao;
+
     @Autowired
-    private CategoryDao categoryDao;
+    public CategoryServiceImpl(final CategoryDao categoryDao) {
+        this.categoryDao = categoryDao;
+    }
 
     @Override
     public Optional<Category> findById(final int id) {

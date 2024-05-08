@@ -23,7 +23,7 @@ public class PoolServiceImplTest {
     private static final boolean ACTIVE = true;
 
     @InjectMocks
-    private PoolServiceImpl poolService = new PoolServiceImpl();
+    private PoolServiceImpl poolService;
 
     @Mock
     private PoolDao mockDao;

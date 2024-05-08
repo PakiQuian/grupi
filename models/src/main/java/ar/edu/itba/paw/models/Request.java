@@ -16,10 +16,9 @@ public class Request {
         this.poolId = poolId;
     }
 
-    public Request(final int id, final int quantity, final int userId, final int poolId, final Pool pool) {
-        this(id, quantity, userId, poolId);
+    public Request(final int id, final int quantity, final int userId, final Pool pool) {
+        this(id, quantity, userId, pool.getId());
         this.pool = pool;
-
     }
 
 
@@ -56,4 +55,3 @@ public class Request {
         return user;
     }
 }
-

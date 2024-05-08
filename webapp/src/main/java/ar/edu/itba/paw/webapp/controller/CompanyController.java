@@ -3,12 +3,10 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -17,29 +15,31 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class CompanyController extends BaseController {
 
-    @Autowired
-    private CompanyService companyService;
+    private final CompanyService companyService;
+    private final EmailService emailService;
+    private final ProductService productService;
+    private final PoolService poolService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private PoolService poolService;
-
+    public CompanyController(
+            final CompanyService companyService,
+            final UserService userService,
+            final EmailService emailService,
+            final ProductService productService,
+            final PoolService poolService
+    ) {
+        super(userService);
+        this.companyService = companyService;
+        this.emailService = emailService;
+        this.productService = productService;
+        this.poolService = poolService;
+    }
 
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(@PathVariable("id") final int id) {
@@ -54,16 +54,6 @@ public class CompanyController extends BaseController {
     @RequestMapping("/companies/create")
     public ModelAndView createCompany(@ModelAttribute("company_form") final CompanyForm form) {
         return new ModelAndView("companies/create");
-    }
-
-    @Async
-    public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
-        try {
-            emailService.sendCompanyEmail(locale, params);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return CompletableFuture.completedFuture(null);
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
@@ -91,12 +81,10 @@ public class CompanyController extends BaseController {
         params.put("phone", form.getPhone());
         params.put("address", form.getAddress());
         Locale locale = new Locale("es");
-        CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("company_created")}
-        );
 
+        emailService.sendCompanyEmail(locale, params);
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/companies/" + company.getId());
     }
 

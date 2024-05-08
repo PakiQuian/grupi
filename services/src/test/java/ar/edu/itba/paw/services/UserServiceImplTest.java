@@ -9,8 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -27,7 +25,7 @@ public class UserServiceImplTest {
     private final static Integer LOCATION_ID = 1;
 
     @InjectMocks
-    private UserServiceImpl userService = new UserServiceImpl();
+    private UserServiceImpl userService;
 
     @Mock
     private UserDao mockDao;

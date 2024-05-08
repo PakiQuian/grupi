@@ -22,7 +22,7 @@ public class CategoryServiceImplTest {
     private static final String ICON_NAME = "iconName";
 
     @InjectMocks
-    private CategoryServiceImpl categoryService = new CategoryServiceImpl();
+    private CategoryServiceImpl categoryService;
 
     @Mock
     private CategoryDao mockDao;

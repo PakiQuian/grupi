@@ -18,51 +18,39 @@ import java.util.*;
 @Controller
 public class IndexController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final ProductService productService;
+    private final CategoryService categoryService;
+    private final LocationService locationService;
+    private final EmailService emailService;
 
     @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private CategoryService categoryService;
-
-    @Autowired
-    private LocationService locationService;
-
-    @Autowired
-    private ProductService productService;
-    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
-    @Autowired
-    private ServletContext servletContext;
-
-    @Autowired
-    private HttpServletRequest servletRequest;
-    private String constructBaseUrl() {
-        StringBuffer url = servletRequest.getRequestURL();
-        String uri = servletRequest.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
+    public IndexController(
+            final PoolService poolService,
+            final RequestService requestService,
+            final UserService userService,
+            final ProductService productService,
+            final CategoryService categoryService,
+            final LocationService locationService,
+            final EmailService emailService
+    ) {
+        super(userService);
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.productService = productService;
+        this.categoryService = categoryService;
+        this.locationService = locationService;
+        this.emailService = emailService;
     }
+
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-
         List<Pool> pools = poolService.getPools();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(pools);
         List<Category> categories = categoryService.getAll();
-
         mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
         mav.addObject("categories", categories);
-
         return mav;
     }
 
@@ -72,7 +60,7 @@ public class IndexController extends BaseController {
     }
 
     @RequestMapping("/register")
-    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form){
+    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form) {
         ModelAndView mav = new ModelAndView("index/register");
         mav.addObject("locations", locationService.getAll());
         return mav;
@@ -82,7 +70,8 @@ public class IndexController extends BaseController {
     public ModelAndView register(
             @Valid @ModelAttribute("register_form") final RegisterForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
 
         if (errors.hasErrors()) {
@@ -103,7 +92,8 @@ public class IndexController extends BaseController {
         );
 
         Locale locale = new Locale("es");
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, constructBaseUrl());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfull_register")});
         return new ModelAndView("redirect:/login");
     }
@@ -111,25 +101,22 @@ public class IndexController extends BaseController {
     @RequestMapping("/profile")
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
-        if(getAuthUser().getCompanyId()!=null){
-            List<Pool> list =  poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
-            Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
+        if (getAuthUser().getCompanyId() != null) {
+            List<Pool> pools = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
             List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
+            mav.addObject("pools", pools);
             mav.addObject("products", products);
-            mav.addObject("pools", list);
-            mav.addObject("requestsCounts", requestsCounts);
             return mav;
 
         }
-        List<Request> req = requestService.getRequestsByUser(getAuthUser().getId());
-        if(req==null){
-            return mav;
-        }
-        List<Pool> list = req.stream().map(Request::getPool).toList();
-        Map<Integer, Long> requestsCounts = requestService.getRequestsCounts(list);
-        mav.addObject("locations", locationService.getAll());
-        mav.addObject("requests", req);
-        mav.addObject("requestsCounts", requestsCounts);
+
+        // TODO: revisar esta cosa
+        List<Request> requests = requestService.getRequestsByUser(getAuthUser().getId());
+        List<Location> locations = locationService.getAll();
+
+        mav.addObject("locations", locations);
+        mav.addObject("requests", requests);
+
         return mav;
     }
 

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.persistence.dao.CategoryJdbcDao;
 import org.junit.Before;
 import org.junit.Test;

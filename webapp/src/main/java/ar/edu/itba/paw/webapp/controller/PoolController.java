@@ -6,7 +6,6 @@ import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.exception.*;
 
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,9 +15,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
@@ -26,43 +22,27 @@ import java.util.*;
 @Controller
 public class PoolController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final ProductService productService;
+    private final LocationService locationService;
+    private final EmailService emailService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
-
-    @Autowired
-    private LocationService locationService;
-
-    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
-    @Autowired
-    private ServletContext servletContext;
-
-    @Autowired
-    private HttpServletRequest servletRequest;
-
-    private long getRequestsCount(Pool pool) {
-        List<Request> requests = requestService.getRequests(pool.getId());
-        if (requests == null) return 0;
-        return requests.stream().mapToLong(Request::getQuantity).sum();
-    }
-
-    private String constructBaseUrl() {
-        StringBuffer url = servletRequest.getRequestURL();
-        String uri = servletRequest.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
+    public PoolController(
+            final PoolService poolService,
+            final UserService userService,
+            final RequestService requestService,
+            final ProductService productService,
+            final LocationService locationService,
+            final EmailService emailService
+    ) {
+        super(userService);
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.productService = productService;
+        this.locationService = locationService;
+        this.emailService = emailService;
     }
 
     @RequestMapping("/pools")
@@ -80,7 +60,6 @@ public class PoolController extends BaseController {
 
         mav.addObject("pools", pools);
         mav.addObject("locations", locationService.getAll());
-        mav.addObject("requestsCounts", requestService.getRequestsCounts(pools));
         mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
 
         return mav;
@@ -104,9 +83,9 @@ public class PoolController extends BaseController {
             return createPool(form);
         }
         final User user = getAuthUser();
-        if(user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
+        if (user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("pool_created_not_owner")});
-            return new ModelAndView("redirect:/products/" );
+            return new ModelAndView("redirect:/products/");
         }
         final Pool pool = poolService.create(
                 form.getMinQuantity(),
@@ -146,17 +125,19 @@ public class PoolController extends BaseController {
     public ModelAndView createRequestForPool(
             @PathVariable("id") final int poolId,
             @RequestParam("quantity") final int quantity,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
         final AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         final User user = userService.findById(authUser.getUserId()).orElseThrow(UserNotFoundException::new);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
 
-
-        if (quantity > pool.getMinQuantity() - getRequestsCount(pool)) {
+        // TODO: pasar a form
+        if (quantity > pool.getMinQuantity() - pool.getRequestsCount()) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("request_quantity_exceeded")});
             return new ModelAndView("redirect:/pools");
         }
+
         Map<String, Object> params = new HashMap<>();
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Request request = Optional.ofNullable(requestService.getRequestsByUserFromProduct(user.getId(), product.getId()))
@@ -168,10 +149,10 @@ public class PoolController extends BaseController {
                 .orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
 
         Locale locale = new Locale("es");
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
+        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
 
-        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        if (pool.getMinQuantity() <= pool.getRequestsCount()) {
+            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, getBaseUrl(req));
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});

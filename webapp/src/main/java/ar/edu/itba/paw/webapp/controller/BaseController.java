@@ -8,11 +8,17 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import javax.servlet.http.HttpServletRequest;
+
 @Controller
 public abstract class BaseController {
 
+    protected final UserService userService;
+
     @Autowired
-    private UserService userService;
+    public BaseController(UserService userService) {
+        this.userService = userService;
+    }
 
     @ModelAttribute("auth_user")
     public User getAuthUser() {
@@ -20,7 +26,14 @@ public abstract class BaseController {
         if (!(auth instanceof AuthUser u)) {
             return null;
         }
-        return userService.findById(u.getUserId()).orElseGet(null);
+        return userService.findById(u.getUserId()).orElse(null);
+    }
+
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 
 }

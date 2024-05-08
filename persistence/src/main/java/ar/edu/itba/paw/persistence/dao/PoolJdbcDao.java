@@ -2,10 +2,6 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.models.Pool;
-
-import java.util.*;
-import javax.sql.DataSource;
-
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +9,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class PoolJdbcDao implements PoolDao {
@@ -41,8 +43,19 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getInt("category_id")
             ),
             rs.getInt("location_id"),
-            rs.getBoolean("active")
+            rs.getBoolean("active"),
+            rs.getInt("requests_count")
     );
+
+    // TODO: falta location_id
+    private static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, " +
+            "pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id, pr.category_id, " +
+            "COALESCE(SUM(r.quantity), 0) AS requests_count " +
+            "FROM products pr, pools p " +
+            "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
+            "WHERE p.product_id = pr.id ";
+
+    private static final String BASE_QUERY_END = "GROUP BY p.id, pr.id";
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
@@ -69,6 +82,7 @@ public class PoolJdbcDao implements PoolDao {
         jdbcTemplate.update("UPDATE pools SET min_quantity=? WHERE id=?", minQuantity, id);
     }
 
+    // TODO: revisar con nueva query
     @Override
     public Optional<Pool> findById(final int id) {
         final List<Pool> pools = jdbcTemplate.query(
@@ -84,31 +98,24 @@ public class PoolJdbcDao implements PoolDao {
 
     @Override
     public List<Pool> getPools() {
-        return jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id",
-                ROW_MAPPER_FULL
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + BASE_QUERY_END, ROW_MAPPER_FULL);
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 
     public List<Pool> getPools(final int productId) {
-        return jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE pr.id=?",
-                ROW_MAPPER_FULL,
-                productId
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND product_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, productId);
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 
     public List<Pool> getPoolsFromCompany(final int companyId) {
-        return jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE pr.company_id=?",
-                ROW_MAPPER_FULL,
-                companyId
-        );
+        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND company_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, companyId);
+        if (list.isEmpty())
+            return null;
+        return list;
     }
 
     public List<Pool> getPools(final HashMap<String, Object> conditions) {
