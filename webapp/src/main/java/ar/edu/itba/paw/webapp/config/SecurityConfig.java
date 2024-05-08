@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.auth.UserDetailsServiceImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -14,12 +16,17 @@ import org.springframework.security.config.annotation.web.configuration.WebSecur
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 @EnableWebSecurity
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
 
     private final AccessValidator accessValidator;
     private final UserDetailsServiceImpl userDetailsService;
@@ -64,7 +71,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .and().rememberMe()
                 .rememberMeParameter("rememberme")
                 .userDetailsService(userDetailsService)
-                .key("xf2&upv0cuke+c2cz-t3=15l-@j)_*5k7qc72^kjaevbd=$pxt")  // TODO: generar esto con openssl y guardarlo en un archivo en resources
+                .key(getSecretKey())
                 .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
             .and().logout()
                 .logoutUrl("/logout")
@@ -77,6 +84,19 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     public void configure(WebSecurity web) {
         web.ignoring().antMatchers("/css/**", "/js/**", "/media/**");
+    }
+
+    private String getSecretKey() throws IOException {
+        InputStream in = null;
+        try {
+            in = SecurityConfig.class.getResourceAsStream("/openssl/secret.key");
+        } catch (Exception e) {
+            LOGGER.error("Error while reading secret key", e);
+        }
+        if (in == null) {
+            throw new IOException("Secret key not found");
+        }
+        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
 
 }

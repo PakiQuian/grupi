@@ -35,7 +35,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             return loadUserByUsername(email);
         }
 
-        // TODO: manejar la lógica de los roles
         final Collection<GrantedAuthority> authorities = new HashSet<>();
         if (user.getCompanyId() != null) {
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
