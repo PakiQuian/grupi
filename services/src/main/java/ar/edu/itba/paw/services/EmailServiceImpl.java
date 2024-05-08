@@ -24,90 +24,42 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 @Service
-//@PropertySource("classpath:email.properties")
 public class EmailServiceImpl implements EmailService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     private final UserService userService;
     private final RequestService requestService;
+    private final JavaMailSender emailSender;
+    private final TemplateEngine thymeleafTemplateEngine;
+    private final Environment environment;
 
     @Autowired
-    public EmailServiceImpl(final UserService userService, final RequestService requestService) {
+    public EmailServiceImpl(final UserService userService, final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment) {
         this.userService = userService;
         this.requestService = requestService;
-    }
-
-    @Autowired
-    private JavaMailSender emailSender;
-
-    @Autowired
-    private TemplateEngine thymeleafTemplateEngine;
-
-    @Autowired
-    private Environment environment;
-
-    public void sendHtmlMessage(String to, String subject, String htmlBody) {
-        try {
-            final MimeMessage message = emailSender.createMimeMessage();
-            final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-
-            helper.setTo(to);
-            helper.setFrom(Objects.requireNonNull(environment.getProperty("mail.username")));
-            helper.setSubject(subject);
-            helper.setText(htmlBody, true);
-            emailSender.send(message);
-
-            LOGGER.info("Sent email to {} with body length {} and subject {}", to, htmlBody.length(), subject);
-        } catch (MessagingException e) {
-            LOGGER.error("Failed to send email to {} with subject {}", to, subject, e);
-        }
-    }
-
-    public void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params) {
-        final Context thymeleafContext = new Context(locale);
-        final String baseUrl = environment.getProperty("email.base_url");
-
-        if (params.containsKey("link")) params.put("link", baseUrl + params.get("link"));
-
-        thymeleafContext.setVariables(params);
-        final String htmlBody = thymeleafTemplateEngine.process(template, thymeleafContext);
-        sendHtmlMessage(to, subject, htmlBody);
-    }
-
-    public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
-        sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
-    }
-
-
-
-    // Dejo el user por si más adelante queremos hacer un mail personalizado. Ej: Hola Felipe...
-    private void setMailParams(Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
-        if(request!=null) {
-            long quantity = request.getQuantity();
-            params.put("quantity", quantity);
-            params.put("total", product.getPrice() * quantity);
-            String editURL = baseUrl + "/requests/" + request.getId() + "/edit";
-            params.put("editURL", editURL);
-        }
-        params.put("name", product.getName());
-        params.put("price", product.getPrice());
-        String link = baseUrl + "/products/" + pool.getProductId();
-        String imageURL = baseUrl + "/images/" + product.getImageId();
-
-        params.put("poolLink", link);
-        params.put("image", imageURL);
-        params.put("baseURL", baseUrl);
+        this.emailSender = emailSender;
+        this.thymeleafTemplateEngine = thymeleafTemplateEngine;
+        this.environment = environment;
     }
 
     @Async
-    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
-        setMailParams(params, product, pool, user, request, baseUrl);
-        sendMessageUsingThymeleafTemplate("OrderTemplate", user.getEmail(), "Informacion sobre Pool de " + product.getName(), locale, params);
+    @Override
+    public CompletableFuture<Void> sendCompanyEmail(Locale locale, Map<String, Object> params) {
+        sendMessageUsingThymeleafTemplate("CompanyTemplate", "groupbysharing@gmail.com", "Solicitud de creación de " + params.get("name"), locale, params);
         return CompletableFuture.completedFuture(null);
     }
 
     @Async
+    @Override
+    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
+        setMailParams(params, product, pool, user, request, baseUrl);
+        sendMessageUsingThymeleafTemplate("OrderTemplate", user.getEmail(), "Información sobre Pool de " + product.getName(), locale, params);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Async
+    @Override
     public CompletableFuture<Void> sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl) {
         setMailParams(params, product, pool, null, null, baseUrl);
 
@@ -132,11 +84,54 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Async
+    @Override
     public CompletableFuture<Void> sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
         Map<String, Object> params = new HashMap<>();
         params.put("baseURL", baseUrl);
-        sendMessageUsingThymeleafTemplate("WelcomeTemplate", email, "Bienvenido a GroupBySharing", new Locale("es"), params);
+        sendMessageUsingThymeleafTemplate("WelcomeTemplate", email, "Bienvenido a GroupBySharing", locale, params);
         return CompletableFuture.completedFuture(null);
+    }
+
+    private void sendHtmlMessage(String to, String subject, String htmlBody) {
+        try {
+            final MimeMessage message = emailSender.createMimeMessage();
+            final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+
+            helper.setTo(to);
+            helper.setFrom(Objects.requireNonNull(environment.getProperty("mail.username")));
+            helper.setSubject(subject);
+            helper.setText(htmlBody, true);
+            emailSender.send(message);
+
+            LOGGER.debug("Sent email to {} with body length {} and subject {}", to, htmlBody.length(), subject);
+        } catch (MessagingException e) {
+            LOGGER.error("Failed to send email to {} with subject {}", to, subject, e);
+        }
+    }
+
+    private void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params) {
+        final Context thymeleafContext = new Context(locale);
+        final String baseUrl = environment.getProperty("email.base_url");
+
+        if (params.containsKey("link")) {
+            params.put("link", baseUrl + params.get("link"));
+        }
+
+        thymeleafContext.setVariables(params);
+        final String htmlBody = thymeleafTemplateEngine.process(template, thymeleafContext);
+        sendHtmlMessage(to, subject, htmlBody);
+    }
+
+    private void setMailParams(Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
+        if (request != null) {
+            params.put("quantity", request.getQuantity());
+            params.put("total", product.getPrice() * request.getQuantity());
+            params.put("requestId", request.getId());
+        }
+        params.put("name", product.getName());
+        params.put("price", product.getPrice());
+        params.put("productId", pool.getProductId());
+        params.put("baseURL", baseUrl);
     }
 
 }

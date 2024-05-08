@@ -38,21 +38,6 @@ public class IndexController extends BaseController {
         this.productService = productService;
     }
 
-    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
-    @Autowired
-    private ServletContext servletContext;
-
-    @Autowired
-    private HttpServletRequest servletRequest;
-
-    private String constructBaseUrl() {
-        StringBuffer url = servletRequest.getRequestURL();
-        String uri = servletRequest.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
-    }
-
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
@@ -75,7 +60,8 @@ public class IndexController extends BaseController {
     public ModelAndView register(
             @Valid @ModelAttribute("register_form") final RegisterForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
 
         if (errors.hasErrors()) {
@@ -96,7 +82,8 @@ public class IndexController extends BaseController {
         );
 
         Locale locale = new Locale("es");
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, constructBaseUrl());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("Registro exitoso!")});
         return new ModelAndView("redirect:/login");
     }

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Locale;
@@ -44,25 +43,6 @@ public class RequestController extends BaseController {
         this.emailService = emailService;
     }
 
-    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
-    @Autowired
-    private ServletContext servletContext;
-
-    @Autowired
-    private HttpServletRequest servletRequest;
-
-    private long getRequestsCount(Pool pool) {
-        return requestService.getRequests(pool.getId()).stream().mapToLong(Request::getQuantity).sum();
-    }
-
-    private String constructBaseUrl() {
-        StringBuffer url = servletRequest.getRequestURL();
-        String uri = servletRequest.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
-    }
-
     @RequestMapping("/requests/{id}/edit")
     public ModelAndView editRequest(@PathVariable("id") final int id) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
@@ -70,7 +50,6 @@ public class RequestController extends BaseController {
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final ModelAndView mav = new ModelAndView("requests/edit");
 
-        mav.addObject("requestCount", getRequestsCount(pool));
         mav.addObject("request", request);
         mav.addObject("product", product);
         mav.addObject("pool", pool);
@@ -82,7 +61,8 @@ public class RequestController extends BaseController {
     public ModelAndView editRequest(
             @PathVariable("id") final int id,
             @RequestParam("quantity") final int quantity,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         final User user = userService.findById(request.getUserId()).orElseThrow(UserNotFoundException::new);
@@ -92,12 +72,12 @@ public class RequestController extends BaseController {
         requestService.edit(id, quantity);
 
         Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
         params.put("edited", true);
+        Locale locale = new Locale("es");
 
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
-        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
+        if (pool.getMinQuantity() <= pool.getRequestsCount()) {
+            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, getBaseUrl(req));
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se actualizó correctamente")});
@@ -107,7 +87,8 @@ public class RequestController extends BaseController {
     @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/delete")
     public ModelAndView cancelRequestForPool(
             @PathVariable("id") final int id,
-            RedirectAttributes redirectAttributes
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         final User user = userService.findById(request.getUserId()).orElseThrow(UserNotFoundException::new);
@@ -120,7 +101,7 @@ public class RequestController extends BaseController {
         Locale locale = new Locale("es");
         params.put("edited", false);
 
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
+        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se canceló correctamente")});
         return new ModelAndView("redirect:/pools");

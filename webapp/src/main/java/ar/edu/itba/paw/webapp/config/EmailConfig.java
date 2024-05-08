@@ -31,11 +31,14 @@ import java.util.Properties;
 @Configuration
 public class EmailConfig {
 
-    @Autowired
-    private Environment environment;
+    private final Environment environment;
+    private final MessageSource messageSource;
 
     @Autowired
-    private MessageSource messageSource;
+    public EmailConfig(final Environment environment, final MessageSource messageSource) {
+        this.environment = environment;
+        this.messageSource = messageSource;
+    }
 
     // Retrieved from: https://howtodoinjava.com/spring-core/send-email-with-spring-javamailsenderimpl-example/
     @Bean

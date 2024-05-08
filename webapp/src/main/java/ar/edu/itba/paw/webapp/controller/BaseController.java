@@ -8,6 +8,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import javax.servlet.http.HttpServletRequest;
+
 @Controller
 public abstract class BaseController {
 
@@ -25,6 +27,13 @@ public abstract class BaseController {
             return null;
         }
         return userService.findById(u.getUserId()).orElse(null);
+    }
+
+    public String getBaseUrl(HttpServletRequest req) {
+        return req.getScheme() + "://" +
+                req.getServerName() + ":" +
+                req.getServerPort() +
+                req.getContextPath();
     }
 
 }

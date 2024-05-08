@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.auth.UserDetailsServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,12 +27,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
 
-    private final AccessValidator accessValidator;
     private final UserDetailsServiceImpl userDetailsService;
 
     @Autowired
-    public SecurityConfig(final AccessValidator accessValidator, final UserDetailsServiceImpl userDetailsService) {
-        this.accessValidator = accessValidator;
+    public SecurityConfig(final UserDetailsServiceImpl userDetailsService) {
         this.userDetailsService = userDetailsService;
     }
 

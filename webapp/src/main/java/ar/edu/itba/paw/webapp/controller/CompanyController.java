@@ -7,7 +7,6 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +17,6 @@ import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class CompanyController extends BaseController {
@@ -58,12 +56,6 @@ public class CompanyController extends BaseController {
         return new ModelAndView("companies/create");
     }
 
-    @Async
-    public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
-        emailService.sendCompanyEmail(locale, params);
-        return CompletableFuture.completedFuture(null);
-    }
-
     @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
     public ModelAndView createCompany(
             @Valid @ModelAttribute("company_form") final CompanyForm form,
@@ -89,12 +81,10 @@ public class CompanyController extends BaseController {
         params.put("phone", form.getPhone());
         params.put("address", form.getAddress());
         Locale locale = new Locale("es");
-        CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La empresa se creó correctamente")}
-        );
 
+        emailService.sendCompanyEmail(locale, params);
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La empresa se creó correctamente")});
         return new ModelAndView("redirect:/companies/" + company.getId());
     }
 
