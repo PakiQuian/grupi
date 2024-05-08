@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Pool;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 

@@ -49,7 +49,7 @@ public class PoolJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pools", "products", "companies", "images", "categories");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "pools", "products", "companies", "images", "categories", "locations");
     }
 
     @Test

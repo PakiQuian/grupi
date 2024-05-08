@@ -9,7 +9,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -30,24 +29,17 @@ public class UserServiceImplTest {
     @Mock
     private UserDao mockDao;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
     @Test
-    public void testCreateCustomer() {
-
-        Mockito.when(passwordEncoder.encode(Mockito.eq(PASSWORD))).thenReturn(PASSWORD);
-
-        Mockito.when(mockDao.create(Mockito.eq(EMAIL), Mockito.eq(PASSWORD), Mockito.eq(FIRST_NAME), Mockito.eq(LAST_NAME), Mockito.eq(COMPANY_ID), Mockito.eq(LOCATION_ID)))
+    public void testCreateUser() {
+        Mockito.when(mockDao.create(Mockito.eq(EMAIL), Mockito.anyString(), Mockito.eq(FIRST_NAME), Mockito.eq(LAST_NAME), Mockito.eq(COMPANY_ID), Mockito.eq(LOCATION_ID)))
                 .thenReturn(new User(ID, EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, COMPANY_ID, LOCATION_ID));
-
 
         User maybeUser = userService.create(EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, COMPANY_ID, LOCATION_ID);
 
         Assert.assertNotNull(maybeUser);
         Assert.assertEquals(ID, maybeUser.getId());
         Assert.assertEquals(EMAIL, maybeUser.getEmail());
-        Assert.assertEquals(passwordEncoder.encode(PASSWORD), maybeUser.getPassword());
+        Assert.assertEquals(PASSWORD, maybeUser.getPassword());
         Assert.assertEquals(FIRST_NAME, maybeUser.getFirstName());
         Assert.assertEquals(LAST_NAME, maybeUser.getLastName());
         Assert.assertEquals(COMPANY_ID, maybeUser.getCompanyId());
@@ -58,54 +50,54 @@ public class UserServiceImplTest {
     public void testFindById() {
         Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new User(ID, EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, COMPANY_ID, LOCATION_ID)));
 
-        Optional<User> maybeCustomer = userService.findById(ID);
+        Optional<User> maybeUser = userService.findById(ID);
 
-        Assert.assertNotNull(maybeCustomer);
-        Assert.assertTrue(maybeCustomer.isPresent());
-        Assert.assertEquals(ID, maybeCustomer.get().getId());
-        Assert.assertEquals(EMAIL, maybeCustomer.get().getEmail());
-        Assert.assertEquals(PASSWORD, maybeCustomer.get().getPassword());
-        Assert.assertEquals(FIRST_NAME, maybeCustomer.get().getFirstName());
-        Assert.assertEquals(LAST_NAME, maybeCustomer.get().getLastName());
-        Assert.assertEquals(COMPANY_ID, maybeCustomer.get().getCompanyId());
-        Assert.assertEquals(LOCATION_ID, maybeCustomer.get().getLocationId());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertTrue(maybeUser.isPresent());
+        Assert.assertEquals(ID, maybeUser.get().getId());
+        Assert.assertEquals(EMAIL, maybeUser.get().getEmail());
+        Assert.assertEquals(PASSWORD, maybeUser.get().getPassword());
+        Assert.assertEquals(FIRST_NAME, maybeUser.get().getFirstName());
+        Assert.assertEquals(LAST_NAME, maybeUser.get().getLastName());
+        Assert.assertEquals(COMPANY_ID, maybeUser.get().getCompanyId());
+        Assert.assertEquals(LOCATION_ID, maybeUser.get().getLocationId());
     }
 
     @Test
     public void testFindByIdNotFound() {
         Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.empty());
 
-        Optional<User> maybeCustomer = userService.findById(ID);
+        Optional<User> maybeUser = userService.findById(ID);
 
-        Assert.assertNotNull(maybeCustomer);
-        Assert.assertFalse(maybeCustomer.isPresent());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertFalse(maybeUser.isPresent());
     }
 
     @Test
     public void testFindByEmail() {
         Mockito.when(mockDao.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.of(new User(ID, EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, COMPANY_ID, LOCATION_ID)));
 
-        Optional<User> maybeCustomer = userService.findByEmail(EMAIL);
+        Optional<User> maybeUser = userService.findByEmail(EMAIL);
 
-        Assert.assertNotNull(maybeCustomer);
-        Assert.assertTrue(maybeCustomer.isPresent());
-        Assert.assertEquals(ID, maybeCustomer.get().getId());
-        Assert.assertEquals(EMAIL, maybeCustomer.get().getEmail());
-        Assert.assertEquals(PASSWORD, maybeCustomer.get().getPassword());
-        Assert.assertEquals(FIRST_NAME, maybeCustomer.get().getFirstName());
-        Assert.assertEquals(LAST_NAME, maybeCustomer.get().getLastName());
-        Assert.assertEquals(COMPANY_ID, maybeCustomer.get().getCompanyId());
-        Assert.assertEquals(LOCATION_ID, maybeCustomer.get().getLocationId());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertTrue(maybeUser.isPresent());
+        Assert.assertEquals(ID, maybeUser.get().getId());
+        Assert.assertEquals(EMAIL, maybeUser.get().getEmail());
+        Assert.assertEquals(PASSWORD, maybeUser.get().getPassword());
+        Assert.assertEquals(FIRST_NAME, maybeUser.get().getFirstName());
+        Assert.assertEquals(LAST_NAME, maybeUser.get().getLastName());
+        Assert.assertEquals(COMPANY_ID, maybeUser.get().getCompanyId());
+        Assert.assertEquals(LOCATION_ID, maybeUser.get().getLocationId());
     }
 
     @Test
     public void testFindByEmailNotFound() {
         Mockito.when(mockDao.findByEmail(Mockito.eq(EMAIL))).thenReturn(Optional.empty());
 
-        Optional<User> maybeCustomer = userService.findByEmail(EMAIL);
+        Optional<User> maybeUser = userService.findByEmail(EMAIL);
 
-        Assert.assertNotNull(maybeCustomer);
-        Assert.assertFalse(maybeCustomer.isPresent());
+        Assert.assertNotNull(maybeUser);
+        Assert.assertFalse(maybeUser.isPresent());
     }
 
     //TODO: Fix this test

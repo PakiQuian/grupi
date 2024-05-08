@@ -74,7 +74,7 @@ public class RequestJdbcDao implements RequestDao {
             "x.product_id, x.name, x.description, x.price, x.category_id, x.company_id, x.image_id, " +
             "x.requests_count " +
             "FROM requests re, ( " +
-            "   SELECT p.id AS pool_id, p.min_quantity, p.active, " +
+            "   SELECT p.id AS pool_id, p.min_quantity, p.active, p.location_id, " +
             "   pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id, " +
             "   COALESCE(SUM(r.quantity), 0) AS requests_count " +
             "   FROM products pr, pools p " +
@@ -144,6 +144,7 @@ public class RequestJdbcDao implements RequestDao {
         return list.getFirst();
     }
 
+    // TODO: revisar queries
     @Override
     public List<Request> getRequestsWithUsers(int poolId) {
         final List<Request> list = jdbcTemplate.query(

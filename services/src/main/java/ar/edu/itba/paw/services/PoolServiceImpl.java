@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.PoolDao;
 import ar.edu.itba.paw.interfaces.PoolService;
 import ar.edu.itba.paw.models.Pool;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 

@@ -54,7 +54,7 @@ public class RequestJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users", "requests", "pools", "products", "companies", "images", "categories");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users", "requests", "pools", "products", "companies", "images", "categories", "locations");
     }
 
     @Test

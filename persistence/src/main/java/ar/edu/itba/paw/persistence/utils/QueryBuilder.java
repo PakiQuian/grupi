@@ -30,7 +30,7 @@ public class QueryBuilder {
             sb.append(" AND  ");
         }
         sb.delete(sb.length() - 6, sb.length());
-        return sb.toString();
+        return sb.append(" ").toString();
     }
 
     public static String buildUpdateQuery(HashMap<String, Object> conditions) {
