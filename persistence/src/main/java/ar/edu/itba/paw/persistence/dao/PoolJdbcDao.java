@@ -72,7 +72,7 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public Optional<Pool> findById(final int id) {
         final List<Pool> pools = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
+                "SELECT p.id, p.min_quantity, p.active, p.location_id, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
                         "FROM pools p JOIN products pr ON p.product_id = pr.id " +
                         "WHERE p.id=?",
                 ROW_MAPPER_FULL,
