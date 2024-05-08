@@ -12,8 +12,12 @@ import java.util.Optional;
 @Service
 public class LocationServiceImpl implements LocationService {
 
+    private final LocationDao locationDao;
+
     @Autowired
-    private LocationDao locationDao;
+    public LocationServiceImpl(final LocationDao locationDao) {
+        this.locationDao = locationDao;
+    }
 
     @Override
     public Optional<Location> findById(final int id) {

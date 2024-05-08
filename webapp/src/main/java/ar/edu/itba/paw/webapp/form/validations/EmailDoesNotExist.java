@@ -8,9 +8,11 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface EmailDoesNotExist {
+
     String message() default "Email already exists";
 
     Class<?>[] groups() default {};
 
     Class<?>[] payload() default {};
+
 }

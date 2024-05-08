@@ -3,11 +3,11 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.CompanyDao;
 import ar.edu.itba.paw.interfaces.CompanyService;
 import ar.edu.itba.paw.models.Company;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {

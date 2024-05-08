@@ -48,7 +48,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
-            .and().authorizeRequests()
+                .and().authorizeRequests()
                 .antMatchers("/login", "/register").anonymous()
                 .antMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .antMatchers("/products/{id}/edit").access("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)")
@@ -60,22 +60,22 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/requests/{id}/edit").access("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id)")
                 .antMatchers("/requests/{id}/delete").access("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id)")
                 .antMatchers("/**").authenticated()
-            .and().formLogin()
+                .and().formLogin()
                 .loginPage("/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
                 .defaultSuccessUrl("/", false)
-            .and().rememberMe()
+                .and().rememberMe()
                 .rememberMeParameter("rememberme")
                 .userDetailsService(userDetailsService)
                 .key(getSecretKey())
                 .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-            .and().logout()
+                .and().logout()
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
-            .and().exceptionHandling()
+                .and().exceptionHandling()
                 .accessDeniedPage("/errors/403")
-            .and().csrf().disable();
+                .and().csrf().disable();
     }
 
     @Override

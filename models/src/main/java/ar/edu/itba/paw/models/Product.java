@@ -53,7 +53,7 @@ public class Product {
         return imageId;
     }
 
-    public int getCategoryId(){
+    public int getCategoryId() {
         return categoryId;
     }
 

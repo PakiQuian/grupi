@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.Request;
 import java.util.List;
 import java.util.Optional;
 
-
 public interface RequestDao {
 
     Request create(final int quantity, final int customerId, final int poolId);

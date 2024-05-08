@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-import java.nio.charset.StandardCharsets;
-import javax.sql.DataSource;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -17,6 +15,9 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
+
+import javax.sql.DataSource;
+import java.nio.charset.StandardCharsets;
 
 @EnableWebMvc
 @ComponentScan({

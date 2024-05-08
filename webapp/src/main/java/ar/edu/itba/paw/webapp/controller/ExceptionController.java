@@ -20,7 +20,6 @@ public class ExceptionController extends BaseController {
             {CompanyNotFoundException.class,
 //                  CostumerNotFoundException.class,
                     ImageNotFoundException.class,
-                    PageNotFoundException.class,
                     PoolNotFoundException.class,
                     ProductNotFoundException.class,
                     RequestNotFoundException.class})

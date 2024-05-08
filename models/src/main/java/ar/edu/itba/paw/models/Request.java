@@ -6,7 +6,6 @@ public class Request {
     private int quantity;
 
     private Pool pool;
-
     private User user;
 
     public Request(final int id, final int quantity, final int userId, final int poolId) {

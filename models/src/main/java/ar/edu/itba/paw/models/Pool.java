@@ -8,7 +8,7 @@ public class Pool {
     private int requestsCount;
     private Product product;
 
-    public Pool(final int id, final int minQuantity, final int productId,final int locationId, final boolean active) {
+    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean active) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;

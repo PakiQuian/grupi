@@ -3,9 +3,10 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
+import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
+import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.PoolForm;
-import ar.edu.itba.paw.webapp.exception.*;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -14,9 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.validation.Valid;
-import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import java.util.*;
 
 @Controller
@@ -100,7 +100,7 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/{id}/edit")
     public ModelAndView editPool(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("pools/edit");
-        Pool pool =poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         List<Request> requests = requestService.getRequestsWithUsers(id);
         mav.addObject("pool", pool);
         mav.addObject("requests", requests);

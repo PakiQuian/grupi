@@ -3,13 +3,12 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.ProductDao;
 import ar.edu.itba.paw.interfaces.ProductService;
 import ar.edu.itba.paw.models.Product;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -22,12 +21,12 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId){
+    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
         return productDao.create(name, description, price, companyId, imageId, categoryId);
     }
 
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId){
+    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
         productDao.edit(id, name, description, price, categoryId, imageId);
     }
 

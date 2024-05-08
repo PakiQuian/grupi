@@ -2,18 +2,17 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.CategoryDao;
 import ar.edu.itba.paw.models.Category;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import javax.sql.DataSource;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class CategoryJdbcDao implements CategoryDao {
@@ -25,7 +24,7 @@ public class CategoryJdbcDao implements CategoryDao {
             rs.getInt("id"),
             rs.getString("name"),
             rs.getString("icon_name")
-            );
+    );
 
     @Autowired
     public CategoryJdbcDao(final DataSource ds) {

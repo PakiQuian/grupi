@@ -82,10 +82,9 @@ public class PoolJdbcDao implements PoolDao {
         jdbcTemplate.update("UPDATE pools SET min_quantity=? WHERE id=?", minQuantity, id);
     }
 
-    // TODO: revisar con nueva query
     @Override
     public Optional<Pool> findById(final int id) {
-        final List<Pool> pools = jdbcTemplate.query(BASE_QUERY + " AND p.id=?" + BASE_QUERY_END, ROW_MAPPER_FULL, id);
+        final List<Pool> pools = jdbcTemplate.query(BASE_QUERY + " AND p.id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, id);
         return pools.stream().findFirst();
     }
 

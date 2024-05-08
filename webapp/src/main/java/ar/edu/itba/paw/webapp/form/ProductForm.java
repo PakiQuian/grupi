@@ -63,4 +63,5 @@ public class ProductForm {
     public void setImage(final MultipartFile image) {
         this.image = image;
     }
+
 }

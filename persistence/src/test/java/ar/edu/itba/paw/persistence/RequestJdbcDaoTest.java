@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
+
 import javax.sql.DataSource;
 import java.util.List;
 import java.util.Optional;
@@ -114,7 +115,7 @@ public class RequestJdbcDaoTest {
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
 
-        final Optional<Request> maybeRequest = requestDao.findById(request.getId()+1);
+        final Optional<Request> maybeRequest = requestDao.findById(request.getId() + 1);
 
         assertNotNull(maybeRequest);
         assertFalse(maybeRequest.isPresent());
@@ -157,7 +158,7 @@ public class RequestJdbcDaoTest {
         final Pool pool = poolDao.create(100, product.getId(), location.getId());
         final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
         requestDao.create(QUANTITY, user.getId(), pool.getId());
-        final List<Request> foundRequest = requestDao.getRequests(pool.getId()+1);
+        final List<Request> foundRequest = requestDao.getRequests(pool.getId() + 1);
 
         assertNull(foundRequest);
     }

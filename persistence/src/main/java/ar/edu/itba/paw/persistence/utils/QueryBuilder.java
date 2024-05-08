@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.utils;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class QueryBuilder {
 

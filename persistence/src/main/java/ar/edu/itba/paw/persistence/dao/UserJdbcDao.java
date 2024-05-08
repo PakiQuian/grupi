@@ -2,18 +2,17 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.UserDao;
 import ar.edu.itba.paw.models.User;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import javax.sql.DataSource;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class UserJdbcDao implements UserDao {
@@ -84,6 +83,7 @@ public class UserJdbcDao implements UserDao {
                 firstName, lastName, companyId, locationId, id
         );
     }
+
     @Override
     public void editUser(final int id, final String firstName, final String lastName, final Integer locationId) {
         jdbcTemplate.update(

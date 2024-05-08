@@ -3,7 +3,9 @@ package ar.edu.itba.paw.webapp.form;
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
 
-import javax.validation.constraints.*;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 public class RegisterForm {
 
@@ -75,4 +77,5 @@ public class RegisterForm {
     public void setLastName(final String lastName) {
         this.lastName = lastName;
     }
+
 }

@@ -1,18 +1,21 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import java.util.*;
-import javax.sql.DataSource;
-
+import ar.edu.itba.paw.interfaces.ProductDao;
 import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import ar.edu.itba.paw.interfaces.ProductDao;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Product;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class ProductJdbcDao implements ProductDao {

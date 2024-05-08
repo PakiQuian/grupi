@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 public class Message {
+
     private final String type, icon, code;
 
     public Message(final String type, final String icon, final String code) {

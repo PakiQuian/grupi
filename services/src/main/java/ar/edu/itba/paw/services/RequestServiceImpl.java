@@ -3,11 +3,11 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.RequestDao;
 import ar.edu.itba.paw.interfaces.RequestService;
 import ar.edu.itba.paw.models.Request;
-
-import java.util.*;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -30,32 +30,32 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public List<Request> getRequests(final int poolId){
+    public List<Request> getRequests(final int poolId) {
         return requestDao.getRequests(poolId);
     }
 
     @Override
-    public List<Request> getRequestsWithUsers(final int poolId){
+    public List<Request> getRequestsWithUsers(final int poolId) {
         return requestDao.getRequestsWithUsers(poolId);
     }
 
     @Override
-    public void delete(final int id){
+    public void delete(final int id) {
         requestDao.delete(id);
     }
 
     @Override
-    public void edit(final int id, final long quantity){
+    public void edit(final int id, final long quantity) {
         requestDao.edit(id, quantity);
     }
 
     @Override
-    public List<Request> getRequestsByUser(final int userId){
+    public List<Request> getRequestsByUser(final int userId) {
         return requestDao.getRequestsByUser(userId);
     }
 
     @Override
-    public Request getRequestsByUserFromProduct(final int userId, final int productId){
+    public Request getRequestsByUserFromProduct(final int userId, final int productId) {
         return requestDao.getRequestsByUserFromProduct(userId, productId);
     }
 
