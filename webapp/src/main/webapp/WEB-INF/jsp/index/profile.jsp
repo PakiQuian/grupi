@@ -37,10 +37,10 @@
               <td><input type="text" name="last_name" value="${auth_user.lastName}" /></td>
             </tr>
             <tr>
-              <th scope="row"><spring:message code="prefered_location"/></th>
+              <th scope="row"><spring:message code="preferred_location"/></th>
               <td>
                 <div class="mb-3">
-                  <label path="locationId" cssClass="form-label"><spring:message code="prefered_location"/></label>
+                  <label path="locationId" cssClass="form-label"><spring:message code="preferred_location"/></label>
                   <select name="prefered_location" class="form-select form-control" required="required">
                     <option value="-1" label="---------"/>
                     <c:forEach items="${locations}" var="location">

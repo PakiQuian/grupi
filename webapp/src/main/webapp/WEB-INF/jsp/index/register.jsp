@@ -9,59 +9,37 @@
 <body>
 <div class="container">
   <div class="row justify-content-center">
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-6 col-md-8">
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
-          <legend class="fw-bold text-center mb-3">Group by sharing</legend>
+          <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
+          <div class="row justify-content-around mb-2">
 
-          <form:form modelAttribute="register_form" method="post">
-            <fieldset>
-              <div class="mb-3">
-                <form:label path="email" cssClass="form-label"><spring:message code="email"/></form:label>
-                <form:input path="email" type="email" cssClass="form-control" required="required"/>
-                <form:errors path="email" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="password" cssClass="form-label"><spring:message
-                  code="password"/></form:label>
-                <form:input path="password" type="password" cssClass="form-control" required="required"/>
-                <form:errors path="password" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="passwordConfirmation" cssClass="form-label"><spring:message
-                  code="repeat_password"/></form:label>
-                <form:input path="passwordConfirmation" type="password" cssClass="form-control" required="required"/>
-                <form:errors path="passwordConfirmation" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="firstName" cssClass="form-label"><spring:message
-                  code="first_name"/></form:label>
-                <form:input path="firstName" type="text" cssClass="form-control" required="required"/>
-                <form:errors path="firstName" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="lastName" cssClass="form-label"><spring:message
-                  code="last_name"/></form:label>
-                <form:input path="lastName" type="text" cssClass="form-control" required="required"/>
-                <form:errors path="lastName" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="locationId" cssClass="form-label"><spring:message
-                  code="prefered_location"/></form:label>
-                <form:select path="locationId" cssClass="form-select form-control" required="required">
-                  <form:option value="-1" label="---------"/>
-                  <c:forEach items="${locations}" var="location">
-                    <form:option value="${location.id}" label="${location.name}"/>
-                  </c:forEach>
-                </form:select>
-                <form:errors path="locationId" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mt-2 d-grid">
-                <button class="btn btn-primary"><spring:message code="register"/></button>
-              </div>
-            </fieldset>
-          </form:form>
+            <!-- TODO: agregar boton para volver para atras -->
+            <div class="rounded-4 col-lg-5 register-option">
+              <a href="${baseURL}register/user" class="text-decoration-none text-black">
+                <div class="text-center">
+                  <img src="${baseURL}media/user.svg" class="rounded mx-auto d-block img-fluid"
+                       style="max-width: 400px;"
+                       alt="User">
+                  <span class="aesthetic-text"><spring:message code="register.user"/></span>
+                </div>
+              </a>
+            </div>
+
+            <div class="d-lg-none my-4 mx-auto"><hr></div>
+
+            <div class="rounded-4 col-lg-5 register-option">
+              <a href="${baseURL}register/company" class="text-decoration-none text-black">
+                <div class="text-center">
+                  <img src="${baseURL}media/business.svg" class="rounded mx-auto d-block img-fluid"
+                       style="max-width: 400px;" alt="Business">
+                  <span class="aesthetic-text"><spring:message code="register.company"/></span>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
-          <legend class="fw-bold text-center mb-3">Group by sharing</legend>
+          <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
 
           <c:if test="${param.error != null}">
             <div class="alert alert-danger text-center"><spring:message code="invalid_login"/></div>

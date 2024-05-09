@@ -49,7 +49,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
-                .antMatchers("/login", "/register").anonymous()
+                .antMatchers("/login", "/register/**").anonymous()
                 .antMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .antMatchers("/products/{id}/edit").access("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)")
                 .antMatchers("/products/{id}/delete").access("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id)")

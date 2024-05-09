@@ -7,3 +7,24 @@ body {
 .bg-violet {
     background-color: #565ac6;
 }
+
+.logo-color {
+    color: #565ac6;
+}
+
+.register-option {
+    transition: filter 0.3s ease;
+}
+
+.register-option:hover {
+    filter: drop-shadow(0 0 10px #262a96);
+}
+
+.aesthetic-text {
+    font-size: 16px;
+    color: #333;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 10px;
+    display: block;
+}

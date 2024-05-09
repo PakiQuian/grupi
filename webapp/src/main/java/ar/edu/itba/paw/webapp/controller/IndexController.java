@@ -2,7 +2,8 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.form.RegisterForm;
+import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
+import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -15,12 +16,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Controller
 public class IndexController extends BaseController {
 
+    private final CompanyService companyService;
     private final PoolService poolService;
     private final RequestService requestService;
     private final ProductService productService;
@@ -30,6 +34,7 @@ public class IndexController extends BaseController {
 
     @Autowired
     public IndexController(
+            final CompanyService companyService,
             final PoolService poolService,
             final RequestService requestService,
             final UserService userService,
@@ -39,6 +44,7 @@ public class IndexController extends BaseController {
             final EmailService emailService
     ) {
         super(userService);
+        this.companyService = companyService;
         this.poolService = poolService;
         this.requestService = requestService;
         this.productService = productService;
@@ -63,26 +69,31 @@ public class IndexController extends BaseController {
     }
 
     @RequestMapping("/register")
-    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form) {
-        ModelAndView mav = new ModelAndView("index/register");
+    public ModelAndView register() {
+        return new ModelAndView("index/register");
+    }
+
+    @RequestMapping("/register/user")
+    public ModelAndView registerUser(@ModelAttribute("register_form") final UserRegisterForm form) {
+        ModelAndView mav = new ModelAndView("index/register_user");
         mav.addObject("locations", locationService.getAll());
         return mav;
     }
 
-    @RequestMapping(path = "/register", method = RequestMethod.POST)
-    public ModelAndView register(
-            @Valid @ModelAttribute("register_form") final RegisterForm form,
+    @RequestMapping(path = "/register/user", method = RequestMethod.POST)
+    public ModelAndView registerUser(
+            @Valid @ModelAttribute("register_form") final UserRegisterForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
 
         if (errors.hasErrors()) {
-            return register(form);
+            return registerUser(form);
         }
         if (!form.getPassword().equals(form.getPasswordConfirmation())) {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return register(form);
+            return registerUser(form);
         }
 
         userService.create(
@@ -100,6 +111,61 @@ public class IndexController extends BaseController {
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
         return new ModelAndView("redirect:/login");
     }
+
+    @RequestMapping("/register/company")
+    public ModelAndView registerCompany(@ModelAttribute("register_form") final CompanyRegisterForm form) {
+        ModelAndView mav = new ModelAndView("index/register_company");
+        mav.addObject("locations", locationService.getAll());
+        return mav;
+    }
+
+    @RequestMapping(path = "/register/company", method = RequestMethod.POST)
+    public ModelAndView registerCompany(
+            @Valid @ModelAttribute("register_form") final CompanyRegisterForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
+    ) {
+
+        if (errors.hasErrors()) {
+            return registerCompany(form);
+        }
+
+        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
+            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
+            return registerCompany(form);
+        }
+
+        final Company company = companyService.create(
+                form.getCompanyName(),
+                form.getCompanyAddress(),
+                form.getCompanyEmail(),
+                form.getCompanyPhone()
+        );
+
+        userService.create(
+                form.getEmail(),
+                form.getPassword(),
+                form.getFirstName(),
+                form.getLastName(),
+                company.getId(),
+                form.getLocationId()
+        );
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("name", form.getCompanyName());
+        params.put("email", form.getCompanyEmail());
+        params.put("phone", form.getCompanyPhone());
+        params.put("address", form.getCompanyAddress());
+        Locale locale = new Locale("es");
+
+        emailService.sendCompanyEmail(locale, params);
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
+        return new ModelAndView("redirect:/login");
+    }
+
 
     @RequestMapping("/profile")
     public ModelAndView profile() {
@@ -127,7 +193,7 @@ public class IndexController extends BaseController {
     public ModelAndView editProfile(
             @RequestParam("first_name") final String firstName,
             @RequestParam("last_name") final String lastName,
-            @RequestParam("prefered_location") final Integer locationId
+            @RequestParam("preferred_location") final Integer locationId
     ) {
         userService.editUser(getAuthUser().getId(), firstName, lastName, locationId);
         return new ModelAndView("redirect:/profile");
