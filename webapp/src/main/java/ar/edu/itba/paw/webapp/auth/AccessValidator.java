@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.webapp.auth;
 
-import ar.edu.itba.paw.interfaces.PoolService;
-import ar.edu.itba.paw.interfaces.ProductService;
-import ar.edu.itba.paw.interfaces.RequestService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.Request;

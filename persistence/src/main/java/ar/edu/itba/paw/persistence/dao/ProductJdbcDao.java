@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.ProductDao;
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Product;

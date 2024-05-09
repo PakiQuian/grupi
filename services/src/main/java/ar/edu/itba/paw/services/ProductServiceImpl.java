@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.ProductDao;
-import ar.edu.itba.paw.interfaces.ProductService;
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.Product;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

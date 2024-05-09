@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.RequestDao;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.Request;

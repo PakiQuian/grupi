@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
@@ -84,10 +84,9 @@ public class PoolJdbcDao implements PoolDao {
 
     @Override
     public Optional<Pool> findById(final int id) {
-        final List<Pool> pools = jdbcTemplate.query(BASE_QUERY + " AND p.id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, id);
+        final List<Pool> pools = jdbcTemplate.query(BASE_QUERY + "AND p.id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, id);
         return pools.stream().findFirst();
     }
-
 
     @Override
     public List<Pool> getPools() {

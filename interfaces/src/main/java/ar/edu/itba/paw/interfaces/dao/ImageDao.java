@@ -1,10 +1,10 @@
-package ar.edu.itba.paw.interfaces;
+package ar.edu.itba.paw.interfaces.dao;
 
 import ar.edu.itba.paw.models.Image;
 
 import java.util.Optional;
 
-public interface ImageService {
+public interface ImageDao {
 
     Image create(final byte[] bytes);
 

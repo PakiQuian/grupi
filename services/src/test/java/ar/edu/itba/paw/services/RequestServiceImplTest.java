@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.RequestDao;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.Request;
 import org.junit.Assert;
 import org.junit.Test;

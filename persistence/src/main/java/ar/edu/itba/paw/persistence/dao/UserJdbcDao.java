@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.UserDao;
+import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,15 +22,34 @@ public class UserJdbcDao implements UserDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<User> ROW_MAPPER = (rs, rowNum) -> new User(
-            rs.getInt("id"),
-            rs.getString("email"),
-            rs.getString("password"),
-            rs.getString("first_name"),
-            rs.getString("last_name"),
-            rs.getObject("company_id", Integer.class),
-            rs.getObject("location_id", Integer.class)
-    );
+    private final static RowMapper<User> ROW_MAPPER = (rs, rowNum) -> {
+        Company company = rs.getObject("company_id", Integer.class) == null ? null : new Company(
+                rs.getInt("company_id"),
+                rs.getString("company_name"),
+                rs.getString("address"),
+                rs.getString("company_email"),
+                rs.getString("phone"),
+                rs.getBoolean("active")
+        );
+        return new User(
+                rs.getInt("id"),
+                rs.getString("email"),
+                rs.getString("password"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                company,
+                new Location(
+                        rs.getInt("location_id"),
+                        rs.getString("location_name")
+                )
+        );
+    };
+
+    private static final String BASE_QUERY = "SELECT u.id, u.email, u.password, u.first_name, u.last_name, " +
+            "c.id AS company_id, c.name AS company_name, c.address, c.email AS company_email, c.phone, c.active, " +
+            "l.id AS location_id, l.name AS location_name " +
+            "FROM locations l, users u LEFT OUTER JOIN companies c ON u.company_id = c.id " +
+            "WHERE u.location_id = l.id ";
 
     @Autowired
     public UserJdbcDao(final DataSource ds) {
@@ -74,13 +95,13 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public Optional<User> findById(final int id) {
-        final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE id=?", ROW_MAPPER, id);
+        final List<User> users = jdbcTemplate.query(BASE_QUERY + "AND u.id=?", ROW_MAPPER, id);
         return users.stream().findFirst();
     }
 
     @Override
     public Optional<User> findByEmail(final String email) {
-        final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE email=?", ROW_MAPPER, email);
+        final List<User> users = jdbcTemplate.query(BASE_QUERY + "AND u.email=?", ROW_MAPPER, email);
         return users.stream().findFirst();
     }
 

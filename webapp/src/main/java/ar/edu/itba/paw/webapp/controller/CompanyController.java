@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Message;
 import ar.edu.itba.paw.models.User;

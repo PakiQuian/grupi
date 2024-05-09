@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
-import ar.edu.itba.paw.interfaces.CompanyService;
+import ar.edu.itba.paw.interfaces.service.CompanyService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.validation.ConstraintValidator;

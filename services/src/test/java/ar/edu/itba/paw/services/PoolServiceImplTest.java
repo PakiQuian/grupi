@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.models.Pool;
 import org.junit.Assert;
 import org.junit.Test;

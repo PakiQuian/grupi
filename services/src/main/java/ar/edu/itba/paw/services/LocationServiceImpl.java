@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.LocationDao;
-import ar.edu.itba.paw.interfaces.LocationService;
+import ar.edu.itba.paw.interfaces.dao.LocationDao;
+import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.models.Location;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
