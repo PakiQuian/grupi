@@ -5,8 +5,9 @@ public class Pool {
     private final int id, minQuantity, productId, locationId;
     private final boolean active;
 
-    private int requestsCount;
     private Product product;
+    private Location location;
+    private int requestsCount;
 
     public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean active) {
         this.id = id;
@@ -16,9 +17,10 @@ public class Pool {
         this.active = active;
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final int locationId, final boolean active, final int requestsCount) {
-        this(id, minQuantity, product.getId(), locationId, active);
+    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean active, final int requestsCount) {
+        this(id, minQuantity, product.getId(), location.getId(), active);
         this.product = product;
+        this.location = location;
         this.requestsCount = requestsCount;
     }
 
@@ -40,6 +42,10 @@ public class Pool {
 
     public Product getProduct() {
         return product;
+    }
+
+    public Location getLocation() {
+        return location;
     }
 
     public boolean isActive() {

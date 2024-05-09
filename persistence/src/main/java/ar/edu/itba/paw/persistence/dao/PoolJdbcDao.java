@@ -1,8 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,37 +24,44 @@ public class PoolJdbcDao implements PoolDao {
     private final static RowMapper<Pool> ROW_MAPPER = (rs, rowNum) -> new Pool(
             rs.getInt("id"),
             rs.getInt("min_quantity"),
-            rs.getInt("product_id"),
-            rs.getInt("location_id"),
-            rs.getBoolean("active")
-    );
-
-    private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
-            rs.getInt("id"),
-            rs.getInt("min_quantity"),
             new Product(
                     rs.getInt("product_id"),
                     rs.getString("name"),
                     rs.getString("description"),
                     rs.getDouble("price"),
-                    rs.getInt("company_id"),
+                    new Company(
+                            rs.getInt("company_id"),
+                            rs.getString("company_name"),
+                            rs.getString("email"),
+                            rs.getString("address"),
+                            rs.getString("phone"),
+                            rs.getBoolean("company_active")
+                    ),
                     rs.getInt("image_id"),
-                    rs.getInt("category_id")
+                    new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getString("icon_name")
+                    )
             ),
-            rs.getInt("location_id"),
+            new Location(
+                    rs.getInt("location_id"),
+                    rs.getString("location_name")
+            ),
             rs.getBoolean("active"),
             rs.getInt("requests_count")
     );
 
-    // TODO: falta location_id
-    private static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, p.location_id, " +
-            "pr.id AS product_id, pr.name, pr.description, pr.price, pr.company_id, pr.image_id, pr.category_id, " +
+    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, " +
+            "pr.id AS product_id, pr.name, pr.description, pr.price, pr.image_id, " +
+            "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +
+            "ca.id AS category_id, ca.name AS category_name, ca.icon_name, " +
+            "l.id AS location_id, l.name AS location_name, " +
             "COALESCE(SUM(r.quantity), 0) AS requests_count " +
-            "FROM products pr, pools p " +
+            "FROM products pr, companies c, categories ca, locations l, pools p " +
             "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
-            "WHERE p.product_id = pr.id ";
-
-    private static final String BASE_QUERY_END = "GROUP BY p.id, pr.id";
+            "WHERE p.product_id = pr.id AND pr.company_id = c.id AND pr.category_id = ca.id AND p.location_id = l.id %s " +
+            "GROUP BY p.id, pr.id, c.id, ca.id, l.id";
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
@@ -84,35 +90,30 @@ public class PoolJdbcDao implements PoolDao {
 
     @Override
     public Optional<Pool> findById(final int id) {
-        final List<Pool> pools = jdbcTemplate.query(BASE_QUERY + "AND p.id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, id);
+        String query = String.format(BASE_QUERY, "AND p.id=?");
+        final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER, id);
         return pools.stream().findFirst();
     }
 
     @Override
     public List<Pool> getPools() {
-        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + BASE_QUERY_END, ROW_MAPPER_FULL);
-        if (list.isEmpty())
-            return null;
-        return list;
+        String query = String.format(BASE_QUERY, "");
+        return jdbcTemplate.query(query, ROW_MAPPER);
     }
 
     public List<Pool> getPools(final int productId) {
-        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND product_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, productId);
-        if (list.isEmpty())
-            return null;
-        return list;
+        String query = String.format(BASE_QUERY, "AND product_id=?");
+        return jdbcTemplate.query(query, ROW_MAPPER, productId);
     }
 
     public List<Pool> getPoolsFromCompany(final int companyId) {
-        final List<Pool> list = jdbcTemplate.query(BASE_QUERY + "AND company_id=? " + BASE_QUERY_END, ROW_MAPPER_FULL, companyId);
-        if (list.isEmpty())
-            return null;
-        return list;
+        String query = String.format(BASE_QUERY, "AND pr.company_id=?");
+        return jdbcTemplate.query(query, ROW_MAPPER, companyId);
     }
 
     public List<Pool> getPools(final HashMap<String, Object> conditions) {
-        final String query = BASE_QUERY + QueryBuilder.buildWhereQuery(conditions, true) + BASE_QUERY_END;
-        return jdbcTemplate.query(query, ROW_MAPPER_FULL);
+        final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        return jdbcTemplate.query(query, ROW_MAPPER);
     }
 
 }
