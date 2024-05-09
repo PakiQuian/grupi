@@ -58,7 +58,7 @@ public class ProductController extends BaseController {
         conditions.put("category_id", categoryId);
         conditions.put("company_id", companyId);
 
-        mav.addObject("products", productService.findProducts(conditions));
+        mav.addObject("products", productService.filter(conditions));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 

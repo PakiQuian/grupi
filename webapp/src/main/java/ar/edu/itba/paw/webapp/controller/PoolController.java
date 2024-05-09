@@ -60,7 +60,7 @@ public class PoolController extends BaseController {
 
         mav.addObject("pools", pools);
         mav.addObject("locations", locationService.getAll());
-        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+        mav.addObject("products", productService.getAll());
 
         return mav;
     }
@@ -68,7 +68,7 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/create")
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+        mav.addObject("products", productService.getAll());
         mav.addObject("locations", locationService.getAll());
         return mav;
     }

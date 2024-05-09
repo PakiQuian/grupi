@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,13 +83,16 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProducts() {
+    public void testFilterByName() {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", NAME);
 
-        List<Product> maybeProducts = productService.findProducts(NAME);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(products);
+
+        List<Product> maybeProducts = productService.filter(conditions);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
@@ -100,25 +104,27 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProductsEmpty() {
+    public void testFilterEmpty() {
         List<Product> products = new ArrayList<>();
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", NAME);
 
-        Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts(NAME);
+        List<Product> maybeProducts = productService.filter(conditions);
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());
     }
 
     @Test
-    public void testFindProductsNull() {
+    public void testGetAll() {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Mockito.when(mockDao.findProducts()).thenReturn(products);
+        Mockito.when(mockDao.getAll()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts((String) null);
+        List<Product> maybeProducts = productService.getAll();
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertEquals(1, maybeProducts.size());
@@ -130,44 +136,15 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProductsNullEmpty() {
+    public void testGetAllEmpty() {
         List<Product> products = new ArrayList<>();
 
-        Mockito.when(mockDao.findProducts()).thenReturn(products);
+        Mockito.when(mockDao.getAll()).thenReturn(products);
 
-        List<Product> maybeProducts = productService.findProducts((String) null);
+        List<Product> maybeProducts = productService.getAll();
 
         Assert.assertNotNull(maybeProducts);
         Assert.assertTrue(maybeProducts.isEmpty());
     }
 
-    @Test
-    public void testFindProductsByCat() {
-        List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
-
-        Mockito.when(mockDao.findProductsByCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
-
-        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
-
-        Assert.assertNotNull(maybeProducts);
-        Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
-        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
-    }
-
-    @Test
-    public void testFindProductsByCatEmpty() {
-        List<Product> products = new ArrayList<>();
-
-        Mockito.when(mockDao.findProductsByCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
-
-        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
-
-        Assert.assertNotNull(maybeProducts);
-        Assert.assertTrue(maybeProducts.isEmpty());
-    }
 }

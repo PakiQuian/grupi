@@ -12,14 +12,10 @@ public interface ProductService {
 
     void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId);
 
-    List<Product> findProducts(final String name);
-
-    List<Product> findProducts(final HashMap<String, Object> conditions);
-
-    List<Product> findProductsCat(final int categoryId);
-
     Optional<Product> findById(final int id);
 
-    List<Product> getProductsByCompany(final int companyId);
+    List<Product> getAll();
+
+    List<Product> filter(final HashMap<String, Object> conditions);
 
 }

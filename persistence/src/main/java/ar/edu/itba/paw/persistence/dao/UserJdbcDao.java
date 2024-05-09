@@ -49,7 +49,7 @@ public class UserJdbcDao implements UserDao {
             "c.id AS company_id, c.name AS company_name, c.address, c.email AS company_email, c.phone, c.active, " +
             "l.id AS location_id, l.name AS location_name " +
             "FROM locations l, users u LEFT OUTER JOIN companies c ON u.company_id = c.id " +
-            "WHERE u.location_id = l.id ";
+            "WHERE u.location_id = l.id %s";
 
     @Autowired
     public UserJdbcDao(final DataSource ds) {
@@ -95,13 +95,15 @@ public class UserJdbcDao implements UserDao {
 
     @Override
     public Optional<User> findById(final int id) {
-        final List<User> users = jdbcTemplate.query(BASE_QUERY + "AND u.id=?", ROW_MAPPER, id);
+        final String query = String.format(BASE_QUERY, "AND u.id=?");
+        final List<User> users = jdbcTemplate.query(query, ROW_MAPPER, id);
         return users.stream().findFirst();
     }
 
     @Override
     public Optional<User> findByEmail(final String email) {
-        final List<User> users = jdbcTemplate.query(BASE_QUERY + "AND u.email=?", ROW_MAPPER, email);
+        final String query = String.format(BASE_QUERY, "AND u.email=?");
+        final List<User> users = jdbcTemplate.query(query, ROW_MAPPER, email);
         return users.stream().findFirst();
     }
 

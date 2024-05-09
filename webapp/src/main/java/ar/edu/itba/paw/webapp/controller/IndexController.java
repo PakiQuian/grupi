@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
@@ -106,9 +107,13 @@ public class IndexController extends BaseController {
         ModelAndView mav = new ModelAndView("index/profile");
         if (getAuthUser().getCompanyId() != null) {
             List<Pool> pools = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
-            List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
+
+            HashMap<String, Object> conditions = new HashMap<>();
+            conditions.put("company_id", getAuthUser().getCompanyId());
+
             mav.addObject("pools", pools);
-            mav.addObject("products", products);
+            mav.addObject("products", productService.filter(conditions));
+
             return mav;
 
         }

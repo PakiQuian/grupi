@@ -12,6 +12,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -124,7 +125,7 @@ public class PoolJdbcDaoTest {
     public void testGetPoolsEmpty() {
         final List<Pool> foundPool = poolDao.getPools();
 
-        assertNull(foundPool);
+        assertTrue(foundPool.isEmpty());
     }
 
     @Test
@@ -149,7 +150,7 @@ public class PoolJdbcDaoTest {
     public void testGetPoolsByProductIdEmpty() {
         final List<Pool> foundPool = poolDao.getPools(1);
 
-        assertNull(foundPool);
+        assertTrue(foundPool.isEmpty());
     }
 
     @Test
@@ -162,7 +163,7 @@ public class PoolJdbcDaoTest {
         poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
         final List<Pool> foundPool = poolDao.getPools(product.getId() + 1);
 
-        assertNull(foundPool);
+        assertTrue(foundPool.isEmpty());
     }
 
 }

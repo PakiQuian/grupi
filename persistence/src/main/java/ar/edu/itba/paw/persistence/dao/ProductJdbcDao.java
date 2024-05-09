@@ -82,39 +82,21 @@ public class ProductJdbcDao implements ProductDao {
 
     @Override
     public Optional<Product> findById(final int id) {
-        String query = String.format(BASE_QUERY, "AND p.id=?");
+        final String query = String.format(BASE_QUERY, "AND p.id=?");
         final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER, id);
         return products.stream().findFirst();
     }
 
     @Override
-    public List<Product> findProducts() {
-        String query = String.format(BASE_QUERY, "");
+    public List<Product> getAll() {
+        final String query = String.format(BASE_QUERY, "");
         return jdbcTemplate.query(query, ROW_MAPPER);
     }
 
     @Override
-    public List<Product> findProducts(final String name) {
-        String query = String.format(BASE_QUERY, "AND LOWER(p.name) LIKE LOWER(?)");
-        return jdbcTemplate.query(query, ROW_MAPPER, "%" + name + "%");
-    }
-
-    @Override
-    public List<Product> findProducts(final HashMap<String, Object> conditions) {
+    public List<Product> filter(final HashMap<String, Object> conditions) {
         final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         return jdbcTemplate.query(query, ROW_MAPPER);
-    }
-
-    @Override
-    public List<Product> findProductsByCat(final int categoryId) {
-        String query = String.format(BASE_QUERY, "AND p.category_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER, categoryId);
-    }
-
-    @Override
-    public List<Product> getProductsByCompany(final int companyId) {
-        String query = String.format(BASE_QUERY, "AND p.company_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER, companyId);
     }
 
 }
