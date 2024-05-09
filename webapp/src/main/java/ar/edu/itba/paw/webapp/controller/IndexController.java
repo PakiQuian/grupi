@@ -51,10 +51,8 @@ public class IndexController extends BaseController {
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-        List<Pool> pools = poolService.getPools();
-        List<Category> categories = categoryService.getAll();
-        mav.addObject("pools", pools);
-        mav.addObject("categories", categories);
+        mav.addObject("pools", poolService.getAll());
+        mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
@@ -106,16 +104,13 @@ public class IndexController extends BaseController {
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
         if (getAuthUser().getCompanyId() != null) {
-            List<Pool> pools = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
-
             HashMap<String, Object> conditions = new HashMap<>();
             conditions.put("company_id", getAuthUser().getCompanyId());
 
-            mav.addObject("pools", pools);
+            mav.addObject("pools", poolService.filter(conditions));
             mav.addObject("products", productService.filter(conditions));
 
             return mav;
-
         }
 
         // TODO: revisar esta cosa

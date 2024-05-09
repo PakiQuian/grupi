@@ -96,24 +96,20 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public List<Pool> getPools() {
+    public List<Pool> getAll() {
         String query = String.format(BASE_QUERY, "");
         return jdbcTemplate.query(query, ROW_MAPPER);
     }
 
-    public List<Pool> getPools(final int productId) {
-        String query = String.format(BASE_QUERY, "AND product_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER, productId);
-    }
-
-    public List<Pool> getPoolsFromCompany(final int companyId) {
-        String query = String.format(BASE_QUERY, "AND pr.company_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER, companyId);
-    }
-
-    public List<Pool> getPools(final HashMap<String, Object> conditions) {
+    @Override
+    public List<Pool> filter(final HashMap<String, Object> conditions) {
         final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         return jdbcTemplate.query(query, ROW_MAPPER);
+    }
+
+    public List<Pool> getAll(final int productId) {
+        String query = String.format(BASE_QUERY, "AND product_id=?");
+        return jdbcTemplate.query(query, ROW_MAPPER, productId);
     }
 
 }

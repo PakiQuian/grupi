@@ -53,8 +53,8 @@ public class CompanyController extends BaseController {
         conditions.put("company_id", company.getId());
 
         mav.addObject("products", productService.filter(conditions));
+        mav.addObject("pools", poolService.filter(conditions));
         mav.addObject("company", company);
-        mav.addObject("pools", poolService.getPoolsFromCompany(company.getId()));
 
         return mav;
     }

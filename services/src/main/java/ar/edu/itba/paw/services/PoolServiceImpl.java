@@ -36,23 +36,13 @@ public class PoolServiceImpl implements PoolService {
     }
 
     @Override
-    public List<Pool> getPools() {
-        return poolDao.getPools();
+    public List<Pool> getAll() {
+        return poolDao.getAll();
     }
 
     @Override
-    public List<Pool> getPools(final int productId) {
-        return poolDao.getPools(productId);
-    }
-
-    @Override
-    public List<Pool> getPools(final HashMap<String, Object> conditions) {
-        return poolDao.getPools(conditions);
-    }
-
-    @Override
-    public List<Pool> getPoolsFromCompany(final int companyId) {
-        return poolDao.getPoolsFromCompany(companyId);
+    public List<Pool> filter(final HashMap<String, Object> conditions) {
+        return poolDao.filter(conditions);
     }
 
 }

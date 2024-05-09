@@ -14,12 +14,8 @@ public interface PoolDao {
 
     Optional<Pool> findById(final int id);
 
-    List<Pool> getPools();
+    List<Pool> getAll();
 
-    List<Pool> getPools(final int productId);
-
-    List<Pool> getPools(final HashMap<String, Object> conditions);
-
-    List<Pool> getPoolsFromCompany(final int companyId);
+    List<Pool> filter(final HashMap<String, Object> conditions);
 
 }

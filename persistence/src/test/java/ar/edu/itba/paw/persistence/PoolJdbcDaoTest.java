@@ -12,7 +12,6 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -104,14 +103,14 @@ public class PoolJdbcDaoTest {
     }
 
     @Test
-    public void testGetPools() {
+    public void testGetAll() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
-        final List<Pool> foundPool = poolDao.getPools();
+        final List<Pool> foundPool = poolDao.getAll();
 
         assertNotNull(foundPool);
         assertEquals(1, foundPool.size());
@@ -122,21 +121,21 @@ public class PoolJdbcDaoTest {
     }
 
     @Test
-    public void testGetPoolsEmpty() {
-        final List<Pool> foundPool = poolDao.getPools();
+    public void testGetAllEmpty() {
+        final List<Pool> foundPool = poolDao.getAll();
 
         assertTrue(foundPool.isEmpty());
     }
 
     @Test
-    public void testGetPoolsByProductId() {
+    public void testGetAllByProductId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         final Pool pool = poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
-        final List<Pool> foundPool = poolDao.getPools(product.getId());
+        final List<Pool> foundPool = poolDao.getAll(product.getId());
 
         assertNotNull(foundPool);
         assertEquals(1, foundPool.size());
@@ -147,21 +146,21 @@ public class PoolJdbcDaoTest {
     }
 
     @Test
-    public void testGetPoolsByProductIdEmpty() {
-        final List<Pool> foundPool = poolDao.getPools(1);
+    public void testGetAllByProductIdEmpty() {
+        final List<Pool> foundPool = poolDao.getAll(1);
 
         assertTrue(foundPool.isEmpty());
     }
 
     @Test
-    public void testGetPoolsByProductIdDifferentId() {
+    public void testGetAllByProductIdDifferentId() {
         final Company company = companyDao.create("name", "address", "email", "phone");
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
         final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
         poolDao.create(MIN_QUANTITY, product.getId(), location.getId());
-        final List<Pool> foundPool = poolDao.getPools(product.getId() + 1);
+        final List<Pool> foundPool = poolDao.getAll(product.getId() + 1);
 
         assertTrue(foundPool.isEmpty());
     }
