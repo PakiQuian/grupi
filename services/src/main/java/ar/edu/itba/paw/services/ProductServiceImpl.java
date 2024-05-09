@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.ProductDao;
-import ar.edu.itba.paw.interfaces.ProductService;
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.Product;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,28 +31,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> findProducts(final String name) {
-        return name != null ? productDao.findProducts(name) : productDao.findProducts();
-    }
-
-    @Override
-    public List<Product> findProducts(final HashMap<String, Object> conditions) {
-        return productDao.findProducts(conditions);
-    }
-
-    @Override
-    public List<Product> findProductsCat(final int categoryId) {
-        return productDao.findProductsByCat(categoryId);
-    }
-
-    @Override
     public Optional<Product> findById(final int id) {
         return productDao.findById(id);
     }
 
     @Override
-    public List<Product> getProductsByCompany(final int companyId) {
-        return productDao.getProductsByCompany(companyId);
+    public List<Product> getAll() {
+        return productDao.getAll();
+    }
+
+    @Override
+    public List<Product> filter(final HashMap<String, Object> conditions) {
+        return productDao.filter(conditions);
     }
 
 }

@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
-import ar.edu.itba.paw.interfaces.PoolService;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.models.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,23 +36,13 @@ public class PoolServiceImpl implements PoolService {
     }
 
     @Override
-    public List<Pool> getPools() {
-        return poolDao.getPools();
+    public List<Pool> getAll() {
+        return poolDao.getAll();
     }
 
     @Override
-    public List<Pool> getPools(final int productId) {
-        return poolDao.getPools(productId);
-    }
-
-    @Override
-    public List<Pool> getPools(final HashMap<String, Object> conditions) {
-        return poolDao.getPools(conditions);
-    }
-
-    @Override
-    public List<Pool> getPoolsFromCompany(final int companyId) {
-        return poolDao.getPoolsFromCompany(companyId);
+    public List<Pool> filter(final HashMap<String, Object> conditions) {
+        return poolDao.filter(conditions);
     }
 
 }

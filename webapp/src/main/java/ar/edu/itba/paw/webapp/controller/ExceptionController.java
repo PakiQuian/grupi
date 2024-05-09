@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.webapp.exception.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -31,4 +31,5 @@ public class ExceptionController extends BaseController {
 //    public ModelAndView handleErrorsExceptions(Exception ex) {
 //        return new ModelAndView("errors/500");
 //    }
+
 }

@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.interfaces;
+package ar.edu.itba.paw.interfaces.dao;
 
 import ar.edu.itba.paw.models.Pool;
 
@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public interface PoolService {
+public interface PoolDao {
 
     Pool create(final int minQuantity, final int productId, final int locationId);
 
@@ -14,12 +14,8 @@ public interface PoolService {
 
     Optional<Pool> findById(final int id);
 
-    List<Pool> getPools();
+    List<Pool> getAll();
 
-    List<Pool> getPools(final int productId);
-
-    List<Pool> getPools(final HashMap<String, Object> conditions);
-
-    List<Pool> getPoolsFromCompany(final int companyId);
+    List<Pool> filter(final HashMap<String, Object> conditions);
 
 }

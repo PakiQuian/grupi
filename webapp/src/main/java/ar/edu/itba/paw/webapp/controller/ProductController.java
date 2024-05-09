@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
@@ -58,7 +58,7 @@ public class ProductController extends BaseController {
         conditions.put("category_id", categoryId);
         conditions.put("company_id", companyId);
 
-        mav.addObject("products", productService.findProducts(conditions));
+        mav.addObject("products", productService.filter(conditions));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 
@@ -68,14 +68,14 @@ public class ProductController extends BaseController {
     @RequestMapping("/products/{id}")
     public ModelAndView detailProduct(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("products/detail");
-        mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
+        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
-        // TODO: revisar esta cosa
-        List<Pool> pools = poolService.getPools(id);
-        if (pools == null) {
-            return mav;
-        }
-        mav.addObject("pools", pools);
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("product_id", id);
+
+        mav.addObject("pools", poolService.filter(conditions));
+        mav.addObject("product", product);
+
         return mav;
     }
 

@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.RequestDao;
-import ar.edu.itba.paw.interfaces.RequestService;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.Request;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,18 +26,8 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public Optional<Request> findById(final int id) {
-        return requestDao.findById(id);
-    }
-
-    @Override
-    public List<Request> getRequests(final int poolId) {
-        return requestDao.getRequests(poolId);
-    }
-
-    @Override
-    public List<Request> getRequestsWithUsers(final int poolId) {
-        return requestDao.getRequestsWithUsers(poolId);
+    public void edit(final int id, final long quantity) {
+        requestDao.edit(id, quantity);
     }
 
     @Override
@@ -45,18 +36,23 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public void edit(final int id, final long quantity) {
-        requestDao.edit(id, quantity);
+    public Optional<Request> findById(final int id) {
+        return requestDao.findById(id);
     }
 
     @Override
-    public List<Request> getRequestsByUser(final int userId) {
-        return requestDao.getRequestsByUser(userId);
+    public Optional<Request> findByUserAndPool(final int userId, final int poolId) {
+        return requestDao.findByUserAndPool(userId, poolId);
     }
 
     @Override
-    public Request getRequestsByUserFromProduct(final int userId, final int productId) {
-        return requestDao.getRequestsByUserFromProduct(userId, productId);
+    public List<Request> getAll() {
+        return requestDao.getAll();
+    }
+
+    @Override
+    public List<Request> filter(final HashMap<String, Object> conditions) {
+        return requestDao.filter(conditions);
     }
 
 

@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.LocationDao;
+import ar.edu.itba.paw.interfaces.dao.LocationDao;
 import ar.edu.itba.paw.models.Location;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,7 +20,10 @@ public class LocationJdbcDao implements LocationDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Location> ROW_MAPPER = (rs, rowNum) -> new Location(rs.getInt("id"), rs.getString("name"));
+    private final static RowMapper<Location> ROW_MAPPER = (rs, rowNum) -> new Location(
+            rs.getInt("id"),
+            rs.getString("name")
+    );
 
     @Autowired
     public LocationJdbcDao(final DataSource ds) {

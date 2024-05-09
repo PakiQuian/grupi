@@ -29,6 +29,11 @@
               <td><c:out value="${auth_user.email}"/></td>
             </tr>
             <tr>
+<%--              TODO: cambiar a i18n--%>
+              <th scope="row">Location</th>
+              <td><c:out value="${auth_user.location.name}"/></td>
+            </tr>
+            <tr>
               <th scope="row"><spring:message code="first_name"/></th>
               <td><input type="text" name="first_name" value="${auth_user.firstName}" /></td>
             </tr>
@@ -62,7 +67,7 @@
       </form>
     </div>
   </div>
-  <c:if test="${auth_user.companyId==null}">
+  <c:if test="${auth_user.companyId == null}">
     <div class="col-lg-8">
       <c:if test="${empty requests}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">

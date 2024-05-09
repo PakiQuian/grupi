@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
@@ -56,10 +56,8 @@ public class IndexController extends BaseController {
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-        List<Pool> pools = poolService.getPools();
-        List<Category> categories = categoryService.getAll();
-        mav.addObject("pools", pools);
-        mav.addObject("categories", categories);
+        mav.addObject("pools", poolService.getAll());
+        mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
@@ -170,21 +168,23 @@ public class IndexController extends BaseController {
     @RequestMapping("/profile")
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
-        if (getAuthUser().getCompanyId() != null) {
-            List<Pool> pools = poolService.getPoolsFromCompany(getAuthUser().getCompanyId());
-            List<Product> products = productService.getProductsByCompany(getAuthUser().getCompanyId());
-            mav.addObject("pools", pools);
-            mav.addObject("products", products);
-            return mav;
+        User user = getAuthUser();
 
+        if (user.getCompanyId() != null) {
+            HashMap<String, Object> conditions = new HashMap<>();
+            conditions.put("company_id", user.getCompanyId());
+
+            mav.addObject("pools", poolService.filter(conditions));
+            mav.addObject("products", productService.filter(conditions));
+
+            return mav;
         }
 
-        // TODO: revisar esta cosa
-        List<Request> requests = requestService.getRequestsByUser(getAuthUser().getId());
-        List<Location> locations = locationService.getAll();
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("user_id", user.getId());
 
-        mav.addObject("locations", locations);
-        mav.addObject("requests", requests);
+        mav.addObject("requests", requestService.filter(conditions));
+        mav.addObject("locations", locationService.getAll());
 
         return mav;
     }
@@ -195,7 +195,8 @@ public class IndexController extends BaseController {
             @RequestParam("last_name") final String lastName,
             @RequestParam("preferred_location") final Integer locationId
     ) {
-        userService.editUser(getAuthUser().getId(), firstName, lastName, locationId);
+        User user = getAuthUser();
+        userService.edit(user.getId(), firstName, lastName, user.getCompanyId(), locationId);
         return new ModelAndView("redirect:/profile");
     }
 

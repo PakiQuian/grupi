@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.CompanyDao;
+import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.Company;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,6 +45,7 @@ public class CompanyJdbcDao implements CompanyDao {
         args.put("email", email);
         args.put("phone", phone);
         args.put("active", false);
+
         final Number companyId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Company(companyId.intValue(), name, address, email, phone, false);
     }

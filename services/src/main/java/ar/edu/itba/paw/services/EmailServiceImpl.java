@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.EmailService;
-import ar.edu.itba.paw.interfaces.RequestService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.models.Request;
@@ -65,7 +65,10 @@ public class EmailServiceImpl implements EmailService {
 
         Set<String> uniqueEmails = new HashSet<>();
 
-        for (Request request : requestService.getRequests(pool.getId())) {
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", pool.getId());
+
+        for (Request request : requestService.filter(conditions)) {
             User user = userService.findById(request.getUserId()).orElseThrow(NoSuchElementException::new);
             uniqueEmails.add(user.getEmail());
         }

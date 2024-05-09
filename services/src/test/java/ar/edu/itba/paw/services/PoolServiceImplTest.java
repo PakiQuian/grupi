@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.models.Pool;
 import org.junit.Assert;
 import org.junit.Test;
@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -67,13 +68,13 @@ public class PoolServiceImplTest {
     }
 
     @Test
-    public void testGetPools() {
+    public void testGetAll() {
         List<Pool> pools = new ArrayList<>();
         pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
-        Mockito.when(mockDao.getPools()).thenReturn(pools);
+        Mockito.when(mockDao.getAll()).thenReturn(pools);
 
-        List<Pool> maybePools = poolService.getPools();
+        List<Pool> maybePools = poolService.getAll();
 
         Assert.assertNotNull(maybePools);
         Assert.assertEquals(1, maybePools.size());
@@ -84,25 +85,28 @@ public class PoolServiceImplTest {
     }
 
     @Test
-    public void testGetPoolsEmpty() {
+    public void testGetAllEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Mockito.when(mockDao.getPools()).thenReturn(pools);
+        Mockito.when(mockDao.getAll()).thenReturn(pools);
 
-        List<Pool> maybePools = poolService.getPools();
+        List<Pool> maybePools = poolService.getAll();
 
         Assert.assertNotNull(maybePools);
         Assert.assertTrue(maybePools.isEmpty());
     }
 
     @Test
-    public void testGetPoolsByProductId() {
+    public void testGetAllByProductId() {
         List<Pool> pools = new ArrayList<>();
         pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
-        Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.id", PRODUCT_ID);
 
-        List<Pool> maybePools = poolService.getPools(PRODUCT_ID);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(pools);
+
+        List<Pool> maybePools = poolService.filter(conditions);
 
         Assert.assertNotNull(maybePools);
         Assert.assertEquals(1, maybePools.size());
@@ -113,14 +117,18 @@ public class PoolServiceImplTest {
     }
 
     @Test
-    public void testGetPoolsByProductIdEmpty() {
+    public void testGetAllByProductIdEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.id", PRODUCT_ID);
 
-        List<Pool> maybePools = poolService.getPools(PRODUCT_ID);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(pools);
+
+        List<Pool> maybePools = poolService.filter(conditions);
 
         Assert.assertNotNull(maybePools);
         Assert.assertTrue(maybePools.isEmpty());
     }
+
 }
