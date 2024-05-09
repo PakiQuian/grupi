@@ -60,6 +60,19 @@ public class UserJdbcDao implements UserDao {
     }
 
     @Override
+    public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
+        jdbcTemplate.update(
+                "UPDATE users SET first_name=?, last_name=?, company_id=?, location_id=? WHERE id=?",
+                firstName, lastName, companyId, locationId, id
+        );
+    }
+
+    @Override
+    public void updatePassword(final String email, final String password) {
+        jdbcTemplate.update("UPDATE users SET password=? WHERE email=?", password, email);
+    }
+
+    @Override
     public Optional<User> findById(final int id) {
         final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE id=?", ROW_MAPPER, id);
         return users.stream().findFirst();
@@ -69,27 +82,6 @@ public class UserJdbcDao implements UserDao {
     public Optional<User> findByEmail(final String email) {
         final List<User> users = jdbcTemplate.query("SELECT * FROM users WHERE email=?", ROW_MAPPER, email);
         return users.stream().findFirst();
-    }
-
-    @Override
-    public void updatePassword(final String email, final String password) {
-        jdbcTemplate.update("UPDATE users SET password=? WHERE email=?", password, email);
-    }
-
-    @Override
-    public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
-        jdbcTemplate.update(
-                "UPDATE users SET first_name=?, last_name=?, company_id=?, location_id=? WHERE id=?",
-                firstName, lastName, companyId, locationId, id
-        );
-    }
-
-    @Override
-    public void editUser(final int id, final String firstName, final String lastName, final Integer locationId) {
-        jdbcTemplate.update(
-                "UPDATE users SET first_name=?, last_name=?, location_id=? WHERE id=?",
-                firstName, lastName, locationId, id
-        );
     }
 
 }

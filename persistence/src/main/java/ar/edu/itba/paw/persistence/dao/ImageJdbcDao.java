@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -19,7 +20,10 @@ public class ImageJdbcDao implements ImageDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Image> ROW_MAPPER = (rs, rowNum) -> new Image(rs.getInt("id"), rs.getBytes("bytes"));
+    private final static RowMapper<Image> ROW_MAPPER = (rs, rowNum) -> new Image(
+            rs.getInt("id"),
+            rs.getBytes("bytes")
+    );
 
     @Autowired
     public ImageJdbcDao(final DataSource ds) {
@@ -40,8 +44,8 @@ public class ImageJdbcDao implements ImageDao {
 
     @Override
     public Optional<Image> findById(final int id) {
-        final Image image = jdbcTemplate.queryForObject("SELECT * FROM images WHERE id=?", ROW_MAPPER, id);
-        return Optional.ofNullable(image);
+        final List<Image> images = jdbcTemplate.query("SELECT * FROM images WHERE id=?", ROW_MAPPER, id);
+        return images.stream().findFirst();
     }
 
 }

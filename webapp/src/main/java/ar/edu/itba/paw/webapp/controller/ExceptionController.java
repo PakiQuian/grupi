@@ -31,4 +31,5 @@ public class ExceptionController extends BaseController {
 //    public ModelAndView handleErrorsExceptions(Exception ex) {
 //        return new ModelAndView("errors/500");
 //    }
+
 }

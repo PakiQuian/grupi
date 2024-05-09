@@ -12,12 +12,10 @@ public interface UserService {
 
     Optional<User> findByEmail(final String email);
 
-    void updatePassword(final String email, final String password);
+    void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
 
     boolean changePassword(final int id, final String oldPassword, final String newPassword);
 
-    void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
-
-    void editUser(final int id, final String firstName, final String lastName, final Integer locationId);
+    void updatePassword(final String email, final String password);
 
 }

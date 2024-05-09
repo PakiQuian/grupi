@@ -129,7 +129,8 @@ public class IndexController extends BaseController {
             @RequestParam("last_name") final String lastName,
             @RequestParam("prefered_location") final Integer locationId
     ) {
-        userService.editUser(getAuthUser().getId(), firstName, lastName, locationId);
+        User user = getAuthUser();
+        userService.edit(user.getId(), firstName, lastName, user.getCompanyId(), locationId);
         return new ModelAndView("redirect:/profile");
     }
 
