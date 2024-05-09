@@ -70,6 +70,7 @@ public class RequestController extends BaseController {
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
 
         requestService.edit(id, quantity);
+        request.setQuantity(quantity);
 
         Map<String, Object> params = new HashMap<>();
         params.put("edited", true);
@@ -85,7 +86,7 @@ public class RequestController extends BaseController {
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/delete")
-    public ModelAndView cancelRequestForPool(
+    public ModelAndView cancelRequest(
             @PathVariable("id") final int id,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req

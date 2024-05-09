@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -126,30 +127,22 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public List<Request> getRequests(final int poolId) {
-        String query = String.format(BASE_QUERY, "AND re.pool_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER_FULL, poolId);
+    public Optional<Request> findByUserAndPool(final int userId, final int poolId) {
+        String query = String.format(BASE_QUERY, "AND re.user_id=? AND re.pool_id=?");
+        final List<Request> requests = jdbcTemplate.query(query, ROW_MAPPER_FULL, userId, poolId);
+        return requests.stream().findFirst();
     }
 
     @Override
-    public List<Request> getRequestsByUser(final int userId) {
-        String query = String.format(BASE_QUERY, "AND re.user_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER_FULL, userId);
+    public List<Request> getAll() {
+        String query = String.format(BASE_QUERY, "");
+        return jdbcTemplate.query(query, ROW_MAPPER_FULL);
     }
 
     @Override
-    public Request getRequestsByUserFromProduct(final int userId, final int productId) {
-        final List<Request> list = jdbcTemplate.query("SELECT * FROM requests WHERE user_id=? AND pool_id IN (SELECT id FROM pools WHERE product_id=?)", ROW_MAPPER, userId, productId);
-        if (list.isEmpty())
-            return null;
-        return list.getFirst();
-    }
-
-    // TODO: revisar queries
-    @Override
-    public List<Request> getRequestsWithUsers(int poolId) {
-        String query = String.format(BASE_QUERY, "AND re.pool_id=?");
-        return jdbcTemplate.query(query, ROW_MAPPER_FULL, poolId);
+    public List<Request> filter(final HashMap<String, Object> conditions) {
+        final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        return jdbcTemplate.query(query, ROW_MAPPER_FULL);
     }
 
 }

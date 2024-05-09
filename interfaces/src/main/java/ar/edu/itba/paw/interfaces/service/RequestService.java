@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces.service;
 
 import ar.edu.itba.paw.models.Request;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -9,18 +10,16 @@ public interface RequestService {
 
     Request create(final int quantity, final int customerId, final int poolId);
 
-    List<Request> getRequests(final int poolId);
-
-    Optional<Request> findById(final int id);
+    void edit(final int id, final long quantity);
 
     void delete(final int id);
 
-    void edit(final int id, final long quantity);
+    Optional<Request> findById(final int id);
 
-    List<Request> getRequestsByUser(final int userId);
+    Optional<Request> findByUserAndPool(final int userId, final int poolId);
 
-    Request getRequestsByUserFromProduct(final int userId, final int productId);
+    List<Request> getAll();
 
-    List<Request> getRequestsWithUsers(final int poolId);
+    List<Request> filter(final HashMap<String, Object> conditions);
 
 }

@@ -100,10 +100,15 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/{id}/edit")
     public ModelAndView editPool(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("pools/edit");
+
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        List<Request> requests = requestService.getRequestsWithUsers(id);
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", id);
+
+        mav.addObject("requests", requestService.filter(conditions));
         mav.addObject("pool", pool);
-        mav.addObject("requests", requests);
+
         return mav;
     }
 
@@ -128,25 +133,24 @@ public class PoolController extends BaseController {
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
-        final AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        final User user = userService.findById(authUser.getUserId()).orElseThrow(UserNotFoundException::new);
+        final User user = getAuthUser();
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
 
         // TODO: pasar a form
-        if (quantity > pool.getMinQuantity() - pool.getRequestsCount()) {
+        if (quantity > (pool.getMinQuantity() - pool.getRequestsCount())) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("request_quantity_exceeded")});
             return new ModelAndView("redirect:/pools");
         }
 
         Map<String, Object> params = new HashMap<>();
+
         final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        final Request request = Optional.ofNullable(requestService.getRequestsByUserFromProduct(user.getId(), product.getId()))
-                .map(existingRequest -> {
-                    requestService.edit(existingRequest.getId(), existingRequest.getQuantity() + quantity);
-                    params.put("edited", true);
-                    return existingRequest;
-                })
-                .orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
+        final Request request = requestService.findByUserAndPool(user.getId(), pool.getId()).map(r -> {
+            r.setQuantity(r.getQuantity() + quantity);
+            requestService.edit(r.getId(), r.getQuantity());
+            params.put("edited", true);
+            return r;
+        }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
 
         Locale locale = new Locale("es");
         emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));

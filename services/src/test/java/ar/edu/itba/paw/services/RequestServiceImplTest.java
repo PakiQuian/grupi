@@ -11,6 +11,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,13 +67,16 @@ public class RequestServiceImplTest {
     }
 
     @Test
-    public void testGetRequests() {
+    public void testGetAll() {
         List<Request> requests = new ArrayList<>();
         requests.add(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID));
 
-        Mockito.when(mockDao.getRequests(Mockito.eq(POOL_ID))).thenReturn(requests);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", POOL_ID);
 
-        List<Request> maybeRequests = requestService.getRequests(POOL_ID);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(requests);
+
+        List<Request> maybeRequests = requestService.filter(conditions);
 
         Assert.assertNotNull(maybeRequests);
         Assert.assertEquals(1, maybeRequests.size());
@@ -83,12 +87,15 @@ public class RequestServiceImplTest {
     }
 
     @Test
-    public void testGetRequestsEmpty() {
+    public void testGetAllEmpty() {
         List<Request> requests = new ArrayList<>();
 
-        Mockito.when(mockDao.getRequests(Mockito.eq(POOL_ID))).thenReturn(requests);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", POOL_ID);
 
-        List<Request> maybeRequests = requestService.getRequests(POOL_ID);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(requests);
+
+        List<Request> maybeRequests = requestService.filter(conditions);
 
         Assert.assertNotNull(maybeRequests);
         Assert.assertTrue(maybeRequests.isEmpty());

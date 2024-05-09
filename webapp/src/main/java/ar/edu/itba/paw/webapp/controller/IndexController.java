@@ -103,9 +103,11 @@ public class IndexController extends BaseController {
     @RequestMapping("/profile")
     public ModelAndView profile() {
         ModelAndView mav = new ModelAndView("index/profile");
-        if (getAuthUser().getCompanyId() != null) {
+        User user = getAuthUser();
+
+        if (user.getCompanyId() != null) {
             HashMap<String, Object> conditions = new HashMap<>();
-            conditions.put("company_id", getAuthUser().getCompanyId());
+            conditions.put("company_id", user.getCompanyId());
 
             mav.addObject("pools", poolService.filter(conditions));
             mav.addObject("products", productService.filter(conditions));
@@ -113,12 +115,11 @@ public class IndexController extends BaseController {
             return mav;
         }
 
-        // TODO: revisar esta cosa
-        List<Request> requests = requestService.getRequestsByUser(getAuthUser().getId());
-        List<Location> locations = locationService.getAll();
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("user_id", user.getId());
 
-        mav.addObject("locations", locations);
-        mav.addObject("requests", requests);
+        mav.addObject("requests", requestService.filter(conditions));
+        mav.addObject("locations", locationService.getAll());
 
         return mav;
     }
