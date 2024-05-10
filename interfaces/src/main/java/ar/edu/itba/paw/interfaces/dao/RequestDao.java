@@ -22,4 +22,5 @@ public interface RequestDao {
 
     List<Request> filter(final HashMap<String, Object> conditions);
 
+    void setActive(int id, boolean active);
 }

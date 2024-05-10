@@ -25,3 +25,4 @@ UPDATE categories SET icon_name = 'soap' WHERE name = 'Higiene';
 INSERT INTO migrations (id) VALUES (2);
 
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS image_id INTEGER;
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;

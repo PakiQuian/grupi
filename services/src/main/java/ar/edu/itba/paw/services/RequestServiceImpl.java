@@ -55,5 +55,10 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.filter(conditions);
     }
 
+    @Override
+    public void setActive(final int id, final boolean active) {
+        requestDao.setActive(id, active);
+    }
+
 
 }
