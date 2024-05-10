@@ -17,21 +17,18 @@ public class CompanyController extends BaseController {
     private final CompanyService companyService;
     private final ProductService productService;
     private final PoolService poolService;
-    private final ImageService imageService;
 
     @Autowired
     public CompanyController(
             final CompanyService companyService,
             final UserService userService,
             final ProductService productService,
-            final PoolService poolService,
-            final ImageService imageService
+            final PoolService poolService
     ) {
         super(userService);
         this.companyService = companyService;
         this.productService = productService;
         this.poolService = poolService;
-        this.imageService = imageService;
     }
 
     @RequestMapping("/companies/{id}")

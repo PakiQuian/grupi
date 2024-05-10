@@ -137,6 +137,7 @@ public class IndexController extends BaseController {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
             return registerCompany(form);
         }
+
         final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
         final Company company = companyService.create(
                 form.getCompanyName(),

@@ -47,7 +47,7 @@ public class UserJdbcDao implements UserDao {
     };
 
     private static final String BASE_QUERY = "SELECT u.id, u.email, u.password, u.first_name, u.last_name, " +
-            "c.id AS company_id, c.name AS company_name, c.address, c.email AS company_email, c.phone, c.active, " +
+            "c.id AS company_id, c.name AS company_name, c.address, c.email AS company_email, c.phone, c.active, c.image_id, " +
             "l.id AS location_id, l.name AS location_name " +
             "FROM locations l, users u LEFT OUTER JOIN companies c ON u.company_id = c.id " +
             "WHERE u.location_id = l.id %s";

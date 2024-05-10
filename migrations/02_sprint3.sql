@@ -13,7 +13,7 @@ INSERT INTO locations (name) VALUES ('Coghlan, Saavedra, Villa Urquiza, Villa Pu
 INSERT INTO locations (name) VALUES ('La Boca, Barracas, Parque Patricios, Nueva Pompeya') ON CONFLICT (name) DO NOTHING;
 INSERT INTO locations (name) VALUES ('Caballito') ON CONFLICT (name) DO NOTHING;
 
-ALTER TABLE categories ADD COLUMN icon_name VARCHAR(30) DEFAULT 'question' NOT NULL;
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS icon_name VARCHAR(30) DEFAULT 'question' NOT NULL;
 UPDATE categories SET icon_name = 'hamburger' WHERE name = 'Comida';
 UPDATE categories SET icon_name = 'bottle-water' WHERE name = 'Bebidas';
 UPDATE categories SET icon_name = 'wine-glass' WHERE name = 'Alcohol';
