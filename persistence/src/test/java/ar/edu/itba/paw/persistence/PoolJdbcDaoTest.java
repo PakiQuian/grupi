@@ -21,7 +21,7 @@ import static org.junit.Assert.*;
 public class PoolJdbcDaoTest {
 
     private static final int MIN_QUANTITY = 10;
-
+    private static final int IMAGE = 1;
     @Autowired
     private DataSource ds;
 
@@ -53,7 +53,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testCreate() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -67,7 +67,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testFindById() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -91,7 +91,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testFindByIdNotFoundDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -104,7 +104,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testGetAll() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -129,7 +129,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testGetAllByProductId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");
@@ -154,7 +154,7 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testGetAllByProductIdDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
+        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
         final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
         final Category category = categoryDao.create("Comida", "hamburger");
         final Location location = locationDao.create("Parque Patricios");

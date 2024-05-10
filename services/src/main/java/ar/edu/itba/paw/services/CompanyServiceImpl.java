@@ -20,8 +20,8 @@ public class CompanyServiceImpl implements CompanyService {
     }
 
     @Override
-    public Company create(final String name, final String address, final String email, final String phone) {
-        return companyDao.create(name, address, email, phone);
+    public Company create(final String name, final String address, final String email, final String phone, final int imageId) {
+        return companyDao.create(name, address, email, phone, imageId);
     }
 
     @Override

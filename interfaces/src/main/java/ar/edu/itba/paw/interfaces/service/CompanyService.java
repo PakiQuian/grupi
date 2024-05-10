@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface CompanyService {
 
-    Company create(final String name, final String address, final String email, final String phone);
+    Company create(final String name, final String address, final String email, final String phone, final int imageId);
 
     Optional<Company> findById(final int id);
 

@@ -32,7 +32,7 @@ import static org.junit.Assert.*;
 //    private static final String NAME = "name";
 //    private static final String DESCRIPTION = "description";
 //    private static final double PRICE = 10;
-//
+//    private static final int IMAGE = 1;
 //    @Autowired
 //    private DataSource ds;
 //
@@ -92,7 +92,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testFilterByName() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
@@ -119,7 +119,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testFilterByNameDifferentName() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
@@ -134,7 +134,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testGetAllByCategory() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
@@ -154,7 +154,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testGetAllByCategoryDifferentCategory() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
@@ -165,7 +165,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testFindById() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
@@ -186,7 +186,7 @@ import static org.junit.Assert.*;
 //
 //    @Test
 //    public void testFindByIdNotFoundDifferentId() {
-//        final Company company = companyDao.create("name", "address", "email", "phone");
+//        final Company company = companyDao.create("name", "address", "email", "phone", IMAGE);
 //        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
 //        final Category category = categoryDao.create("Comida", "hamburger");
 //        final Product product = productDao.create(NAME, DESCRIPTION, PRICE, company.getId(), image.getId(), category.getId());
