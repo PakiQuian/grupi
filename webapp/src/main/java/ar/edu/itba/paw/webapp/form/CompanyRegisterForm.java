@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.webapp.form;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import javax.validation.constraints.Email;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -18,6 +21,9 @@ public class CompanyRegisterForm extends UserRegisterForm{
     @Pattern(regexp = "(?:(?:00)?549?)?0?(?:11|[2368]\\d)(?:(?=\\d{0,2}15)\\d{2})??\\d{8}")
     @Size(min = 1, max = 15)
     private String companyPhone;
+
+    @NotNull
+    private MultipartFile image;
 
     public String getCompanyName() {
         return companyName;
@@ -49,5 +55,13 @@ public class CompanyRegisterForm extends UserRegisterForm{
 
     public void setCompanyPhone(final String companyPhone) {
         this.companyPhone = companyPhone;
+    }
+
+    public MultipartFile getCompanyImage() {
+        return image;
+    }
+
+    public void setCompanyImage(final MultipartFile image) {
+        this.image = image;
     }
 }

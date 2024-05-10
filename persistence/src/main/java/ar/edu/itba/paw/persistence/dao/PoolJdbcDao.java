@@ -35,7 +35,8 @@ public class PoolJdbcDao implements PoolDao {
                             rs.getString("email"),
                             rs.getString("address"),
                             rs.getString("phone"),
-                            rs.getBoolean("company_active")
+                            rs.getBoolean("company_active"),
+                            rs.getInt("image_id")
                     ),
                     rs.getInt("image_id"),
                     new Category(

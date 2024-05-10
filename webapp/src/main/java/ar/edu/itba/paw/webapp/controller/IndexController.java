@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,7 @@ public class IndexController extends BaseController {
     private final CategoryService categoryService;
     private final LocationService locationService;
     private final EmailService emailService;
+    private final ImageService imageService;
 
     @Autowired
     public IndexController(
@@ -41,7 +43,8 @@ public class IndexController extends BaseController {
             final ProductService productService,
             final CategoryService categoryService,
             final LocationService locationService,
-            final EmailService emailService
+            final EmailService emailService,
+            final ImageService imageService
     ) {
         super(userService);
         this.companyService = companyService;
@@ -51,6 +54,7 @@ public class IndexController extends BaseController {
         this.categoryService = categoryService;
         this.locationService = locationService;
         this.emailService = emailService;
+        this.imageService = imageService;
     }
 
     @RequestMapping("/")
@@ -123,7 +127,7 @@ public class IndexController extends BaseController {
             final BindingResult errors,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
-    ) {
+    ) throws IOException  {
 
         if (errors.hasErrors()) {
             return registerCompany(form);
@@ -133,12 +137,13 @@ public class IndexController extends BaseController {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
             return registerCompany(form);
         }
-
+        final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
         final Company company = companyService.create(
                 form.getCompanyName(),
                 form.getCompanyAddress(),
                 form.getCompanyEmail(),
-                form.getCompanyPhone()
+                form.getCompanyPhone(),
+                companyImage.getId()
         );
 
         userService.create(

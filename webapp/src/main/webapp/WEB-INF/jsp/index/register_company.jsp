@@ -14,7 +14,7 @@
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
           <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
-          <form:form modelAttribute="register_form" method="post">
+          <form:form modelAttribute="register_form" method="post" enctype="multipart/form-data">
             <fieldset>
               <div class="row mb-3">
                 <div class="col-6">
@@ -120,7 +120,14 @@
                     <form:input path="companyPhone" type="text" cssClass="form-control"
                                 required="required"/>
                   </div>
+
+
                   <form:errors path="companyPhone" cssClass="text-danger" element="p"/>
+                </div>
+                <div class="mb-3">
+                  <form:label path="companyImage" cssClass="form-label"><spring:message code="image"/></form:label>
+                  <form:input path="companyImage" type="file" cssClass="form-control" required="required"/>
+                  <form:errors path="companyImage" cssClass="text-danger" element="p"/>
                 </div>
               </div>
 

@@ -29,7 +29,8 @@ public class UserJdbcDao implements UserDao {
                 rs.getString("address"),
                 rs.getString("company_email"),
                 rs.getString("phone"),
-                rs.getBoolean("active")
+                rs.getBoolean("active"),
+                rs.getInt("image_id")
         );
         return new User(
                 rs.getInt("id"),
