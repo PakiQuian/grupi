@@ -2,12 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -36,13 +36,13 @@ public class PoolServiceImpl implements PoolService {
     }
 
     @Override
-    public List<Pool> getAll() {
-        return poolDao.getAll();
+    public Paginator<Pool> getAll(final int page) {
+        return poolDao.getAll(page);
     }
 
     @Override
-    public List<Pool> filter(final HashMap<String, Object> conditions) {
-        return poolDao.filter(conditions);
+    public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
+        return poolDao.filter(conditions, page);
     }
 
 }

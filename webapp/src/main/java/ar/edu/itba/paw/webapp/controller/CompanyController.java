@@ -35,7 +35,8 @@ public class CompanyController extends BaseController {
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(
             @PathVariable("id") final int id,
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+            @RequestParam(name = "productsPage", required = false, defaultValue = "0") final int productsPage,
+            @RequestParam(name = "poolsPage", required = false, defaultValue = "0") final int poolsPage
     ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
@@ -43,8 +44,8 @@ public class CompanyController extends BaseController {
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", company.getId());
 
-        mav.addObject("products", productService.filter(conditions, page));
-        mav.addObject("pools", poolService.filter(conditions));
+        mav.addObject("products", productService.filter(conditions, productsPage));
+        mav.addObject("pools", poolService.filter(conditions, poolsPage));
         mav.addObject("company", company);
 
         return mav;

@@ -67,14 +67,17 @@ public class ProductController extends BaseController {
     }
 
     @RequestMapping("/products/{id}")
-    public ModelAndView detailProduct(@PathVariable("id") final int id) {
+    public ModelAndView detailProduct(
+            @PathVariable("id") final int id,
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+    ) {
         final ModelAndView mav = new ModelAndView("products/detail");
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
         final HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("product_id", id);
 
-        mav.addObject("pools", poolService.filter(conditions));
+        mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);
 
         return mav;

@@ -18,7 +18,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -60,7 +59,7 @@ public class IndexController extends BaseController {
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-        mav.addObject("pools", poolService.getAll());
+        mav.addObject("pools", poolService.getAll(0));
         mav.addObject("categories", categoryService.getAll());
         return mav;
     }
@@ -172,7 +171,10 @@ public class IndexController extends BaseController {
 
 
     @RequestMapping("/profile")
-    public ModelAndView profile(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
+    public ModelAndView profile(
+            @RequestParam(name = "products_page", required = false, defaultValue = "0") final int productsPage,
+            @RequestParam(name = "pools_age", required = false, defaultValue = "0") final int poolsPage
+    ) {
         ModelAndView mav = new ModelAndView("index/profile");
         User user = getAuthUser();
 
@@ -180,8 +182,8 @@ public class IndexController extends BaseController {
             HashMap<String, Object> conditions = new HashMap<>();
             conditions.put("company_id", user.getCompanyId());
 
-            mav.addObject("pools", poolService.filter(conditions));
-            mav.addObject("products", productService.filter(conditions, page));
+            mav.addObject("pools", poolService.filter(conditions, poolsPage));
+            mav.addObject("products", productService.filter(conditions, productsPage));
 
             return mav;
         }
@@ -205,7 +207,6 @@ public class IndexController extends BaseController {
         userService.edit(user.getId(), firstName, lastName, user.getCompanyId(), locationId);
         return new ModelAndView("redirect:/profile");
     }
-
 
     @RequestMapping("/change_password")
     public ModelAndView changePassword() {

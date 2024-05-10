@@ -2,13 +2,10 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -57,10 +54,8 @@ public class PoolController extends BaseController {
         conditions.put("pr.id", productId);
         conditions.put("p.location_id", locationId);
 
-        List<Pool> pools = poolService.filter(conditions);
-
-        mav.addObject("pools", pools);
-        mav.addObject("products", productService.getAll(page));
+        mav.addObject("pools", poolService.filter(conditions, page));
+        mav.addObject("products", productService.getAll(-1).getList());
         mav.addObject("locations", locationService.getAll());
 
         return mav;

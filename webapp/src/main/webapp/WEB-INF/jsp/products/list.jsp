@@ -67,6 +67,7 @@
         </c:forEach>
       </div>
 
+      <c:set var="paginator" value="${products}" scope="request" />
       <%@ include file="/templates/page_navigator.jsp" %>
     </div>
   </div>
