@@ -21,17 +21,22 @@
                     <form:option value="-1" label="---------"/>
                     <c:forEach items="${products}" var="prod">
                       <c:choose>
-                        <c:when test="${prod.id eq param.productId}">
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"
-                                       selected="selected"/>
+                        <c:when test="${prod.company.id eq auth_user.companyId}">
+                          <c:choose>
+                            <c:when test="${prod.id eq param.productId}">
+                              <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"
+                                           selected="selected"/>
+                            </c:when>
+                            <c:otherwise>
+                              <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
+                            </c:otherwise>
+                          </c:choose>
                         </c:when>
-                        <c:otherwise>
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
-                        </c:otherwise>
                       </c:choose>
                     </c:forEach>
                   </form:select>
                   <form:errors path="productId" cssClass="text-danger" element="p"/>
+
                 </div>
                 <div class="col-md-6 mb-3">
                   <form:label path="minQuantity" cssClass="form-label"><spring:message
