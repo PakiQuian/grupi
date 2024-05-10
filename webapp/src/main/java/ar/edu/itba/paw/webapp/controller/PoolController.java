@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -99,7 +100,10 @@ public class PoolController extends BaseController {
     }
 
     @RequestMapping("/pools/{id}/edit")
-    public ModelAndView editPool(@PathVariable("id") final int id) {
+    public ModelAndView editPool(
+            @PathVariable("id") final int id,
+            @ModelAttribute("pool_form") final EditPoolForm form
+    ) {
         final ModelAndView mav = new ModelAndView("pools/edit");
 
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
@@ -113,15 +117,24 @@ public class PoolController extends BaseController {
         return mav;
     }
 
-    // TODO: PASAR A FORMS
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/edit")
     public ModelAndView editPool(
             @PathVariable("id") final int id,
-            @RequestParam("min_quantity") final int minQuantity,
+            @Valid @ModelAttribute("pool_form") final EditPoolForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
-        poolService.edit(id, minQuantity);
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+
+        if (errors.hasErrors()) {
+            return editPool(id, form);
+        }
+        if (pool.getRequestsCount() > form.getMinQuantity()) {
+            errors.rejectValue("minQuantity", "minQuantityExceeded");
+            return editPool(id, form);
+        }
+
+        poolService.edit(id, form.getMinQuantity());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
         return new ModelAndView("redirect:/products/" + pool.getProductId());
@@ -134,8 +147,8 @@ public class PoolController extends BaseController {
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
-        final User user = getAuthUser();
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        final User user = getAuthUser();
 
         // TODO: pasar a form
         if (quantity > (pool.getMinQuantity() - pool.getRequestsCount())) {
@@ -145,7 +158,6 @@ public class PoolController extends BaseController {
 
         Map<String, Object> params = new HashMap<>();
 
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Request request = requestService.findByUserAndPool(user.getId(), pool.getId()).map(r -> {
             r.setQuantity(r.getQuantity() + quantity);
             requestService.edit(r.getId(), r.getQuantity());
@@ -154,10 +166,10 @@ public class PoolController extends BaseController {
         }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
 
         Locale locale = new Locale("es");
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, pool.getProduct(), pool, user, request, getBaseUrl(req));
 
         if (pool.getMinQuantity() <= pool.getRequestsCount()) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, getBaseUrl(req));
+            emailService.sendCompletePoolEmailAsync(locale, params, pool.getProduct(), pool, getBaseUrl(req));
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});

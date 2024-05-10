@@ -21,14 +21,6 @@ public class RequestJdbcDao implements RequestDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    // TODO: esta tiene que volar
-    private final static RowMapper<Request> ROW_MAPPER = (rs, rowNum) -> new Request(
-            rs.getInt("id"),
-            rs.getInt("quantity"),
-            rs.getInt("user_id"),
-            rs.getInt("pool_id")
-    );
-
     private final static RowMapper<Request> ROW_MAPPER_FULL = (rs, rowNum) -> new Request(
             rs.getInt("id"),
             rs.getInt("quantity"),

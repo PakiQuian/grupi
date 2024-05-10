@@ -13,11 +13,12 @@
       <div class="card shadow">
         <div class="card-body">
           <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.edit"/></legend>
-          <form method="post">
+          <form:form method="post" modelAttribute="pool_form">
             <fieldset>
               <div class="mb-3">
-                <label for="min_quantity" class="form-label"><spring:message code="pool.minimun_quantity"/></label>
-                <input name="min_quantity" id="min_quantity" type="number" class="form-control" value="<c:out value="${pool.minQuantity}"/>" required>
+                <form:label path="minQuantity" class="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}" required="required"/>
+                <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="mt-2">
@@ -25,7 +26,7 @@
                 <button class="btn btn-outline-success"><spring:message code="edit"/></button>
               </div>
             </fieldset>
-          </form>
+          </form:form>
         </div>
       </div>
     </div>
@@ -46,9 +47,6 @@
       </div>
     </c:forEach>
   </div>
-
-
-
 </div>
 </body>
 </html>

@@ -22,4 +22,5 @@ public class LocationIdExistsValidator implements ConstraintValidator<LocationId
 
         return locationService.findById(locationId).isPresent();
     }
+
 }
