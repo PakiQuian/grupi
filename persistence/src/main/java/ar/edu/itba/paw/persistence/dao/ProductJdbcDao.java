@@ -51,7 +51,8 @@ public class ProductJdbcDao implements ProductDao {
             "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name " +
             "FROM products p, companies c, categories ca " +
-            "WHERE p.company_id = c.id AND p.category_id = ca.id %s ";
+            "WHERE p.company_id = c.id AND p.category_id = ca.id %s " +
+            "ORDER BY p.id DESC ";
     private static final String PAGINATE_QUERY = "LIMIT " + PAGE_SIZE + " OFFSET %d";
 
     @Autowired

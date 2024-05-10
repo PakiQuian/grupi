@@ -10,7 +10,7 @@
         <i class="fa fa-box-open me-2"></i><c:out value="${pool.product.name}"/>
       </a>
       <c:if test="${inProfile}">
-        <form id="cancelForm_${pool.id}" action="${baseURL}requests/${list.id}/delete" method="post">
+        <form id="cancelForm_${pool.id}" action="${baseURL}requests/${request.id}/delete" method="post">
           <button type="button" onclick="cancelarPedido('${pool.id}')" class="btn btn-sm btn-danger">
             Cancelar pedido
           </button>
@@ -46,7 +46,7 @@
             <c:if test="${inProfile}">
               <div class="mb-3">
                 <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" value="${list.quantity}" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
+                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" value="${request.quantity}" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
               </div>
             </c:if>
             <c:if test="${not inProfile}">

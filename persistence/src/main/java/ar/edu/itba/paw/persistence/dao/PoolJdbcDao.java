@@ -63,7 +63,8 @@ public class PoolJdbcDao implements PoolDao {
             "FROM products pr, companies c, categories ca, locations l, pools p " +
             "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
             "WHERE p.product_id = pr.id AND pr.company_id = c.id AND pr.category_id = ca.id AND p.location_id = l.id %s " +
-            "GROUP BY p.id, pr.id, c.id, ca.id, l.id ";
+            "GROUP BY p.id, pr.id, c.id, ca.id, l.id " +
+            "ORDER BY p.id DESC ";
     private static final String PAGINATE_QUERY = "LIMIT " + PAGE_SIZE + " OFFSET %d";
 
     @Autowired
@@ -116,7 +117,7 @@ public class PoolJdbcDao implements PoolDao {
         if (page >= 0)
             query += String.format(PAGINATE_QUERY, page * PAGE_SIZE);
         final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
-        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pools" + QueryBuilder.buildWhereQuery(conditions, false), Integer.class);
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pools JOIN products AS p ON product_id = p.id" + QueryBuilder.buildWhereQuery(conditions, false), Integer.class);
         if (total == null)
             total = 0;
         return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE);
