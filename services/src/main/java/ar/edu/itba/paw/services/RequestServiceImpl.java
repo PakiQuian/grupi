@@ -21,8 +21,8 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public Request create(final int quantity, final int customerId, final int poolId) {
-        return requestDao.create(quantity, customerId, poolId);
+    public Request create(final int quantity, final int customerId, final int poolId, final boolean active) {
+        return requestDao.create(quantity, customerId, poolId, active);
     }
 
     @Override

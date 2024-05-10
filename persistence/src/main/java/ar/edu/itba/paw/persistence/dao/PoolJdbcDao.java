@@ -113,4 +113,10 @@ public class PoolJdbcDao implements PoolDao {
         return jdbcTemplate.query(query, ROW_MAPPER, productId);
     }
 
+    @Override
+    public void setActive(int id, boolean active) {
+        jdbcTemplate.update("UPDATE pools SET active=? WHERE id=?", active, id);
+    }
+
+
 }

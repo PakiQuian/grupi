@@ -32,12 +32,13 @@
              alt="Empty list">
       </c:if>
       <c:forEach items="${pools}" var="pool">
+        <c:if test="${pool.active}">
         <div class="col-lg-3 col-md-4 col-sm-6">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
+        </c:if>
       </c:forEach>
     </div>
-
     <div class="text-center mt-4">
       <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
     </div>

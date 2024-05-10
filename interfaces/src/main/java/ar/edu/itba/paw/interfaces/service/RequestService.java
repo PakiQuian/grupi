@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface RequestService {
 
-    Request create(final int quantity, final int customerId, final int poolId);
+    Request create(final int quantity, final int customerId, final int poolId, final boolean active);
 
     void edit(final int id, final long quantity);
 
@@ -22,5 +22,5 @@ public interface RequestService {
 
     List<Request> filter(final HashMap<String, Object> conditions);
 
-    void setActive(int id, boolean active);
+    void setActive(final int id, final boolean active);
 }

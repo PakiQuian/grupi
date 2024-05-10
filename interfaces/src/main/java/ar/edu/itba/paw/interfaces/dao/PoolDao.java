@@ -18,4 +18,5 @@ public interface PoolDao {
 
     List<Pool> filter(final HashMap<String, Object> conditions);
 
+    void setActive(int id, boolean active);
 }

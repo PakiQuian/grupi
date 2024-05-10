@@ -45,4 +45,9 @@ public class PoolServiceImpl implements PoolService {
         return poolDao.filter(conditions);
     }
 
+    @Override
+    public void setActive(final int id, final boolean active) {
+        poolDao.setActive(id, active);
+    }
+
 }

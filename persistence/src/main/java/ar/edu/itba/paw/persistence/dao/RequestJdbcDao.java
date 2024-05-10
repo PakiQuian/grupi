@@ -102,12 +102,12 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public Request create(final int quantity, final int userId, final int poolId) {
+    public Request create(final int quantity, final int userId, final int poolId, final boolean active) {
         final Map<String, Object> args = new HashMap<>();
         args.put("quantity", quantity);
         args.put("user_id", userId);
         args.put("pool_id", poolId);
-
+        args.put("active", active);
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Request(requestId.intValue(), quantity, userId, poolId, true);
     }

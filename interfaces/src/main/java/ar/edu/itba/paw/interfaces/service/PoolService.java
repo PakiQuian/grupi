@@ -18,4 +18,6 @@ public interface PoolService {
 
     List<Pool> filter(final HashMap<String, Object> conditions);
 
+    void setActive(final int id, final boolean active);
+
 }
