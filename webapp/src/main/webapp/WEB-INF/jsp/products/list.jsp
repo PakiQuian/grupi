@@ -56,16 +56,19 @@
     </div>
 
     <div class="col-lg-8">
-      <c:if test="${empty products}">
+      <c:if test="${empty products.list}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <div class="row" id="list">
-        <c:forEach items="${products}" var="product">
+        <c:forEach items="${products.list}" var="product">
           <div class="col-sm-6">
             <%@ include file="/templates/product_card.jsp" %>
           </div>
         </c:forEach>
       </div>
+
+      <c:set var="paginator" value="${products}" scope="request" />
+      <%@ include file="/templates/page_navigator.jsp" %>
     </div>
   </div>
 </div>

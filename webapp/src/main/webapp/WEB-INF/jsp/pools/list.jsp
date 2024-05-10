@@ -29,7 +29,7 @@
             <div class="mt-2">
               <select name="product_id" id="product" class="form-control form-select">
                 <option value="" <c:if test="${param.product_id == null}">selected</c:if>>---------</option>
-                <c:forEach items="${products}" var="product">
+                <c:forEach items="${products.list}" var="product">
                   <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>${product.name}</option>
                 </c:forEach>
               </select>
@@ -45,17 +45,6 @@
               </select>
             </div>
 
-            <!-- TODO: categories -->
-<%--            <legend class="mt-2 text-muted border-bottom"><spring:message code="filters.category"/></legend>--%>
-<%--            <div class="mt-2">--%>
-<%--              <select name="product_id" id="category" class="form-control form-select">--%>
-<%--                <option value="" <c:if test="${param.product_id != null}">selected</c:if>>---------</option>--%>
-<%--                <c:forEach items="${products}" var="product">--%>
-<%--                  <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>><c:out value="${product.name}" /></option>--%>
-<%--                </c:forEach>--%>
-<%--              </select>--%>
-<%--            </div>--%>
-
             <div class="d-grid">
               <button class="btn btn-secondary mt-3"><spring:message code="search"/></button>
               <c:if test="${param.product_id != null}">
@@ -68,16 +57,19 @@
     </div>
 
     <div class="col-lg-8">
-      <c:if test="${empty pools}">
+      <c:if test="${empty pools.list}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <div class="row" id="list">
-        <c:forEach items="${pools}" var="pool">
+        <c:forEach items="${pools.list}" var="pool">
           <div class="col-md-4 col-sm-6">
             <%@ include file="/templates/pool_card.jsp" %>
           </div>
         </c:forEach>
       </div>
+
+      <c:set var="paginator" value="${pools}" scope="request" />
+      <%@ include file="/templates/page_navigator.jsp" %>
     </div>
   </div>
 </div>

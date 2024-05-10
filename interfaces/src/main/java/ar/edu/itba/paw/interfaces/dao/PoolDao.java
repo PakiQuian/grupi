@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.interfaces.dao;
 
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Pool;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
 
 public interface PoolDao {
@@ -14,8 +14,8 @@ public interface PoolDao {
 
     Optional<Pool> findById(final int id);
 
-    List<Pool> getAll();
+    Paginator<Pool> getAll(final int page);
 
-    List<Pool> filter(final HashMap<String, Object> conditions);
+    Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
 
 }
