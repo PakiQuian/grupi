@@ -48,7 +48,8 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools")
     public ModelAndView listPools(
             @RequestParam(value = "product_id", required = false) final Integer productId,
-            @RequestParam(value = "location_id", required = false) final Integer locationId
+            @RequestParam(value = "location_id", required = false) final Integer locationId,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
@@ -59,8 +60,8 @@ public class PoolController extends BaseController {
         List<Pool> pools = poolService.filter(conditions);
 
         mav.addObject("pools", pools);
+        mav.addObject("products", productService.getAll(page));
         mav.addObject("locations", locationService.getAll());
-        mav.addObject("products", productService.getAll());
 
         return mav;
     }
@@ -68,8 +69,13 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/create")
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("products", productService.getAll());
+
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
+
+        mav.addObject("products", productService.filter(conditions, -1));
         mav.addObject("locations", locationService.getAll());
+
         return mav;
     }
 

@@ -2,12 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -36,13 +36,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> getAll() {
-        return productDao.getAll();
+    public Paginator<Product> getAll(final int page) {
+        return productDao.getAll(page);
     }
 
     @Override
-    public List<Product> filter(final HashMap<String, Object> conditions) {
-        return productDao.filter(conditions);
+    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
+        return productDao.filter(conditions, page);
     }
 
 }

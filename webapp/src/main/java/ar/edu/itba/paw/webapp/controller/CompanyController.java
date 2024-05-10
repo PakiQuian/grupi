@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.HashMap;
@@ -32,19 +33,21 @@ public class CompanyController extends BaseController {
     }
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(@PathVariable("id") final int id) {
+    public ModelAndView detailCompany(
+            @PathVariable("id") final int id,
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+    ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", company.getId());
 
-        mav.addObject("products", productService.filter(conditions));
+        mav.addObject("products", productService.filter(conditions, page));
         mav.addObject("pools", poolService.filter(conditions));
         mav.addObject("company", company);
 
         return mav;
     }
-
 
 }

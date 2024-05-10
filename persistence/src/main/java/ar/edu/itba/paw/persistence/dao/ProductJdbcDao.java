@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence.dao;
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.models.Category;
 import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,11 +46,13 @@ public class ProductJdbcDao implements ProductDao {
             )
     );
 
+    private static final int PAGE_SIZE = 20;
     private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name " +
             "FROM products p, companies c, categories ca " +
-            "WHERE p.company_id = c.id AND p.category_id = ca.id %s";
+            "WHERE p.company_id = c.id AND p.category_id = ca.id %s ";
+    private static final String PAGINATE_QUERY = "LIMIT " + PAGE_SIZE + " OFFSET %d";
 
     @Autowired
     public ProductJdbcDao(final DataSource ds) {
@@ -89,15 +92,27 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public List<Product> getAll() {
-        final String query = String.format(BASE_QUERY, "");
-        return jdbcTemplate.query(query, ROW_MAPPER);
+    public Paginator<Product> getAll(final int page) {
+        String query = String.format(BASE_QUERY, "");
+        if (page >= 0)
+            query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
+        final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products", Integer.class);
+        if (total == null)
+            total = 0;
+        return new Paginator<>(products, page, PAGE_SIZE, total / PAGE_SIZE);
     }
 
     @Override
-    public List<Product> filter(final HashMap<String, Object> conditions) {
-        final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
-        return jdbcTemplate.query(query, ROW_MAPPER);
+    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
+        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        if (page >= 0)
+            query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
+        final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products" + QueryBuilder.buildWhereQuery(conditions, false), Integer.class);
+        if (total == null)
+            total = 0;
+        return new Paginator<>(products, page, PAGE_SIZE, total / PAGE_SIZE);
     }
 
 }

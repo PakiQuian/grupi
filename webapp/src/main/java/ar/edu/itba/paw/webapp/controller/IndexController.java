@@ -127,7 +127,7 @@ public class IndexController extends BaseController {
             final BindingResult errors,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
-    ) throws IOException  {
+    ) throws IOException {
 
         if (errors.hasErrors()) {
             return registerCompany(form);
@@ -172,7 +172,7 @@ public class IndexController extends BaseController {
 
 
     @RequestMapping("/profile")
-    public ModelAndView profile() {
+    public ModelAndView profile(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         ModelAndView mav = new ModelAndView("index/profile");
         User user = getAuthUser();
 
@@ -181,7 +181,7 @@ public class IndexController extends BaseController {
             conditions.put("company_id", user.getCompanyId());
 
             mav.addObject("pools", poolService.filter(conditions));
-            mav.addObject("products", productService.filter(conditions));
+            mav.addObject("products", productService.filter(conditions, page));
 
             return mav;
         }

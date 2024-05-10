@@ -22,8 +22,7 @@
                     <c:forEach items="${products}" var="prod">
                       <c:choose>
                         <c:when test="${prod.id eq param.productId}">
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"
-                                       selected="selected"/>
+                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})" selected="selected"/>
                         </c:when>
                         <c:otherwise>
                           <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
@@ -34,8 +33,7 @@
                   <form:errors path="productId" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <form:label path="minQuantity" cssClass="form-label"><spring:message
-                    code="pool.minimun_quantity"/></form:label>
+                  <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
                   <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
                   <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
                 </div>

@@ -49,7 +49,8 @@ public class ProductController extends BaseController {
     public ModelAndView listProducts(
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
-            @RequestParam(value = "company_id", required = false) final Integer companyId
+            @RequestParam(value = "company_id", required = false) final Integer companyId,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
@@ -58,7 +59,7 @@ public class ProductController extends BaseController {
         conditions.put("category_id", categoryId);
         conditions.put("company_id", companyId);
 
-        mav.addObject("products", productService.filter(conditions));
+        mav.addObject("products", productService.filter(conditions, page));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 

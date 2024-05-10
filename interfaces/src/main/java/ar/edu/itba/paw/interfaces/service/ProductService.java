@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.interfaces.service;
 
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
 
 public interface ProductService {
@@ -14,8 +14,8 @@ public interface ProductService {
 
     Optional<Product> findById(final int id);
 
-    List<Product> getAll();
+    Paginator<Product> getAll(final int page);
 
-    List<Product> filter(final HashMap<String, Object> conditions);
+    Paginator<Product> filter(final HashMap<String, Object> conditions, final int page);
 
 }
