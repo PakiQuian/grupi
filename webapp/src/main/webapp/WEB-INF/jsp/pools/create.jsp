@@ -19,13 +19,13 @@
                   <form:label path="productId" cssClass="form-label"><spring:message code="product"/></form:label>
                   <form:select path="productId" cssClass="form-select form-control" required="required">
                     <form:option value="-1" label="---------"/>
-                    <c:forEach items="${products}" var="prod">
+                    <c:forEach items="${products.list}" var="product">
                       <c:choose>
-                        <c:when test="${prod.id eq param.productId}">
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})" selected="selected"/>
+                        <c:when test="${product.id eq param.productId}">
+                          <form:option value="${product.id}" label="${product.name} (${product.company.name})" selected="selected"/>
                         </c:when>
                         <c:otherwise>
-                          <form:option value="${prod.id}" label="${prod.name} (${prod.company.name})"/>
+                          <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
                         </c:otherwise>
                       </c:choose>
                     </c:forEach>

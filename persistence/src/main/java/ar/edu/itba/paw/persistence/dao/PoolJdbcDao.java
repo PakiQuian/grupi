@@ -102,24 +102,23 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public Paginator<Pool> getAll(final int page) {
         String query = String.format(BASE_QUERY, "");
-        if (page >= 0)
-            query += String.format(PAGINATE_QUERY, page * PAGE_SIZE);
-        final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pools", Integer.class);
-        if (total == null)
-            total = 0;
-        return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE);
+        return getPoolPaginator(page, query, total);
     }
 
     @Override
     public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
         String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ")", Integer.class);
+        return getPoolPaginator(page, query, total);
+    }
+
+    private Paginator<Pool> getPoolPaginator(int page, String query, Integer total) {
+        if (total == null)
+            total = 0;
         if (page >= 0)
             query += String.format(PAGINATE_QUERY, page * PAGE_SIZE);
         final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
-        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pools JOIN products AS p ON product_id = p.id" + QueryBuilder.buildWhereQuery(conditions, false), Integer.class);
-        if (total == null)
-            total = 0;
         return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE);
     }
 

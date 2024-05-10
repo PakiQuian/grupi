@@ -95,24 +95,23 @@ public class ProductJdbcDao implements ProductDao {
     @Override
     public Paginator<Product> getAll(final int page) {
         String query = String.format(BASE_QUERY, "");
-        if (page >= 0)
-            query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
-        final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products", Integer.class);
-        if (total == null)
-            total = 0;
-        return new Paginator<>(products, page, PAGE_SIZE, total / PAGE_SIZE);
+        return getProductPaginator(page, query, total);
     }
 
     @Override
     public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
         String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ")", Integer.class);
+        return getProductPaginator(page, query, total);
+    }
+
+    private Paginator<Product> getProductPaginator(int page, String query, Integer total) {
+        if (total == null)
+            total = 0;
         if (page >= 0)
             query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
         final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
-        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products" + QueryBuilder.buildWhereQuery(conditions, false), Integer.class);
-        if (total == null)
-            total = 0;
         return new Paginator<>(products, page, PAGE_SIZE, total / PAGE_SIZE);
     }
 

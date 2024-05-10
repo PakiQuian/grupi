@@ -55,7 +55,7 @@ public class PoolController extends BaseController {
         conditions.put("p.location_id", locationId);
 
         mav.addObject("pools", poolService.filter(conditions, page));
-        mav.addObject("products", productService.getAll(-1).getList());
+        mav.addObject("products", productService.getAll(-1));
         mav.addObject("locations", locationService.getAll());
 
         return mav;
