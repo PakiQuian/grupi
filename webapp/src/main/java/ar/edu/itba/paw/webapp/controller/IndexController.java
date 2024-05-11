@@ -1,10 +1,17 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Message;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,6 +39,7 @@ public class IndexController extends BaseController {
     private final LocationService locationService;
     private final EmailService emailService;
     private final ImageService imageService;
+    private final AuthenticationManager authenticationManager;
 
     @Autowired
     public IndexController(
@@ -43,7 +51,8 @@ public class IndexController extends BaseController {
             final CategoryService categoryService,
             final LocationService locationService,
             final EmailService emailService,
-            final ImageService imageService
+            final ImageService imageService,
+            final AuthenticationManager authenticationManager
     ) {
         super(userService);
         this.companyService = companyService;
@@ -54,6 +63,7 @@ public class IndexController extends BaseController {
         this.locationService = locationService;
         this.emailService = emailService;
         this.imageService = imageService;
+        this.authenticationManager = authenticationManager;
     }
 
     @RequestMapping("/")
@@ -88,7 +98,6 @@ public class IndexController extends BaseController {
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
-
         if (errors.hasErrors()) {
             return registerUser(form);
         }
@@ -106,11 +115,15 @@ public class IndexController extends BaseController {
                 form.getLocationId()
         );
 
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
         Locale locale = new Locale("es");
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
-        return new ModelAndView("redirect:/login");
+        return new ModelAndView("redirect:/");
     }
 
     @RequestMapping("/register/company")
@@ -154,6 +167,10 @@ public class IndexController extends BaseController {
                 form.getLocationId()
         );
 
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
         final Locale locale = new Locale("es");
         final Map<String, Object> params = new HashMap<>();
         params.put("name", form.getCompanyName());
@@ -165,9 +182,8 @@ public class IndexController extends BaseController {
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
-        return new ModelAndView("redirect:/login");
+        return new ModelAndView("redirect:/");
     }
-
 
     @RequestMapping("/profile")
     public ModelAndView profile(
@@ -204,6 +220,7 @@ public class IndexController extends BaseController {
         return mav;
     }
 
+    // TODO: pasar a form
     @RequestMapping(method = RequestMethod.POST, value = "/profile/edit")
     public ModelAndView editProfile(
             @RequestParam("first_name") final String firstName,

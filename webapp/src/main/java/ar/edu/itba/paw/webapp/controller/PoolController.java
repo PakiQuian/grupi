@@ -74,14 +74,6 @@ public class PoolController extends BaseController {
         return mav;
     }
 
-    @RequestMapping("/pools/create/{id}")
-    public ModelAndView reCreatePool(@PathVariable("id") final int id) {
-        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
-
-    }
-
     @RequestMapping(method = RequestMethod.POST, path = "/pools/create")
     public ModelAndView createPool(
             @Valid @ModelAttribute("pool_form") final PoolForm form,
@@ -97,6 +89,13 @@ public class PoolController extends BaseController {
 
         final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping("/pools/{id}/copy")
+    public ModelAndView reCreatePool(@PathVariable("id") final int id) {
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
+        return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
     @RequestMapping("/pools/{id}/edit")
@@ -143,12 +142,12 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.setActive(id, false);
+        poolService.updateActive(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
-        poolService.setCanceled(id);
+        poolService.updateCanceled(id);
         poolService.setActive(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }

@@ -12,14 +12,14 @@ public interface PoolService {
 
     void edit(final int id, final int minQuantity);
 
+    void updateActive(final int id, final boolean active);
+
+    void updateCanceled(int id);
+
     Optional<Pool> findById(final int id);
 
     Paginator<Pool> getAll(final int page);
 
     Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
-
-    void setActive(final int id, final boolean active);
-
-    void setCanceled(int id);
 
 }

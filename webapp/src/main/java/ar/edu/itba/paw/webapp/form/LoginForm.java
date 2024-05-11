@@ -28,4 +28,5 @@ public class LoginForm {
     public void setPassword(final String password) {
         this.password = password;
     }
+
 }

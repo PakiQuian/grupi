@@ -12,13 +12,14 @@ public interface PoolDao {
 
     void edit(final int id, final int minQuantity);
 
+    void updateActive(int id, boolean active);
+
+    void updateCanceled(int id);
+
     Optional<Pool> findById(final int id);
 
     Paginator<Pool> getAll(final int page);
 
     Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
 
-    void setActive(int id, boolean active);
-
-    void setCanceled(int id);
 }

@@ -61,8 +61,7 @@
               </div>
 
               <div class="mb-3">
-                <form:label path="minQuantity" cssClass="form-label"><spring:message
-                  code="pool.minimun_quantity"/></form:label>
+                <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
                   <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>

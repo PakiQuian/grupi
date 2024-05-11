@@ -94,6 +94,16 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
+    public void updateActive(int id, boolean active) {
+        jdbcTemplate.update("UPDATE pools SET active=? WHERE id=?", active, id);
+    }
+
+    @Override
+    public void updateCanceled(int id) {
+        jdbcTemplate.update("UPDATE pools SET canceled=true WHERE id=?", id);
+    }
+
+    @Override
     public Optional<Pool> findById(final int id) {
         String query = String.format(BASE_QUERY, "AND p.id=?");
         final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER, id);
@@ -122,16 +132,5 @@ public class PoolJdbcDao implements PoolDao {
         final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
         return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE, total);
     }
-
-    @Override
-    public void setActive(int id, boolean active) {
-        jdbcTemplate.update("UPDATE pools SET active=? WHERE id=?", active, id);
-    }
-
-    @Override
-    public void setCanceled(int id) {
-        jdbcTemplate.update("UPDATE pools SET canceled=true WHERE id=?", id);
-    }
-
 
 }

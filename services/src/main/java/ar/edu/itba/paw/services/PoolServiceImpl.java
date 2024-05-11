@@ -33,6 +33,18 @@ public class PoolServiceImpl implements PoolService {
         poolDao.edit(id, minQuantity);
     }
 
+    @Transactional
+    @Override
+    public void updateActive(final int id, final boolean active) {
+        poolDao.updateActive(id, active);
+    }
+
+    @Transactional
+    @Override
+    public void updateCanceled(int id) {
+        poolDao.updateCanceled(id);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<Pool> findById(final int id) {
@@ -49,17 +61,6 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
         return poolDao.filter(conditions, page);
-    }
-
-    // TODO: revisar esta shit
-    @Override
-    public void setActive(final int id, final boolean active) {
-        poolDao.setActive(id, active);
-    }
-
-    @Override
-    public void setCanceled(int id) {
-        poolDao.setCanceled(id);
     }
 
 }
