@@ -50,9 +50,16 @@
                 <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
 
+              <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
+
               <div class="row">
                 <div class="mt-2">
-                  <a href="${baseURL}products" class="btn btn-secondary"><spring:message code="cancel"/></a>
+                  <a href="<c:if test="${param.nexturl != null}">
+                    ${baseURL}<c:out value="${param.nexturl}"/>
+                  </c:if>
+                  <c:if test="${param.nexturl == null}">
+                    ${baseURL}products
+                  </c:if>" class="btn btn-secondary"><spring:message code="cancel"/></a>
                   <button class="btn btn-outline-success"><spring:message code="create"/></button>
                 </div>
               </div>

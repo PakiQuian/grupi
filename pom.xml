@@ -37,6 +37,7 @@
     <org.hibernate.validator.version>6.2.4.Final</org.hibernate.validator.version>
 
     <!-- Security -->
+    <!-- TODO: update to 5.8.11 -->
     <org.springframework.security.version>4.1.0.RELEASE</org.springframework.security.version>
 
     <!-- Logging -->

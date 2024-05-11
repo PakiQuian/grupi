@@ -10,14 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 
 @Controller
 public class ProductController extends BaseController {
@@ -113,20 +111,22 @@ public class ProductController extends BaseController {
                 productImage.getId(),
                 category.getId()
         );
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("product_created")}
-        );
-
-        return new ModelAndView("redirect:/products/" + product.getId());
+        String next = form.getNextURL() != null ? form.getNextURL() : ("products/" + product.getId());
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/products/{id}/edit")
-    public ModelAndView editProduct(@PathVariable("id") final int id) {
+    public ModelAndView editProduct(
+            @PathVariable("id") final int id,
+            @ModelAttribute("product_form") final ProductForm form
+    ) {
         final ModelAndView mav = new ModelAndView("products/edit");
+
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
         mav.addObject("categories", categoryService.getAll());
+
         return mav;
     }
 
@@ -134,22 +134,25 @@ public class ProductController extends BaseController {
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
-            @RequestParam("name") final String name,
-            @RequestParam("description") final String description,
-            @RequestParam("price") final double price,
-            @RequestParam("category_id") final int categoryId,
-            @RequestParam("image") final MultipartFile image,
+            @Valid @ModelAttribute("product_form") final ProductForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) throws IOException {
-        int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getImageId();
-        if (!image.isEmpty()) {
-            imageId = imageService.create(image.getBytes()).getId();
+        if (errors.hasErrors()) {
+            return editProduct(id, form);
         }
-        final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
-        productService.edit(id, name, description, price, category.getId(), imageId);
+
+        int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getImageId();
+        if (!form.getImage().isEmpty()) {
+            imageId = imageService.create(form.getImage().getBytes()).getId();
+        }
+        final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
+        productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), category.getId(), imageId);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
-        return new ModelAndView("redirect:/products/" + id);
+
+        String next = form.getNextURL() != null ? form.getNextURL() : "products";
+        return new ModelAndView("redirect:/" + next);
     }
 
 }

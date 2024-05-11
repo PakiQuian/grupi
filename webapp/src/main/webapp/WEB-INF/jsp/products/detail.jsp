@@ -19,7 +19,7 @@
           </div>
           <div>
             <c:if test="${auth_user.companyId == product.companyId}">
-            <a href="${baseURL}products/${product.id}/edit" class="btn btn-sm btn-success">
+            <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-sm btn-success">
               <spring:message code="edit"/>
             </a>
             </c:if>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="d-none d-md-block col-md-4">
-      <div >
+      <div>
         <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
       </div>
       <c:if test="${auth_user.companyId == product.companyId && pools==null}">
