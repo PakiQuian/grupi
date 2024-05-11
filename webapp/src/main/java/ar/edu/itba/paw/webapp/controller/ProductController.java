@@ -113,7 +113,7 @@ public class ProductController extends BaseController {
         );
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
-        String next = form.getNextURL() != null ? form.getNextURL() : ("products/" + product.getId());
+        String next = form.getNextURL().isEmpty() ? ("products/" + product.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -130,7 +130,6 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    // TODO: PASAR A FORMS
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
@@ -151,7 +150,7 @@ public class ProductController extends BaseController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
 
-        String next = form.getNextURL() != null ? form.getNextURL() : "products";
+        String next = form.getNextURL().isEmpty() ? "products" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 

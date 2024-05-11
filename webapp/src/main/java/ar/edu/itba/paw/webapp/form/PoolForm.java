@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.IsUserOwnerOfProduct;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
 import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
 
@@ -8,6 +9,7 @@ import javax.validation.constraints.Min;
 public class PoolForm {
 
     @ProductIdExists
+    @IsUserOwnerOfProduct
     private int productId;
 
     @LocationIdExists
@@ -15,6 +17,8 @@ public class PoolForm {
 
     @Min(value = 1)
     private int minQuantity;
+
+    private String nextURL;
 
     public int getProductId() {
         return productId;
@@ -38,6 +42,14 @@ public class PoolForm {
 
     public void setLocationId(final int locationId) {
         this.locationId = locationId;
+    }
+
+    public String getNextURL() {
+        return nextURL;
+    }
+
+    public void setNextURL(final String nextURL) {
+        this.nextURL = nextURL;
     }
 
 }

@@ -21,16 +21,12 @@
                     <form:option value="-1" label="---------"/>
                     <c:forEach items="${products.list}" var="product">
                       <c:choose>
-                        <c:when test="${product.company.id eq auth_user.companyId}">
-                          <c:choose>
-                            <c:when test="${product.id eq param.productId}">
-                              <form:option value="${product.id}" label="${product.name} (${product.company.name})" selected="selected"/>
-                            </c:when>
-                            <c:otherwise>
-                              <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
-                            </c:otherwise>
-                          </c:choose>
+                        <c:when test="${product.id eq param.product_id}">
+                          <form:option value="${product.id}" label="${product.name} (${product.company.name})" selected="selected"/>
                         </c:when>
+                        <c:otherwise>
+                          <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                        </c:otherwise>
                       </c:choose>
                     </c:forEach>
                   </form:select>
@@ -56,8 +52,15 @@
                 </div>
               </div>
 
+              <form:input path="nextURL" type="hidden" value="${param.nexturl}"/>
+
               <div class="mt-2">
-                <a href="${baseURL}pools" class="btn btn-secondary"><spring:message code="cancel"/></a>
+                <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}pools
+                </c:if>" class="btn btn-secondary"><spring:message code="cancel"/></a>
                 <button class="btn btn-outline-success"><spring:message code="create"/></button>
               </div>
             </fieldset>

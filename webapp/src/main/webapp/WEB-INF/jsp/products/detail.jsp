@@ -66,9 +66,9 @@
       <div>
         <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
       </div>
-      <c:if test="${auth_user.companyId == product.companyId && pools==null}">
+      <c:if test="${auth_user.companyId == product.companyId && empty pools.list}">
         <div class="d-grid">
-          <a class="btn btn-primary" href="${baseURL}pools/create?productId=${product.id}">
+          <a class="btn btn-primary" href="${baseURL}pools/create?product_id=${product.id}&nexturl=products/${product.id}">
             <spring:message code="pool.create"/>
           </a>
         </div>
