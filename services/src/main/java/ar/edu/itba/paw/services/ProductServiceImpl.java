@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -20,26 +21,31 @@ public class ProductServiceImpl implements ProductService {
         this.productDao = productDao;
     }
 
+    @Transactional
     @Override
     public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
         return productDao.create(name, description, price, companyId, imageId, categoryId);
     }
 
+    @Transactional
     @Override
     public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
         productDao.edit(id, name, description, price, categoryId, imageId);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<Product> findById(final int id) {
         return productDao.findById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Paginator<Product> getAll(final int page) {
         return productDao.getAll(page);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
         return productDao.filter(conditions, page);

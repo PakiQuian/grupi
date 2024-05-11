@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -22,6 +23,7 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
+    @Transactional
     @Override
     public User create(
             final String email,
@@ -34,21 +36,13 @@ public class UserServiceImpl implements UserService {
         return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, companyId, locationId);
     }
 
-    @Override
-    public Optional<User> findById(final int id) {
-        return userDao.findById(id);
-    }
-
-    @Override
-    public Optional<User> findByEmail(final String email) {
-        return userDao.findByEmail(email);
-    }
-
+    @Transactional
     @Override
     public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
         userDao.edit(id, firstName, lastName, companyId, locationId);
     }
 
+    @Transactional
     @Override
     public boolean changePassword(int id, String oldPassword, String newPassword) {
         final Optional<User> user = userDao.findById(id);
@@ -59,9 +53,22 @@ public class UserServiceImpl implements UserService {
         return false;
     }
 
+    @Transactional
     @Override
     public void updatePassword(final String email, final String password) {
         userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> findById(final int id) {
+        return userDao.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> findByEmail(final String email) {
+        return userDao.findByEmail(email);
     }
 
 }

@@ -8,14 +8,14 @@ public interface UserService {
 
     User create(final String email, final String password, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
 
-    Optional<User> findById(final int id);
-
-    Optional<User> findByEmail(final String email);
-
     void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId);
 
     boolean changePassword(final int id, final String oldPassword, final String newPassword);
 
     void updatePassword(final String email, final String password);
+
+    Optional<User> findById(final int id);
+
+    Optional<User> findByEmail(final String email);
 
 }

@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.models.Category;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,11 +20,13 @@ public class CategoryServiceImpl implements CategoryService {
         this.categoryDao = categoryDao;
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<Category> findById(final int id) {
         return categoryDao.findById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Category> getAll() {
         return categoryDao.getAll();

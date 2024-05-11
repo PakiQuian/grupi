@@ -195,6 +195,13 @@
         <version>${org.logback-extensions.logback-ext-spring.version}</version>
         <scope>runtime</scope>
       </dependency>
+
+      <!-- AOP -->
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-tx</artifactId>
+        <version>${org.springframework.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 

@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.models.Company;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,16 +20,19 @@ public class CompanyServiceImpl implements CompanyService {
         this.companyDao = companyDao;
     }
 
+    @Transactional
     @Override
     public Company create(final String name, final String address, final String email, final String phone, final int imageId) {
         return companyDao.create(name, address, email, phone, imageId);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<Company> findById(final int id) {
         return companyDao.findById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Company> getAll() {
         return companyDao.getAll();
