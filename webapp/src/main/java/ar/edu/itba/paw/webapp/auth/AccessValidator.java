@@ -22,7 +22,7 @@ public class AccessValidator {
     private final RequestService requestService;
 
     @Autowired
-    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService) {
+    public AccessValidator(UserService userService, ProductService productService, PoolService poolService, RequestService requestService) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
