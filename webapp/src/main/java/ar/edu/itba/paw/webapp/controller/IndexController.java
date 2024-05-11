@@ -127,7 +127,6 @@ public class IndexController extends BaseController {
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) throws IOException {
-
         if (errors.hasErrors()) {
             return registerCompany(form);
         }
@@ -155,12 +154,12 @@ public class IndexController extends BaseController {
                 form.getLocationId()
         );
 
-        Map<String, Object> params = new HashMap<>();
+        final Locale locale = new Locale("es");
+        final Map<String, Object> params = new HashMap<>();
         params.put("name", form.getCompanyName());
         params.put("email", form.getCompanyEmail());
         params.put("phone", form.getCompanyPhone());
         params.put("address", form.getCompanyAddress());
-        Locale locale = new Locale("es");
 
         emailService.sendCompanyEmail(locale, params);
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
@@ -175,8 +174,9 @@ public class IndexController extends BaseController {
             @RequestParam(name = "products_page", required = false, defaultValue = "0") final int productsPage,
             @RequestParam(name = "pools_age", required = false, defaultValue = "0") final int poolsPage
     ) {
-        ModelAndView mav = new ModelAndView("index/profile");
-        User user = getAuthUser();
+        final ModelAndView mav = new ModelAndView("index/profile");
+
+        final User user = getAuthUser();
 
         if (user.getCompanyId() != null) {
             HashMap<String, Object> conditions = new HashMap<>();

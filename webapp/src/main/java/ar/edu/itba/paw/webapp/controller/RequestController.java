@@ -23,36 +23,29 @@ import java.util.Map;
 @Controller
 public class RequestController extends BaseController {
 
-    private final ProductService productService;
-    private final PoolService poolService;
     private final RequestService requestService;
     private final EmailService emailService;
 
     @Autowired
     public RequestController(
             final UserService userService,
-            final ProductService productService,
-            final PoolService poolService,
             final RequestService requestService,
             final EmailService emailService
     ) {
         super(userService);
-        this.productService = productService;
-        this.poolService = poolService;
         this.requestService = requestService;
         this.emailService = emailService;
     }
 
     @RequestMapping("/requests/{id}/edit")
     public ModelAndView editRequest(@PathVariable("id") final int id) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
         final ModelAndView mav = new ModelAndView("requests/edit");
 
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+
         mav.addObject("request", request);
-        mav.addObject("product", product);
-        mav.addObject("pool", pool);
+        mav.addObject("product", request.getPool().getProduct());
+        mav.addObject("pool", request.getPool());
 
         return mav;
     }
@@ -67,9 +60,6 @@ public class RequestController extends BaseController {
             HttpServletRequest req
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        final User user = userService.findById(request.getUserId()).orElseThrow(UserNotFoundException::new);
-        final Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
 
         requestService.edit(id, quantity);
         request.setQuantity(quantity);
@@ -78,9 +68,9 @@ public class RequestController extends BaseController {
         params.put("edited", true);
         Locale locale = new Locale("es");
 
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
-        if (pool.getMinQuantity() <= pool.getRequestsCount()) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));
+        if (request.getPool().getMinQuantity() <= request.getPool().getRequestsCount()) {
+            emailService.sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), getBaseUrl(req));
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
@@ -96,9 +86,6 @@ public class RequestController extends BaseController {
             HttpServletRequest req
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        final User user = userService.findById(request.getUserId()).orElseThrow(UserNotFoundException::new);
-        final Pool pool = poolService.findById(request.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
 
         requestService.delete(id);
 
@@ -106,7 +93,7 @@ public class RequestController extends BaseController {
         Locale locale = new Locale("es");
         params.put("edited", false);
 
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         return new ModelAndView("redirect:/pools");
@@ -120,6 +107,8 @@ public class RequestController extends BaseController {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
 
         requestService.toggleActive(request.getId());
+
+        // TODO: agregar mensaje de éxito
 
         return new ModelAndView("redirect:/pools/"+ request.getPool().getId());
     }

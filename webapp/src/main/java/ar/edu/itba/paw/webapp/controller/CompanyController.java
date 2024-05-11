@@ -39,6 +39,7 @@ public class CompanyController extends BaseController {
             @RequestParam(name = "poolsPage", required = false, defaultValue = "0") final int poolsPage
     ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
+
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
 
         HashMap<String, Object> conditions = new HashMap<>();

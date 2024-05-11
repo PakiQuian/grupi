@@ -46,7 +46,7 @@ public class ProductJdbcDao implements ProductDao {
             )
     );
 
-    private static final int PAGE_SIZE = 20;
+    private static final int PAGE_SIZE = 10;
     private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name " +

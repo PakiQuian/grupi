@@ -150,20 +150,22 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/{id}")
     public ModelAndView pool(@PathVariable("id") final int id) {
         ModelAndView mav = new ModelAndView("pools/detail");
+
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
-        HashMap<String, Object> conditions = new HashMap<>();
-        HashMap<String, Object> conditions2 = new HashMap<>();
-        conditions.put("pool_id", id);
-        conditions2.put("pool_id", id);
-        conditions.put("re.active", true);
-        conditions2.put("re.active", false);
 
-        mav.addObject("activeReq", requestService.filter(conditions));
-        mav.addObject("notActiveReq", requestService.filter(conditions2));
+        HashMap<String, Object> conditionsActive = new HashMap<>();
+        conditionsActive.put("pool_id", id);
+        conditionsActive.put("re.active", true);
+
+        HashMap<String, Object> conditionsNotActive = new HashMap<>();
+        conditionsNotActive.put("pool_id", id);
+        conditionsNotActive.put("re.active", false);
+
+        mav.addObject("activeReq", requestService.filter(conditionsActive));
+        mav.addObject("notActiveReq", requestService.filter(conditionsNotActive));
 
         return mav;
-
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")

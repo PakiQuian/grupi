@@ -1,7 +1,10 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 
 <nav class="navbar navbar-expand-md navbar-dark bg-violet fixed-top shadow px-4">
-  <a class="navbar-brand" href="${baseURL}"><i class="fa fa-house me-2"></i><spring:message code="navbar.home"/></a>
+  <a class="navbar-brand" href="${baseURL}">
+    <img src="${baseURL}media/logo_bg.png" alt="logo" width="30" height="30" class="d-inline-block align-text-top">
+    <span class="fw-bold"><spring:message code="grupi"/></span>
+  </a>
 
   <c:if test="${auth_user != null}">
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">

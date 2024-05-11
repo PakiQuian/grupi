@@ -99,7 +99,6 @@ public class ProductController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Company company = companyService.findById(user.getCompanyId()).orElseThrow(CompanyNotFoundException::new);
         final Image productImage = imageService.create(form.getImage().getBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
@@ -107,7 +106,7 @@ public class ProductController extends BaseController {
                 form.getName(),
                 form.getDescription(),
                 form.getPrice(),
-                company.getId(),
+                user.getCompanyId(),
                 productImage.getId(),
                 category.getId()
         );
