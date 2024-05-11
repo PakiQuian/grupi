@@ -2,13 +2,10 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -136,15 +133,24 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        ModelAndView mav = new ModelAndView("/pools/finish");
-        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         poolService.setActive(id, false);
+        return new ModelAndView("redirect:/pools/"+ id);
+    }
+
+    @RequestMapping("/pools/{id}")
+    public ModelAndView pool(@PathVariable("id") final int id) {
+        ModelAndView mav = new ModelAndView("pools/detail");
+        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
         HashMap<String, Object> conditions = new HashMap<>();
+        HashMap<String, Object> conditions2 = new HashMap<>();
         conditions.put("pool_id", id);
+        conditions2.put("pool_id", id);
         conditions.put("re.active", true);
+        conditions2.put("re.active", false);
 
-        mav.addObject("requests", requestService.filter(conditions));
+        mav.addObject("activeReq", requestService.filter(conditions));
+        mav.addObject("notActiveReq", requestService.filter(conditions2));
 
         return mav;
 

@@ -108,4 +108,16 @@ public class RequestController extends BaseController {
         return new ModelAndView("redirect:/pools");
     }
 
+    @RequestMapping("/requests/{id}/toggle")
+    public ModelAndView toggleRequest(
+            @PathVariable("id") final int id,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+
+        requestService.toggleActive(request.getId());
+
+        return new ModelAndView("redirect:/pools/"+ request.getPool().getId());
+    }
+
 }

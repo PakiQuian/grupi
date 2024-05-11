@@ -6,7 +6,7 @@
 <div class="card shadow mb-3">
   <c:if test="${not inProductDetail}">
     <div class="card-header">
-      <a href="${baseURL}products/${pool.productId}" class="text-decoration-none">
+      <a href="${baseURL}pools/${pool.id}" class="text-decoration-none">
         <i class="fa fa-box-open me-2"></i><c:out value="${pool.product.name}"/>
       </a>
       <c:if test="${inProfile}">

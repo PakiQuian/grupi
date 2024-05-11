@@ -56,8 +56,9 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public void setActive(final int id, final boolean active) {
-        requestDao.setActive(id, active);
+    public void toggleActive(final int id) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.setActive(id, !value.isActive()));
     }
 
 

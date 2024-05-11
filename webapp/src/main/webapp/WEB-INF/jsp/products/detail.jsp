@@ -78,8 +78,11 @@
       <div class="row mt-4">
         <c:forEach items="${pools}" var="pool">
           <div>
-            <c:set value="${true}" var="inProductDetail"/>
-            <%@ include file="/templates/pool_card.jsp" %>
+            <c:if test="${pool.active}">
+              <c:set value="${true}" var="inProductDetail"/>
+              <%@ include file="/templates/pool_card.jsp" %>
+            </c:if>
+
           </div>
         </c:forEach>
       </div>

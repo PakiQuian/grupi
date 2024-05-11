@@ -8,7 +8,6 @@
 <body>
 
 <div class="container">
-    <%@ include file="/templates/messages.jsp" %>
 
     <div class="row">
         <div class="col-md-8">
@@ -18,8 +17,8 @@
                         <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
                     </div>
                     <div>
-                        <c:if test="${auth_user.companyId == product.companyId}">
-                            <a href="${baseURL}products/${product.id}/edit" class="btn btn-sm btn-success">
+                        <c:if test="${auth_user.companyId == pool.product.companyId}">
+                            <a href="${baseURL}products/${pool.product.id}/edit" class="btn btn-sm btn-success">
                                 <spring:message code="edit"/>
                             </a>
                         </c:if>
@@ -31,7 +30,11 @@
                             <tbody>
                             <tr>
                                 <th scope="row" style="width: 50%"><spring:message code="name"/></th>
-                                <td><c:out value="${pool.product.name}"/></td>
+                                <td>
+                                    <a href="${baseURL}products/${pool.productId}" class="text-decoration-none">
+                                        <c:out value="${pool.product.name}"/>
+                                    </a>
+                                </td>
                             </tr>
                             <tr>
                                 <th scope="row"><spring:message code="description"/></th>
@@ -81,23 +84,50 @@
 
 
     </div>
-
-    <div class="row">
-        <c:forEach var="request" items="${requests}">
-            <c:set var="total" value="${pool.product.price * request.quantity}"/>
-            <div class="col-lg-3">
-                <div class="card shadow mb-3">
-                    <div class="card-body">
-                        <h6 class="card-title"><spring:message code="requestId"/>: ${request.id}</h6>
-                        <p class="card-text"><spring:message code="quantity"/>: ${request.quantity}</p>
-                        <p class="card-text"><spring:message code="email"/>: ${request.user.email}</p>
-                        <p class="card-text"><spring:message code="name"/>: ${request.user.firstName} ${request.user.lastName}</p>
-                        <p class="card-text"><spring:message code="total"/>: $${total}</p>
+    <c:if test="${auth_user.companyId == pool.product.companyId && !pool.active}">
+        <h1>To deliver</h1>
+        <div class="row">
+            <c:forEach var="request" items="${activeReq}">
+                <c:set var="total" value="${pool.product.price * request.quantity}"/>
+                <div class="col-lg-3">
+                    <div class="card shadow mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title"><spring:message code="requestId"/>: ${request.id}</h6>
+                            <p class="card-text"><spring:message code="quantity"/>: ${request.quantity}</p>
+                            <p class="card-text"><spring:message code="email"/>: ${request.user.email}</p>
+                            <p class="card-text"><spring:message code="name"/>: ${request.user.firstName} ${request.user.lastName}</p>
+                            <p class="card-text"><spring:message code="total"/>: $${total}</p>
+                            <form action="${baseURL}requests/${request.id}/toggle" method="post">
+                                <button type="submit" class="btn btn-success"><i class="fa fa-check"></i></button>
+                            </form>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </c:forEach>
-    </div>
+            </c:forEach>
+        </div>
+
+        <h1>Already delivered</h1>
+        <div class="row">
+            <c:forEach var="request" items="${notActiveReq}">
+                <c:set var="total" value="${pool.product.price * request.quantity}"/>
+                <div class="col-lg-3">
+                    <div class="card shadow mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title"><spring:message code="requestId"/>: ${request.id}</h6>
+                            <p class="card-text"><spring:message code="quantity"/>: ${request.quantity}</p>
+                            <p class="card-text"><spring:message code="email"/>: ${request.user.email}</p>
+                            <p class="card-text"><spring:message code="name"/>: ${request.user.firstName} ${request.user.lastName}</p>
+                            <p class="card-text"><spring:message code="total"/>: $${total}</p>
+                            <form action="${baseURL}requests/${request.id}/toggle" method="post">
+                                <button type="submit" class="btn btn-danger"><i class="fa fa-times"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </c:forEach>
+        </div>
+    </c:if>
+
 </div>
 </body>
 </html>
