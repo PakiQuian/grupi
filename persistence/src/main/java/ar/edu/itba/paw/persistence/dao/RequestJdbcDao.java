@@ -65,7 +65,9 @@ public class RequestJdbcDao implements RequestDao {
                             rs.getString("pool_location_name")
                     ),
                     rs.getBoolean("active"),
-                    rs.getInt("requests_count")
+                    rs.getInt("requests_count"),
+                    rs.getBoolean("canceled")
+
             ),
             rs.getBoolean("active")
     );
@@ -73,7 +75,7 @@ public class RequestJdbcDao implements RequestDao {
     private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.active, " +
             "u.id AS user_id, u.email, u.password, u.first_name, u.last_name, u.company_id AS user_company_id, " +
             "l.id AS user_location_id, l.name AS user_location_name, " +
-            "x.id AS pool_id, x.min_quantity, x.active, " +
+            "x.id AS pool_id, x.min_quantity, x.active, x.canceled, " +
             "x.product_id, x.name AS product_name, x.description, x.price, x.image_id, " +
             "x.company_id, x.company_name, x.email AS company_email, x.address, x.phone, x.company_active, " +
             "x.category_id, x.category_name, x.icon_name, " +

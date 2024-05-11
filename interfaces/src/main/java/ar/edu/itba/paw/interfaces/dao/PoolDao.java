@@ -19,4 +19,6 @@ public interface PoolDao {
     Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
 
     void setActive(int id, boolean active);
+
+    void setCanceled(int id);
 }

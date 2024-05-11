@@ -16,6 +16,12 @@
           </button>
         </form>
       </c:if>
+      <c:if test="${auth_user.companyId == pool.product.companyId}">
+        <form action="${baseURL}pools/${pool.id}/cancel" method="post">
+          <button class="btn btn-sm btn-danger" type="submit">Cancel Pool</button>
+        </form>
+      </c:if>
+
     </div>
     <img src="${baseURL}images/${pool.product.imageId}" class="card-img-top rounded-0" style="height: 200px; object-fit: cover" alt="..."/>
   </c:if>

@@ -146,6 +146,12 @@ public class PoolController extends BaseController {
         poolService.setActive(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
+    @RequestMapping("/pools/{id}/cancel")
+    public ModelAndView cancelPool(@PathVariable("id") final int id) {
+        poolService.setCanceled(id);
+        poolService.setActive(id, false);
+        return new ModelAndView("redirect:/pools/"+ id);
+    }
 
     @RequestMapping("/pools/{id}")
     public ModelAndView pool(@PathVariable("id") final int id) {

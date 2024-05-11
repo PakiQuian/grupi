@@ -181,9 +181,16 @@ public class IndexController extends BaseController {
         if (user.getCompanyId() != null) {
             HashMap<String, Object> conditions = new HashMap<>();
             conditions.put("company_id", user.getCompanyId());
+            mav.addObject("products", productService.filter(conditions, productsPage));
+            conditions.put("p.active", true);
 
             mav.addObject("pools", poolService.filter(conditions, poolsPage));
-            mav.addObject("products", productService.filter(conditions, productsPage));
+            conditions.put("p.active", false);
+            conditions.put("p.canceled", false);
+            mav.addObject("finishedPools", poolService.filter(conditions, poolsPage));
+            conditions.put("p.canceled", true);
+            mav.addObject("canceledPools", poolService.filter(conditions, poolsPage));
+
 
             return mav;
         }

@@ -57,4 +57,9 @@ public class PoolServiceImpl implements PoolService {
         poolDao.setActive(id, active);
     }
 
+    @Override
+    public void setCanceled(int id) {
+        poolDao.setCanceled(id);
+    }
+
 }

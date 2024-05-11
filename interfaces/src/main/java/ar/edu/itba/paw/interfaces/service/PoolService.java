@@ -20,4 +20,6 @@ public interface PoolService {
 
     void setActive(final int id, final boolean active);
 
+    void setCanceled(int id);
+
 }

@@ -84,7 +84,7 @@
 
 
   </div>
-  <c:if test="${auth_user.companyId == pool.product.companyId && !pool.active}">
+  <c:if test="${auth_user.companyId == pool.product.companyId && !pool.active && pool.canceled}">
     <h1>To deliver</h1>
     <div class="row">
       <c:forEach var="request" items="${activeReq}">

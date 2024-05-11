@@ -24,6 +24,8 @@ public class PoolServiceImplTest {
     private static final int PRODUCT_ID = 1;
     private static final int LOCATION_ID = 1;
     private static final boolean ACTIVE = true;
+
+    private static final boolean CANCELED = false;
     private static final int PAGE = 0;
 
     @InjectMocks
@@ -34,7 +36,7 @@ public class PoolServiceImplTest {
 
     @Test
     public void testCreatePool() {
-        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID), Mockito.eq(LOCATION_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID), Mockito.eq(LOCATION_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
         Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID, LOCATION_ID);
 
@@ -47,7 +49,7 @@ public class PoolServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED)));
 
         Optional<Pool> maybePool = poolService.findById(ID);
 
@@ -72,7 +74,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetAll() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
         Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 1);
 
@@ -105,7 +107,7 @@ public class PoolServiceImplTest {
     @Test
     public void testGetAllByProductId() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
         Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 1);
 
