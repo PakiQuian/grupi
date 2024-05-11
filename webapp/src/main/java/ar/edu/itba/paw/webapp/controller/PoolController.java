@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,7 +95,7 @@ public class PoolController extends BaseController {
         poolService.create(form.getMinQuantity(), form.getProductId(), form.getLocationId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
-        final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
+        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -138,7 +137,7 @@ public class PoolController extends BaseController {
         poolService.edit(id, form.getMinQuantity());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
 
-        final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
+        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -171,7 +170,7 @@ public class PoolController extends BaseController {
     public ModelAndView createRequestForPool(
             @PathVariable("id") final int poolId,
             @RequestParam("quantity") final int quantity,
-            @RequestParam(value = "nextURL", defaultValue = "") final String next,
+            @RequestParam(value = "nextURL", required = false) final String nextURL,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
@@ -202,8 +201,8 @@ public class PoolController extends BaseController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
 
-        final String nextURL = next.isEmpty() ? "pools" : next;
-        return new ModelAndView("redirect:/" + nextURL);
+        final String next = nextURL == null ? "pools" : nextURL;
+        return new ModelAndView("redirect:/" + next);
     }
 
 }

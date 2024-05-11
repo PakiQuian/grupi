@@ -21,7 +21,9 @@
                 <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
               </div>
 
-              <form:input path="nextURL" type="hidden" value="${param.nexturl}"/>
+              <c:if test="${param.nexturl != null}">
+                <form:input path="nextURL" type="hidden" value="${param.nexturl}"/>
+              </c:if>
 
               <div class="mt-2">
                 <a href="<c:if test="${param.nexturl != null}">

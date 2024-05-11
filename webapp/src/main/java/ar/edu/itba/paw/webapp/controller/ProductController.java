@@ -113,7 +113,7 @@ public class ProductController extends BaseController {
         );
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
-        String next = form.getNextURL().isEmpty() ? ("products/" + product.getId()) : form.getNextURL();
+        String next = form.getNextURL() == null ? ("products/" + product.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -150,7 +150,7 @@ public class ProductController extends BaseController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
 
-        String next = form.getNextURL().isEmpty() ? "products" : form.getNextURL();
+        String next = form.getNextURL() == null ? "products" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 

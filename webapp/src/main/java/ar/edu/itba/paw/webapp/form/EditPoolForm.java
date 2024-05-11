@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
+import org.springframework.lang.Nullable;
+
 import javax.validation.constraints.Min;
 
 public class EditPoolForm {
@@ -7,6 +9,7 @@ public class EditPoolForm {
     @Min(value = 1)
     private int minQuantity;
 
+    @Nullable
     private String nextURL;
 
     public int getMinQuantity() {
@@ -17,6 +20,7 @@ public class EditPoolForm {
         this.minQuantity = minQuantity;
     }
 
+    @Nullable
     public String getNextURL() {
         return nextURL;
     }

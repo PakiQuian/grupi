@@ -50,7 +50,9 @@
                 <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
 
-              <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
+              <c:if test="${param.nexturl != null}">
+                <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
+              </c:if>
 
               <div class="row">
                 <div class="mt-2">

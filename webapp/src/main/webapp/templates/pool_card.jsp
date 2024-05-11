@@ -30,8 +30,7 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
-    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out
-      value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+    <p class="text-center text-muted"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
     <!-- TODO: revisar esta cosa. Pasar a una vista de solicitud de request con todos los detalles si ya hay request y resto de cosas -->
 
 
@@ -88,7 +87,7 @@
                   <button class="btn btn-sm btn-primary" onclick="updateTotal('${pool.id}', '${pool.product.price}')"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
                 </c:when>
                 <c:when test="${auth_user.companyId == pool.product.companyId}">
-                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
+                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit<c:if test="${pool_nexturl != null}">?nexturl=${pool_nexturl}</c:if>"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
                 </c:when>
               </c:choose>
             </c:if>

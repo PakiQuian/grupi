@@ -19,9 +19,9 @@
           </div>
           <div>
             <c:if test="${auth_user.companyId == product.companyId}">
-            <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-sm btn-success">
-              <spring:message code="edit"/>
-            </a>
+              <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-sm btn-success">
+                <spring:message code="edit"/>
+              </a>
             </c:if>
           </div>
         </div>
@@ -82,7 +82,6 @@
               <c:set value="${true}" var="inProductDetail"/>
               <%@ include file="/templates/pool_card.jsp" %>
             </c:if>
-
           </div>
         </c:forEach>
       </div>
