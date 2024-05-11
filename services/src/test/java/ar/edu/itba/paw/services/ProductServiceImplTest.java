@@ -89,7 +89,7 @@ public class ProductServiceImplTest {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1, 1);
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("p.name", NAME);
@@ -113,7 +113,7 @@ public class ProductServiceImplTest {
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("p.name", NAME);
 
-        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1, 0);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -128,7 +128,7 @@ public class ProductServiceImplTest {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1, 1);
 
         Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -147,7 +147,7 @@ public class ProductServiceImplTest {
     public void testGetAllEmpty() {
         List<Product> products = new ArrayList<>();
 
-        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1, 0);
 
         Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
 

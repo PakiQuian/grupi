@@ -5,13 +5,14 @@ import java.util.List;
 public class Paginator<T> {
 
     private final List<T> list;
-    private final Integer page, pageSize, lastPage;
+    private final Integer page, pageSize, lastPage, totalItems;
 
-    public Paginator(final List<T> list, final Integer page, final Integer pageSize, final Integer lastPage) {
+    public Paginator(final List<T> list, final Integer page, final Integer pageSize, final Integer lastPage, final Integer totalItems) {
         this.list = list;
         this.page = page;
         this.pageSize = pageSize;
         this.lastPage = lastPage;
+        this.totalItems = totalItems;
     }
 
     public List<T> getList() {
@@ -28,6 +29,10 @@ public class Paginator<T> {
 
     public int getLastPage() {
         return lastPage;
+    }
+
+    public int getTotalItems() {
+        return totalItems;
     }
 
 }

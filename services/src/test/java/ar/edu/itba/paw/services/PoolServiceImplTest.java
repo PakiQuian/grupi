@@ -74,7 +74,7 @@ public class PoolServiceImplTest {
         List<Pool> pools = new ArrayList<>();
         pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
-        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 1);
 
         Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -92,7 +92,7 @@ public class PoolServiceImplTest {
     public void testGetAllEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 0);
 
         Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -107,7 +107,7 @@ public class PoolServiceImplTest {
         List<Pool> pools = new ArrayList<>();
         pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE));
 
-        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 1);
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("pr.id", PRODUCT_ID);
@@ -128,7 +128,7 @@ public class PoolServiceImplTest {
     public void testGetAllByProductIdEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1, 0);
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("pr.id", PRODUCT_ID);
