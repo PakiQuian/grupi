@@ -16,7 +16,7 @@
         <div class="card-header"><i class="fa fa-bolt me-2"></i><spring:message code="actions"/></div>
         <div class="card-body">
           <div class="d-grid">
-            <a class="btn btn-primary" href="${baseURL}pools/create"><spring:message code="pool.create"/></a>
+            <a class="btn btn-primary button-color" href="${baseURL}pools/create"><spring:message code="pool.create"/></a>
           </div>
         </div>
       </div>

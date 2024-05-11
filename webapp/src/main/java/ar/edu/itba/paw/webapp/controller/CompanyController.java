@@ -17,7 +17,6 @@ public class CompanyController extends BaseController {
 
     private final CompanyService companyService;
     private final ProductService productService;
-    private final PoolService poolService;
 
     @Autowired
     public CompanyController(
@@ -29,14 +28,12 @@ public class CompanyController extends BaseController {
         super(userService);
         this.companyService = companyService;
         this.productService = productService;
-        this.poolService = poolService;
     }
 
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(
             @PathVariable("id") final int id,
-            @RequestParam(name = "productsPage", required = false, defaultValue = "0") final int productsPage,
-            @RequestParam(name = "poolsPage", required = false, defaultValue = "0") final int poolsPage
+            @RequestParam(name = "productsPage", required = false, defaultValue = "0") final int products
     ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
 
@@ -45,9 +42,22 @@ public class CompanyController extends BaseController {
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", company.getId());
 
-        mav.addObject("products", productService.filter(conditions, productsPage));
-        mav.addObject("pools", poolService.filter(conditions, poolsPage));
+        mav.addObject("products", productService.filter(conditions, products));
         mav.addObject("company", company);
+
+        return mav;
+    }
+
+    @RequestMapping("/my_products")
+    public ModelAndView myProducts(
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int products
+    ) {
+        final ModelAndView mav = new ModelAndView("companies/my_products");
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
+
+        mav.addObject("products", productService.filter(conditions, products));
 
         return mav;
     }

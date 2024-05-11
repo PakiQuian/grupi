@@ -27,7 +27,7 @@ public class CompanyJdbcDao implements CompanyDao {
             rs.getString("email"),
             rs.getString("phone"),
             rs.getBoolean("active"),
-            rs.getInt("image_id")
+            rs.getObject("image_id", Integer.class)
     );
 
     @Autowired

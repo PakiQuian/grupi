@@ -1,7 +1,7 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
 <html>
@@ -9,11 +9,11 @@
 <body>
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
-  <div class="row">
-    <div class="card shadow col-md-8">
+  <div class="row mb-4">
+    <div class="card shadow p-0">
       <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
-      <div class="card-body">
-        <div class="table-responsive">
+      <div class="card-body row">
+        <div class="table-responsive col-md-8">
           <table class="table table-striped table-borderless mb-0">
             <tbody>
             <tr>
@@ -32,45 +32,42 @@
               <th scope="row"><spring:message code="phone"/></th>
               <td><c:out value="${company.phone}"/></td>
             </tr>
+            <tr>
+              <th scope="row"><spring:message code="total_products"/></th>
+              <td><c:out value="${products.totalItems}"/></td>
+            </tr>
             </tbody>
           </table>
         </div>
+        <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
+          <c:if test="${company.imageId != null}">
+            <img src="${baseURL}images/${company.imageId}" class="rounded shadow"
+                 style="height: 200px; object-fit: cover" alt="Company Image">
+          </c:if>
+          <c:if test="${company.imageId == null}">
+            <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
+          </c:if>
+        </div>
       </div>
-    </div>
-
-    <div class="d-none d-md-block col-md-4">
-      <img src="${baseURL}images/${company.imageId}" class="w-100 rounded shadow" alt="...">
     </div>
   </div>
 
   <c:set var="pool_nexturl" value="companies/${company.id}" scope="request"/>
-  <h1><spring:message code="pools"/></h1>
-  <div class="col-lg-8">
-    <c:if test="${empty pools.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-    </c:if>
-    <div class="row" id="list">
-      <c:forEach items="${pools.list}" var="pool">
-        <div class="col-md-4 col-sm-6">
-          <%@ include file="/templates/pool_card.jsp" %>
-        </div>
-      </c:forEach>
-    </div>
-  </div>
 
-  <h1><spring:message code="products"/>:</h1>
-  <div class="col-lg-8">
-    <c:if test="${empty products.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-    </c:if>
+  <h1 class="mb-4"><spring:message code="company_products"/></h1>
+  <c:if test="${empty products.list}">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+         alt="Empty list">
+  </c:if>
+  <c:if test="${!empty products.list}">
     <div class="row" id="list">
       <c:forEach items="${products.list}" var="product">
-        <div class="col-sm-6">
+        <div class="col-sm-6 col-md-4">
           <%@ include file="/templates/product_card.jsp" %>
         </div>
       </c:forEach>
     </div>
-  </div>
+  </c:if>
 </div>
 </body>
 </html>

@@ -16,7 +16,7 @@
         <div class="card-header"><i class="fa fa-bolt me-2"></i><spring:message code="actions"/></div>
         <div class="card-body">
           <div class="d-grid">
-            <a class="btn btn-primary" href="${baseURL}products/create"><spring:message code="product.create"/></a>
+            <a class="btn btn-primary button-color" href="${baseURL}products/create"><spring:message code="product.create"/></a>
           </div>
         </div>
       </div>

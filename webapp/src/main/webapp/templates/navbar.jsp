@@ -21,6 +21,15 @@
         </li>
       </ul>
       <ul class="navbar-nav">
+        <c:if test="${auth_user.companyId != null}">
+          <li class="nav-item">
+            <a class="nav-link" href="${baseURL}my_pools"><i class="fa fa-gavel me-2"></i><spring:message code="navbar.company_pools"/></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="${baseURL}my_products"><i class="fa fa-box-open me-2"></i><spring:message code="navbar.company_products"/></a>
+          </li>
+        </c:if>
+
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fa fa-user me-2"></i><c:out value="${auth_user.email}"/>
