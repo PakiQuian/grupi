@@ -30,7 +30,9 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
-    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out
+      value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+    <!-- TODO: revisar esta cosa. Pasar a una vista de solicitud de request con todos los detalles si ya hay request y resto de cosas -->
 
 
     <c:if test="${auth_user.companyId == pool.product.companyId}">
@@ -52,9 +54,9 @@
       </c:when>
       <c:otherwise>
       <!-- TODO: Hacer form posta -->
-      <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
-        </c:otherwise>
-        </c:choose>
+        <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
+      </c:otherwise>
+    </c:choose>
 
         <fieldset>
           <c:if test="${auth_user.companyId == null}">
@@ -71,7 +73,6 @@
               </div>
             </c:if>
           </c:if>
-
 
           <div class="mb-3" id="total_${pool.id}_container" style="display: none;">
             <label for="total_${pool.id}" class="form-label"><spring:message code="total"/>:</label>
@@ -92,6 +93,8 @@
               </c:choose>
             </c:if>
           </div>
+
+          <input type="hidden" name="nextURL" value="${pool_nexturl}"/>
         </fieldset>
       </form>
   </div>

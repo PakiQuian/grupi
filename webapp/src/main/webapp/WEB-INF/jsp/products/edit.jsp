@@ -13,45 +13,64 @@
       <div class="card shadow">
         <div class="card-body">
           <legend class="border-bottom fw-bold mb-4"><spring:message code="product.edit"/></legend>
-          <form method="post" enctype="multipart/form-data">
+          <form:form method="post" modelAttribute="product_form" enctype="multipart/form-data">
             <fieldset>
               <div class="row">
                 <div class="col-md-6 mb-3">
-                  <label for="name" class="form-label"><spring:message code="name"/></label>
-                  <input name="name" id="name" type="text" class="form-control" value="<c:out value="${product.name}"/>" required>
+                  <form:label path="name" class="form-label"><spring:message code="name"/></form:label>
+                  <form:input path="name" type="text" class="form-control" value="${product.name}" required="required"/>
+                  <form:errors path="name" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <label for="description" class="form-label"><spring:message code="description"/></label>
-                  <input name="description" id="description" type="text" class="form-control" value="<c:out value="${product.description}"/>" required>
+                  <form:label path="description" class="form-label"><spring:message code="description"/></form:label>
+                  <form:input path="description" type="text" class="form-control" value="${product.description}" required="required"/>
+                  <form:errors path="description" cssClass="text-danger" element="p"/>
                 </div>
               </div>
               <div class="row">
                 <div class="col-md-6 mb-3">
-                  <label for="price" class="form-label"><spring:message code="price"/></label>
-                  <input name="price" id="price" type="number" class="form-control" value="<c:out value="${product.price}"/>" required>
+                  <form:label path="price" class="form-label"><spring:message code="price"/></form:label>
+                  <form:input path="price" type="number" class="form-control" value="${product.price}" required="required"/>
+                  <form:errors path="price" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <label for="category_id" class="form-label"><spring:message code="category"/></label>
-                  <select name="category_id" id="category_id" class="form-select form-control" required>
+                  <form:label path="categoryId" class="form-label"><spring:message code="category"/></form:label>
+                  <form:select path="categoryId" class="form-select form-control" required="required">
                     <c:forEach items="${categories}" var="category">
-                      <option value="${category.id}" <c:if test="${product.categoryId == category.id}">selected</c:if>><c:out value="${category.name}"/></option>
+                      <c:choose>
+                        <c:when test="${category.id eq product.category.id}">
+                          <form:option value="${category.id}" selected="selected"><c:out value="${category.name}"/></form:option>
+                        </c:when>
+                        <c:otherwise>
+                          <form:option value="${category.id}"><c:out value="${category.name}"/></form:option>
+                        </c:otherwise>
+                      </c:choose>
                     </c:forEach>
-                  </select>
+                  </form:select>
+                  <form:errors path="categoryId" cssClass="text-danger" element="p"/>
                 </div>
               </div>
               <div class="mb-3">
-                <label for="image" class="form-label"><spring:message code="image"/></label>
-                <input name="image" id="image" type="file" class="form-control">
+                <form:label path="image" class="form-label"><spring:message code="image"/></form:label>
+                <form:input path="image" type="file" class="form-control"/>
+                <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
+
+              <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
 
               <div class="row">
                 <div class="mt-2">
-                  <a href="${baseURL}products" class="btn btn-secondary"><spring:message code="cancel"/></a>
+                  <a href="<c:if test="${param.nexturl != null}">
+                      ${baseURL}<c:out value="${param.nexturl}"/>
+                    </c:if>
+                    <c:if test="${param.nexturl == null}">
+                      ${baseURL}products
+                    </c:if>" class="btn btn-secondary"><spring:message code="cancel"/></a>
                   <button class="btn btn-outline-success"><spring:message code="save"/></button>
                 </div>
               </div>
             </fieldset>
-          </form>
+          </form:form>
         </div>
       </div>
     </div>

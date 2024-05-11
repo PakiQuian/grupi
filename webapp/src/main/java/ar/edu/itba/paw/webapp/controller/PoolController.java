@@ -92,19 +92,12 @@ public class PoolController extends BaseController {
         if (errors.hasErrors()) {
             return createPool(form);
         }
-        final User user = getAuthUser();
-        if (user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("pool_created_not_owner")});
-            return new ModelAndView("redirect:/products/");
-        }
-        final Pool pool = poolService.create(
-                form.getMinQuantity(),
-                form.getProductId(),
-                form.getLocationId()
-        );
 
+        poolService.create(form.getMinQuantity(), form.getProductId(), form.getLocationId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+
+        final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/pools/{id}/edit")
@@ -143,9 +136,10 @@ public class PoolController extends BaseController {
         }
 
         poolService.edit(id, form.getMinQuantity());
-
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+
+        final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/pools/{id}/finish")
@@ -177,6 +171,7 @@ public class PoolController extends BaseController {
     public ModelAndView createRequestForPool(
             @PathVariable("id") final int poolId,
             @RequestParam("quantity") final int quantity,
+            @RequestParam(value = "nextURL", defaultValue = "") final String next,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
@@ -206,7 +201,9 @@ public class PoolController extends BaseController {
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-        return new ModelAndView("redirect:/pools");
+
+        final String nextURL = next.isEmpty() ? "pools" : next;
+        return new ModelAndView("redirect:/" + nextURL);
     }
 
 }

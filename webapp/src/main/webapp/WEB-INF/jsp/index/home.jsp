@@ -23,12 +23,13 @@
     </c:forEach>
   </div>
 
-    <div class="row mt-4">
-      <c:if test="${empty pools.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <c:forEach items="${pools.list}" var="pool">
-        <c:if test="${pool.active}">
+  <c:set var="pool_nexturl" value="" scope="request"/>
+  <div class="row mt-4">
+    <c:if test="${empty pools.list}">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+    </c:if>
+    <c:forEach items="${pools.list}" var="pool">
+      <c:if test="${pool.active}">
         <div class="col-lg-3 col-md-4 col-sm-6">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
