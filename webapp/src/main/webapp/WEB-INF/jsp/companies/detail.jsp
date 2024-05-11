@@ -42,6 +42,8 @@
       <img src="${baseURL}images/${company.imageId}" class="w-100 rounded shadow" alt="...">
     </div>
   </div>
+
+  <c:set var="edit_pool_nexturl" value="companies/${company.id}" scope="request"/>
   <h1><spring:message code="pools"/></h1>
   <div class="col-lg-8">
     <c:if test="${empty pools.list}">

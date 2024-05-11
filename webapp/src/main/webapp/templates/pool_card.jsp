@@ -17,7 +17,8 @@
         </form>
       </c:if>
     </div>
-    <img src="${baseURL}images/${pool.product.imageId}" class="card-img-top rounded-0" style="height: 200px; object-fit: cover" alt="..."/>
+    <img src="${baseURL}images/${pool.product.imageId}" class="card-img-top rounded-0"
+         style="height: 200px; object-fit: cover" alt="..."/>
   </c:if>
   <div class="card-body">
     <c:if test="${not inProductDetail}">
@@ -30,29 +31,35 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;"
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
-    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
-    <c:choose>
-    <c:when test="${inProfile}">
-    <form action="${baseURL}requests/${request.id}/edit" method="post">
+    <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out
+      value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+    <!-- TODO: revisar esta cosa. Pasar a una vista de solicitud de request con todos los detalles si ya hay request y resto de cosas -->
+  <c:choose>
+      <c:when test="${inProfile}">
+        <form action="${baseURL}requests/${request.id}/edit" method="post">
       </c:when>
       <c:otherwise>
         <!-- TODO: Hacer form posta -->
-      <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
-        </c:otherwise>
-        </c:choose>
+        <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
+      </c:otherwise>
+    </c:choose>
 
         <fieldset>
           <c:if test="${auth_user.companyId == null}">
             <c:if test="${inProfile}">
               <div class="mb-3">
                 <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" value="${request.quantity}" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
+                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity"
+                       value="${request.quantity}" min="1" max="${pool.minQuantity - pool.requestsCount}" required
+                       oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
               </div>
             </c:if>
             <c:if test="${not inProfile}">
               <div class="mb-3">
                 <label for="quantity_${pool.id}" class="form-label"><spring:message code="quantity"/>:</label>
-                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1" max="${pool.minQuantity - pool.requestsCount}" required oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
+                <input type="number" class="form-control" id="quantity_${pool.id}" name="quantity" min="1"
+                       max="${pool.minQuantity - pool.requestsCount}" required
+                       oninput="updateTotal('${pool.id}', '${pool.product.price}')"/>
               </div>
             </c:if>
           </c:if>
@@ -64,15 +71,20 @@
           </div>
           <div class="d-grid">
             <c:if test="${inProfile}">
-              <button class="btn btn-sm btn-primary" type="submit" onclick="updateTotal('${pool.id}', '${pool.product.price}')"><i class="fa fa-save me-2"></i><spring:message code="save"/></button>
+              <button class="btn btn-sm btn-primary" type="submit"
+                      onclick="updateTotal('${pool.id}', '${pool.product.price}')"><i
+                class="fa fa-save me-2"></i><spring:message code="save"/></button>
             </c:if>
             <c:if test="${not inProfile}">
               <c:choose>
                 <c:when test="${auth_user.companyId == null}">
-                  <button class="btn btn-sm btn-primary" onclick="updateTotal('${pool.id}', '${pool.product.price}')"><i class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
+                  <button class="btn btn-sm btn-primary" onclick="updateTotal('${pool.id}', '${pool.product.price}')"><i
+                    class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
                 </c:when>
                 <c:when test="${auth_user.companyId == pool.product.companyId}">
-                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit"><i class="fa fa-edit me-2"></i><spring:message code="edit"/></a>
+                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit?nexturl=${edit_pool_nexturl}">
+                    <i class="fa fa-edit me-2"></i><spring:message code="edit"/>
+                  </a>
                 </c:when>
               </c:choose>
             </c:if>
@@ -83,21 +95,21 @@
 </div>
 
 <script>
-  function updateTotal(poolId, price) {
-    var quantity = parseInt(document.getElementById('quantity_' + poolId).value);
-    if (isNaN(quantity)) {
-      document.getElementById('total_' + poolId + '_container').style.display = 'none';
-      return;
+    function updateTotal(poolId, price) {
+        var quantity = parseInt(document.getElementById('quantity_' + poolId).value);
+        if (isNaN(quantity)) {
+            document.getElementById('total_' + poolId + '_container').style.display = 'none';
+            return;
+        }
+        var total = quantity * parseFloat(price);
+        document.getElementById('total_' + poolId).innerText = '$' + total.toFixed(2);
+        document.getElementById('total_' + poolId + '_container').style.display = 'block';
     }
-    var total = quantity * parseFloat(price);
-    document.getElementById('total_' + poolId).innerText = '$' + total.toFixed(2);
-    document.getElementById('total_' + poolId + '_container').style.display = 'block';
-  }
 
-  function cancelarPedido(poolId) {
-    var confirmacion = confirm("¿Está seguro de que desea cancelar el pedido?");
-    if (confirmacion) {
-      document.getElementById("cancelForm_" + poolId).submit();
+    function cancelarPedido(poolId) {
+        var confirmacion = confirm("¿Está seguro de que desea cancelar el pedido?");
+        if (confirmacion) {
+            document.getElementById("cancelForm_" + poolId).submit();
+        }
     }
-  }
 </script>

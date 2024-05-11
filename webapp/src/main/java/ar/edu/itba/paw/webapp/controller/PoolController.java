@@ -85,17 +85,7 @@ public class PoolController extends BaseController {
             return createPool(form);
         }
 
-        final User user = getAuthUser();
-        if (user.getCompanyId() != productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new).getCompanyId()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("pool_created_not_owner")});
-            return new ModelAndView("redirect:/products/");
-        }
-        poolService.create(
-                form.getMinQuantity(),
-                form.getProductId(),
-                form.getLocationId()
-        );
-
+        poolService.create(form.getMinQuantity(), form.getProductId(), form.getLocationId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
         final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
@@ -138,9 +128,10 @@ public class PoolController extends BaseController {
         }
 
         poolService.edit(id, form.getMinQuantity());
-
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+
+        final String next = form.getNextURL().isEmpty() ? "pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")

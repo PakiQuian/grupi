@@ -81,6 +81,7 @@
   </c:if>
 
   <c:if test="${auth_user.companyId != null}">
+    <c:set var="edit_pool_nexturl" value="profile" scope="request"/>
     <h1><spring:message code="my_pools"/></h1>
     <div class="col-lg-8">
       <c:if test="${empty pools.list}">
@@ -95,6 +96,7 @@
       </div>
     </div>
 
+    <c:set var="edit_pool_nexturl" value="profile" scope="request"/>
     <h1><spring:message code="my_products"/></h1>
     <div class="col-lg-8">
       <c:if test="${empty products.list}">
