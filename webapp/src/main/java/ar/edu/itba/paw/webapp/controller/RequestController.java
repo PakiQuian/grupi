@@ -62,6 +62,7 @@ public class RequestController extends BaseController {
     public ModelAndView editRequest(
             @PathVariable("id") final int id,
             @RequestParam("quantity") final int quantity,
+            @RequestParam(value = "nextURL", defaultValue = "") final String nextURL,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
@@ -83,7 +84,8 @@ public class RequestController extends BaseController {
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
-        return new ModelAndView("redirect:/pools");
+        final String next = nextURL.isEmpty() ? "pools" : nextURL;
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/delete")

@@ -138,6 +138,7 @@ public class PoolController extends BaseController {
     public ModelAndView createRequestForPool(
             @PathVariable("id") final int poolId,
             @RequestParam("quantity") final int quantity,
+            @RequestParam(value = "nextURL", defaultValue = "") final String next,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
@@ -167,7 +168,9 @@ public class PoolController extends BaseController {
         }
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-        return new ModelAndView("redirect:/pools");
+
+        final String nextURL = next.isEmpty() ? "pools" : next;
+        return new ModelAndView("redirect:/" + nextURL);
     }
 
 }

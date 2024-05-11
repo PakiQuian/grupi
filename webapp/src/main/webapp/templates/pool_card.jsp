@@ -64,7 +64,6 @@
             </c:if>
           </c:if>
 
-
           <div class="mb-3" id="total_${pool.id}_container" style="display: none;">
             <label for="total_${pool.id}" class="form-label"><spring:message code="total"/>:</label>
             <p class="form-control-plaintext" id="total_${pool.id}" style="display: inline;">$0.00</p>
@@ -82,13 +81,15 @@
                     class="fa fa-right-to-bracket me-2"></i><spring:message code="join"/></button>
                 </c:when>
                 <c:when test="${auth_user.companyId == pool.product.companyId}">
-                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit?nexturl=${edit_pool_nexturl}">
+                  <a class="btn btn-sm btn-success mt-2" href="${baseURL}pools/${pool.id}/edit?nexturl=${pool_nexturl}">
                     <i class="fa fa-edit me-2"></i><spring:message code="edit"/>
                   </a>
                 </c:when>
               </c:choose>
             </c:if>
           </div>
+
+          <input type="hidden" name="nextURL" value="${pool_nexturl}"/>
         </fieldset>
       </form>
   </div>

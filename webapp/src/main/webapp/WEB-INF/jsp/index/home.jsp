@@ -23,7 +23,7 @@
     </c:forEach>
   </div>
 
-  <c:set var="edit_pool_nexturl" value="" scope="request"/>
+  <c:set var="pool_nexturl" value="" scope="request"/>
   <div class="row mt-4">
     <c:if test="${empty pools.list}">
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">

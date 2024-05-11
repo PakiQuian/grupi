@@ -74,7 +74,7 @@
         </div>
       </c:if>
 
-      <c:set var="edit_pool_nexturl" value="products/${product.id}" scope="request"/>
+      <c:set var="pool_nexturl" value="products/${product.id}" scope="request"/>
       <div class="row mt-4">
         <c:forEach items="${pools.list}" var="pool">
           <div>
