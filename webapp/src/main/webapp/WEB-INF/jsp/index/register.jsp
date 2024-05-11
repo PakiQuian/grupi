@@ -10,13 +10,17 @@
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-6 col-md-8">
+
+      <a href="${baseURL}login" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
+
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
           <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
-          <div class="row justify-content-around mb-2">
 
-            <!-- TODO: agregar boton para volver para atras -->
+          <div class="row justify-content-around mb-2">
             <div class="rounded-4 col-lg-5 register-option">
               <a href="${baseURL}register/user" class="text-decoration-none text-black">
                 <div class="text-center">
@@ -28,7 +32,9 @@
               </a>
             </div>
 
-            <div class="d-lg-none my-4 mx-auto"><hr></div>
+            <div class="d-lg-none my-4 mx-auto">
+              <hr>
+            </div>
 
             <div class="rounded-4 col-lg-5 register-option">
               <a href="${baseURL}register/company" class="text-decoration-none text-black">

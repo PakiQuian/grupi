@@ -35,7 +35,7 @@
               </div>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-primary"><spring:message code="login"/></button>
+                <button class="btn btn-primary button-color"><spring:message code="login"/></button>
                 <a class="btn btn-secondary mt-2" href="${baseURL}register"><spring:message code="dont_have_account"/></a>
               </div>
             </fieldset>

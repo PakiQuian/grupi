@@ -10,6 +10,11 @@
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-6 col-md-8">
+
+      <a href="${baseURL}register" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
+
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
@@ -79,7 +84,7 @@
               </div>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-primary"><spring:message code="register"/></button>
+                <button class="btn btn-primary button-color"><spring:message code="register"/></button>
               </div>
             </fieldset>
           </form:form>

@@ -11,12 +11,15 @@ public class UserRegisterForm {
 
     @Email
     @EmailDoesNotExist
+    @Size(min = 1, max = 30)
     private String email;
 
     @NotNull
+    @Size(min = 1, max = 100)
     private String password;
 
     @NotNull
+    @Size(min = 1, max = 100)
     private String passwordConfirmation;
 
     @LocationIdExists
