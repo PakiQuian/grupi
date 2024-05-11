@@ -66,10 +66,11 @@ public class RequestJdbcDao implements RequestDao {
                     ),
                     rs.getBoolean("active"),
                     rs.getInt("requests_count")
-            )
+            ),
+            rs.getBoolean("active")
     );
 
-    private static final String BASE_QUERY = "SELECT re.id, re.quantity, " +
+    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.active, " +
             "u.id AS user_id, u.email, u.password, u.first_name, u.last_name, u.company_id AS user_company_id, " +
             "l.id AS user_location_id, l.name AS user_location_name, " +
             "x.id AS pool_id, x.min_quantity, x.active, " +
@@ -92,14 +93,14 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public Request create(final int quantity, final int userId, final int poolId) {
+    public Request create(final int quantity, final int userId, final int poolId, final boolean active) {
         final Map<String, Object> args = new HashMap<>();
         args.put("quantity", quantity);
         args.put("user_id", userId);
         args.put("pool_id", poolId);
-
+        args.put("active", active);
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Request(requestId.intValue(), quantity, userId, poolId);
+        return new Request(requestId.intValue(), quantity, userId, poolId, true);
     }
 
     @Override
@@ -136,6 +137,11 @@ public class RequestJdbcDao implements RequestDao {
     public List<Request> filter(final HashMap<String, Object> conditions) {
         final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         return jdbcTemplate.query(query, ROW_MAPPER_FULL);
+    }
+
+    @Override
+    public void setActive(final int id, final boolean active) {
+        jdbcTemplate.update("UPDATE requests SET active=? WHERE id=?", active, id);
     }
 
 }

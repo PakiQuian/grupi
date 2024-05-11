@@ -21,8 +21,8 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public Request create(final int quantity, final int customerId, final int poolId) {
-        return requestDao.create(quantity, customerId, poolId);
+    public Request create(final int quantity, final int customerId, final int poolId, final boolean active) {
+        return requestDao.create(quantity, customerId, poolId, active);
     }
 
     @Override
@@ -53,6 +53,12 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public List<Request> filter(final HashMap<String, Object> conditions) {
         return requestDao.filter(conditions);
+    }
+
+    @Override
+    public void toggleActive(final int id) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.setActive(id, !value.isActive()));
     }
 
 

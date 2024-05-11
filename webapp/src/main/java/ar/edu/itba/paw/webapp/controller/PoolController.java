@@ -75,6 +75,14 @@ public class PoolController extends BaseController {
         return mav;
     }
 
+    @RequestMapping("/pools/create/{id}")
+    public ModelAndView reCreatePool(@PathVariable("id") final int id) {
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
+        return new ModelAndView("redirect:/products/" + pool.getProductId());
+
+    }
+
     @RequestMapping(method = RequestMethod.POST, path = "/pools/create")
     public ModelAndView createPool(
             @Valid @ModelAttribute("pool_form") final PoolForm form,
@@ -140,6 +148,31 @@ public class PoolController extends BaseController {
         return new ModelAndView("redirect:/products/" + pool.getProductId());
     }
 
+    @RequestMapping("/pools/{id}/finish")
+    public ModelAndView finishPool(@PathVariable("id") final int id) {
+        poolService.setActive(id, false);
+        return new ModelAndView("redirect:/pools/"+ id);
+    }
+
+    @RequestMapping("/pools/{id}")
+    public ModelAndView pool(@PathVariable("id") final int id) {
+        ModelAndView mav = new ModelAndView("pools/detail");
+        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        mav.addObject("pool", pool);
+        HashMap<String, Object> conditions = new HashMap<>();
+        HashMap<String, Object> conditions2 = new HashMap<>();
+        conditions.put("pool_id", id);
+        conditions2.put("pool_id", id);
+        conditions.put("re.active", true);
+        conditions2.put("re.active", false);
+
+        mav.addObject("activeReq", requestService.filter(conditions));
+        mav.addObject("notActiveReq", requestService.filter(conditions2));
+
+        return mav;
+
+    }
+
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
             @PathVariable("id") final int poolId,
@@ -163,7 +196,7 @@ public class PoolController extends BaseController {
             requestService.edit(r.getId(), r.getQuantity());
             params.put("edited", true);
             return r;
-        }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
+        }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId, true));
 
         Locale locale = new Locale("es");
         emailService.sendOrderEmailAsync(locale, params, pool.getProduct(), pool, user, request, getBaseUrl(req));

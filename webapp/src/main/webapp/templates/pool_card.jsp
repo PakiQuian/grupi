@@ -6,7 +6,7 @@
 <div class="card shadow mb-3">
   <c:if test="${not inProductDetail}">
     <div class="card-header">
-      <a href="${baseURL}products/${pool.productId}" class="text-decoration-none">
+      <a href="${baseURL}pools/${pool.id}" class="text-decoration-none">
         <i class="fa fa-box-open me-2"></i><c:out value="${pool.product.name}"/>
       </a>
       <c:if test="${inProfile}">
@@ -31,12 +31,27 @@
            aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
     </div>
     <p class="text-center text-muted" data-bs-toggle="modal" data-bs-target="#editPoolModal${pool.id}"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+
+
+    <c:if test="${auth_user.companyId == pool.product.companyId}">
+      <c:if test="${pool.active}">
+        <form action="${baseURL}pools/${pool.id}/finish" method="post">
+          <button class="btn btn-sm btn-primary" type="submit">Finish Pool</button>
+        </form>
+      </c:if>
+      <c:if test="${!pool.active}">
+      <form action="${baseURL}/pools/create/${pool.id}" method="post">
+        <button class="btn btn-sm btn-primary" type="submit">Restart Pool</button>
+      </form>
+      </c:if>
+    </c:if>
+
     <c:choose>
     <c:when test="${inProfile}">
     <form action="${baseURL}requests/${request.id}/edit" method="post">
       </c:when>
       <c:otherwise>
-        <!-- TODO: Hacer form posta -->
+      <!-- TODO: Hacer form posta -->
       <form action="${baseURL}pools/${pool.id}/requests/create" method="post">
         </c:otherwise>
         </c:choose>

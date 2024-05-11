@@ -122,4 +122,10 @@ public class PoolJdbcDao implements PoolDao {
         return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE);
     }
 
+    @Override
+    public void setActive(int id, boolean active) {
+        jdbcTemplate.update("UPDATE pools SET active=? WHERE id=?", active, id);
+    }
+
+
 }

@@ -18,4 +18,6 @@ public interface PoolService {
 
     Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
 
+    void setActive(final int id, final boolean active);
+
 }
