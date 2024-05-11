@@ -10,6 +10,16 @@
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
+
+      <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}my_pools
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
+        class="fa fa-angle-left me-2"></i><spring:message
+        code="back"/></a>
+
       <div class="card shadow">
         <div class="card-body">
           <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.edit"/></legend>

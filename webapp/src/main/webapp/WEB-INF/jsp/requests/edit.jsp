@@ -12,6 +12,16 @@
 
   <div class="row">
     <div class="col-md-8">
+
+      <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}my_requests
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
+        class="fa fa-angle-left me-2"></i><spring:message
+        code="back"/></a>
+
       <div class="card shadow">
         <div class="card-header d-flex justify-content-between align-items-center">
           <div>

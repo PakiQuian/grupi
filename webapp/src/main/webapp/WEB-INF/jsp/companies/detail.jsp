@@ -10,6 +10,16 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
   <div class="row mb-4">
+
+    <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}products
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
+      class="fa fa-angle-left me-2"></i><spring:message
+      code="back"/></a>
+
     <div class="card shadow p-0">
       <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
       <div class="card-body row">
