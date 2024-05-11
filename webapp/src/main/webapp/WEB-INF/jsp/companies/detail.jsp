@@ -64,10 +64,17 @@
 
   <c:set var="pool_nexturl" value="companies/${company.id}" scope="request"/>
 
-  <h1 class="mb-4"><spring:message code="company_products"/></h1>
+  <div class="mb-4 mt-5">
+    <h2>
+      <a href="${baseURL}products?company_id=${company.id}" class="text-decoration-none link-color">
+        <spring:message code="company_products"/><i class="fa fa-angle-right ms-2"></i>
+      </a>
+    </h2>
+    <hr class="mt-2">
+  </div>
+
   <c:if test="${empty products.list}">
-    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-         alt="Empty list">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
   </c:if>
   <c:if test="${!empty products.list}">
     <div class="row" id="list">

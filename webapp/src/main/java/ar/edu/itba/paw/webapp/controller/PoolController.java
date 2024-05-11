@@ -145,15 +145,16 @@ public class PoolController extends BaseController {
         poolService.updateActive(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
+
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
         poolService.updateCanceled(id);
-        poolService.setActive(id, false);
+        poolService.updateActive(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
 
     @RequestMapping("/pools/{id}")
-    public ModelAndView pool(@PathVariable("id") final int id) {
+    public ModelAndView poolDetails(@PathVariable("id") final int id) {
         ModelAndView mav = new ModelAndView("pools/detail");
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);

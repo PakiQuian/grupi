@@ -54,7 +54,7 @@ public class PoolJdbcDao implements PoolDao {
             rs.getBoolean("canceled")
     );
 
-    private static final int PAGE_SIZE = 10;
+    private static final int PAGE_SIZE = 12;
     public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, p.canceled, " +
             "pr.id AS product_id, pr.name, pr.description, pr.price, pr.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +

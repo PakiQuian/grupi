@@ -64,7 +64,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
             .and().authorizeHttpRequests()
-                .requestMatchers("/login", "/register/**").anonymous() // TODO: agregar las reglas faltantes
+                .requestMatchers("/login", "/register/**", "/", "/companies/{id}", "/products", "/products/{id}", "/pools", "/images/**").anonymous() // TODO: agregar las reglas faltantes
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))
                 .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id)"))
@@ -74,6 +74,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/pools/{id}/requests/create").hasRole("USER_REQUEST_CREATE")
                 .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id)"))
                 .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id)"))
+                .requestMatchers("/my_products").hasRole("COMPANY_PRODUCT_VIEW")
+                .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")
+                .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
                 .requestMatchers("/**").authenticated()
             .and().formLogin()
                 .loginPage("/login")
