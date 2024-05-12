@@ -131,7 +131,7 @@
                 </div>
                 <div class="mb-3">
                   <form:label path="companyImage" cssClass="form-label"><spring:message code="image"/></form:label>
-                  <form:input path="companyImage" type="file" cssClass="form-control" required="required"/>
+                  <form:input path="companyImage" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg" required="required"/>
                   <form:errors path="companyImage" cssClass="text-danger" element="p"/>
                 </div>
               </div>

@@ -16,9 +16,9 @@
                 </c:if>
                 <c:if test="${param.nexturl == null}">
                   ${baseURL}my_products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-        class="fa fa-angle-left me-2"></i><spring:message
-        code="back"/></a>
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
 
       <div class="card shadow">
         <div class="card-body">
@@ -62,7 +62,7 @@
               </div>
               <div class="mb-3">
                 <form:label path="image" class="form-label"><spring:message code="image"/></form:label>
-                <form:input path="image" type="file" class="form-control"/>
+                <form:input path="image" type="file" class="form-control" accept=".png,.jpg,.jpeg"/>
                 <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
 

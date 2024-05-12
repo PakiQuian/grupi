@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
+import ar.edu.itba.paw.webapp.form.validations.OnlyPictures;
 import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,6 +24,7 @@ public class ProductForm {
     private int categoryId;
 
     @NotNull
+    @OnlyPictures
     private MultipartFile image;
 
     @Nullable
