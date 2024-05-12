@@ -12,14 +12,6 @@
 
   <div class="row">
     <div class="col-lg-4">
-      <div class="card shadow mb-3">
-        <div class="card-header"><i class="fa fa-bolt me-2"></i><spring:message code="actions"/></div>
-        <div class="card-body">
-          <div class="d-grid">
-            <a class="btn btn-primary button-color" href="${baseURL}pools/create"><spring:message code="pool.create"/></a>
-          </div>
-        </div>
-      </div>
 
       <div class="card shadow mb-3">
         <div class="card-header"><i class="fa fa-filter me-2"></i><spring:message code="filters"/></div>
@@ -29,8 +21,8 @@
             <div class="mt-2">
               <select name="product_id" id="product" class="form-control form-select">
                 <option value="" <c:if test="${param.product_id == null}">selected</c:if>>---------</option>
-                <c:forEach items="${products.list}" var="product">
-                  <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>${product.name}</option>
+                <c:forEach items="${products.list}" var="pool">
+                  <option value="${pool.id}" <c:if test="${param.product_id == pool.id}">selected</c:if>>${pool.name}</option>
                 </c:forEach>
               </select>
             </div>
@@ -64,7 +56,7 @@
         <c:forEach items="${pools.list}" var="pool">
           <c:if test="${pool.active}">
             <div class="col-md-4 col-sm-6">
-              <%@ include file="/templates/pool_card.jsp" %>
+              <%@ include file="/templates/pool_card_bak.jsp" %>
             </div>
           </c:if>
         </c:forEach>

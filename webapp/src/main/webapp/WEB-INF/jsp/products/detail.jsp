@@ -88,9 +88,9 @@
       <div class="row mt-4">
         <c:forEach items="${pools.list}" var="pool">
           <div>
-            <c:if test="${pool.active}">
+            <c:if test="${product.active}">
               <c:set value="${true}" var="inProductDetail"/>
-              <%@ include file="/templates/pool_card.jsp" %>
+              <%@ include file="/templates/pool_card_bak.jsp" %>
             </c:if>
           </div>
         </c:forEach>

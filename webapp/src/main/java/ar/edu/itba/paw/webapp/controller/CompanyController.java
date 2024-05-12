@@ -17,6 +17,7 @@ public class CompanyController extends BaseController {
 
     private final CompanyService companyService;
     private final ProductService productService;
+    private final PoolService poolService;
 
     @Autowired
     public CompanyController(
@@ -28,12 +29,13 @@ public class CompanyController extends BaseController {
         super(userService);
         this.companyService = companyService;
         this.productService = productService;
+        this.poolService = poolService;
     }
 
     @RequestMapping("/companies/{id}")
     public ModelAndView detailCompany(
             @PathVariable("id") final int id,
-            @RequestParam(name = "productsPage", required = false, defaultValue = "0") final int products
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
 
@@ -42,7 +44,7 @@ public class CompanyController extends BaseController {
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", company.getId());
 
-        mav.addObject("products", productService.filter(conditions, products));
+        mav.addObject("products", productService.filter(conditions, page));
         mav.addObject("company", company);
 
         return mav;
@@ -50,14 +52,28 @@ public class CompanyController extends BaseController {
 
     @RequestMapping("/my_products")
     public ModelAndView myProducts(
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int products
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", getAuthUser().getCompanyId());
 
-        mav.addObject("products", productService.filter(conditions, products));
+        mav.addObject("products", productService.filter(conditions, page));
+
+        return mav;
+    }
+
+    @RequestMapping("/my_pools")
+    public ModelAndView myPools(
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int pools
+    ) {
+        final ModelAndView mav = new ModelAndView("companies/my_pools");
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
+
+        mav.addObject("pools", poolService.filter(conditions, pools));
 
         return mav;
     }

@@ -15,7 +15,7 @@
                   ${baseURL}<c:out value="${param.nexturl}"/>
                 </c:if>
                 <c:if test="${param.nexturl == null}">
-                  ${baseURL}pools
+                  ${baseURL}my_pools
                 </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
         class="fa fa-angle-left me-2"></i><spring:message
         code="back"/></a>
@@ -32,14 +32,14 @@
                     <span class="input-group-text"><i class="fa fa-box"></i></span>
                     <form:select path="productId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
-                      <c:forEach items="${products.list}" var="product">
+                      <c:forEach items="${products.list}" var="pool">
                         <c:choose>
-                          <c:when test="${product.id eq param.product_id}">
-                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"
+                          <c:when test="${pool.id eq param.product_id}">
+                            <form:option value="${pool.id}" label="${pool.name} (${pool.company.name})"
                                          selected="selected"/>
                           </c:when>
                           <c:otherwise>
-                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                            <form:option value="${pool.id}" label="${pool.name} (${pool.company.name})"/>
                           </c:otherwise>
                         </c:choose>
                       </c:forEach>

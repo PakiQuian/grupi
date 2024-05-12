@@ -67,18 +67,17 @@
   <div class="mb-4 mt-5">
     <h2>
       <a href="${baseURL}products?company_id=${company.id}" class="text-decoration-none link-color">
-        <spring:message code="company_products"/><i class="fa fa-angle-right ms-2"></i>
+        <spring:message code="company_products" arguments="${company.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
     <hr class="mt-2">
   </div>
-
   <c:if test="${empty products.list}">
     <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
   </c:if>
   <c:if test="${!empty products.list}">
     <div class="row" id="list">
-      <c:forEach items="${products.list}" var="product">
+      <c:forEach items="${products.list}" var="pool">
         <div class="col-sm-6 col-md-4">
           <%@ include file="/templates/product_card.jsp" %>
         </div>

@@ -88,7 +88,7 @@
       </c:if>
       <div>
         <c:set value="${true}" var="inProductDetail"/>
-        <%@ include file="/templates/pool_card.jsp" %>
+        <%@ include file="/templates/pool_card_bak.jsp" %>
       </div>
     </div>
 

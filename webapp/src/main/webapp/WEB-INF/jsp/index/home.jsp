@@ -30,7 +30,7 @@
     </c:if>
     <c:forEach items="${pools.list}" var="pool">
       <c:if test="${pool.active}">
-        <div class="col-lg-3 col-md-4 col-sm-6">
+        <div class="col-lg-4 col-sm-6">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
         </c:if>

@@ -74,7 +74,7 @@
           <div class="col-md-4 col-sm-6">
             <c:set var="pool" value="${request.pool}"/>
             <c:set var="inProfile" value="true"/>
-            <%@ include file="/templates/pool_card.jsp" %>
+            <%@ include file="/templates/pool_card_bak.jsp" %>
           </div>
         </c:forEach>
       </div>
@@ -91,7 +91,7 @@
       <div class="row" id="list">
         <c:forEach items="${pools.list}" var="pool">
           <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card.jsp" %>
+            <%@ include file="/templates/pool_card_bak.jsp" %>
           </div>
         </c:forEach>
       </div>
@@ -105,7 +105,7 @@
       <div class="row" id="list">
         <c:forEach items="${finishedPools.list}" var="pool">
           <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card.jsp" %>
+            <%@ include file="/templates/pool_card_bak.jsp" %>
           </div>
         </c:forEach>
       </div>
@@ -119,26 +119,12 @@
       <div class="row" id="list">
         <c:forEach items="${canceledPools.list}" var="pool">
           <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card.jsp" %>
+            <%@ include file="/templates/pool_card_bak.jsp" %>
           </div>
         </c:forEach>
       </div>
     </div>
 
-    <c:set var="pool_nexturl" value="profile" scope="request"/>
-    <h1><spring:message code="my_products"/></h1>
-    <div class="col-lg-8">
-      <c:if test="${empty products.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <div class="row" id="list">
-        <c:forEach items="${products.list}" var="product">
-          <div class="col-sm-6">
-            <%@ include file="/templates/product_card.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
   </c:if>
 </div>
 </body>

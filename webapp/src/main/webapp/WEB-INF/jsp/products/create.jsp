@@ -15,7 +15,7 @@
                   ${baseURL}<c:out value="${param.nexturl}"/>
                 </c:if>
                 <c:if test="${param.nexturl == null}">
-                  ${baseURL}products
+                  ${baseURL}my_products
                 </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
         class="fa fa-angle-left me-2"></i><spring:message
         code="back"/></a>

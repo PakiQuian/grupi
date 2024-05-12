@@ -12,14 +12,6 @@
 
   <div class="row">
     <div class="col-lg-4">
-      <div class="card shadow mb-3">
-        <div class="card-header"><i class="fa fa-bolt me-2"></i><spring:message code="actions"/></div>
-        <div class="card-body">
-          <div class="d-grid">
-            <a class="btn btn-primary button-color" href="${baseURL}products/create"><spring:message code="product.create"/></a>
-          </div>
-        </div>
-      </div>
 
       <div class="card shadow mb-3">
         <div class="card-header"><i class="fa fa-filter me-2"></i><spring:message code="filters"/></div>
@@ -60,7 +52,7 @@
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <div class="row" id="list">
-        <c:forEach items="${products.list}" var="product">
+        <c:forEach items="${products.list}" var="pool">
           <div class="col-sm-6">
             <%@ include file="/templates/product_card.jsp" %>
           </div>
