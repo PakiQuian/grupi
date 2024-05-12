@@ -87,7 +87,7 @@ public class PoolController extends BaseController {
         poolService.create(form.getMinQuantity(), form.getProductId(), form.getLocationId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
-        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
+        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -136,7 +136,7 @@ public class PoolController extends BaseController {
         poolService.edit(id, form.getMinQuantity());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
 
-        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
+        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 

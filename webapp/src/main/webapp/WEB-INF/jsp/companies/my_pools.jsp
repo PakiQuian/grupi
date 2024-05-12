@@ -20,7 +20,7 @@
     </div>
   </div>
 
-  <hr/>
+  <hr class="mt-2"/>
 
   <div class="col-lg-12">
     <c:if test="${empty pools.list}">

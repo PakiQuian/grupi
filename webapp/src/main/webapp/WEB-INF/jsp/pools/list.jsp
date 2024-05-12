@@ -21,8 +21,8 @@
             <div class="mt-2">
               <select name="product_id" id="product" class="form-control form-select">
                 <option value="" <c:if test="${param.product_id == null}">selected</c:if>>---------</option>
-                <c:forEach items="${products.list}" var="pool">
-                  <option value="${pool.id}" <c:if test="${param.product_id == pool.id}">selected</c:if>>${pool.name}</option>
+                <c:forEach items="${products.list}" var="product">
+                  <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>${product.name}</option>
                 </c:forEach>
               </select>
             </div>

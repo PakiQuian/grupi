@@ -52,7 +52,7 @@
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <div class="row" id="list">
-        <c:forEach items="${products.list}" var="pool">
+        <c:forEach items="${products.list}" var="product">
           <div class="col-sm-6">
             <%@ include file="/templates/product_card.jsp" %>
           </div>

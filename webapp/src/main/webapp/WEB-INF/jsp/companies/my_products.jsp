@@ -19,7 +19,7 @@
     </div>
   </div>
 
-  <hr/>
+  <hr class="mt-2"/>
 
   <div class="col-lg-12">
     <c:if test="${empty products.list}">
@@ -29,44 +29,44 @@
     <c:if test="${!empty products.list}">
       <!-- TODO: Funcionalidad de botones-->
       <div class="accordion shadow">
-        <c:forEach items="${products.list}" var="pool">
+        <c:forEach items="${products.list}" var="product">
           <div class="accordion-item">
-            <h2 class="accordion-header" id="panelsStayOpen-heading${pool.id}">
+            <h2 class="accordion-header" id="panelsStayOpen-heading${product.id}">
               <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                      data-bs-target="#panelsStayOpen-collapse${pool.id}">
-                <i class="fa fa-box logo-color me-2"></i><c:out value="${pool.name}"/>
+                      data-bs-target="#panelsStayOpen-collapse${product.id}">
+                <i class="fa fa-box logo-color me-2"></i><c:out value="${product.name}"/>
               </button>
             </h2>
-            <div id="panelsStayOpen-collapse${pool.id}" class="accordion-collapse collapse">
+            <div id="panelsStayOpen-collapse${product.id}" class="accordion-collapse collapse">
               <div class="accordion-body">
 
                 <div class="row d-flex justify-content-between align-items-center">
                   <div class="col-2">
-                    <a href="${baseURL}products/${pool.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
+                    <a href="${baseURL}products/${product.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <button class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
+                    <a href="${baseURL}products/${product.id}/edit" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
-                      code="edit"/></button>
+                      code="edit"/></a>
                     <button class="btn btn-danger w-100 shadow"><i class="fa fa-trash me-2"></i><spring:message
                       code="delete"/></button>
                   </div>
 
                   <div class="col-4">
-                    <c:out value="${pool.description}"/>
+                    <c:out value="${product.description}"/>
                   </div>
 
                   <div class="col-1 d-flex justify-content-center">
-                    <c:out value="${pool.price}"/>
+                    <c:out value="${product.price}"/>
                   </div>
 
                   <!-- TODO: Active pools -->
                   <div class="col-1 d-flex justify-content-center">
-                    <c:out value="${pool.price}"/>
+                    <c:out value="${product.price}"/>
                   </div>
 
                   <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${pool.imageId}" class="img-fluid rounded" style="max-height: 200px; " alt="Product Image"/>
+                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; " alt="Product Image"/>
                   </div>
                 </div>
               </div>

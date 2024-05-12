@@ -32,14 +32,14 @@
                     <span class="input-group-text"><i class="fa fa-box"></i></span>
                     <form:select path="productId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
-                      <c:forEach items="${products.list}" var="pool">
+                      <c:forEach items="${products.list}" var="product">
                         <c:choose>
-                          <c:when test="${pool.id eq param.product_id}">
-                            <form:option value="${pool.id}" label="${pool.name} (${pool.company.name})"
+                          <c:when test="${product.id eq param.product_id}">
+                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"
                                          selected="selected"/>
                           </c:when>
                           <c:otherwise>
-                            <form:option value="${pool.id}" label="${pool.name} (${pool.company.name})"/>
+                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
                           </c:otherwise>
                         </c:choose>
                       </c:forEach>
