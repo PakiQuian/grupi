@@ -64,7 +64,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
             .and().authorizeHttpRequests()
-                .requestMatchers("/login", "/register/**", "/", "/companies/{id}", "/products", "/products/{id}", "/pools", "/images/**").anonymous() // TODO: agregar las reglas faltantes
+                .requestMatchers("/login", "/register/**").anonymous() // TODO: agregar las reglas faltantes
+                .requestMatchers("/", "/companies/{id}", "/products", "/products/{id}", "/pools", "/images/**").permitAll()
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))
                 .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id)"))
