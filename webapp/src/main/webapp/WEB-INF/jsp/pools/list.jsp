@@ -56,7 +56,7 @@
         <c:forEach items="${pools.list}" var="pool">
           <c:if test="${pool.active}">
             <div class="col-md-4 col-sm-6">
-              <%@ include file="/templates/pool_card_bak.jsp" %>
+              <%@ include file="/templates/pool_card.jsp" %>
             </div>
           </c:if>
         </c:forEach>
