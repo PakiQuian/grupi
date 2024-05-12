@@ -83,7 +83,7 @@ public class PoolJdbcDao implements PoolDao {
         args.put("product_id", productId);
         args.put("location_id", locationId);
         args.put("active", true);
-
+        args.put("canceled", false);
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Pool(poolId.intValue(), minQuantity, productId, locationId, true, false);
     }
