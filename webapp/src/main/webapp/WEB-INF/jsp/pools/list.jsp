@@ -11,73 +11,11 @@
   <%@ include file="/templates/messages.jsp" %>
 
   <form>
-    <div class="modal fade" id="small-filters" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h1 class="modal-title fs-5"><spring:message code="filters"/></h1>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body">
-            <div class="mb-3">
-              <h5><spring:message code="filters.company"/></h5>
-              <div class="mt-2 input-group">
-                <span class="input-group-text"><i class="fa fa-building"></i></span>
-                <select name="company_id" class="form-control form-select" aria-label="company">
-                  <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
-                  <c:forEach items="${companies}" var="company">
-                    <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>>
-                      <c:out value="${company.name}"/>
-                    </option>
-                  </c:forEach>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <h5><spring:message code="filters.location"/></h5>
-              <div class="mt-2 input-group">
-                <span class="input-group-text"><i class="fa fa-building"></i></span>
-                <select name="location_id" class="form-control form-select" aria-label="location">
-                  <option value="" <c:if test="${param.location_id == null}">selected</c:if>>---------</option>
-                  <c:forEach items="${locations}" var="location">
-                    <option value="${location.id}" <c:if test="${param.location_id == location.id}">selected</c:if>>
-                      <c:out value="${location.name}"/>
-                    </option>
-                  </c:forEach>
-                </select>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <h5><spring:message code="filters.category"/></h5>
-              <div class="mt-2 input-group">
-                <span class="input-group-text"><i class="fa fa-building"></i></span>
-                <select name="category_id" class="form-control form-select" aria-label="category">
-                  <option value="" <c:if test="${param.category_id == null}">selected</c:if>>---------</option>
-                  <c:forEach items="${categories}" var="category">
-                    <option value="${category.id}" <c:if test="${param.category_id == category.id}">selected</c:if>>
-                      <c:out value="${category.name}"/>
-                    </option>
-                  </c:forEach>
-                </select>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><spring:message code="close"/></button>
-            <button class="btn btn-primary"><spring:message code="search"/></button>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="row justify-content-center mb-4">
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
           <div class="input-group shadow-sm">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
-            <button type="button" class="btn btn-secondary d-lg-none" data-bs-toggle="modal" data-bs-target="#small-filters"><i class="fa fa-filter"></i></button>
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
             <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
@@ -88,9 +26,9 @@
     </div>
 
     <div class="row mt-4 justify-content-between">
-      <div class="col-lg-3 pe-lg-5 d-none d-lg-inline">
+      <div class="col-lg-3 pe-lg-5 pb-3">
         <div class="mb-3">
-          <h5><spring:message code="total"/>: <span class="text-muted"><spring:message code="products.total" arguments="${pools.totalItems}"/></span></h5>
+          <h5><spring:message code="total"/>: <span class="text-muted"><spring:message code="pools.total" arguments="${pools.totalItems}"/></span></h5>
         </div>
 
         <div class="mb-3">

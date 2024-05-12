@@ -21,7 +21,7 @@
       <p class="card-text">
         <small class="text-muted">$<c:out value="${product.price}"/></small>
       </p>
-      <p class="card-text"><c:out value="${product.category.name}"/></p>
+      <p class="card-text"><spring:message code="category.${product.category.name}"/></p>
       <p class="card-text"><c:out value="${product.description}"/></p>
     </div>
 
