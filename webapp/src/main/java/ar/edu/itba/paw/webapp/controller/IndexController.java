@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -119,7 +120,7 @@ public class IndexController extends BaseController {
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        Locale locale = new Locale("es");
+        final Locale locale = req.getLocale();
         emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
@@ -171,7 +172,7 @@ public class IndexController extends BaseController {
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        final Locale locale = new Locale("es");
+        final Locale locale = req.getLocale();
         final Map<String, Object> params = new HashMap<>();
         params.put("name", form.getCompanyName());
         params.put("email", form.getCompanyEmail());

@@ -66,7 +66,7 @@ public class RequestController extends BaseController {
 
         Map<String, Object> params = new HashMap<>();
         params.put("edited", true);
-        Locale locale = new Locale("es");
+       final Locale locale = req.getLocale();
 
         emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));
         if (request.getPool().getMinQuantity() <= request.getPool().getRequestsCount()) {
@@ -90,7 +90,7 @@ public class RequestController extends BaseController {
         requestService.delete(id);
 
         Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
+       final Locale locale = req.getLocale();
         params.put("edited", false);
 
         emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));

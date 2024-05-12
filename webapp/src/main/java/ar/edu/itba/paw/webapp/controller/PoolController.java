@@ -182,6 +182,7 @@ public class PoolController extends BaseController {
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
     ) {
+        //TODO: CHECK REQUSTS COUNT AND POOLS
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final User user = getAuthUser();
 
@@ -200,7 +201,7 @@ public class PoolController extends BaseController {
             return r;
         }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId, true));
 
-        Locale locale = new Locale("es");
+       final Locale locale = req.getLocale();
         emailService.sendOrderEmailAsync(locale, params, pool.getProduct(), pool, user, request, getBaseUrl(req));
 
         if (pool.getMinQuantity() <= pool.getRequestsCount()) {
