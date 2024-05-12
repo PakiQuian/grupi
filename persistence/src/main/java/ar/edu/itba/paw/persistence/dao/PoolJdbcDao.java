@@ -130,7 +130,7 @@ public class PoolJdbcDao implements PoolDao {
         if (page >= 0)
             query += String.format(PAGINATE_QUERY, page * PAGE_SIZE);
         final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
-        return new Paginator<>(pools, page, PAGE_SIZE, total / PAGE_SIZE, total);
+        return new Paginator<>(pools, page, PAGE_SIZE, total);
     }
 
 }

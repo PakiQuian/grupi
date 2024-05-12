@@ -7,11 +7,11 @@ public class Paginator<T> {
     private final List<T> list;
     private final Integer page, pageSize, lastPage, totalItems;
 
-    public Paginator(final List<T> list, final Integer page, final Integer pageSize, final Integer lastPage, final Integer totalItems) {
+    public Paginator(final List<T> list, final Integer page, final Integer pageSize, final Integer totalItems) {
         this.list = list;
         this.page = page;
         this.pageSize = pageSize;
-        this.lastPage = lastPage;
+        this.lastPage = (int) Math.ceil((double) totalItems / pageSize) - 1;
         this.totalItems = totalItems;
     }
 

@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
 import ar.edu.itba.paw.interfaces.service.LocationService;
+import ar.edu.itba.paw.models.Location;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
+import java.util.Optional;
 
 public class LocationIdExistsValidator implements ConstraintValidator<LocationIdExists, Integer> {
 
@@ -20,7 +22,8 @@ public class LocationIdExistsValidator implements ConstraintValidator<LocationId
         if (locationId == null)
             return false;
 
-        return locationService.findById(locationId).isPresent();
+        Optional<Location> location = locationService.findById(locationId);
+        return location.isPresent() && location.get().getId() != 1;
     }
 
 }

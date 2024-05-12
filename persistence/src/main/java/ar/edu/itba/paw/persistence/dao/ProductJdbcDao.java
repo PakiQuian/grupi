@@ -112,7 +112,7 @@ public class ProductJdbcDao implements ProductDao {
         if (page >= 0)
             query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
         final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
-        return new Paginator<>(products, page, PAGE_SIZE, total / PAGE_SIZE, total);
+        return new Paginator<>(products, page, PAGE_SIZE, total);
     }
 
 }
