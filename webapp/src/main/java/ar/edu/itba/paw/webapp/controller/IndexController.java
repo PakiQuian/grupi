@@ -106,6 +106,12 @@ public class IndexController extends BaseController {
             return registerUser(form);
         }
 
+        if (userService.findByEmail(form.getEmail()) != null) {
+            errors.rejectValue("email", "EmailExists");
+            return registerUser(form);
+        }
+
+
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
