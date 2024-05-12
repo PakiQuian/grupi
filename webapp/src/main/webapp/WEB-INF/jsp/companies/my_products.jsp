@@ -10,6 +10,8 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
+  <!-- TODO: Agregar filtros -->
+
   <div class="row d-flex justify-content-between">
     <div class="col-8">
   <h1><spring:message code="company_products" arguments="${auth_user.company.name}"/></h1>
@@ -56,13 +58,13 @@
                     <c:out value="${product.description}"/>
                   </div>
 
-                  <div class="col-1 d-flex justify-content-center">
-                    <c:out value="${product.price}"/>
+                  <div class="col-1 text-center">
+                    $<c:out value="${product.price}"/>
                   </div>
 
                   <!-- TODO: Active pools -->
-                  <div class="col-1 d-flex justify-content-center">
-                    <c:out value="${product.price}"/>
+                  <div class="col-1 text-center">
+                    <spring:message code="active_pools" arguments="${product.price}"/>
                   </div>
 
                   <div class="col-4 d-none d-md-block text-center">

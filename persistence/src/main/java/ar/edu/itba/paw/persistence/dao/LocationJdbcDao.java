@@ -44,13 +44,13 @@ public class LocationJdbcDao implements LocationDao {
 
     @Override
     public Optional<Location> findById(final int id) {
-        final List<Location> location = jdbcTemplate.query("SELECT * FROM locations WHERE id=?", ROW_MAPPER, id);
+        final List<Location> location = jdbcTemplate.query("SELECT * FROM locations WHERE id=? ORDER BY name", ROW_MAPPER, id);
         return location.stream().findFirst();
     }
 
     @Override
     public List<Location> getAll() {
-        return jdbcTemplate.query("SELECT * FROM locations", ROW_MAPPER);
+        return jdbcTemplate.query("SELECT * FROM locations ORDER BY name", ROW_MAPPER);
     }
 
 }

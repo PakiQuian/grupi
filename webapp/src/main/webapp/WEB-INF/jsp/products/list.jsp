@@ -11,7 +11,7 @@
   <%@ include file="/templates/messages.jsp" %>
 
   <div class="row">
-    <div class="col-lg-4">
+    <div class="col-lg-3">
 
       <div class="card shadow mb-3">
         <div class="card-header"><i class="fa fa-filter me-2"></i><spring:message code="filters"/></div>
@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <div class="col-lg-8">
+    <div class="col-lg-9">
       <c:if test="${empty products.list}">
         <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>

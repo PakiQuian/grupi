@@ -83,7 +83,7 @@ public class PoolJdbcDao implements PoolDao {
         args.put("product_id", productId);
         args.put("location_id", locationId);
         args.put("active", true);
-
+        args.put("canceled", false);
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Pool(poolId.intValue(), minQuantity, productId, locationId, true, false);
     }
@@ -120,7 +120,7 @@ public class PoolJdbcDao implements PoolDao {
     @Override
     public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
         String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
-        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ")", Integer.class);
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
         return getPoolPaginator(page, query, total);
     }
 

@@ -2,23 +2,23 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <jsp:useBean id="paginator" scope="request" type="ar.edu.itba.paw.models.Paginator"/>
-<jsp:useBean id="url_with_params" scope="request" type="java.lang.String"/>
+<jsp:useBean id="url_without_page_param" scope="request" type="java.lang.String"/>
 
 <c:if test="${paginator.lastPage > 0}">
   <div class="mt-4">
     <ul class="pagination justify-content-center">
       <li class="page-item shadow-sm <c:if test="${paginator.page == 0}">disabled</c:if>">
-        <a class="page-link" href="${url_with_params}">
+        <a class="page-link" href="${url_without_page_param}">
           <span aria-hidden="true">&laquo;</span>
         </a>
       </li>
       <c:forEach begin="${paginator.page - 3 > 0 ? paginator.page - 3 : 0}" end="${paginator.page + 3 < paginator.lastPage ? paginator.page + 3 : paginator.lastPage}" var="i">
         <li class="page-item shadow-sm <c:if test="${paginator.page == i}">active</c:if>">
-          <a class="page-link" href="${url_with_params}page=${i}"><c:out value="${i + 1}"/></a>
+          <a class="page-link" href="${url_without_page_param}page=${i}"><c:out value="${i + 1}"/></a>
         </li>
       </c:forEach>
       <li class="page-item shadow-sm <c:if test="${paginator.page == paginator.lastPage}">disabled</c:if>">
-        <a class="page-link" href="${url_with_params}page=${paginator.lastPage}">
+        <a class="page-link" href="${url_without_page_param}page=${paginator.lastPage}">
           <span aria-hidden="true">&raquo;</span>
         </a>
       </li>

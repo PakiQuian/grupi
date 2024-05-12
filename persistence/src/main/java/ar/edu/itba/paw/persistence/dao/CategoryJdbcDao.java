@@ -46,13 +46,13 @@ public class CategoryJdbcDao implements CategoryDao {
 
     @Override
     public Optional<Category> findById(final int id) {
-        final List<Category> categories = jdbcTemplate.query("SELECT * FROM categories WHERE id=?", ROW_MAPPER, id);
+        final List<Category> categories = jdbcTemplate.query("SELECT * FROM categories WHERE id=? ORDER BY id DESC", ROW_MAPPER, id);
         return categories.stream().findFirst();
     }
 
     @Override
     public List<Category> getAll() {
-        return jdbcTemplate.query("SELECT * FROM categories", ROW_MAPPER);
+        return jdbcTemplate.query("SELECT * FROM categories ORDER BY id DESC", ROW_MAPPER);
     }
 
 }

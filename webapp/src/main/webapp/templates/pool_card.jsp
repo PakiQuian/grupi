@@ -5,7 +5,7 @@
 <div class="card shadow mb-3">
 
   <div class="card-header">
-    <a href="${baseURL}products/${pool.productId}" class="text-decoration-none link-color">
+    <a href="${baseURL}products/${pool.productId}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
       <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
     </a>
   </div>
@@ -25,9 +25,9 @@
         <small class="text-muted">$<c:out value="${pool.product.price}"/></small>
       </p>
 
-      <p class="card-text"><c:out value="${pool.product.category.name}"/></p>
+      <p class="card-text"><spring:message code="category.${pool.product.category.name}"/></p>
 
-      <a href="${baseURL}companies/${pool.product.companyId}" class="text-decoration-none link-color">
+      <a href="${baseURL}companies/${pool.product.companyId}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
         <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
       </a>
     </div>
