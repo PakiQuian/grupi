@@ -70,7 +70,12 @@ public class IndexController extends BaseController {
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
-        mav.addObject("pools", poolService.getAll(0));
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.finished", false);
+        conditions.put("p.canceled", false);
+
+        mav.addObject("pools", poolService.filter(conditions, 0));
         mav.addObject("categories", categoryService.getAll());
         return mav;
     }

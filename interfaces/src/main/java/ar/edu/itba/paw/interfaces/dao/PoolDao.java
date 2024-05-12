@@ -12,7 +12,7 @@ public interface PoolDao {
 
     void edit(final int id, final int minQuantity);
 
-    void updateActive(int id, boolean active);
+    void updateFinished(int id, boolean finished);
 
     void updateCanceled(int id);
 

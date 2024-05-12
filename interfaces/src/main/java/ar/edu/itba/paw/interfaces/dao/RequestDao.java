@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface RequestDao {
 
-    Request create(final int quantity, final int customerId, final int poolId, final boolean active);
+    Request create(final int quantity, final int customerId, final int poolId);
 
     void edit(final int id, final long quantity);
 
@@ -22,5 +22,5 @@ public interface RequestDao {
 
     List<Request> filter(final HashMap<String, Object> conditions);
 
-    void setActive(final int id, final boolean active);
+    void setDelivered(final int id, final boolean active);
 }

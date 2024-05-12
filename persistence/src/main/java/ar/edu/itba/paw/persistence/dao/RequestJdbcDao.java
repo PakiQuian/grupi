@@ -64,18 +64,18 @@ public class RequestJdbcDao implements RequestDao {
                             rs.getInt("pool_location_id"),
                             rs.getString("pool_location_name")
                     ),
-                    rs.getBoolean("active"),
+                    rs.getBoolean("finished"),
                     rs.getInt("requests_count"),
                     rs.getBoolean("canceled")
 
             ),
-            rs.getBoolean("active")
+            rs.getBoolean("delivered")
     );
 
-    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.active, " +
+    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.delivered, " +
             "u.id AS user_id, u.email, u.password, u.first_name, u.last_name, u.company_id AS user_company_id, " +
             "l.id AS user_location_id, l.name AS user_location_name, " +
-            "x.id AS pool_id, x.min_quantity, x.active, x.canceled, " +
+            "x.id AS pool_id, x.min_quantity, x.finished, x.canceled, " +
             "x.product_id, x.name AS product_name, x.description, x.price, x.image_id, " +
             "x.company_id, x.company_name, x.email AS company_email, x.address, x.phone, x.company_active, " +
             "x.category_id, x.category_name, x.icon_name, " +
@@ -95,12 +95,13 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public Request create(final int quantity, final int userId, final int poolId, final boolean active) {
+    public Request create(final int quantity, final int userId, final int poolId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("quantity", quantity);
         args.put("user_id", userId);
         args.put("pool_id", poolId);
-        args.put("active", active);
+        args.put("delivered", false);
+
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Request(requestId.intValue(), quantity, userId, poolId, true);
     }
@@ -142,8 +143,8 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public void setActive(final int id, final boolean active) {
-        jdbcTemplate.update("UPDATE requests SET active=? WHERE id=?", active, id);
+    public void setDelivered(final int id, final boolean delivered) {
+        jdbcTemplate.update("UPDATE requests SET delivered=? WHERE id=?", delivered, id);
     }
 
 }

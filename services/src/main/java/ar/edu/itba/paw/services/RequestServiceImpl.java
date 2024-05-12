@@ -23,8 +23,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public Request create(final int quantity, final int customerId, final int poolId, final boolean active) {
-        return requestDao.create(quantity, customerId, poolId, active);
+    public Request create(final int quantity, final int customerId, final int poolId) {
+        return requestDao.create(quantity, customerId, poolId);
     }
 
     @Transactional
@@ -64,9 +64,9 @@ public class RequestServiceImpl implements RequestService {
     }
 
     @Override
-    public void toggleActive(final int id) {
+    public void toggleDelivered(final int id) {
         final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.setActive(id, !value.isActive()));
+        request.ifPresent(value -> requestDao.setDelivered(id, !value.isDelivered()));
     }
 
 

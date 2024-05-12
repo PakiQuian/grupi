@@ -87,7 +87,8 @@
 
         <c:set var="pool_nexturl" value="pools"/>
         <c:forEach items="${pools.list}" var="pool">
-          <c:if test="${pool.active}">
+          <!-- TODO: Query bien hecha -->
+          <c:if test="${!pool.finished && !pool.canceled}">
             <%@ include file="/templates/pool_card.jsp" %>
           </c:if>
         </c:forEach>

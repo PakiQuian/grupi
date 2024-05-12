@@ -49,13 +49,13 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getInt("location_id"),
                     rs.getString("location_name")
             ),
-            rs.getBoolean("active"),
+            rs.getBoolean("finished"),
             rs.getInt("requests_count"),
             rs.getBoolean("canceled")
     );
 
     private static final int PAGE_SIZE = 12;
-    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.active, p.canceled, " +
+    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.finished, p.canceled, " +
             "pr.id AS product_id, pr.name, pr.description, pr.price, pr.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name, " +
@@ -82,7 +82,7 @@ public class PoolJdbcDao implements PoolDao {
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
         args.put("location_id", locationId);
-        args.put("active", true);
+        args.put("finished", false);
         args.put("canceled", false);
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
         return new Pool(poolId.intValue(), minQuantity, productId, locationId, true, false);
@@ -94,8 +94,8 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public void updateActive(int id, boolean active) {
-        jdbcTemplate.update("UPDATE pools SET active=? WHERE id=?", active, id);
+    public void updateFinished(int id, boolean finished) {
+        jdbcTemplate.update("UPDATE pools SET finished=? WHERE id=?", finished, id);
     }
 
     @Override

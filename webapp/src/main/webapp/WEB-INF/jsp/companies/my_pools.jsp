@@ -30,7 +30,7 @@
            alt="Empty list">
     </c:if>
     <c:if test="${!empty pools.list}">
-      <!-- TODO: Funcionalidad de botones-->
+      <!-- TODO: Funcionalidad de delete-->
       <div class="accordion shadow">
         <c:forEach items="${pools.list}" var="pool">
           <div class="accordion-item">
@@ -45,12 +45,13 @@
 
                 <div class="row d-flex justify-content-between align-items-center">
                   <div class="col-2">
-                    <button class="btn btn-primary d-block mb-2 w-100 shadow">
+                    <a href="${baseURL}pools/${pool.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
-                    </button>
-                    <button class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
+                    </a>
+                    <a href="${baseURL}pools/${pool.id}/edit" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
-                      code="edit"/></button>
+                      code="edit"/>
+                    </a>
                     <button class="btn btn-danger w-100 shadow"><i class="fa fa-trash me-2"></i><spring:message
                       code="delete"/></button>
                   </div>

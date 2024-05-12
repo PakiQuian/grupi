@@ -29,7 +29,7 @@
            alt="Empty list">
     </c:if>
     <c:if test="${!empty products.list}">
-      <!-- TODO: Funcionalidad de botones-->
+      <!-- TODO: Funcionalidad de delete-->
       <div class="accordion shadow">
         <c:forEach items="${products.list}" var="product">
           <div class="accordion-item">

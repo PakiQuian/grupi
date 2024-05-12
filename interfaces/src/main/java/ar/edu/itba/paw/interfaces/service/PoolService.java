@@ -12,7 +12,7 @@ public interface PoolService {
 
     void edit(final int id, final int minQuantity);
 
-    void updateActive(final int id, final boolean active);
+    void updateFinished(final int id, final boolean finished);
 
     void updateCanceled(int id);
 

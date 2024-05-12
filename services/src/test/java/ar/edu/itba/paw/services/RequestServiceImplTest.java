@@ -33,9 +33,9 @@ public class RequestServiceImplTest {
 
     @Test
     public void testCreateRequest() {
-        Mockito.when(mockDao.create(Mockito.eq(QUANTITY), Mockito.eq(CUSTOMER_ID), Mockito.eq(POOL_ID), Mockito.eq(ACTIVE))).thenReturn(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(QUANTITY), Mockito.eq(CUSTOMER_ID), Mockito.eq(POOL_ID))).thenReturn(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE));
 
-        Request maybeRequest = requestService.create(QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE);
+        Request maybeRequest = requestService.create(QUANTITY, CUSTOMER_ID, POOL_ID);
 
         Assert.assertNotNull(maybeRequest);
         Assert.assertEquals(ID, maybeRequest.getId());

@@ -41,12 +41,12 @@
 
 
     <c:if test="${auth_user.companyId == pool.product.companyId}">
-      <c:if test="${pool.active}">
+      <c:if test="${pool.finished}">
         <form action="${baseURL}pools/${pool.id}/finish" method="post">
           <button class="btn btn-sm btn-primary" type="submit">Finish Pool</button>
         </form>
       </c:if>
-      <c:if test="${!pool.active}">
+      <c:if test="${!pool.finished}">
         <form action="${baseURL}/pools/${pool.id}/copy" method="post">
           <button class="btn btn-sm btn-primary" type="submit">Restart Pool</button>
         </form>

@@ -3,24 +3,24 @@ package ar.edu.itba.paw.models;
 public class Pool {
 
     private final int id, minQuantity, productId, locationId;
-    private final boolean active, canceled;
+    private final boolean finished, canceled;
 
     private Product product;
     private Location location;
     private int requestsCount;
 
-    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean active, final boolean canceled) {
+    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean finished, final boolean canceled) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;
         this.locationId = locationId;
-        this.active = active;
+        this.finished = finished;
         this.canceled = canceled;
 
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean active, final int requestsCount, final boolean canceled) {
-        this(id, minQuantity, product.getId(), location.getId(), active, canceled);
+    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int requestsCount, final boolean canceled) {
+        this(id, minQuantity, product.getId(), location.getId(), finished, canceled);
         this.product = product;
         this.location = location;
         this.requestsCount = requestsCount;
@@ -51,8 +51,8 @@ public class Pool {
         return location;
     }
 
-    public boolean isActive() {
-        return active;
+    public boolean isFinished() {
+        return finished;
     }
 
     public int getRequestsCount() {

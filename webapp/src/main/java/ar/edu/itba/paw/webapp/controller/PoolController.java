@@ -63,7 +63,8 @@ public class PoolController extends BaseController {
         conditions.put("pr.company_id", companyId);
         conditions.put("p.location_id", locationId);
         conditions.put("pr.category_id", categoryId);
-        conditions.put("p.active", true);
+        conditions.put("p.finished", false);
+        conditions.put("p.canceled", false);
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("companies", companyService.getAll());
@@ -154,14 +155,14 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.updateActive(id, false);
+        poolService.updateFinished(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
         poolService.updateCanceled(id);
-        poolService.updateActive(id, false);
+        poolService.updateFinished(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
 
@@ -172,16 +173,16 @@ public class PoolController extends BaseController {
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
 
-        HashMap<String, Object> conditionsActive = new HashMap<>();
-        conditionsActive.put("pool_id", id);
-        conditionsActive.put("re.active", true);
+        HashMap<String, Object> conditionsDelivered = new HashMap<>();
+        conditionsDelivered.put("pool_id", id);
+        conditionsDelivered.put("re.delivered", true);
 
-        HashMap<String, Object> conditionsNotActive = new HashMap<>();
-        conditionsNotActive.put("pool_id", id);
-        conditionsNotActive.put("re.active", false);
+        HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
+        conditionsNotDelivered.put("pool_id", id);
+        conditionsNotDelivered.put("re.delivered", false);
 
-        mav.addObject("activeReq", requestService.filter(conditionsActive));
-        mav.addObject("notActiveReq", requestService.filter(conditionsNotActive));
+        mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
+        mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
 
         return mav;
     }
@@ -211,7 +212,7 @@ public class PoolController extends BaseController {
             requestService.edit(r.getId(), r.getQuantity());
             params.put("edited", true);
             return r;
-        }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId, true));
+        }).orElseGet(() -> requestService.create(quantity, user.getId(), poolId));
 
        final Locale locale = req.getLocale();
         emailService.sendOrderEmailAsync(locale, params, pool.getProduct(), pool, user, request, getBaseUrl(req));

@@ -21,9 +21,14 @@ UPDATE categories SET icon_name = 'tv' WHERE name = 'Electro';
 UPDATE categories SET icon_name = 'paw' WHERE name = 'Mascotas';
 UPDATE categories SET icon_name = 'soap' WHERE name = 'Higiene';
 
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS image_id INTEGER;
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS delivered BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE pools ADD COLUMN IF NOT EXISTS canceled BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- UPDATE active column to finished on pools table
+ALTER TABLE pools ADD COLUMN IF NOT EXISTS finished BOOLEAN NOT NULL DEFAULT FALSE;
+UPDATE pools SET finished = NOT active;
+ALTER TABLE pools DROP COLUMN IF EXISTS active;
+
 -- Insert migration 2 applied on migrations table
 INSERT INTO migrations (id) VALUES (2);
-
-ALTER TABLE companies ADD COLUMN IF NOT EXISTS image_id INTEGER;
-ALTER TABLE requests ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE;
-ALTER TABLE pools ADD COLUMN IF NOT EXISTS canceled BOOLEAN NOT NULL DEFAULT FALSE;

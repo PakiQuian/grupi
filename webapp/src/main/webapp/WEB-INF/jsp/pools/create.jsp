@@ -35,11 +35,11 @@
                       <c:forEach items="${products.list}" var="product">
                         <c:choose>
                           <c:when test="${product.id eq param.product_id}">
-                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"
+                            <form:option value="${product.id}" label="${product.name}"
                                          selected="selected"/>
                           </c:when>
                           <c:otherwise>
-                            <form:option value="${product.id}" label="${product.name} (${product.company.name})"/>
+                            <form:option value="${product.id}" label="${product.name}"/>
                           </c:otherwise>
                         </c:choose>
                       </c:forEach>

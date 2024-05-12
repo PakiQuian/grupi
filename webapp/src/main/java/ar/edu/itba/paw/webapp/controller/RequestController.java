@@ -2,10 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -106,7 +103,7 @@ public class RequestController extends BaseController {
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
 
-        requestService.toggleActive(request.getId());
+        requestService.toggleDelivered(request.getId());
 
         // TODO: agregar mensaje de éxito
 
