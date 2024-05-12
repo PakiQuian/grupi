@@ -30,21 +30,19 @@ public abstract class BaseController {
         return userService.findById(u.getUserId()).orElse(null);
     }
 
-    @ModelAttribute("url_with_params")
+    @ModelAttribute("url_without_page_param")
     public String getUrlWithParams(HttpServletRequest req) {
-        StringBuilder ret = new StringBuilder(req.getRequestURI()).append("?");
-        final Enumeration<String> paramNames = req.getParameterNames();
+        return excludePageParam(req, "page");
+    }
 
-        while (paramNames.hasMoreElements()) {
-            String paramName = paramNames.nextElement();
-            if (paramName.equals("page"))
-                continue;
-            String paramValue = req.getParameter(paramName);
-            ret.append(paramName).append("=").append(paramValue);
-            ret.append("&");
-        }
+    @ModelAttribute("url_without_location_param")
+    public String getUrlWithoutLocationParam(HttpServletRequest req) {
+        return excludePageParam(req, "location_id");
+    }
 
-        return ret.toString();
+    @ModelAttribute("url_without_category_param")
+    public String getUrlWithoutCategoryParam(HttpServletRequest req) {
+        return excludePageParam(req, "category_id");
     }
 
     public String getBaseUrl(HttpServletRequest req) {
@@ -52,6 +50,22 @@ public abstract class BaseController {
                 req.getServerName() + ":" +
                 req.getServerPort() +
                 req.getContextPath();
+    }
+
+    private String excludePageParam(HttpServletRequest req, String param) {
+        StringBuilder ret = new StringBuilder(req.getRequestURI()).append("?");
+        final Enumeration<String> paramNames = req.getParameterNames();
+
+        while (paramNames.hasMoreElements()) {
+            String paramName = paramNames.nextElement();
+            if (paramName.equals(param))
+                continue;
+            String paramValue = req.getParameter(paramName);
+            ret.append(paramName).append("=").append(paramValue);
+            ret.append("&");
+        }
+
+        return ret.toString();
     }
 
 }

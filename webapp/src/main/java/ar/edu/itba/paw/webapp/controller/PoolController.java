@@ -22,7 +22,9 @@ public class PoolController extends BaseController {
     private final PoolService poolService;
     private final RequestService requestService;
     private final ProductService productService;
+    private final CompanyService companyService;
     private final LocationService locationService;
+    private final CategoryService categoryService;
     private final EmailService emailService;
 
     @Autowired
@@ -31,32 +33,42 @@ public class PoolController extends BaseController {
             final UserService userService,
             final RequestService requestService,
             final ProductService productService,
+            final CompanyService companyService,
             final LocationService locationService,
+            final CategoryService categoryService,
             final EmailService emailService
     ) {
         super(userService);
         this.poolService = poolService;
         this.requestService = requestService;
         this.productService = productService;
+        this.companyService = companyService;
         this.locationService = locationService;
+        this.categoryService = categoryService;
         this.emailService = emailService;
     }
 
     @RequestMapping("/pools")
     public ModelAndView listPools(
-            @RequestParam(value = "product_id", required = false) final Integer productId,
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "company_id", required = false) final Integer companyId,
             @RequestParam(value = "location_id", required = false) final Integer locationId,
+            @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
         HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pr.id", productId);
+        conditions.put("pr.name", search);
+        conditions.put("pr.company_id", companyId);
         conditions.put("p.location_id", locationId);
+        conditions.put("pr.category_id", categoryId);
+        conditions.put("p.active", true);
 
         mav.addObject("pools", poolService.filter(conditions, page));
-        mav.addObject("products", productService.getAll(-1));
+        mav.addObject("companies", companyService.getAll());
         mav.addObject("locations", locationService.getAll());
+        mav.addObject("categories", categoryService.getAll());
 
         return mav;
     }

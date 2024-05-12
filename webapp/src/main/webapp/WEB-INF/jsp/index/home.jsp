@@ -12,7 +12,7 @@
     <c:forEach items="${categories}" var="category">
       <c:if test="${category.name != 'Otros'}">
         <div class="col-2 d-flex flex-column align-items-center">
-          <a href="${baseURL}products?category_id=${category.id}" class="btn">
+          <a href="${baseURL}pools?category_id=${category.id}" class="btn">
             <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
               <i class="fa-solid fa-${category.iconName} fa-3x"></i>
               <p class="mt-2"><spring:message code="category.${category.name}"/></p>
@@ -24,6 +24,14 @@
   </div>
 
   <c:set var="pool_nexturl" value="" scope="request"/>
+  <div class="mb-4 mt-5">
+    <h2>
+      <a href="${baseURL}pools" class="text-decoration-none link-color">
+        <spring:message code="most_recent_pools"/><i class="fa fa-angle-right ms-2"></i>
+      </a>
+    </h2>
+    <hr class="mt-2">
+  </div>
   <div class="row mt-4">
     <c:if test="${empty pools.list}">
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
