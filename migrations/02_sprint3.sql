@@ -32,3 +32,16 @@ ALTER TABLE pools DROP COLUMN IF EXISTS active;
 
 -- Insert migration 2 applied on migrations table
 INSERT INTO migrations (id) VALUES (2);
+
+-- Merge all existing requests into the last one
+UPDATE requests a SET quantity = (
+    SELECT SUM(quantity) FROM requests r
+    WHERE r.user_id = a.user_id AND r.pool_id = a.pool_id
+    GROUP BY user_id, pool_id
+);
+
+DELETE FROM requests
+WHERE id NOT IN (
+    SELECT MAX(id) FROM requests
+    GROUP BY user_id, pool_id
+);
