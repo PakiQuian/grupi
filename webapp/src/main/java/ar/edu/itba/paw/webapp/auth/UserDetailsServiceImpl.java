@@ -47,7 +47,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
         } else {
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_PRODUCT_VIEW"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_VIEW"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));

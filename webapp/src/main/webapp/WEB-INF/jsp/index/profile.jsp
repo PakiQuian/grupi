@@ -49,7 +49,8 @@
                   <select name="prefered_location" class="form-select form-control" required="required">
                     <option value="-1" label="---------"/>
                     <c:forEach items="${locations}" var="location">
-                      <option value="${location.id}" label="${location.name}" <c:if test="${location.id eq auth_user.locationId}">selected</c:if> />
+                      <option value="${location.id}" label="${location.name}"
+                              <c:if test="${location.id eq auth_user.locationId}">selected</c:if> />
                     </c:forEach>
                   </select>
                   <errors path="locationId" cssClass="text-danger" element="p"/>
@@ -63,71 +64,6 @@
       </form>
     </div>
   </div>
-
-  <!-- TODO: volar a la mierda -->
-  <c:if test="${auth_user.companyId == null}">
-    <c:set var="pool_nexturl" value="profile" scope="request"/>
-    <div class="col-lg-8">
-      <c:if test="${empty requests}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <div class="row" id="list">
-        <c:forEach items="${requests}" var="request">
-          <div class="col-md-4 col-sm-6">
-            <c:set var="pool" value="${request.pool}"/>
-            <c:set var="inProfile" value="true"/>
-            <%@ include file="/templates/pool_card_bak.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
-  </c:if>
-
-  <c:if test="${auth_user.companyId != null}">
-    <c:set var="pool_nexturl" value="profile" scope="request"/>
-    <h1><spring:message code="my_pools"/></h1>
-    <div class="col-lg-8">
-      <c:if test="${empty pools.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <div class="row" id="list">
-        <c:forEach items="${pools.list}" var="pool">
-          <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card_bak.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
-
-    <h1>Finished pools</h1>
-    <div class="col-lg-8">
-      <c:if test="${empty finishedPools.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <div class="row" id="list">
-        <c:forEach items="${finishedPools.list}" var="pool">
-          <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card_bak.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
-
-    <h1>Canceled pools</h1>
-    <div class="col-lg-8">
-      <c:if test="${empty canceledPools.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-      </c:if>
-      <div class="row" id="list">
-        <c:forEach items="${canceledPools.list}" var="pool">
-          <div class="col-md-4 col-sm-6">
-            <%@ include file="/templates/pool_card_bak.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
-
-  </c:if>
 </div>
 </body>
 </html>

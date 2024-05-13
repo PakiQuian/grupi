@@ -28,6 +28,11 @@
           <a class="nav-link" href="${baseURL}my_products"><i class="fa fa-box-open me-2"></i><spring:message code="navbar.company_products"/></a>
         </li>
       </c:if>
+      <c:if test="${auth_user != null && auth_user.companyId == null}">
+        <li class="nav-item">
+          <a class="nav-link" href="${baseURL}my_requests"><i class="fa fa-hand-point-up me-2"></i><spring:message code="navbar.user_requests"/></a>
+        </li>
+      </c:if>
 
       <c:if test="${auth_user != null}">
         <li class="nav-item dropdown">

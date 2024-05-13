@@ -53,7 +53,7 @@
               <c:if test="${location.id != 1}">
                 <li style="list-style: none" class="mx-0 my-1">
                   <a href="${url_without_location_param}location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
-                    <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if>${location.name}
+                    <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/>
                   </a>
                 </li>
               </c:if>
