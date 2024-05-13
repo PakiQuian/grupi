@@ -11,6 +11,8 @@ import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -44,6 +46,21 @@ public class AccessValidator {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         final Optional<User> loggedUser = userService.findById(user.getUserId());
         return request.isPresent() && loggedUser.isPresent() && request.get().getUserId() == loggedUser.get().getId();
+    }
+
+    public boolean isPoolDelivered(String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", Integer.parseInt(id));
+        conditions.put("delivered", true);
+        final List<Request> requests = requestService.filter(conditions);
+        int sum = requests.stream().mapToInt(Request::getQuantity).sum();
+        return pool.isPresent() && !pool.get().isCanceled() && pool.get().getMinQuantity() <= sum;
+    }
+
+    public boolean isRequestPoolOwner(AuthUser user, String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && isPoolOwner(user, String.valueOf(request.get().getPoolId()));
     }
 
 }

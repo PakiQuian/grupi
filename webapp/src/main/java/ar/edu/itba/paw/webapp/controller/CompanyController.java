@@ -51,9 +51,7 @@ public class CompanyController extends BaseController {
     }
 
     @RequestMapping("/my_products")
-    public ModelAndView myProducts(
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
-    ) {
+    public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
         HashMap<String, Object> conditions = new HashMap<>();

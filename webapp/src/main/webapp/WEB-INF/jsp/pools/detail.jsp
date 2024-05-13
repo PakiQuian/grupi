@@ -11,6 +11,12 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
+  <c:if test="${auth_user == null}">
+    <div class="alert alert-info shadow">
+      <i class="fa fa-info-circle me-2"></i><spring:message code="login_to_make_request"/>
+    </div>
+  </c:if>
+
   <c:if test="${auth_user == null || auth_user.company == null || auth_user.companyId != pool.product.companyId}">
     <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
@@ -218,7 +224,7 @@
                 </c:if>
 
                 <c:if test="${not pool.canceled}">
-                  <div class="col-3">
+                  <div class="d-grid col-3">
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#pool_deletion">
                       <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
                     </button>

@@ -28,7 +28,6 @@
            alt="Empty list">
     </c:if>
     <c:if test="${not empty products.list}">
-      <!-- TODO: Funcionalidad de delete-->
       <div class="accordion shadow">
         <c:forEach items="${products.list}" var="product">
           <div class="accordion-item">
@@ -58,12 +57,7 @@
                     <c:out value="${product.description}"/>
                   </div>
 
-                  <div class="col-2 text-center"><spring:message code="price"/>: $<c:out
-                    value="${product.price}"/></div>
-
-                    <%--                  <div class="col-1 text-center">--%>
-                    <%--                    <spring:message code="active_pools" arguments="${product.price}"/>--%>
-                    <%--                  </div>--%>
+                  <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
 
                   <div class="col-4 d-none d-md-block text-center">
                     <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; "

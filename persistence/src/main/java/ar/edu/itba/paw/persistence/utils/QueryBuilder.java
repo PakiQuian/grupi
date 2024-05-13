@@ -3,7 +3,7 @@ package ar.edu.itba.paw.persistence.utils;
 import java.util.HashMap;
 import java.util.Map;
 
-public class QueryBuilder {
+public abstract class QueryBuilder {
 
     public static String buildWhereQuery(HashMap<String, Object> conditions, boolean concat) {
         if (conditions == null || conditions.isEmpty())
@@ -19,7 +19,15 @@ public class QueryBuilder {
 
             if (value instanceof String s) {
                 sb.append("LOWER(").append(key).append(") LIKE LOWER('%")
-                        .append(s.replaceAll("%", "\\\\%").replaceAll("_", "\\\\_"))
+                        .append(
+                                s.replaceAll("%", "\\\\%")
+                                        .replaceAll("_", "\\\\_")
+                                        .replaceAll("\\(", "\\\\(")
+                                        .replaceAll("\\)", "\\\\)")
+                                        .replaceAll("'", "''")
+                                        .replaceAll(";", "\\\\;")
+                                        .replaceAll("--", "\\\\-\\\\-")
+                        )
                         .append("%')");
             } else {
                 sb.append(key).append(" = ").append(value);
