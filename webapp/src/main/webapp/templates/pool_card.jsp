@@ -13,12 +13,14 @@
   <div class="row card-body">
     <div class="col-md-6">
       <h5 class="card-title">
-        <c:if test="${pool.locationId == null || pool.locationId == 1}">
-          <spring:message code="pool.no_location"/>
-        </c:if>
-        <c:if test="${pool.locationId != null && pool.locationId != 1}">
-          <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
-        </c:if>
+        <a href="${baseURL}pools/${pool.id}?nexturl=" class="text-decoration-none link-color">
+          <c:if test="${pool.locationId == null || pool.locationId == 1}">
+            <spring:message code="pool.no_location"/>
+          </c:if>
+          <c:if test="${pool.locationId != null && pool.locationId != 1}">
+            <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
+          </c:if>
+        </a>
       </h5>
 
       <p class="card-text">
@@ -33,8 +35,7 @@
     </div>
 
     <div class="col-md-6 d-flex align-items-center">
-      <img src="${baseURL}images/${pool.product.imageId}" class="img-fluid rounded"
-           alt="Product Image">
+      <img src="${baseURL}images/${pool.product.imageId}" class="img-fluid rounded" alt="Product Image">
     </div>
   </div>
   <div class="progress mx-2">
@@ -45,5 +46,4 @@
     </div>
   </div>
   <p class="text-center text-muted"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
-
 </div>

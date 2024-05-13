@@ -34,8 +34,8 @@
                   <li><strong><span th:text="${totalTag}"></span></strong> $<span th:text="${total}"></span></li>
                 </ul>
                 <div style="text-align: right;">
-                  <a th:href="@{${baseURL}+'/pools/'+${productId}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${poolStatusView}"></span></a>
-                  <a th:if="${edited != false}" th:href="@{${baseURL}+'/requests/'+${requestId}+'/edit'}" style="background-color: #dc3545; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${orderModify}"></span></a>
+                  <a th:href="@{${baseURL}+'/pools/'+${poolId}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${poolStatusView}"></span></a>
+                  <a th:if="${edited != false}" th:href="@{${baseURL}+'/pools/'+${poolId}}" style="background-color: #dc3545; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${orderModify}"></span></a>
                 </div>
               </td>
             </tr>

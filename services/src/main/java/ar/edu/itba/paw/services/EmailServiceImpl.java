@@ -37,6 +37,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Autowired
     private MessageSource messageSource;
+
     private static final String EMAIL = "email";
 
     private static final String DOT = ".";
@@ -91,8 +92,6 @@ public class EmailServiceImpl implements EmailService {
     private static final String FOOTER = "footer";
 
 
-
-
     @Autowired
     public EmailServiceImpl(final UserService userService, final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment) {
         this.userService = userService;
@@ -105,7 +104,7 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public CompletableFuture<Void> sendCompanyEmail(Locale locale, Map<String, Object> params) {
-      params.put(COMPANY_DETAILS, messageSource.getMessage(EMAIL + DOT + COMPANY_DETAILS, null, locale));
+        params.put(COMPANY_DETAILS, messageSource.getMessage(EMAIL + DOT + COMPANY_DETAILS, null, locale));
         params.put(COMPANY_NAME, messageSource.getMessage(EMAIL + DOT + COMPANY_NAME, null, locale));
         params.put(CONTACT_EMAIL, messageSource.getMessage(EMAIL + DOT + CONTACT_EMAIL, null, locale));
         params.put(PHONE_NUMBER, messageSource.getMessage(EMAIL + DOT + PHONE_NUMBER, null, locale));
@@ -113,7 +112,7 @@ public class EmailServiceImpl implements EmailService {
         params.put(PRODUCT, messageSource.getMessage(EMAIL + DOT + PRODUCT, null, locale));
         params.put(POOL_COMPLETED_MESSAGE, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_MESSAGE, null, locale));
         String tittle = messageSource.getMessage(EMAIL + DOT + COMPANY_TITLE, new Object[]{params.get(NAME)}, locale);
-        sendMessageUsingThymeleafTemplate(COMPANY_TEMPLATE, OUR_MAIL,  tittle, locale, params);
+        sendMessageUsingThymeleafTemplate(COMPANY_TEMPLATE, OUR_MAIL, tittle, locale, params);
         return CompletableFuture.completedFuture(null);
     }
 
@@ -122,14 +121,11 @@ public class EmailServiceImpl implements EmailService {
     public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
         setMailParams(params, product, pool, user, request, baseUrl);
         String title = messageSource.getMessage(EMAIL + DOT + ORDER_CREATED, null, locale);
-        if(params.get("edited")!=null){
-            if((boolean)params.get("edited")){
+        if (params.get("edited") != null) {
+            if ((boolean) params.get("edited")) {
                 title = messageSource.getMessage(EMAIL + DOT + ORDER_UPDATED, null, locale);
-
-            }
-            else{
+            } else {
                 title = messageSource.getMessage(EMAIL + DOT + ORDER_CANCELLED, null, locale);
-
             }
         }
 
@@ -177,13 +173,12 @@ public class EmailServiceImpl implements EmailService {
             try {
                 sendMessageUsingThymeleafTemplate(COMPLETE_POOL_TEMPLATE, email, tittle, locale, params);
             } catch (Exception e) {
-                LOGGER.error("Failed to send email to {} with subject {}", email, tittle , e);
+                LOGGER.error("Failed to send email to {} with subject {}", email, tittle, e);
             }
         }
 
         return CompletableFuture.completedFuture(null);
     }
-
 
 
     @Async
@@ -236,6 +231,7 @@ public class EmailServiceImpl implements EmailService {
             params.put("quantity", request.getQuantity());
             params.put("total", product.getPrice() * request.getQuantity());
             params.put("requestId", request.getId());
+            params.put("poolId", request.getPoolId());
         }
         params.put("name", product.getName());
         params.put("price", product.getPrice());
