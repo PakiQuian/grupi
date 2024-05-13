@@ -103,7 +103,7 @@ public class RequestJdbcDao implements RequestDao {
         args.put("delivered", false);
 
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Request(requestId.intValue(), quantity, userId, poolId, true);
+        return new Request(requestId.intValue(), quantity, userId, poolId, false);
     }
 
     @Override
