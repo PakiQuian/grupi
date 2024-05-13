@@ -37,7 +37,7 @@
       <c:if test="${auth_user != null}">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fa fa-user me-2"></i><c:out value="${auth_user.email}"/>
+            <i class="fa fa-user me-2"></i><c:out value="${auth_user.firstName}"/>
           </a>
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" href="${baseURL}profile"><i class="fa fa-cog me-2"></i><spring:message code="profile"/></a></li>

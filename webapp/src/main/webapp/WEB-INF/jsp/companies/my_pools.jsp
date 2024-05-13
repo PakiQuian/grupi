@@ -25,7 +25,8 @@
 
   <div class="col-lg-12">
     <c:if test="${empty pools.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+           alt="Empty list">
     </c:if>
     <c:if test="${not empty pools.list}">
       <div class="accordion shadow">
@@ -34,25 +35,47 @@
             <h2 class="accordion-header" id="panelsStayOpen-heading${pool.id}">
               <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                       data-bs-target="#panelsStayOpen-collapse${pool.id}">
-                <i class="fa fa-boxes-stacked logo-color me-2"></i><c:out value="${pool.product.name}"/>
+                <i class="fa fa-boxes-stacked logo-color me-2"></i><spring:message code="pool_in_location"
+                                                                                   arguments="${pool.product.name}, ${pool.location.name}"/>
               </button>
             </h2>
             <div id="panelsStayOpen-collapse${pool.id}" class="accordion-collapse collapse">
               <div class="accordion-body">
 
-                <div class="row d-flex justify-content-between align-items-center">
+                <div class="row d-flex justify-content-between align-items-center text-center">
                   <div class="col-2">
-                    <a href="${baseURL}pools/${pool.id}?nexturl=my_pools" class="btn btn-primary d-block mb-2 w-100 shadow">
+                    <a href="${baseURL}pools/${pool.id}?nexturl=my_pools"
+                       class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
+                    <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
+                       class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/>
                     </a>
                   </div>
 
                   <div class="col-2">
-                    <c:out value="${pool.location.name}"/>
+                    <c:if test="${pool.canceled}">
+                      <p class="text-danger fw-bold m-0" style="text-transform: uppercase"><spring:message
+                        code="status.cancelled"/></p>
+                    </c:if>
+                    <c:if test="${not pool.canceled}">
+                      <c:if test="${pool.finished}">
+                        <p class="text-success fw-bold m-0" style="text-transform: uppercase"><spring:message
+                          code="status.finished"/></p>
+                      </c:if>
+                      <c:if test="${not pool.finished}">
+                        <c:if test="${pool.requestsCount < pool.minQuantity}">
+                          <p class="fw-bold m-0" style="text-transform: uppercase"><spring:message
+                            code="status.waiting"/></p>
+                        </c:if>
+                        <c:if test="${pool.requestsCount >= pool.minQuantity}">
+                          <p class="text-warning fw-bold m-0" style="text-transform: uppercase"><spring:message
+                            code="status.delivering"/>/<spring:message code="status.delivered"/></p>
+                        </c:if>
+                      </c:if>
+                    </c:if>
                   </div>
 
                   <div class="col-2 text-center">

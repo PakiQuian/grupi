@@ -10,14 +10,13 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <!-- TODO: Agregar filtros -->
-
   <div class="row d-flex justify-content-between">
     <div class="col-8">
       <h2><spring:message code="company_products" arguments="${auth_user.company.name}"/></h2>
     </div>
     <div class="col-4 d-flex justify-content-end align-items-center">
-      <a class="btn btn-primary button-color" href="${baseURL}products/create"><i class="fa fa-circle-plus me-2"></i><spring:message code="product.create"/></a>
+      <a class="btn btn-primary button-color" href="${baseURL}products/create"><i
+        class="fa fa-circle-plus me-2"></i><spring:message code="product.create"/></a>
     </div>
   </div>
 
@@ -25,9 +24,10 @@
 
   <div class="col-lg-12">
     <c:if test="${empty products.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+           alt="Empty list">
     </c:if>
-    <c:if test="${!empty products.list}">
+    <c:if test="${not empty products.list}">
       <!-- TODO: Funcionalidad de delete-->
       <div class="accordion shadow">
         <c:forEach items="${products.list}" var="product">
@@ -46,7 +46,8 @@
                     <a href="${baseURL}products/${product.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <a href="${baseURL}products/${product.id}/edit" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
+                    <a href="${baseURL}products/${product.id}/edit"
+                       class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/></a>
                     <button class="btn btn-danger w-100 shadow"><i class="fa fa-trash me-2"></i><spring:message
@@ -57,17 +58,16 @@
                     <c:out value="${product.description}"/>
                   </div>
 
-                  <div class="col-1 text-center">
-                    $<c:out value="${product.price}"/>
-                  </div>
+                  <div class="col-2 text-center"><spring:message code="price"/>: $<c:out
+                    value="${product.price}"/></div>
 
-                  <!-- TODO: Active pools -->
-                  <div class="col-1 text-center">
-                    <spring:message code="active_pools" arguments="${product.price}"/>
-                  </div>
+                    <%--                  <div class="col-1 text-center">--%>
+                    <%--                    <spring:message code="active_pools" arguments="${product.price}"/>--%>
+                    <%--                  </div>--%>
 
                   <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; " alt="Product Image"/>
+                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; "
+                         alt="Product Image"/>
                   </div>
                 </div>
               </div>
