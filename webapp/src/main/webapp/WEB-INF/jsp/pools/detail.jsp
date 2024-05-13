@@ -123,6 +123,35 @@
     </c:if>
   </c:if>
 
+  <c:if test="${request != null}">
+    <div class="modal fade" id="request-deletion" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5"><spring:message code="delete_request"/></h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form action="${baseURL}requests/${request.id}/delete" method="post">
+            <div class="modal-body">
+              <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_request_confirmation"/>
+                <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <i class="fa fa-close me-2"></i><spring:message code="cancel"/>
+              </button>
+              <button class="btn btn-danger">
+                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </c:if>
+
   <a href="<c:if test="${param.nexturl != null}">
                   ${baseURL}<c:out value="${param.nexturl}"/>
                 </c:if>
@@ -219,14 +248,19 @@
                     <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
                   </c:if>
                 </button>
+
+                <c:if test="${request != null}">
+                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal" data-bs-target="#request-deletion">
+                    <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
+                  </button>
+                </c:if>
               </div>
             </c:if>
           </div>
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${pool.product.imageId != null}">
-              <img src="${baseURL}images/${pool.product.imageId}" class="rounded"
-                   style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}images/${pool.product.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${pool.product.imageId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
@@ -321,8 +355,8 @@
 
                       <div class="col-3 d-flex justify-content-end">
                         <form action="${baseURL}requests/${request.id}/toggle" method="post">
-                          <button type="submit" class="btn btn-success"><i
-                            class="fa fa-circle-check me-2"></i><spring:message code="deliver"/></button>
+                          <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
+                          <button type="submit" class="btn btn-success"><i class="fa fa-circle-check me-2"></i><spring:message code="deliver"/></button>
                         </form>
                       </div>
                     </div>

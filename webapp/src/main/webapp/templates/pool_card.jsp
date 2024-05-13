@@ -13,7 +13,7 @@
   <div class="row card-body">
     <div class="col-md-6">
       <h5 class="card-title">
-        <a href="${baseURL}pools/${pool.id}?nexturl=" class="text-decoration-none link-color">
+        <a href="${baseURL}pools/${pool.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
           <c:if test="${pool.locationId == null || pool.locationId == 1}">
             <spring:message code="pool.no_location"/>
           </c:if>
