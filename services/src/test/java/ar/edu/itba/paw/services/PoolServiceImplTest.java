@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Pool;
 import org.junit.Assert;
 import org.junit.Test;
@@ -9,7 +10,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,29 +22,34 @@ public class PoolServiceImplTest {
     private static final int ID = 1;
     private static final int MIN_QUANTITY = 1;
     private static final int PRODUCT_ID = 1;
+    private static final int LOCATION_ID = 1;
     private static final boolean ACTIVE = true;
 
+    private static final boolean CANCELED = false;
+    private static final int PAGE = 0;
+
     @InjectMocks
-    private PoolServiceImpl poolService = new PoolServiceImpl();
+    private PoolServiceImpl poolService;
 
     @Mock
     private PoolDao mockDao;
 
     @Test
     public void testCreatePool() {
-        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(MIN_QUANTITY), Mockito.eq(PRODUCT_ID), Mockito.eq(LOCATION_ID))).thenReturn(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
-        Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID);
+        Pool maybePool = poolService.create(MIN_QUANTITY, PRODUCT_ID, LOCATION_ID);
 
         Assert.assertNotNull(maybePool);
         Assert.assertEquals(ID, maybePool.getId());
         Assert.assertEquals(MIN_QUANTITY, maybePool.getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePool.getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePool.getLocationId());
     }
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED)));
 
         Optional<Pool> maybePool = poolService.findById(ID);
 
@@ -50,6 +58,7 @@ public class PoolServiceImplTest {
         Assert.assertEquals(ID, maybePool.get().getId());
         Assert.assertEquals(MIN_QUANTITY, maybePool.get().getMinQuantity());
         Assert.assertEquals(PRODUCT_ID, maybePool.get().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePool.get().getLocationId());
     }
 
     @Test
@@ -63,58 +72,75 @@ public class PoolServiceImplTest {
     }
 
     @Test
-    public void testGetPools() {
+    public void testGetAll() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
-        Mockito.when(mockDao.getPools()).thenReturn(pools);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
 
-        List<Pool> maybePools = poolService.getPools();
+        Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Pool> maybePools = poolService.getAll(PAGE);
 
         Assert.assertNotNull(maybePools);
-        Assert.assertEquals(1, maybePools.size());
-        Assert.assertEquals(ID, maybePools.getFirst().getId());
-        Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
-        Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
+        Assert.assertEquals(1, maybePools.getList().size());
+        Assert.assertEquals(ID, maybePools.getList().getFirst().getId());
+        Assert.assertEquals(MIN_QUANTITY, maybePools.getList().getFirst().getMinQuantity());
+        Assert.assertEquals(PRODUCT_ID, maybePools.getList().getFirst().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePools.getList().getFirst().getLocationId());
     }
 
     @Test
-    public void testGetPoolsEmpty() {
+    public void testGetAllEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Mockito.when(mockDao.getPools()).thenReturn(pools);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 0);
 
-        List<Pool> maybePools = poolService.getPools();
+        Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Pool> maybePools = poolService.getAll(PAGE);
 
         Assert.assertNotNull(maybePools);
-        Assert.assertTrue(maybePools.isEmpty());
+        Assert.assertTrue(maybePools.getList().isEmpty());
     }
 
     @Test
-    public void testGetPoolsByProductId() {
+    public void testGetAllByProductId() {
         List<Pool> pools = new ArrayList<>();
-        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, ACTIVE));
+        pools.add(new Pool(ID, MIN_QUANTITY, PRODUCT_ID, LOCATION_ID, ACTIVE, CANCELED));
 
-        Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
 
-        List<Pool> maybePools = poolService.getPools(PRODUCT_ID);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.id", PRODUCT_ID);
+
+        Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Pool> maybePools = poolService.filter(conditions, PAGE);
 
         Assert.assertNotNull(maybePools);
-        Assert.assertEquals(1, maybePools.size());
-        Assert.assertEquals(ID, maybePools.getFirst().getId());
-        Assert.assertEquals(MIN_QUANTITY, maybePools.getFirst().getMinQuantity());
-        Assert.assertEquals(PRODUCT_ID, maybePools.getFirst().getProductId());
+        Assert.assertEquals(1, maybePools.getList().size());
+        Assert.assertEquals(ID, maybePools.getList().getFirst().getId());
+        Assert.assertEquals(MIN_QUANTITY, maybePools.getList().getFirst().getMinQuantity());
+        Assert.assertEquals(PRODUCT_ID, maybePools.getList().getFirst().getProductId());
+        Assert.assertEquals(LOCATION_ID, maybePools.getList().getFirst().getLocationId());
     }
 
     @Test
-    public void testGetPoolsByProductIdEmpty() {
+    public void testGetAllByProductIdEmpty() {
         List<Pool> pools = new ArrayList<>();
 
-        Mockito.when(mockDao.getPools(Mockito.eq(PRODUCT_ID))).thenReturn(pools);
+        Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 0);
 
-        List<Pool> maybePools = poolService.getPools(PRODUCT_ID);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.id", PRODUCT_ID);
+
+        Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Pool> maybePools = poolService.filter(conditions, PAGE);
 
         Assert.assertNotNull(maybePools);
-        Assert.assertTrue(maybePools.isEmpty());
+        Assert.assertTrue(maybePools.getList().isEmpty());
     }
+
 }

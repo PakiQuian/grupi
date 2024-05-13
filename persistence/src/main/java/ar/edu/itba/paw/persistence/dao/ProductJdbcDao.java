@@ -1,18 +1,22 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import java.util.*;
-import javax.sql.DataSource;
-
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Paginator;
+import ar.edu.itba.paw.models.Product;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import ar.edu.itba.paw.interfaces.ProductDao;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Product;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class ProductJdbcDao implements ProductDao {
@@ -20,7 +24,7 @@ public class ProductJdbcDao implements ProductDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert simpleJdbcInsert;
 
-    private final static RowMapper<Product> ROW_MAPPER_FULL = (rs, rowNum) -> new Product(
+    private final static RowMapper<Product> ROW_MAPPER = (rs, rowNum) -> new Product(
             rs.getInt("id"),
             rs.getString("name"),
             rs.getString("description"),
@@ -31,20 +35,25 @@ public class ProductJdbcDao implements ProductDao {
                     rs.getString("address"),
                     rs.getString("email"),
                     rs.getString("phone"),
-                    rs.getBoolean("active")
+                    rs.getBoolean("active"),
+                    rs.getInt("image_id")
             ),
             rs.getInt("image_id"),
             new Category(
                     rs.getInt("category_id"),
-                    rs.getString("category_name")
+                    rs.getString("category_name"),
+                    rs.getString("icon_name")
             )
     );
 
+    private static final int PAGE_SIZE = 12;
     private static final String BASE_QUERY = "SELECT p.id, p.name, p.description, p.price, p.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.address, c.email, c.phone, c.active, " +
-            "ca.id AS category_id, ca.name AS category_name " +
+            "ca.id AS category_id, ca.name AS category_name, ca.icon_name " +
             "FROM products p, companies c, categories ca " +
-            "WHERE p.company_id = c.id AND p.category_id = ca.id ";
+            "WHERE p.company_id = c.id AND p.category_id = ca.id %s " +
+            "ORDER BY p.id DESC ";
+    private static final String PAGINATE_QUERY = "LIMIT " + PAGE_SIZE + " OFFSET %d";
 
     @Autowired
     public ProductJdbcDao(final DataSource ds) {
@@ -77,54 +86,38 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findProducts() {
-        final List<Product> list = jdbcTemplate.query(BASE_QUERY, ROW_MAPPER_FULL);
-        if (list.isEmpty())
-            return null;
-        return list;
-    }
-
-    @Override
-    public List<Product> findProducts(final String name) {
-        final List<Product> list = jdbcTemplate.query(
-                BASE_QUERY + "AND LOWER(p.name) LIKE LOWER(?)",
-                ROW_MAPPER_FULL,
-                "%" + name + "%"
-        );
-        if (list.isEmpty())
-            return null;
-        return list;
-    }
-
-    @Override
-    public List<Product> findProducts(final HashMap<String, Object> conditions) {
-        final String query = String.format("%s %s", BASE_QUERY, QueryBuilder.buildWhereQuery(conditions));
-        final List<Product> list = jdbcTemplate.query(query, ROW_MAPPER_FULL);
-        if (list.isEmpty())
-            return null;
-        return list;
-    }
-
-    @Override
-    public List<Product> findProductsByCat(final int categoryId) {
-        final List<Product> list = jdbcTemplate.query(
-                BASE_QUERY + "AND p.category_id=?",
-                ROW_MAPPER_FULL,
-                categoryId
-        );
-        if (list.isEmpty())
-            return null;
-        return list;
+    public void delete(final int id) {
+        jdbcTemplate.update("DELETE FROM products WHERE id=?", id);
     }
 
     @Override
     public Optional<Product> findById(final int id) {
-        final List<Product> products = jdbcTemplate.query(
-                BASE_QUERY + "AND p.id=?",
-                ROW_MAPPER_FULL,
-                id
-        );
+        final String query = String.format(BASE_QUERY, "AND p.id=?");
+        final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER, id);
         return products.stream().findFirst();
+    }
+
+    @Override
+    public Paginator<Product> getAll(final int page) {
+        String query = String.format(BASE_QUERY, "");
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM products", Integer.class);
+        return getProductPaginator(page, query, total);
+    }
+
+    @Override
+    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
+        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
+        return getProductPaginator(page, query, total);
+    }
+
+    private Paginator<Product> getProductPaginator(int page, String query, Integer total) {
+        if (total == null)
+            total = 0;
+        if (page >= 0)
+            query = query + String.format(PAGINATE_QUERY, page * PAGE_SIZE);
+        final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER);
+        return new Paginator<>(products, page, PAGE_SIZE, total);
     }
 
 }

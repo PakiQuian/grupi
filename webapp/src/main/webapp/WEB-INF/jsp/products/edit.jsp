@@ -1,3 +1,5 @@
+<%@page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -8,48 +10,86 @@
 <div class="container">
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
+
+      <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}my_products
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
+
       <div class="card shadow">
         <div class="card-body">
           <legend class="border-bottom fw-bold mb-4"><spring:message code="product.edit"/></legend>
-          <form method="post" enctype="multipart/form-data">
+          <form:form method="post" modelAttribute="product_form" enctype="multipart/form-data">
             <fieldset>
               <div class="row">
                 <div class="col-md-6 mb-3">
-                  <label for="name" class="form-label"><spring:message code="name"/></label>
-                  <input name="name" id="name" type="text" class="form-control" value="<c:out value="${product.name}"/>" required>
+                  <form:label path="name" cssClass="form-label"><spring:message code="name"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-font"></i></span>
+                    <form:input path="name" type="text" cssClass="form-control" value="${product.name}"
+                                required="required"/>
+                  </div>
+                  <form:errors path="name" cssClass="text-danger" element="p"/>
                 </div>
+
                 <div class="col-md-6 mb-3">
-                  <label for="description" class="form-label"><spring:message code="description"/></label>
-                  <input name="description" id="description" type="text" class="form-control" value="<c:out value="${product.description}"/>" required>
+                  <form:label path="categoryId" cssClass="form-label"><spring:message code="category"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
+                    <form:select path="categoryId" cssClass="form-select form-control" required="required">
+                      <c:forEach items="${categories}" var="category">
+                        <c:if test="${category.id == product.categoryId}">
+                          <form:option value="${category.id}" label="${category.name}" selected="selected"/>
+                        </c:if>
+                        <c:if test="${category.id != product.categoryId}">
+                          <form:option value="${category.id}" label="${category.name}"/>
+                        </c:if>
+                      </c:forEach>
+                    </form:select>
+                  </div>
+                  <form:errors path="categoryId" cssClass="text-danger" element="p"/>
                 </div>
-              </div>
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label for="price" class="form-label"><spring:message code="price"/></label>
-                  <input name="price" id="price" type="number" class="form-control" value="<c:out value="${product.price}"/>" required>
-                </div>
-                <div class="col-md-6 mb-3">
-                  <label for="category_id" class="form-label"><spring:message code="category"/></label>
-                  <select name="category_id" id="category_id" class="form-select form-control" required>
-                    <c:forEach items="${categories}" var="category">
-                      <option value="${category.id}" <c:if test="${product.categoryId == category.id}">selected</c:if>><c:out value="${category.name}"/></option>
-                    </c:forEach>
-                  </select>
-                </div>
-              </div>
-              <div class="mb-3">
-                <label for="image" class="form-label"><spring:message code="image"/></label>
-                <input name="image" id="image" type="file" class="form-control">
               </div>
 
-              <div class="row">
-                <div class="mt-2">
-                  <a href="${baseURL}products" class="btn btn-secondary"><spring:message code="cancel"/></a>
-                  <button class="btn btn-outline-success"><spring:message code="create"/></button>
+              <div class="mb-3">
+                <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
+                  <textarea name="description" id="description" class="form-control" required="required">${product.description}</textarea>
                 </div>
+                <form:errors path="description" cssClass="text-danger" element="p"/>
+              </div>
+
+              <div class="mb-3">
+                <form:label path="price" cssClass="form-label"><spring:message code="price"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <form:input path="price" type="number" cssClass="form-control" value="${product.price}"
+                              required="required"/>
+                </div>
+                <form:errors path="price" cssClass="text-danger" element="p"/>
+              </div>
+
+              <div class="mb-3">
+                <form:label path="image" cssClass="form-label"><spring:message code="image"/></form:label>
+                <form:input path="image" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg"/>
+                <form:errors path="image" cssClass="text-danger" element="p"/>
+              </div>
+
+              <c:if test="${param.nexturl != null}">
+                <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
+              </c:if>
+
+              <div class="mt-2 d-grid">
+                <button class="btn btn-success"><i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
+                </button>
               </div>
             </fieldset>
-          </form>
+          </form:form>
         </div>
       </div>
     </div>

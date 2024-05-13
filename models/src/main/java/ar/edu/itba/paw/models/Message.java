@@ -1,28 +1,29 @@
 package ar.edu.itba.paw.models;
 
 public class Message {
-    private final String type, icon, message;
 
-    public Message(final String type, final String icon, final String message) {
+    private final String type, icon, code;
+
+    public Message(final String type, final String icon, final String code) {
         this.type = type;
         this.icon = icon;
-        this.message = message;
+        this.code = code;
     }
 
-    public static Message success(final String message) {
-        return new Message("success", "circle-check", message);
+    public static Message success(final String code) {
+        return new Message("success", "circle-check", code);
     }
 
-    public static Message error(final String message) {
-        return new Message("danger", "skull", message);
+    public static Message error(final String code) {
+        return new Message("danger", "skull", code);
     }
 
-    public static Message warning(final String message) {
-        return new Message("warning", "warning", message);
+    public static Message warning(final String code) {
+        return new Message("warning", "warning", code);
     }
 
-    public static Message info(final String message) {
-        return new Message("info", "circle-info", message);
+    public static Message info(final String code) {
+        return new Message("info", "circle-info", code);
     }
 
     public String getType() {
@@ -33,8 +34,8 @@ public class Message {
         return icon;
     }
 
-    public String getMessage() {
-        return message;
+    public String getCode() {
+        return code;
     }
 
 }

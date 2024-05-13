@@ -1,3 +1,5 @@
+<%@page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -7,35 +9,43 @@
 <body>
 <div class="container">
   <div class="row justify-content-center">
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-6 col-md-8">
+
+      <a href="${baseURL}login" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
+
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
-          <legend class="fw-bold text-center mb-3">Group by sharing</legend>
+          <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
 
-          <form:form modelAttribute="register_form" method="post">
-            <fieldset>
-              <div class="mb-3">
-                <form:label path="email" cssClass="form-label"><spring:message code="email"/></form:label>
-                <form:input path="email" type="email" cssClass="form-control" required="required"/>
-                <form:errors path="email" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="password" cssClass="form-label"><spring:message
-                  code="password"/></form:label>
-                <form:input path="password" type="password" cssClass="form-control" required="required"/>
-                <form:errors path="password" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mb-3">
-                <form:label path="passwordConfirmation" cssClass="form-label"><spring:message code="repeat_password"/></form:label>
-                <form:input path="passwordConfirmation" type="password" cssClass="form-control" required="required"/>
-                <form:errors path="passwordConfirmation" cssClass="text-danger" element="p"/>
-              </div>
-              <div class="mt-2 d-grid">
-                <button class="btn btn-primary"><spring:message code="register"/></button>
-              </div>
-            </fieldset>
-          </form:form>
+          <div class="row justify-content-around mb-2">
+            <div class="rounded-4 col-lg-5 register-option">
+              <a href="${baseURL}register/user" class="text-decoration-none text-black">
+                <div class="text-center">
+                  <img src="${baseURL}media/user.svg" class="rounded mx-auto d-block img-fluid"
+                       style="max-width: 400px;"
+                       alt="User">
+                  <span class="aesthetic-text"><spring:message code="register.user"/></span>
+                </div>
+              </a>
+            </div>
+
+            <div class="d-lg-none my-4 mx-auto">
+              <hr>
+            </div>
+
+            <div class="rounded-4 col-lg-5 register-option">
+              <a href="${baseURL}register/company" class="text-decoration-none text-black">
+                <div class="text-center">
+                  <img src="${baseURL}media/business.svg" class="rounded mx-auto d-block img-fluid"
+                       style="max-width: 400px;" alt="Business">
+                  <span class="aesthetic-text"><spring:message code="register.company"/></span>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

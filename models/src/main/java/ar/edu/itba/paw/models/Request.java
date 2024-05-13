@@ -4,12 +4,33 @@ public class Request {
 
     private final int id, userId, poolId;
     private int quantity;
+    private boolean delivered;
 
-    public Request(final int id, final int quantity, final int userId, final int poolId) {
+    private User user;
+    private Pool pool;
+
+    public Request(final int id, final int quantity, final int userId, final int poolId, final boolean delivered) {
         this.id = id;
         this.quantity = quantity;
         this.userId = userId;
         this.poolId = poolId;
+        this.delivered = delivered;
+    }
+
+    public Request(final int id, final int quantity, final User user, final Pool pool, final boolean delivered) {
+        this(id, quantity, user.getId(), pool.getId(), delivered);
+        this.user = user;
+        this.pool = pool;
+    }
+
+    public Request(final int id, final int quantity, final int userId, final Pool pool, final boolean delivered) {
+        this(id, quantity, userId, pool.getId(), delivered);
+        this.pool = pool;
+    }
+
+    public Request(int id, int quantity, int userId, int poolId, User user, final boolean delivered) {
+        this(id, quantity, userId, poolId, delivered);
+        this.user = user;
     }
 
     public int getId() {
@@ -28,9 +49,24 @@ public class Request {
         return poolId;
     }
 
+    public Pool getPool() {
+        return pool;
+    }
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-}
 
+    public User getUser() {
+        return user;
+    }
+
+    public boolean isDelivered() {
+        return delivered;
+    }
+
+    public void setDelivered(boolean delivered) {
+        this.delivered = delivered;
+    }
+
+}

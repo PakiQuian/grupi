@@ -1,3 +1,5 @@
+<%@page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
@@ -9,13 +11,8 @@
   <%@ include file="/templates/messages.jsp" %>
 
   <div class="card shadow">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <div>
-        <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
-      </div>
-      <div>
-        <a href="${baseURL}change_password" class="btn btn-sm btn-danger"><spring:message code="change_password"/></a>
-      </div>
+    <div class="card-header">
+      <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
     </div>
     <div class="card-body">
       <div class="table-responsive">
@@ -26,14 +23,82 @@
             <td><c:out value="${auth_user.email}"/></td>
           </tr>
           <tr>
-            <th scope="row"><spring:message code="full_name"/></th>
-            <td><c:out value="${auth_user.firstName} ${auth_user.lastName}"/></td>
+            <th scope="row"><spring:message code="first_name"/></th>
+            <td><c:out value="${auth_user.firstName}"/></td>
+          </tr>
+          <tr>
+            <th scope="row"><spring:message code="last_name"/></th>
+            <td><c:out value="${auth_user.lastName}"/></td>
+          </tr>
+          <tr>
+            <th scope="row"><spring:message code="preferred_location"/></th>
+            <td><c:out value="${auth_user.location.name}"/></td>
           </tr>
           </tbody>
         </table>
       </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="d-grid mt-4">
+            <a href="${baseURL}profile/edit" class="btn btn-primary button-color">
+              <i class="fa fa-edit me-2"></i><spring:message code="edit_profile"/>
+            </a>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="d-grid mt-4">
+            <a href="${baseURL}change_password" class="btn btn-danger">
+              <i class="fa fa-skull me-2"></i><spring:message code="change_password"/>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+
+  <c:if test="${auth_user.companyId != null}">
+    <div class="card shadow mt-4">
+      <div class="card-header">
+        <i class="fa fa-building me-2"></i><spring:message code="my_company"/>
+      </div>
+      <div class="card-body">
+        <c:set var="company" value="${auth_user.company}" scope="request"/>
+        <div class="row">
+          <div class="table-responsive col-md-8">
+            <table class="table table-striped table-borderless mb-0">
+              <tbody>
+              <tr>
+                <th scope="row" style="width: 50%"><spring:message code="name"/></th>
+                <td><c:out value="${company.name}"/></td>
+              </tr>
+              <tr>
+                <th scope="row"><spring:message code="address"/></th>
+                <td><c:out value="${company.address}"/></td>
+              </tr>
+              <tr>
+                <th scope="row"><spring:message code="email"/></th>
+                <td><c:out value="${company.email}"/></td>
+              </tr>
+              <tr>
+                <th scope="row"><spring:message code="phone"/></th>
+                <td><c:out value="${company.phone}"/></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
+            <c:if test="${company.imageId != null}">
+              <img src="${baseURL}images/${company.imageId}" class="rounded card-img-bottom" style="height: 200px; object-fit: cover" alt="Company Image">
+            </c:if>
+            <c:if test="${company.imageId == null}">
+              <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
+            </c:if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </c:if>
 </div>
 </body>
 </html>

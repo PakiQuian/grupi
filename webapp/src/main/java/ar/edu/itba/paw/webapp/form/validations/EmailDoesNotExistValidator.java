@@ -1,12 +1,12 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
-public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoesNotExist, String>{
+public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoesNotExist, String> {
 
     @Autowired
     private UserService userService;
@@ -21,4 +21,5 @@ public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoes
             return false;
         return userService.findByEmail(email).isEmpty();
     }
+
 }

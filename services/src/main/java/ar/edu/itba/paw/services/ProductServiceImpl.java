@@ -1,50 +1,60 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.ProductDao;
-import ar.edu.itba.paw.interfaces.ProductService;
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.Optional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
 
-    @Autowired
-    private ProductDao productDao;
+    private final ProductDao productDao;
 
+    @Autowired
+    public ProductServiceImpl(final ProductDao productDao) {
+        this.productDao = productDao;
+    }
+
+    @Transactional
     @Override
-    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId){
+    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
         return productDao.create(name, description, price, companyId, imageId, categoryId);
     }
 
+    @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId){
+    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
         productDao.edit(id, name, description, price, categoryId, imageId);
     }
 
+    @Transactional
     @Override
-    public List<Product> findProducts(final String name) {
-        return name != null ? productDao.findProducts(name) : productDao.findProducts();
+    public void delete(final int id) {
+        productDao.delete(id);
     }
 
-    @Override
-    public List<Product> findProducts(final HashMap<String, Object> conditions) {
-        return productDao.findProducts(conditions);
-    }
-
-    @Override
-    public List<Product> findProductsCat(final int categoryId) {
-        return productDao.findProductsByCat(categoryId);
-    }
-
+    @Transactional(readOnly = true)
     @Override
     public Optional<Product> findById(final int id) {
         return productDao.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Product> getAll(final int page) {
+        return productDao.getAll(page);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
+        return productDao.filter(conditions, page);
     }
 
 }

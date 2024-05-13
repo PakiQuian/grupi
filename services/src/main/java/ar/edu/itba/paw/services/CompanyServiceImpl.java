@@ -1,30 +1,38 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.CompanyDao;
-import ar.edu.itba.paw.interfaces.CompanyService;
+import ar.edu.itba.paw.interfaces.dao.CompanyDao;
+import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.models.Company;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
 
-    @Autowired
-    private CompanyDao companyDao;
+    private final CompanyDao companyDao;
 
-    @Override
-    public Company create(final String name, final String address, final String email, final String phone) {
-        return companyDao.create(name, address, email, phone);
+    @Autowired
+    public CompanyServiceImpl(final CompanyDao companyDao) {
+        this.companyDao = companyDao;
     }
 
+    @Transactional
+    @Override
+    public Company create(final String name, final String address, final String email, final String phone, final int imageId) {
+        return companyDao.create(name, address, email, phone, imageId);
+    }
+
+    @Transactional(readOnly = true)
     @Override
     public Optional<Company> findById(final int id) {
         return companyDao.findById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Company> getAll() {
         return companyDao.getAll();

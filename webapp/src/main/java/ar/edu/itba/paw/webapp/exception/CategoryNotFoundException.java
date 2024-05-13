@@ -1,4 +1,4 @@
 package ar.edu.itba.paw.webapp.exception;
 
-public class CategoryNotFoundException extends RuntimeException{
+public class CategoryNotFoundException extends RuntimeException {
 }

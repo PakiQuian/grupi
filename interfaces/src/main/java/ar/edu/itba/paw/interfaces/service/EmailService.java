@@ -1,0 +1,20 @@
+package ar.edu.itba.paw.interfaces.service;
+
+import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.Request;
+
+import java.util.Locale;
+import java.util.Map;
+
+public interface EmailService {
+
+    void sendCompanyEmail(Locale locale, Map<String, Object> params);
+
+    void sendOrderEmailAsync(Locale locale, Map<String, Object> params, Request request, String baseUrl) ;
+
+    void sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl);
+
+    void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl);
+
+}

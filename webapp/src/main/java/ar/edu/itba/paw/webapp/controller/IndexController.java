@@ -1,55 +1,76 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Request;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.form.RegisterForm;
+import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
+import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
+import ar.edu.itba.paw.webapp.form.UserEditForm;
+import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
 public class IndexController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final CompanyService companyService;
+    private final PoolService poolService;
+    private final CategoryService categoryService;
+    private final LocationService locationService;
+    private final EmailService emailService;
+    private final ImageService imageService;
+    private final AuthenticationManager authenticationManager;
 
     @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private UserService userService;
+    public IndexController(
+            final CompanyService companyService,
+            final PoolService poolService,
+            final UserService userService,
+            final CategoryService categoryService,
+            final LocationService locationService,
+            final EmailService emailService,
+            final ImageService imageService,
+            final AuthenticationManager authenticationManager
+    ) {
+        super(userService);
+        this.companyService = companyService;
+        this.poolService = poolService;
+        this.categoryService = categoryService;
+        this.locationService = locationService;
+        this.emailService = emailService;
+        this.imageService = imageService;
+        this.authenticationManager = authenticationManager;
+    }
 
     @RequestMapping("/")
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
 
-        List<Pool> pools = poolService.getPools();
-        Map<Integer, Long> requestsCounts = new HashMap<>();
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.finished", false);
+        conditions.put("p.canceled", false);
 
-        if (pools != null) {
-            pools.forEach(pool -> {
-                List<Request> requests = requestService.getRequests(pool.getId());
-                if (requests != null) {
-                    pool.setRequests(requests);
-                    requestsCounts.put(pool.getId(), requests.stream().mapToLong(Request::getQuantity).sum());
-                }
-            });
-        }
-
-        mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
-
+        mav.addObject("pools", poolService.filter(conditions, 0));
+        mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
@@ -59,34 +80,108 @@ public class IndexController extends BaseController {
     }
 
     @RequestMapping("/register")
-    public ModelAndView register(@ModelAttribute("register_form") final RegisterForm form){
+    public ModelAndView register() {
         return new ModelAndView("index/register");
     }
 
-    @RequestMapping(path = "/register", method = RequestMethod.POST)
-    public ModelAndView register(
-            @Valid @ModelAttribute("register_form") final RegisterForm form,
-            final BindingResult errors
-    ) {
+    @RequestMapping("/register/user")
+    public ModelAndView registerUser(@ModelAttribute("register_form") final UserRegisterForm form) {
+        ModelAndView mav = new ModelAndView("index/register_user");
+        mav.addObject("locations", locationService.getAll());
+        return mav;
+    }
 
+    @RequestMapping(path = "/register/user", method = RequestMethod.POST)
+    public ModelAndView registerUser(
+            @Valid @ModelAttribute("register_form") final UserRegisterForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
+    ) {
         if (errors.hasErrors()) {
-            return register(form);
+            return registerUser(form);
         }
         if (!form.getPassword().equals(form.getPasswordConfirmation())) {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return register(form);
+            return registerUser(form);
         }
 
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
-                "",
-                "",
+                form.getFirstName(),
+                form.getLastName(),
                 null,
-                null
+                form.getLocationId()
         );
 
-        return new ModelAndView("redirect:/login");
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        final Locale locale = req.getLocale();
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
+        return new ModelAndView("redirect:/");
+    }
+
+    @RequestMapping("/register/company")
+    public ModelAndView registerCompany(@ModelAttribute("register_form") final CompanyRegisterForm form) {
+        ModelAndView mav = new ModelAndView("index/register_company");
+        mav.addObject("locations", locationService.getAll());
+        return mav;
+    }
+
+    @RequestMapping(path = "/register/company", method = RequestMethod.POST)
+    public ModelAndView registerCompany(
+            @Valid @ModelAttribute("register_form") final CompanyRegisterForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
+    ) throws IOException {
+        if (errors.hasErrors()) {
+            return registerCompany(form);
+        }
+        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
+            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
+            return registerCompany(form);
+        }
+
+        final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
+        final Company company = companyService.create(
+                form.getCompanyName(),
+                form.getCompanyAddress(),
+                form.getCompanyEmail(),
+                form.getCompanyPhone(),
+                companyImage.getId()
+        );
+
+        userService.create(
+                form.getEmail(),
+                form.getPassword(),
+                form.getFirstName(),
+                form.getLastName(),
+                company.getId(),
+                form.getLocationId()
+        );
+
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        final Locale locale = req.getLocale();
+        final Map<String, Object> params = new HashMap<>();
+        params.put("name", form.getCompanyName());
+        params.put("email", form.getCompanyEmail());
+        params.put("phone", form.getCompanyPhone());
+        params.put("address", form.getCompanyAddress());
+
+        emailService.sendCompanyEmail(locale, params);
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
+        return new ModelAndView("redirect:/");
     }
 
     @RequestMapping("/profile")
@@ -94,29 +189,49 @@ public class IndexController extends BaseController {
         return new ModelAndView("index/profile");
     }
 
+    @RequestMapping("/profile/edit")
+    public ModelAndView editProfile(@ModelAttribute("edit_profile_form") final UserEditForm form) {
+        final User user = getAuthUser();
+        final ModelAndView mav = new ModelAndView("index/edit_profile");
+        mav.addObject("user", user);
+        mav.addObject("locations", locationService.getAll());
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, value = "/profile/edit")
+    public ModelAndView editProfile(
+            @Valid @ModelAttribute("edit_profile_form") final UserEditForm form,
+            final BindingResult errors
+    ) {
+        if (errors.hasErrors()) {
+            return editProfile(form);
+        }
+
+        User user = getAuthUser();
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompanyId(), form.getLocationId());
+        return new ModelAndView("redirect:/profile");
+    }
+
     @RequestMapping("/change_password")
-    public ModelAndView changePassword() {
+    public ModelAndView changePassword(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
         return new ModelAndView("index/change_password");
     }
 
     @RequestMapping(method = RequestMethod.POST, value = "/change_password")
     public ModelAndView changePassword(
-            @RequestParam("old_password") final String oldPassword,
-            @RequestParam("new_password") final String newPassword,
-            RedirectAttributes redirectAttributes
+            @Valid @ModelAttribute("change_password_form") final ChangePasswordForm form,
+            final BindingResult errors
     ) {
+        if (errors.hasErrors()) {
+            return changePassword(form);
+        }
+
         final User user = getAuthUser();
-        if (!userService.changePassword(user.getId(), oldPassword, newPassword)) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("Contraseña incorrecta")});
-            return new ModelAndView("redirect:/change_password");
+        if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
+            errors.rejectValue("oldPassword", "wrong_password");
+            return changePassword(form);
         }
         return new ModelAndView("redirect:/profile");
     }
-
-    // TODO: arreglar 404
-//    @RequestMapping(value = "/{otherPath:[a-zA-Z0-9]+}", method = RequestMethod.GET)
-//    public ModelAndView showError() throws PageNotFoundException {
-//        throw new PageNotFoundException();
-//    }
 
 }

@@ -37,12 +37,15 @@
     <org.hibernate.validator.version>6.2.4.Final</org.hibernate.validator.version>
 
     <!-- Security -->
-    <org.springframework.security.version>4.1.0.RELEASE</org.springframework.security.version>
+    <org.springframework.security.version>5.8.12</org.springframework.security.version>
 
     <!-- Logging -->
     <org.slf4j.version>1.7.5</org.slf4j.version>
     <ch.qos.logback.version>1.1.2</ch.qos.logback.version>
     <org.logback-extensions.logback-ext-spring.version>0.1.1</org.logback-extensions.logback-ext-spring.version>
+
+    <!-- Plugins -->
+    <org.apache.maven.plugins.war.version>3.2.2</org.apache.maven.plugins.war.version>
   </properties>
 
   <dependencyManagement>
@@ -191,6 +194,13 @@
         <version>${org.logback-extensions.logback-ext-spring.version}</version>
         <scope>runtime</scope>
       </dependency>
+
+      <!-- AOP -->
+      <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-tx</artifactId>
+        <version>${org.springframework.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -201,4 +211,19 @@
     <module>interfaces</module>
     <module>models</module>
   </modules>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-war-plugin</artifactId>
+          <version>${org.apache.maven.plugins.war.version}</version>
+          <configuration>
+            <packagingExcludes>**/logback-test.xml</packagingExcludes>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
 </project>

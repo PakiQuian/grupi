@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
+import ar.edu.itba.paw.webapp.form.validations.OnlyPictures;
+import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
@@ -22,7 +24,11 @@ public class ProductForm {
     private int categoryId;
 
     @NotNull
+    @OnlyPictures
     private MultipartFile image;
+
+    @Nullable
+    private String nextURL;
 
     public String getName() {
         return name;
@@ -63,4 +69,14 @@ public class ProductForm {
     public void setImage(final MultipartFile image) {
         this.image = image;
     }
+
+    @Nullable
+    public String getNextURL() {
+        return nextURL;
+    }
+
+    public void setNextURL(final String nextURL) {
+        this.nextURL = nextURL;
+    }
+
 }

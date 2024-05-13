@@ -1,93 +1,79 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.CompanyService;
-import ar.edu.itba.paw.interfaces.EmailService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
-import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.validation.Valid;
 import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 @Controller
 public class CompanyController extends BaseController {
 
-    @Autowired
-    private CompanyService companyService;
+    private final CompanyService companyService;
+    private final ProductService productService;
+    private final PoolService poolService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private EmailService emailService;
+    public CompanyController(
+            final CompanyService companyService,
+            final UserService userService,
+            final ProductService productService,
+            final PoolService poolService
+    ) {
+        super(userService);
+        this.companyService = companyService;
+        this.productService = productService;
+        this.poolService = poolService;
+    }
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(@PathVariable("id") final int id) {
+    public ModelAndView detailCompany(
+            @PathVariable("id") final int id,
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+    ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
-        mav.addObject("company", companyService.findById(id).orElseThrow(CompanyNotFoundException::new));
+
+        final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", company.getId());
+
+        mav.addObject("products", productService.filter(conditions, page));
+        mav.addObject("company", company);
+
         return mav;
     }
 
-    @RequestMapping("/companies/create")
-    public ModelAndView createCompany(@ModelAttribute("company_form") final CompanyForm form) {
-        return new ModelAndView("companies/create");
+    @RequestMapping("/my_products")
+    public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
+        final ModelAndView mav = new ModelAndView("companies/my_products");
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
+
+        mav.addObject("products", productService.filter(conditions, page));
+
+        return mav;
     }
 
-    @Async
-    public CompletableFuture<Void> sendCompanyEmail(final Locale locale, final Map<String, Object> params) {
-        try {
-            emailService.sendCompanyEmail(locale, params);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return CompletableFuture.completedFuture(null);
-    }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/companies/create")
-    public ModelAndView createCompany(
-            @Valid @ModelAttribute("company_form") final CompanyForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes
+    @RequestMapping("/my_pools")
+    public ModelAndView myPools(
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int pools
     ) {
-        if (errors.hasErrors()) {
-            return createCompany(form);
-        }
-        final Company company = companyService.create(
-                form.getName(),
-                form.getAddress(),
-                form.getEmail(),
-                form.getPhone()
-        );
+        final ModelAndView mav = new ModelAndView("companies/my_pools");
 
-        User user = getAuthUser();
-        userService.edit(user.getId(), user.getFirstName(), user.getLastName(), company.getId(), user.getLocationId());
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
 
-        Map<String, Object> params = new HashMap<>();
-        params.put("name", form.getName());
-        params.put("email", form.getEmail());
-        params.put("phone", form.getPhone());
-        params.put("address", form.getAddress());
-        Locale locale = new Locale("es");
-        CompletableFuture.supplyAsync(() -> sendCompanyEmail(locale, params));
-        redirectAttributes.addFlashAttribute(
-                "messages",
-                new Message[]{Message.success("La empresa se creó correctamente")}
-        );
+        mav.addObject("pools", poolService.filter(conditions, pools));
 
-        return new ModelAndView("redirect:/companies/" + company.getId());
+        return mav;
     }
 
 }

@@ -1,48 +1,54 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 </head>
 <body style="background-color: #f4f4f4; font-family: sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%;">
 <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #f4f4f4; width: 100%;" width="100%" bgcolor="#f4f4f4">
-    <tr>
-        <td>&nbsp;</td>
-        <td class="container" style="display: block; max-width: 580px; padding: 10px; margin: 0 auto;">
-            <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px; background: #ffffff; border-radius: 3px; color: black;">
+  <tr>
+    <td>&nbsp;</td>
+    <td class="container" style="display: block; max-width: 580px; padding: 10px; margin: 0 auto;">
+      <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px; background: #ffffff; border-radius: 3px; color: black;">
+        <div class="content" style="box-sizing: border-box; display: block; margin: 0 auto; max-width: 580px; padding: 10px; background: #ffffff; border-radius: 3px; color: black;">
+          <div style="text-align: center; margin-top: 10px; background-color: #565ac6">
+            <a th:href="${baseURL}" style="color: #ffffff; text-decoration: none; font-weight: bold; margin-right: 20px;"><span th:text="${home}"></span></a>
+            <a th:href="@{${baseURL}+'/products'}" style="color: #ffffff; text-decoration: none; font-weight: bold; margin-right: 20px;"><span th:text="${products}"></span></a>
+            <a th:href="@{${baseURL}+'/pools'}" style="color: #ffffff; text-decoration: none; font-weight: bold;"><span th:text="${pools}"></span></a>
+          </div>
+          <h1 th:if="${edited == true}"><span th:text="${orderUpdated}"></span></h1>
+          <h1 th:if="${edited == false}"><span th:text="${orderCancelled}"></span></h1>
+          <h1 th:if="${edited == null}"><span th:text="${communityThanks}"></span></h1>
 
-                <h1 th:if="${edited == true}">Pedido Actualizado</h1>
-                <h1 th:if="${edited == false}">Pedido Cancelado</h1>
-                <h1 th:if="${edited == null}">Gracias por unirte a la comunidad, ahorremos juntos!</h1>
-
-                <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;" width="100%">
-                    <tr>
-                        <td style="font-size: 14px;">
-                            <p style="margin-bottom: 15px;">Detalles de la solicitud:</p>
-                            <div style="margin-bottom: 15px;">
-                                <img th:src="@{${image}}" class="card-img-top rounded-0" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" alt="..." />
-                            </div>
-                            <ul>
-                                <li><strong>Producto:</strong> <span th:text="${name}"></span></li>
-                                <li><strong>Cantidad:</strong> <span th:text="${quantity}"></span></li>
-                                <li><strong>Precio:</strong> <span th:text="${price}"></span></li>
-                                <li><strong>Total:</strong> <span th:text="${total}"></span></li>
-                            </ul>
-                            <div style="text-align: right;">
-                                <a th:href="@{${poolLink}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;">Ver estado del pool</a>
-                                <a th:if="${edited != false}" th:href="@{${editURL}}"  style="background-color: #dc3545; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;">Modificar pedido</a>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-                <p>En cuanto se llene el pool nos pondremos en contacto contigo para confirmar y coordinar la entrega.</p>
-                <div class="footer" style="text-align: center; margin-top: 10px;">
-                    <p style="font-size: 12px; color: #000000;">&copy; 2024 - Group By Sharing</p>
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; mso-table-lspace: 0pt; mso-table-rspace: 0pt; width: 100%;" width="100%">
+            <tr>
+              <td style="font-size: 14px;">
+                <p style="margin-bottom: 15px;"><span th:text="${requestDetails}"></span></p>
+                <!-- <div style="margin-bottom: 15px;">-->
+                <!--<img th:src="@{${image}}" class="card-img-top rounded-0" style="max-width: 100%; height: auto; display: block; margin: 0 auto;" alt="..." />-->
+                <!--</div>-->
+                <ul>
+                  <li><strong><span th:text="${product}"></span></strong> <span th:text="${name}"></span></li>
+                  <li><strong><span th:text="${quantityTag}"></span></strong> <span th:text="${quantity}"></span></li>
+                  <li><strong><span th:text="${priceTag}"></span></strong> $<span th:text="${price}"></span></li>
+                  <li><strong><span th:text="${totalTag}"></span></strong> $<span th:text="${total}"></span></li>
+                </ul>
+                <div style="text-align: right;">
+                  <a th:href="@{${baseURL}+'/pools/'+${poolId}}" style="background-color: #007bff; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${poolStatusView}"></span></a>
+                  <a th:if="${edited != false}" th:href="@{${baseURL}+'/pools/'+${poolId}}" style="background-color: #dc3545; border: none; color: white; padding: 10px 20px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer; border-radius: 4px;"><span th:text="${orderModify}"></span></a>
                 </div>
-            </div>
-        </td>
-        <td>&nbsp;</td>
-    </tr>
+              </td>
+            </tr>
+          </table>
+          <p><span th:text="${poolContactConfirmation}"></span></p>
+
+          <div class="footer" style="text-align: center; margin-top: 10px;">
+            <p style="font-size: 12px; color: #000000;" th:text="${footer}">&copy; </p>
+          </div>
+        </div>
+    </td>
+    <td>&nbsp;</td>
+  </tr>
 </table>
 </body>
 </html>

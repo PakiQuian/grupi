@@ -8,6 +8,41 @@ body {
     background-color: #565ac6;
 }
 
-.bg-gray {
-    background-color: #F3F3F3;
+.logo-color {
+    color: #565ac6;
+}
+
+.button-color {
+    background-color: #565ac6;
+    border-color: #565ac6;
+}
+
+.button-color:hover {
+    background-color: #262a96;
+    border-color: #262a96;
+}
+
+.link-color {
+    color: #565ac6;
+}
+
+.link-color:hover {
+    color: #262a96;
+}
+
+.register-option {
+    transition: filter 0.3s ease;
+}
+
+.register-option:hover {
+    filter: drop-shadow(0 0 10px #262a96);
+}
+
+.aesthetic-text {
+    font-size: 16px;
+    color: #333;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 10px;
+    display: block;
 }

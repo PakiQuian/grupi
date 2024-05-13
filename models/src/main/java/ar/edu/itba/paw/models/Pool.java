@@ -1,25 +1,28 @@
 package ar.edu.itba.paw.models;
 
-import java.util.List;
-
 public class Pool {
 
-    private final int id, minQuantity, productId;
-    private final boolean active;
+    private final int id, minQuantity, productId, locationId;
+    private final boolean finished, canceled;
 
     private Product product;
-    private List<Request> requests;
+    private Location location;
+    private int requestsCount;
 
-    public Pool(final int id, final int minQuantity, final int productId, final boolean active) {
+    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean finished, final boolean canceled) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;
-        this.active = active;
+        this.locationId = locationId;
+        this.finished = finished;
+        this.canceled = canceled;
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final boolean active) {
-        this(id, minQuantity, product.getId(), active);
+    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int requestsCount, final boolean canceled) {
+        this(id, minQuantity, product.getId(), location.getId(), finished, canceled);
         this.product = product;
+        this.location = location;
+        this.requestsCount = requestsCount;
     }
 
     public int getId() {
@@ -34,20 +37,28 @@ public class Pool {
         return productId;
     }
 
+    public int getLocationId() {
+        return locationId;
+    }
+
     public Product getProduct() {
         return product;
     }
 
-    public boolean isActive() {
-        return active;
+    public Location getLocation() {
+        return location;
     }
 
-    public List<Request> getRequests() {
-        return requests;
+    public boolean isFinished() {
+        return finished;
     }
 
-    public void setRequests(List<Request> requests) {
-        this.requests = requests;
+    public int getRequestsCount() {
+        return requestsCount;
+    }
+
+    public boolean isCanceled() {
+        return canceled;
     }
 
 }

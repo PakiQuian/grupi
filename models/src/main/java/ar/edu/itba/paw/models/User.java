@@ -6,6 +6,9 @@ public class User {
     private final String email, password, firstName, lastName;
     private final Integer companyId, locationId;
 
+    private Company company;
+    private Location location;
+
     public User(
             final int id,
             final String email,
@@ -22,6 +25,20 @@ public class User {
         this.lastName = lastName;
         this.companyId = companyId;
         this.locationId = locationId;
+    }
+
+    public User(
+            final int id,
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final Company company,
+            final Location location
+    ) {
+        this(id, email, password, firstName, lastName, company == null ? null : company.getId(), location.getId());
+        this.company = company;
+        this.location = location;
     }
 
     public int getId() {
@@ -50,6 +67,14 @@ public class User {
 
     public Integer getLocationId() {
         return locationId;
+    }
+
+    public Company getCompany() {
+        return company;
+    }
+
+    public Location getLocation() {
+        return location;
     }
 
 }

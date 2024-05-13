@@ -1,0 +1,16 @@
+package ar.edu.itba.paw.interfaces.dao;
+
+import ar.edu.itba.paw.models.Company;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface CompanyDao {
+
+    Company create(final String name, final String address, final String email, final String phone, final int imageId);
+
+    Optional<Company> findById(final int id);
+
+    List<Company> getAll();
+
+}

@@ -1,17 +1,19 @@
 package ar.edu.itba.paw.persistence.dao;
 
-import ar.edu.itba.paw.interfaces.PoolDao;
-import ar.edu.itba.paw.models.Pool;
-
-import java.util.*;
-import javax.sql.DataSource;
-
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 public class PoolJdbcDao implements PoolDao {
@@ -22,24 +24,49 @@ public class PoolJdbcDao implements PoolDao {
     private final static RowMapper<Pool> ROW_MAPPER = (rs, rowNum) -> new Pool(
             rs.getInt("id"),
             rs.getInt("min_quantity"),
-            rs.getInt("product_id"),
-            rs.getBoolean("active")
-    );
-
-    private final static RowMapper<Pool> ROW_MAPPER_FULL = (rs, rowNum) -> new Pool(
-            rs.getInt("id"),
-            rs.getInt("min_quantity"),
             new Product(
                     rs.getInt("product_id"),
                     rs.getString("name"),
                     rs.getString("description"),
                     rs.getDouble("price"),
-                    rs.getInt("company_id"),
+                    new Company(
+                            rs.getInt("company_id"),
+                            rs.getString("company_name"),
+                            rs.getString("email"),
+                            rs.getString("address"),
+                            rs.getString("phone"),
+                            rs.getBoolean("company_active"),
+                            rs.getInt("image_id")
+                    ),
                     rs.getInt("image_id"),
-                    rs.getInt("category_id")
+                    new Category(
+                            rs.getInt("category_id"),
+                            rs.getString("category_name"),
+                            rs.getString("icon_name")
+                    )
             ),
-            rs.getBoolean("active")
+            new Location(
+                    rs.getInt("location_id"),
+                    rs.getString("location_name")
+            ),
+            rs.getBoolean("finished"),
+            rs.getInt("requests_count"),
+            rs.getBoolean("canceled")
     );
+
+    private static final int PAGE_SIZE = 12;
+    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.finished, p.canceled, " +
+            "pr.id AS product_id, pr.name, pr.description, pr.price, pr.image_id, " +
+            "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +
+            "ca.id AS category_id, ca.name AS category_name, ca.icon_name, " +
+            "l.id AS location_id, l.name AS location_name, " +
+            "COALESCE(SUM(r.quantity), 0) AS requests_count " +
+            "FROM products pr, companies c, categories ca, locations l, pools p " +
+            "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
+            "WHERE p.product_id = pr.id AND pr.company_id = c.id AND pr.category_id = ca.id AND p.location_id = l.id %s " +
+            "GROUP BY p.id, pr.id, c.id, ca.id, l.id " +
+            "ORDER BY p.id DESC ";
+    private static final String PAGINATE_QUERY = "LIMIT " + PAGE_SIZE + " OFFSET %d";
 
     @Autowired
     public PoolJdbcDao(final DataSource ds) {
@@ -50,15 +77,15 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public Pool create(final int minQuantity, final int productId) {
+    public Pool create(final int minQuantity, final int productId, final int locationId) {
         final Map<String, Object> args = new HashMap<>();
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
-        args.put("location_id", 1);
-        args.put("active", true);
-
+        args.put("location_id", locationId);
+        args.put("finished", false);
+        args.put("canceled", false);
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.intValue(), minQuantity, productId, true);
+        return new Pool(poolId.intValue(), minQuantity, productId, locationId, true, false);
     }
 
     @Override
@@ -67,34 +94,43 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
+    public void updateFinished(int id, boolean finished) {
+        jdbcTemplate.update("UPDATE pools SET finished=? WHERE id=?", finished, id);
+    }
+
+    @Override
+    public void updateCanceled(int id) {
+        jdbcTemplate.update("UPDATE pools SET canceled=true WHERE id=?", id);
+    }
+
+    @Override
     public Optional<Pool> findById(final int id) {
-        final List<Pool> pools = jdbcTemplate.query("SELECT * FROM pools WHERE id=?", ROW_MAPPER, id);
+        String query = String.format(BASE_QUERY, "AND p.id=?");
+        final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER, id);
         return pools.stream().findFirst();
     }
 
     @Override
-    public List<Pool> getPools() {
-        final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id",
-                ROW_MAPPER_FULL
-        );
-        if (list.isEmpty())
-            return null;
-        return list;
+    public Paginator<Pool> getAll(final int page) {
+        String query = String.format(BASE_QUERY, "");
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM pools", Integer.class);
+        return getPoolPaginator(page, query, total);
     }
 
-    public List<Pool> getPools(final int productId) {
-        final List<Pool> list = jdbcTemplate.query(
-                "SELECT p.id, p.min_quantity, p.active, pr.id AS product_id, pr.name, pr.description, pr.price, pr.category_id, pr.company_id, pr.image_id " +
-                        "FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                        "WHERE product_id=?",
-                ROW_MAPPER_FULL,
-                productId
-        );
-        if (list.isEmpty())
-            return null;
-        return list;
+    @Override
+    public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
+        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
+        return getPoolPaginator(page, query, total);
+    }
+
+    private Paginator<Pool> getPoolPaginator(int page, String query, Integer total) {
+        if (total == null)
+            total = 0;
+        if (page >= 0)
+            query += String.format(PAGINATE_QUERY, page * PAGE_SIZE);
+        final List<Pool> pools = jdbcTemplate.query(query, ROW_MAPPER);
+        return new Paginator<>(pools, page, PAGE_SIZE, total);
     }
 
 }

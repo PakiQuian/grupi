@@ -1,7 +1,9 @@
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Group by sharing</title>
+  <title><spring:message code="grupi"/></title>
 
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
@@ -20,11 +22,8 @@
 <c:url value="/" var="baseURL"/>
 <%@ include file="/templates/navbar.jsp" %>
 
-<div class="container">
-  <div class="alert alert-warning text-center shadow">
-    <span class="fw-bold"><spring:message code="password_old_warning"/>:</span> <spring:message code="password_old_message"/>
-  </div>
-</div>
+<!-- JQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script>

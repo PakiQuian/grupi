@@ -19,18 +19,26 @@ import org.thymeleaf.templateresolver.ITemplateResolver;
 
 import java.util.Objects;
 import java.util.Properties;
-@ComponentScan({"ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence"})
+
+@ComponentScan({
+        "ar.edu.itba.paw.webapp.controller",
+        "ar.edu.itba.paw.services",
+        "ar.edu.itba.paw.persistence"
+})
 @EnableWebMvc
 @EnableAsync
 @PropertySource("classpath:application.properties")
 @Configuration
 public class EmailConfig {
-    @Autowired
-    private Environment environment;
+
+    private final Environment environment;
+    private final MessageSource messageSource;
 
     @Autowired
-    private MessageSource messageSource;
+    public EmailConfig(final Environment environment, final MessageSource messageSource) {
+        this.environment = environment;
+        this.messageSource = messageSource;
+    }
 
     // Retrieved from: https://howtodoinjava.com/spring-core/send-email-with-spring-javamailsenderimpl-example/
     @Bean
@@ -73,4 +81,5 @@ public class EmailConfig {
         templateEngine.setTemplateEngineMessageSource(messageSource);
         return templateEngine;
     }
+
 }

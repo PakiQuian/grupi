@@ -1,3 +1,5 @@
+<%@page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
@@ -8,21 +10,66 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <div class="row">
-    <div class="col-md-8">
-      <div class="card shadow">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <div>
+  <a href="<c:if test="${param.nexturl != null}">
+                  ${baseURL}<c:out value="${param.nexturl}"/>
+                </c:if>
+                <c:if test="${param.nexturl == null}">
+                  ${baseURL}products
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+  </a>
+
+  <!-- MODAL: Delete Product -->
+  <c:if
+    test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId }">
+    <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5"><spring:message code="delete_product"/></h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form action="${baseURL}products/${product.id}/delete" method="post">
+            <div class="modal-body">
+              <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle me-2"></i><spring:message
+                code="delete_product_confirmation"/>
+                <input type="hidden" name="nexturl" value="products/${product.id}"/>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <i class="fa fa-close me-2"></i><spring:message code="cancel"/>
+              </button>
+              <button class="btn btn-danger">
+                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </c:if>
+
+  <div class="mb-4">
+    <div class="card shadow p-0">
+      <div class="card-header">
+        <div class="row d-flex justify-content-between align-items-center">
+          <div class="col-6">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <div>
-            <a href="${baseURL}products/${product.id}/edit" class="btn btn-sm btn-success">
-              <spring:message code="edit"/>
-            </a>
-          </div>
+          <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId}">
+            <div class="col-6 text-end">
+              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
+                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+              </button>
+            </div>
+          </c:if>
         </div>
-        <div class="card-body">
-          <div class="table-responsive">
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="table-responsive col-md-8">
             <table class="table table-striped table-borderless mb-0">
               <tbody>
               <tr>
@@ -40,37 +87,57 @@
               <tr>
                 <th scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none">
+                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}"
+                     class="text-decoration-none link-color">
                     <c:out value="${product.company.name}"/>
                   </a>
                 </td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="category"/></th>
-                <td>
-                  <c:out value="${product.category.name}"/>
-                </td>
+                <td><spring:message code="category.${product.category.name}"/></td>
               </tr>
               </tbody>
             </table>
           </div>
+
+          <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
+            <c:if test="${product.imageId != null}">
+              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover"
+                   alt="Company Image">
+            </c:if>
+            <c:if test="${product.imageId == null}">
+              <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
+            </c:if>
+          </div>
         </div>
       </div>
-
-      <div class="row mt-4">
-        <c:forEach items="${pools}" var="pool">
-          <div class="col-lg-4 col-md-6">
-            <c:set value="${true}" var="inProductDetail"/>
-            <%@ include file="/templates/pool_card.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
-    </div>
-
-    <div class="d-none d-md-block col-md-4">
-      <img src="${baseURL}images/${product.imageId}" class="w-100 rounded shadow" alt="...">
     </div>
   </div>
+
+  <c:set var="pool_nexturl" value="product/${product.id}" scope="request"/>
+
+  <div class="mb-4 mt-5">
+    <h2>
+      <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+        <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
+      </a>
+    </h2>
+    <hr class="mt-2">
+  </div>
+  <c:if test="${empty pools.list}">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+         alt="Empty list">
+  </c:if>
+  <c:if test="${!empty pools.list}">
+    <div class="row" id="list">
+      <c:forEach items="${pools.list}" var="pool">
+        <div class="col-sm-6 col-md-4">
+          <%@ include file="/templates/pool_card.jsp" %>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
 </div>
 </body>
 </html>

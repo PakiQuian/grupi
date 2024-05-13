@@ -8,9 +8,12 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
+
 import javax.sql.DataSource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,139 +21,104 @@ import static org.junit.Assert.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
+@Sql(value = "classpath:requests.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class RequestJdbcDaoTest {
 
+    private static final int ID = 2;
     private static final int QUANTITY = 10;
+    private static final int USER_ID = 2;
+    private static final int POOL_ID = 1;
+    private static final boolean DELIVERED = false;
+
+    private static final int FOUND_ID = 1;
+    private static final int FOUND_QUANTITY = 2;
+    private static final int FOUND_USER_ID = 1;
+    private static final int FOUND_POOL_ID = 1;
+    private static final boolean FOUND_DELIVERED = false;
 
     @Autowired
     private DataSource ds;
 
     @Autowired
-    private UserJdbcDao userDao;
-
-    @Autowired
     private RequestJdbcDao requestDao;
-
-    @Autowired
-    private PoolJdbcDao poolDao;
-
-    @Autowired
-    private CompanyJdbcDao companyDao;
-
-    @Autowired
-    private ProductJdbcDao productDao;
-
-    @Autowired
-    private ImageJdbcDao imageDao;
-
-    @Autowired
-    private CategoryJdbcDao categoryDao;
 
     private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users", "requests", "pools", "products", "companies", "images", "categories");
     }
 
     @Test
     public void testCreate() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
-        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
-        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
-        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
+        final Request request = requestDao.create(QUANTITY, USER_ID, POOL_ID);
 
         assertNotNull(request);
+        assertEquals(ID, request.getId());
         assertEquals(QUANTITY, request.getQuantity());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests"));
+        assertEquals(USER_ID, request.getUserId());
+        assertEquals(POOL_ID, request.getPoolId());
+        assertEquals(DELIVERED, request.isDelivered());
+        assertEquals(2, JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests"));
     }
-
 
     @Test
     public void testFindById() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
-        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
-        final User user = userDao.create("email", "password", "firstName", "lastName", null, null);
+        final Request request = requestDao.findById(FOUND_ID).orElse(null);
 
-        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
-        final Optional<Request> maybeRequest = requestDao.findById(request.getId());
-
-        assertNotNull(maybeRequest);
-        assertTrue(maybeRequest.isPresent());
-        assertEquals(request.getId(), maybeRequest.get().getId());
-        assertEquals(request.getQuantity(), maybeRequest.get().getQuantity());
-        assertEquals(request.getUserId(), maybeRequest.get().getUserId());
-        assertEquals(request.getPoolId(), maybeRequest.get().getPoolId());
+        assertNotNull(request);
+        assertEquals(FOUND_ID, request.getId());
+        assertEquals(FOUND_QUANTITY, request.getQuantity());
+        assertEquals(FOUND_USER_ID, request.getUserId());
+        assertEquals(FOUND_POOL_ID, request.getPoolId());
+        assertEquals(FOUND_DELIVERED, request.isDelivered());
     }
 
     @Test
     public void testFindByIdNotFound() {
-        final Optional<Request> maybeRequest = requestDao.findById(1);
+        final Optional<Request> maybeRequest = requestDao.findById(100);
 
         assertNotNull(maybeRequest);
         assertFalse(maybeRequest.isPresent());
     }
 
     @Test
-    public void testFindByIdNotFoundDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
-        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
-        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
-        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
+    public void testGetAll() {
+        final List<Request> foundRequest = requestDao.getAll();
 
-        final Optional<Request> maybeRequest = requestDao.findById(request.getId()+1);
-
-        assertNotNull(maybeRequest);
-        assertFalse(maybeRequest.isPresent());
-    }
-
-    @Test
-    public void testGetRequests() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
-        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
-        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
-        final Request request = requestDao.create(QUANTITY, user.getId(), pool.getId());
-        final List<Request> foundRequest = requestDao.getRequests(pool.getId());
-
-        assertNotNull(foundRequest);
+        assertFalse(foundRequest.isEmpty());
         assertEquals(1, foundRequest.size());
-        assertEquals(request.getId(), foundRequest.getFirst().getId());
-        assertEquals(request.getQuantity(), foundRequest.getFirst().getQuantity());
-        assertEquals(request.getUserId(), foundRequest.getFirst().getUserId());
-        assertEquals(request.getPoolId(), foundRequest.getFirst().getPoolId());
+        assertEquals(FOUND_ID, foundRequest.getFirst().getId());
+        assertEquals(FOUND_QUANTITY, foundRequest.getFirst().getQuantity());
+        assertEquals(FOUND_USER_ID, foundRequest.getFirst().getUserId());
+        assertEquals(FOUND_POOL_ID, foundRequest.getFirst().getPoolId());
+        assertEquals(FOUND_DELIVERED, foundRequest.getFirst().isDelivered());
     }
 
     @Test
-    public void testGetRequestsNotFound() {
-        final List<Request> foundRequest = requestDao.getRequests(1);
+    public void testFilterByUser() {
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("re.user_id", FOUND_USER_ID);
 
-        assertNull(foundRequest);
+        final List<Request> foundRequest = requestDao.filter(conditions);
+
+        assertFalse(foundRequest.isEmpty());
+        assertEquals(1, foundRequest.size());
+        assertEquals(FOUND_ID, foundRequest.getFirst().getId());
+        assertEquals(FOUND_QUANTITY, foundRequest.getFirst().getQuantity());
+        assertEquals(FOUND_USER_ID, foundRequest.getFirst().getUserId());
+        assertEquals(FOUND_POOL_ID, foundRequest.getFirst().getPoolId());
+        assertEquals(FOUND_DELIVERED, foundRequest.getFirst().isDelivered());
     }
 
     @Test
-    public void testGetRequestsNotFoundDifferentId() {
-        final Company company = companyDao.create("name", "address", "email", "phone");
-        final Image image = imageDao.create(new byte[]{1, 2, 3, 4, 5});
-        final Category category = categoryDao.create("Comida");
-        final Product product = productDao.create("name", "description", 10, company.getId(), image.getId(), category.getId());
-        final Pool pool = poolDao.create(100, product.getId());
-        final User user = userDao.create("email", "password", "firstName", "lastName", company.getId(), null);
-        requestDao.create(QUANTITY, user.getId(), pool.getId());
-        final List<Request> foundRequest = requestDao.getRequests(pool.getId()+1);
+    public void testFilterByUserEmpty() {
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("re.user_id", USER_ID);
 
-        assertNull(foundRequest);
+        final List<Request> foundRequest = requestDao.filter(conditions);
+
+        assertTrue(foundRequest.isEmpty());
     }
+
 }

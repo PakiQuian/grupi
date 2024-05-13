@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.persistence.dao.CategoryJdbcDao;
 import org.junit.Before;
 import org.junit.Test;
@@ -9,20 +8,26 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
-
 import java.util.List;
 
 import static org.junit.Assert.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
+@Sql(value = "classpath:categories.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class CategoryJdbcDaoTest {
 
     private static final String NAME = "name";
+    private static final String ICON_NAME = "iconName";
+
+    private static final int FOUND_ID = 1;
+    private static final String FOUND_NAME = "Comida";
+    private static final String FOUND_ICON_NAME = "food";
 
     @Autowired
     private DataSource ds;
@@ -35,59 +40,53 @@ public class CategoryJdbcDaoTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "categories");
+//        JdbcTestUtils.deleteFromTables(jdbcTemplate, "categories");
     }
 
     @Test
     public void testCreate() {
-        final Category category = categoryDao.create(NAME);
+        final Category category = categoryDao.create(NAME, ICON_NAME);
 
         assertNotNull(category);
         assertEquals(NAME, category.getName());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "categories"));
+        assertEquals(ICON_NAME, category.getIconName());
+        assertEquals(7, JdbcTestUtils.countRowsInTable(jdbcTemplate, "categories"));
     }
 
     @Test
     public void testFindById() {
-        final Category category = categoryDao.create(NAME);
-        final Category foundCategory = categoryDao.findById(category.getId()).orElse(null);
+        final Category foundCategory = categoryDao.findById(FOUND_ID).orElse(null);
 
         assertNotNull(foundCategory);
-        assertEquals(category.getId(), foundCategory.getId());
-        assertEquals(category.getName(), foundCategory.getName());
+        assertEquals(FOUND_ID, foundCategory.getId());
+        assertEquals(FOUND_NAME, foundCategory.getName());
+        assertEquals(FOUND_ICON_NAME, foundCategory.getIconName());
     }
 
     @Test
     public void testFindByIdNotFound() {
-        final Category foundCategory = categoryDao.findById(1).orElse(null);
+        final Category foundCategory = categoryDao.findById(100).orElse(null);
 
         assertNull(foundCategory);
     }
 
     @Test
     public void testFindByIdDifferentId() {
-        final Category category = categoryDao.create(NAME);
-        final Category foundCategory = categoryDao.findById(category.getId() + 1).orElse(null);
+        final Category category = categoryDao.create(NAME, ICON_NAME);
+        final Category foundCategory = categoryDao.findById(FOUND_ID).orElse(null);
 
-        assertNull(foundCategory);
+        assertNotNull(foundCategory);
+        assertNotEquals(category.getId(), foundCategory.getId());
     }
 
     @Test
     public void testGetAll() {
-        final Category cat = categoryDao.create(NAME);
-        final Category cat2 = categoryDao.create(NAME + "2");
-
         final List<Category> categories = categoryDao.getAll();
 
-        assertEquals(2, categoryDao.getAll().size());
-        assertEquals(categories.getFirst(), cat);
-        assertEquals(categories.getLast(), cat2);
+        assertEquals(6, categoryDao.getAll().size());
+        assertEquals(FOUND_ID, categories.getLast().getId());
+        assertEquals(FOUND_NAME, categories.getLast().getName());
+        assertEquals(FOUND_ICON_NAME, categories.getLast().getIconName());
     }
 
-    @Test
-    public void testGetAllEmpty() {
-        final List<Category> categories = categoryDao.getAll();
-
-        assertTrue(categories.isEmpty());
-    }
 }

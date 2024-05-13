@@ -1,87 +1,78 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.AuthUser;
+import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
+import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
+import ar.edu.itba.paw.webapp.form.EditPoolForm;
+import ar.edu.itba.paw.webapp.form.utils.Error;
 import ar.edu.itba.paw.webapp.form.PoolForm;
-import ar.edu.itba.paw.webapp.exception.*;
-
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.RequestForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import java.util.*;
 
 @Controller
 public class PoolController extends BaseController {
 
-    @Autowired
-    private PoolService poolService;
+    private final PoolService poolService;
+    private final RequestService requestService;
+    private final ProductService productService;
+    private final CompanyService companyService;
+    private final LocationService locationService;
+    private final CategoryService categoryService;
+    private final EmailService emailService;
 
     @Autowired
-    private UserService userService;
-
-    @Autowired
-    private RequestService requestService;
-
-    @Autowired
-    private EmailService emailService;
-
-    @Autowired
-    private ProductService productService;
-
-    // TODO: revisar! esto no debería ser así ni estar acá (de aca a constructBaseUrl)
-    @Autowired
-    private ServletContext servletContext;
-
-    @Autowired
-    private HttpServletRequest request;
-
-    private long getRequestsCount(Pool pool) {
-        List<Request> requests = requestService.getRequests(pool.getId());
-        if (requests == null) return 0;
-        return requests.stream().mapToLong(Request::getQuantity).sum();
-    }
-
-    private String constructBaseUrl() {
-        StringBuffer url = request.getRequestURL();
-        String uri = request.getRequestURI();
-        String host = url.substring(0, url.indexOf(uri));
-        String base = servletContext.getContextPath();
-        return host + base;
+    public PoolController(
+            final PoolService poolService,
+            final UserService userService,
+            final RequestService requestService,
+            final ProductService productService,
+            final CompanyService companyService,
+            final LocationService locationService,
+            final CategoryService categoryService,
+            final EmailService emailService
+    ) {
+        super(userService);
+        this.poolService = poolService;
+        this.requestService = requestService;
+        this.productService = productService;
+        this.companyService = companyService;
+        this.locationService = locationService;
+        this.categoryService = categoryService;
+        this.emailService = emailService;
     }
 
     @RequestMapping("/pools")
-    public ModelAndView listPools(@RequestParam(value = "product_id", required = false) final Integer productId) {
+    public ModelAndView listPools(
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "company_id", required = false) final Integer companyId,
+            @RequestParam(value = "location_id", required = false) final Integer locationId,
+            @RequestParam(value = "category_id", required = false) final Integer categoryId,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
+    ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
-        List<Pool> pools = productId != null ? poolService.getPools(productId) : poolService.getPools();
-        Map<Integer, Long> requestsCounts = new HashMap<>();
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pr.name", search);
+        conditions.put("pr.company_id", companyId);
+        conditions.put("p.location_id", locationId);
+        conditions.put("pr.category_id", categoryId);
+        conditions.put("p.finished", false);
+        conditions.put("p.canceled", false);
 
-        if (pools != null) {
-            pools.forEach(pool -> {
-                List<Request> requests = requestService.getRequests(pool.getId());
-                if (requests != null) {
-                    pool.setRequests(requests);
-                    requestsCounts.put(pool.getId(), requests.stream().mapToLong(Request::getQuantity).sum());
-                }
-            });
-        }
-
-        mav.addObject("pools", pools);
-        mav.addObject("requestsCounts", requestsCounts);
-        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+        mav.addObject("pools", poolService.filter(conditions, page));
+        mav.addObject("companies", companyService.getAll());
+        mav.addObject("locations", locationService.getAll());
+        mav.addObject("categories", categoryService.getAll());
 
         return mav;
     }
@@ -89,7 +80,13 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/create")
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
-        mav.addObject("products", productService.findProducts((HashMap<String, Object>) null));
+
+        final HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("company_id", getAuthUser().getCompanyId());
+
+        mav.addObject("products", productService.filter(conditions, -1));
+        mav.addObject("locations", locationService.getAll());
+
         return mav;
     }
 
@@ -103,65 +100,158 @@ public class PoolController extends BaseController {
             return createPool(form);
         }
 
-        final Pool pool = poolService.create(
-                form.getMinQuantity(),
-                form.getProductId()
-        );
+        poolService.create(form.getMinQuantity(), form.getProductId(), form.getLocationId());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se creó correctamente")});
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping("/pools/{id}/copy")
+    public ModelAndView reCreatePool(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl
+    ) {
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
+        final String next = nextUrl == null ? ("products/"+ pool.getProductId()) : nextUrl;
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/pools/{id}/edit")
-    public ModelAndView editPool(@PathVariable("id") final int id) {
+    public ModelAndView editPool(
+            @PathVariable("id") final int id,
+            @ModelAttribute("pool_form") final EditPoolForm form
+    ) {
         final ModelAndView mav = new ModelAndView("pools/edit");
-        mav.addObject("pool", poolService.findById(id).orElseThrow(PoolNotFoundException::new));
+
+        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("pool_id", id);
+
+        mav.addObject("requests", requestService.filter(conditions));
+        mav.addObject("pool", pool);
+
         return mav;
     }
 
-    // TODO: PASAR A FORMS
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/edit")
     public ModelAndView editPool(
             @PathVariable("id") final int id,
-            @RequestParam("min_quantity") final int minQuantity,
+            @Valid @ModelAttribute("pool_form") final EditPoolForm form,
+            final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
-        poolService.edit(id, minQuantity);
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La pool se actualizó correctamente")});
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+        if (errors.hasErrors()) {
+            return editPool(id, form);
+        }
+        if (pool.getRequestsCount() > form.getMinQuantity()) {
+            errors.rejectValue("minQuantity", "minQuantityExceeded");
+            return editPool(id, form);
+        }
+
+        poolService.edit(id, form.getMinQuantity());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
+
+        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping("/pools/{id}/finish")
+    public ModelAndView finishPool(@PathVariable("id") final int id) {
+        poolService.updateFinished(id, true);
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/cancel")
+    public ModelAndView cancelPool(@PathVariable("id") final int id) {
+        poolService.updateCanceled(id);
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}")
+    public ModelAndView detailPool(
+            @PathVariable("id") final int id,
+            @ModelAttribute("request_form") final RequestForm form,
+            final Error error
+    ) {
+        ModelAndView mav = new ModelAndView("pools/detail");
+
+        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        mav.addObject("pool", pool);
+
+        final User user = getAuthUser();
+
+        if (user != null) {
+            HashMap<String, Object> conditionsDelivered = new HashMap<>();
+            conditionsDelivered.put("pool_id", id);
+            conditionsDelivered.put("re.delivered", true);
+
+            HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
+            conditionsNotDelivered.put("pool_id", id);
+            conditionsNotDelivered.put("re.delivered", false);
+
+            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
+            mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
+
+            if (user.getCompanyId() == null) {
+                final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);
+                mav.addObject("request", request);
+            }
+        }
+
+        mav.addObject("error", error.getError());
+
+        return mav;
     }
 
     @RequestMapping(method = RequestMethod.POST, path = "/pools/{id}/requests/create")
     public ModelAndView createRequestForPool(
-            @PathVariable("id") final int poolId,
-            @RequestParam("quantity") final int quantity,
-            RedirectAttributes redirectAttributes
+            @PathVariable("id") final int id,
+            @Valid @ModelAttribute("request_form") final RequestForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
     ) {
-        final AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        final User user = userService.findById(authUser.getUserId()).orElseThrow(UserNotFoundException::new);
-        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        Request request = requestService.findByUserAndPool(getAuthUser().getId(), id).orElse(null);
 
-
-        if (quantity > pool.getMinQuantity() - getRequestsCount(pool)) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("La cantidad solicitada supera la máxima permitida")});
-            return new ModelAndView("redirect:/pools");
+        if (errors.hasErrors()) {
+            return detailPool(id, form, new Error(true));
         }
-
-        final Product product = productService.findById(pool.getProductId()).orElseThrow(ProductNotFoundException::new);
-        final Request request = requestService.create(quantity, user.getId(), poolId);
 
         Map<String, Object> params = new HashMap<>();
-        Locale locale = new Locale("es");
-        emailService.sendOrderEmailAsync(locale, params, product, pool, user, request, constructBaseUrl());
 
-        if (pool.getMinQuantity() <= getRequestsCount(pool)) {
-            emailService.sendCompletePoolEmailAsync(locale, params, product, pool, constructBaseUrl());
+        if (request != null) {
+            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getRequestsCount() + request.getQuantity())) {
+                errors.rejectValue("quantity", "requestQuantityExceeded");
+                return detailPool(id, form, new Error(true));
+            }
+
+            requestService.edit(id, form.getQuantity());
+            request.setQuantity(form.getQuantity());
+
+            params.put("edited", true);
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
+        } else {
+            if (form.getQuantity() > (pool.getMinQuantity() - pool.getRequestsCount())) {
+                errors.rejectValue("quantity", "requestQuantityExceeded");
+                return detailPool(id, form, new Error(true));
+            }
+
+            final User user = getAuthUser();
+            request = requestService.findById(requestService.create(form.getQuantity(), user.getId(), id).getId()).orElse(null);
+
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         }
+        final Locale locale = req.getLocale();
+        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("La solicitud se creó correctamente")});
-        return new ModelAndView("redirect:/pools");
+        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
 }

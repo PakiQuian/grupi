@@ -1,5 +1,7 @@
+<%@page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
 <html>
@@ -7,91 +9,45 @@
 <body>
 <div class="container">
   <div class="row mb-4">
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=2">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-bottle-water fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.beverage"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=3">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-wine-glass fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.alcohol"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=4">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-tv fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.electronic"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=5">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-paw fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.pet"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=6">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-soap fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.hygiene"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-    <div class="col-2 d-flex flex-column align-items-center">
-      <a href="${baseURL}products?category_id=7">
-        <button type="submit" class="btn">
-          <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-            <i class="fa-solid fa-hamburger fa-3x"></i>
-            <p class="mt-2"><spring:message code="category.food"/></p>
-          </div>
-        </button>
-      </a>
-    </div>
-  </div>
-
-  <%-- <div class="card shadow mb-4">
-      <div class="card-header"><i class="fa fa-users me-2"></i>Ahorar</div>
-      <div class="card-body">
-          <p class="card-text">
-          </p>
-      </div>
-  </div> --%>
-
-  <div class="row mt-4">
-    <c:if test="${empty pools}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-           alt="Empty list">
-    </c:if>
-    <c:forEach items="${pools}" var="pool">
-      <div class="col-lg-3 col-md-4 col-sm-6">
-        <%@ include file="/templates/pool_card.jsp" %>
-      </div>
+    <c:forEach items="${categories}" var="category">
+      <c:if test="${category.name != 'Otros'}">
+        <div class="col-2 d-flex flex-column align-items-center">
+          <a href="${baseURL}pools?category_id=${category.id}" class="btn">
+            <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
+              <i class="fa-solid fa-${category.iconName} fa-3x"></i>
+              <p class="mt-2"><spring:message code="category.${category.name}"/></p>
+            </div>
+          </a>
+        </div>
+      </c:if>
     </c:forEach>
   </div>
 
-  <div class="text-center mt-4">
-    <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
+  <c:set var="pool_nexturl" value="" scope="request"/>
+  <div class="mb-4 mt-5">
+    <h2>
+      <a href="${baseURL}pools" class="text-decoration-none link-color">
+        <spring:message code="most_recent_pools"/><i class="fa fa-angle-right ms-2"></i>
+      </a>
+    </h2>
+    <hr class="mt-2">
   </div>
-</div>
+  <div class="row mt-4">
+    <c:if test="${empty pools.list}">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+    </c:if>
+    <c:forEach items="${pools.list}" var="pool">
+      <!-- TODO: Traerlos en la query -->
+      <c:if test="${!pool.finished && !pool.canceled}">
+        <div class="col-lg-4 col-sm-6">
+          <%@ include file="/templates/pool_card.jsp" %>
+        </div>
+        </c:if>
+      </c:forEach>
+    </div>
+    <div class="text-center mt-4">
+      <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
+    </div>
+  </div>
 </body>
 </html>

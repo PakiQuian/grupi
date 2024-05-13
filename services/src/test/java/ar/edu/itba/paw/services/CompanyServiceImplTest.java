@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.CompanyDao;
+import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.Company;
 import org.junit.Assert;
 import org.junit.Test;
@@ -23,18 +23,19 @@ public class CompanyServiceImplTest {
     private static final String EMAIL = "email@email.com";
     private static final String PHONE = "012456789";
     private static final Boolean ACTIVE = false;
+    private static final int IMAGE = 1;
 
     @InjectMocks
-    private CompanyServiceImpl companyService = new CompanyServiceImpl();
+    private CompanyServiceImpl companyService;
 
     @Mock
     private CompanyDao mockDao;
 
     @Test
     public void testCreateCompany() {
-        Mockito.when(mockDao.create(Mockito.eq(NAME), Mockito.eq(ADDRESS), Mockito.eq(EMAIL), Mockito.eq(PHONE))).thenReturn(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(NAME), Mockito.eq(ADDRESS), Mockito.eq(EMAIL), Mockito.eq(PHONE), Mockito.eq(IMAGE))).thenReturn(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE, IMAGE));
 
-        Company maybeCompany = companyService.create(NAME, ADDRESS, EMAIL, PHONE);
+        Company maybeCompany = companyService.create(NAME, ADDRESS, EMAIL, PHONE, IMAGE);
 
         Assert.assertNotNull(maybeCompany);
         Assert.assertEquals(ID, maybeCompany.getId());
@@ -46,7 +47,7 @@ public class CompanyServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Company(ID, NAME, ADDRESS, EMAIL, PHONE,ACTIVE,IMAGE)));
 
         Optional<Company> maybeCompany = companyService.findById(ID);
 
@@ -72,7 +73,7 @@ public class CompanyServiceImplTest {
     @Test
     public void testGetAll() {
         List<Company> companies = new ArrayList<>();
-        companies.add(new Company(ID, NAME, ADDRESS, EMAIL, PHONE, ACTIVE));
+        companies.add(new Company(ID, NAME, ADDRESS, EMAIL, PHONE,ACTIVE,IMAGE));
 
         Mockito.when(mockDao.getAll()).thenReturn(companies);
 

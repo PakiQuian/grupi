@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.ProductDao;
+import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.models.Paginator;
 import ar.edu.itba.paw.models.Product;
 import org.junit.Assert;
 import org.junit.Test;
@@ -25,9 +26,10 @@ public class ProductServiceImplTest {
     private static final int COMPANY_ID = 1;
     private static final int IMAGE_ID = 1;
     private static final int CATEGORY_ID = 1;
+    private static final int PAGE = -1;
 
     @InjectMocks
-    private ProductServiceImpl productService = new ProductServiceImpl();
+    private ProductServiceImpl productService;
 
     @Mock
     private ProductDao mockDao;
@@ -83,92 +85,76 @@ public class ProductServiceImplTest {
     }
 
     @Test
-    public void testFindProducts() {
+    public void testFilterByName() {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
 
-        List<Product> maybeProducts = productService.findProducts(NAME);
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", NAME);
+
+        Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Product> maybeProducts = productService.filter(conditions, PAGE);
 
         Assert.assertNotNull(maybeProducts);
-        Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
-        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
+        Assert.assertEquals(1, maybeProducts.getList().size());
+        Assert.assertEquals(ID, maybeProducts.getList().getFirst().getId());
+        Assert.assertEquals(NAME, maybeProducts.getList().getFirst().getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.getList().getFirst().getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.getList().getFirst().getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.getList().getFirst().getCompanyId());
     }
 
     @Test
-    public void testFindProductsEmpty() {
+    public void testFilterEmpty() {
         List<Product> products = new ArrayList<>();
+        HashMap<String, Object> conditions = new HashMap<>();
+        conditions.put("p.name", NAME);
 
-        Mockito.when(mockDao.findProducts(Mockito.eq(NAME))).thenReturn(products);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 0);
 
-        List<Product> maybeProducts = productService.findProducts(NAME);
+        Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Product> maybeProducts = productService.filter(conditions, PAGE);
 
         Assert.assertNotNull(maybeProducts);
-        Assert.assertTrue(maybeProducts.isEmpty());
+        Assert.assertTrue(maybeProducts.getList().isEmpty());
     }
 
     @Test
-    public void testFindProductsNull() {
-        List<Product> products = new ArrayList<>();
-        products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
-
-        Mockito.when(mockDao.findProducts()).thenReturn(products);
-
-        List<Product> maybeProducts = productService.findProducts((String) null);
-
-        Assert.assertNotNull(maybeProducts);
-        Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
-        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
-    }
-
-    @Test
-    public void testFindProductsNullEmpty() {
-        List<Product> products = new ArrayList<>();
-
-        Mockito.when(mockDao.findProducts()).thenReturn(products);
-
-        List<Product> maybeProducts = productService.findProducts((String) null);
-
-        Assert.assertNotNull(maybeProducts);
-        Assert.assertTrue(maybeProducts.isEmpty());
-    }
-
-    @Test
-    public void testFindProductsByCat() {
+    public void testGetAll() {
         List<Product> products = new ArrayList<>();
         products.add(new Product(ID, NAME, DESCRIPTION, PRICE, COMPANY_ID, IMAGE_ID, CATEGORY_ID));
 
-        Mockito.when(mockDao.findProductsByCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
 
-        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
+        Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Product> maybeProducts = productService.getAll(PAGE);
 
         Assert.assertNotNull(maybeProducts);
-        Assert.assertEquals(1, maybeProducts.size());
-        Assert.assertEquals(ID, maybeProducts.getFirst().getId());
-        Assert.assertEquals(NAME, maybeProducts.getFirst().getName());
-        Assert.assertEquals(DESCRIPTION, maybeProducts.getFirst().getDescription());
-        Assert.assertEquals(PRICE, maybeProducts.getFirst().getPrice(), 0.0);
-        Assert.assertEquals(COMPANY_ID, maybeProducts.getFirst().getCompanyId());
+        Assert.assertEquals(1, maybeProducts.getList().size());
+        Assert.assertEquals(ID, maybeProducts.getList().getFirst().getId());
+        Assert.assertEquals(NAME, maybeProducts.getList().getFirst().getName());
+        Assert.assertEquals(DESCRIPTION, maybeProducts.getList().getFirst().getDescription());
+        Assert.assertEquals(PRICE, maybeProducts.getList().getFirst().getPrice(), 0.0);
+        Assert.assertEquals(COMPANY_ID, maybeProducts.getList().getFirst().getCompanyId());
     }
 
     @Test
-    public void testFindProductsByCatEmpty() {
+    public void testGetAllEmpty() {
         List<Product> products = new ArrayList<>();
 
-        Mockito.when(mockDao.findProductsByCat(Mockito.eq(CATEGORY_ID))).thenReturn(products);
+        Paginator<Product> paginator = new Paginator<>(products, 0, 1, 0);
 
-        List<Product> maybeProducts = productService.findProductsCat(CATEGORY_ID);
+        Mockito.when(mockDao.getAll(Mockito.eq(PAGE))).thenReturn(paginator);
+
+        Paginator<Product> maybeProducts = productService.getAll(PAGE);
 
         Assert.assertNotNull(maybeProducts);
-        Assert.assertTrue(maybeProducts.isEmpty());
+        Assert.assertTrue(maybeProducts.getList().isEmpty());
     }
+
 }
