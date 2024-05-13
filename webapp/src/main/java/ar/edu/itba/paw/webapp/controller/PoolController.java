@@ -158,14 +158,13 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.updateFinished(id, false);
+        poolService.updateFinished(id, true);
         return new ModelAndView("redirect:/pools/"+ id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
         poolService.updateCanceled(id);
-        poolService.updateFinished(id, false);
         return new ModelAndView("redirect:/pools/"+ id);
     }
 

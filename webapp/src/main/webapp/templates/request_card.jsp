@@ -3,6 +3,54 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-<div class="card shadow mb-3">
-  <!--TODO: pasados de parametros-->
+<div class="card shadow mb-4">
+  <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="request"/> <c:out
+    value="${number}"/>
+  </div>
+  <div class="card-body">
+    <div class="row ms-2 d-flex justify-content-between align-items-center">
+      <div class="col-5">
+        <div class="row">
+          <spring:message code="email"/>: <c:out value="${request.user.email}"/>
+        </div>
+        <div class="row">
+          <spring:message code="name"/>: <c:out
+          value="${request.user.firstName} ${request.user.lastName}"/>
+        </div>
+      </div>
+
+      <div class="col-3">
+        <div class="row">
+          <spring:message code="quantity"/>: <c:out value="${request.quantity}"/>
+        </div>
+        <div class="row">
+          <spring:message code="total"/>: $<c:out value="${total}"/>
+        </div>
+      </div>
+
+      <c:if test="${status == 1}">
+        <div class="col d-flex justify-content-end">
+          <form action="${baseURL}requests/${request.id}/toggle" method="post">
+            <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+            <button type="submit" class="btn btn-success"><i
+              class="fa fa-circle-check me-2"></i><spring:message code="deliver"/></button>
+          </form>
+        </div>
+      </c:if>
+
+      <c:if test="${status == 2}">
+        <div class="col d-flex justify-content-end">
+          <form action="${baseURL}requests/${request.id}/toggle" method="post">
+            <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+            <button type="submit" class="btn btn-danger"><i
+              class="fa fa-xmark me-2"></i><spring:message code="undo_deliver"/></button>
+          </form>
+        </div>
+      </c:if>
+
+      <c:if test="${status == 0}">
+        <div class="col d-flex justify-content-end"><i class="fa fa-check text-success"></i></div>
+      </c:if>
+    </div>
+  </div>
 </div>

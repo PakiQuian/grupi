@@ -67,11 +67,15 @@
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <c:if test="${request != null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.requestsCount + request.quantity}" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
-                      <span class="input-group-text"><spring:message code="total"/>: $<span id="total">${request.quantity * pool.product.price}</span></span>
+                      <form:input path="quantity" min="1"
+                                  max="${pool.minQuantity - pool.requestsCount + request.quantity}" type="number"
+                                  cssClass="form-control" value="${request.quantity}" required="required"/>
+                      <span class="input-group-text"><spring:message code="total"/>: $<span
+                        id="total">${request.quantity * pool.product.price}</span></span>
                     </c:if>
                     <c:if test="${request == null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.requestsCount}" type="number" cssClass="form-control" required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.requestsCount}" type="number"
+                                  cssClass="form-control" required="required"/>
                       <span class="input-group-text"><spring:message code="total"/>: $<span id="total">0</span></span>
                     </c:if>
                   </div>
@@ -100,25 +104,25 @@
     </div>
 
     <script>
-      const quantityInput = document.querySelector('input[name="quantity"]');
-      const total = document.querySelector('#total');
+        const quantityInput = document.querySelector('input[name="quantity"]');
+        const total = document.querySelector('#total');
 
-      quantityInput.addEventListener('input', () => {
-        const quantity = quantityInput.value;
-        if (quantity === '') {
-          total.textContent = '0';
-          return;
-        }
-        const price = ${pool.product.price};
-        total.textContent = `\${(quantity * price).toLocaleString()}`;
-      });
+        quantityInput.addEventListener('input', () => {
+            const quantity = quantityInput.value;
+            if (quantity === '') {
+                total.textContent = '0';
+                return;
+            }
+            const price = ${pool.product.price};
+            total.textContent = `\${(quantity * price).toLocaleString()}`;
+        });
     </script>
 
     <c:if test="${error}">
       <script>
-        $(window).on('load', () => {
-          $('#request-interaction').modal('show');
-        })
+          $(window).on('load', () => {
+              $('#request-interaction').modal('show');
+          })
       </script>
     </c:if>
   </c:if>
@@ -163,7 +167,38 @@
 
   <div class="mb-4">
     <div class="card shadow p-0">
-      <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
+      <div class="card-header">
+        <div class="row d-flex justify-content-between align-items-center">
+          <div class="col-4">
+            <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
+          </div>
+          <c:if
+            test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId && not pool.finished}">
+            <div class="col-8 text-end">
+              <div class="row d-flex justify-content-end align-items-center">
+                <c:if test="${pool.requestsCount >= pool.minQuantity && empty notDeliveredRequests}">
+                  <div class="col-3">
+                    <form action="${baseURL}pools/${pool.id}/finish" method="post">
+                      <button type="submit" class="btn btn-primary button-color w-100 shadow"><i
+                        class="fa fa-flag-checkered me-2"></i><spring:message code="pool.finish"/></button>
+                    </form>
+                  </div>
+                </c:if>
+
+                <!-- TODO: MODAL -->
+                <c:if test="${not pool.canceled}">
+                  <div class="col-3">
+                    <form action="${baseURL}pools/${pool.id}/cancel" method="post">
+                      <button type="submit" class="btn btn-danger w-100 shadow"><i
+                        class="fa fa-trash me-2"></i><spring:message code="cancel"/></button>
+                    </form>
+                  </div>
+                </c:if>
+              </div>
+            </div>
+          </c:if>
+        </div>
+      </div>
       <div class="card-body">
         <div class="row">
           <div class="table-responsive col-md-8">
@@ -204,33 +239,33 @@
               <c:if test="${pool.canceled}">
                 <tr>
                   <th scope="row"><spring:message code="status"/></th>
-                  <td><spring:message code="status.cancelled"/></td>
+                  <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></span></td>
                 </tr>
               </c:if>
-              <c:if test="${!pool.canceled}">
+              <c:if test="${not pool.canceled}">
                 <c:if test="${pool.finished}">
                   <tr>
                     <th scope="row"><spring:message code="status"/></th>
-                    <td><spring:message code="status.finished"/></td>
+                    <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></span></td>
                   </tr>
                 </c:if>
-                <c:if test="${!pool.finished}">
+                <c:if test="${not pool.finished}">
                   <c:if test="${pool.requestsCount < pool.minQuantity}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><spring:message code="status.pending"/></td>
+                      <td><span class="fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span></td>
                     </tr>
                   </c:if>
                   <c:if test="${pool.requestsCount >= pool.minQuantity && not empty notDeliveredRequests}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><spring:message code="status.delivering"/></td>
+                      <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></span></td>
                     </tr>
                   </c:if>
                   <c:if test="${pool.requestsCount >= pool.minQuantity && empty notDeliveredRequests}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><spring:message code="status.delivered"/></td>
+                      <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></span></td>
                     </tr>
                   </c:if>
                 </c:if>
@@ -240,7 +275,8 @@
 
             <c:if test="${auth_user != null && auth_user.company == null && pool.requestsCount < pool.minQuantity}">
               <div class="d-grid mt-4">
-                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal" data-bs-target="#request-interaction">
+                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
+                        data-bs-target="#request-interaction">
                   <c:if test="${request != null}">
                     <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
                   </c:if>
@@ -271,10 +307,107 @@
     </div>
   </div>
 
-  <!-- TODO: Botones para cancelar la pool o finalizar la pool cuando este todo entregado -->
-  <!-- TODO: Boton para desentregar un request -->
+  <!-- STATUS: 0 PENDING/FINISHED/CANCELLED, 1 TO DELIVER, 2 DELIVERED -->
+
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId}">
-    <c:if test="${pool.requestsCount < pool.minQuantity}">
+    <c:if test="${not pool.finished && not pool.canceled}">
+      <c:if test="${pool.requestsCount < pool.minQuantity}">
+        <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
+        <hr>
+        <div class="row mb-4">
+          <c:if test="${empty notDeliveredRequests}">
+            <div class="col-12 text-center">
+              <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+                   alt="Empty list">
+            </div>
+          </c:if>
+          <c:if test="${not empty notDeliveredRequests}">
+            <c:set var="number" value="${0}"/>
+            <c:set var="status" value="${0}"/>
+            <c:forEach items="${notDeliveredRequests}" var="request">
+              <c:set var="total" value="${pool.product.price * request.quantity}"/>
+              <c:set var="number" value="${number + 1}"/>
+              <div class="col-md-6">
+                <%@ include file="/templates/request_card.jsp" %>
+              </div>
+            </c:forEach>
+          </c:if>
+        </div>
+      </c:if>
+
+      <c:if test="${pool.requestsCount >= pool.minQuantity}">
+        <c:if test="${not empty notDeliveredRequests}">
+          <h2 class="mt-4 logo-color"><spring:message code="to_deliver"
+                                                      arguments="${notDeliveredRequests.size()}"/></h2>
+          <hr>
+          <div class="row mb-4">
+            <c:set var="number" value="${0}"/>
+            <c:set var="status" value="${1}"/>
+            <c:forEach items="${notDeliveredRequests}" var="request">
+              <c:set var="total" value="${pool.product.price * request.quantity}"/>
+              <c:set var="number" value="${number + 1}"/>
+              <div class="col-md-6">
+                <%@ include file="/templates/request_card.jsp" %>
+              </div>
+            </c:forEach>
+          </div>
+          <h2 class="logo-color"><spring:message code="delivered" arguments="${deliveredRequests.size()}"/></h2>
+        </c:if>
+        <c:if test="${empty notDeliveredRequests}">
+          <h2 class="logo-color"><spring:message code="everything_delivered"
+                                                 arguments="${deliveredRequests.size()}"/></h2>
+        </c:if>
+        <hr>
+        <div class="row mb-4">
+          <c:set var="number" value="${0}"/>
+          <c:set var="status" value="${2}"/>
+          <c:if test="${empty deliveredRequests}">
+            <div class="col-12 text-center">
+              <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+                   alt="Empty list">
+            </div>
+          </c:if>
+          <c:if test="${not empty deliveredRequests}">
+            <c:forEach items="${deliveredRequests}" var="request">
+              <c:set var="total" value="${pool.product.price * request.quantity}"/>
+              <c:set var="number" value="${number + 1}"/>
+              <div class="col-6">
+                <%@ include file="/templates/request_card.jsp" %>
+              </div>
+            </c:forEach>
+          </c:if>
+
+        </div>
+      </c:if>
+    </c:if>
+  </c:if>
+
+  <c:if test="${pool.finished}">
+    <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
+    <hr>
+    <div class="row mb-4">
+      <c:set var="number" value="${0}"/>
+      <c:set var="status" value="${0}"/>
+      <c:forEach items="${deliveredRequests}" var="request">
+        <c:set var="total" value="${pool.product.price * request.quantity}"/>
+        <c:set var="number" value="${number + 1}"/>
+        <div class="col-md-6">
+          <%@ include file="/templates/request_card.jsp" %>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
+
+  <c:if test="${pool.canceled}">
+    <c:if test="${empty notDeliveredRequests && empty deliveredRequests}">
+      <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
+      <hr>
+      <div class="col-12 text-center">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+             alt="Empty list">
+      </div>
+    </c:if>
+    <c:if test="${not empty notDeliveredRequests && not empty deliveredRequests}">
       <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
       <hr>
       <div class="row mb-4">
@@ -283,134 +416,14 @@
           <c:set var="total" value="${pool.product.price * request.quantity}"/>
           <c:set var="number" value="${number + 1}"/>
           <div class="col-md-6">
-            <div class="card shadow mb-4">
-              <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="request"/> <c:out
-                value="${number}"/>
-              </div>
-              <div class="card-body">
-                <div class="row mx-2">
-                  <div class="row d-flex justify-content-between align-items-center">
-                    <div class="col-6">
-                      <div class="row">
-                        <spring:message code="email"/>: <c:out value="${request.user.email}"/>
-                      </div>
-                      <div class="row">
-                        <spring:message code="name"/>: <c:out
-                        value="${request.user.firstName} ${request.user.lastName}"/>
-                      </div>
-                    </div>
-
-                    <div class="col-3">
-                      <div class="row">
-                        <spring:message code="quantity"/>: <c:out value="${request.quantity}"/>
-                      </div>
-                      <div class="row">
-                        <spring:message code="total"/>: $<c:out value="${total}"/>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <%@ include file="/templates/request_card.jsp" %>
           </div>
         </c:forEach>
-      </div>
-    </c:if>
-
-    <c:if test="${pool.requestsCount >= pool.minQuantity}">
-      <c:if test="${not empty notDeliveredRequests}">
-        <h2 class="mt-4 logo-color"><spring:message code="to_deliver" arguments="${notDeliveredRequests.size()}"/></h2>
-        <hr>
-        <div class="row mb-4">
-          <c:set var="number" value="${0}"/>
-          <c:forEach items="${notDeliveredRequests}" var="request">
-            <c:set var="total" value="${pool.product.price * request.quantity}"/>
-            <c:set var="number" value="${number + 1}"/>
-            <div class="col-md-6">
-              <div class="card shadow mb-4">
-                <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="request"/> <c:out
-                  value="${number}"/>
-                </div>
-                <div class="card-body">
-                  <div class="row mx-2">
-                    <div class="row d-flex justify-content-between align-items-center">
-                      <div class="col-6">
-                        <div class="row">
-                          <spring:message code="email"/>: <c:out value="${request.user.email}"/>
-                        </div>
-                        <div class="row">
-                          <spring:message code="name"/>: <c:out
-                          value="${request.user.firstName} ${request.user.lastName}"/>
-                        </div>
-                      </div>
-
-                      <div class="col-3">
-                        <div class="row">
-                          <spring:message code="quantity"/>: <c:out value="${request.quantity}"/>
-                        </div>
-                        <div class="row">
-                          <spring:message code="total"/>: $<c:out value="${total}"/>
-                        </div>
-                      </div>
-
-                      <div class="col-3 d-flex justify-content-end">
-                        <form action="${baseURL}requests/${request.id}/toggle" method="post">
-                          <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
-                          <button type="submit" class="btn btn-success"><i class="fa fa-circle-check me-2"></i><spring:message code="deliver"/></button>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </c:forEach>
-        </div>
-      </c:if>
-
-      <c:if test="${not empty notDeliveredRequests}">
-        <h2 class="logo-color"><spring:message code="delivered" arguments="${deliveredRequests.size()}"/></h2>
-      </c:if>
-      <c:if test="${empty notDeliveredRequests}">
-        <h2 class="logo-color"><spring:message code="everything_delivered" arguments="${deliveredRequests.size()}"/></h2>
-      </c:if>
-      <hr>
-      <div class="row mb-4">
-        <c:set var="number" value="${0}"/>
         <c:forEach items="${deliveredRequests}" var="request">
           <c:set var="total" value="${pool.product.price * request.quantity}"/>
           <c:set var="number" value="${number + 1}"/>
-          <div class="col-6">
-            <div class="card shadow mb-4">
-              <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="request"/> <c:out
-                value="${number}"/>
-              </div>
-              <div class="card-body">
-                <div class="row mx-2">
-                  <div class="row d-flex justify-content-between align-items-center">
-                    <div class="col-6">
-                      <div class="row">
-                        <spring:message code="email"/>: <c:out value="${request.user.email}"/>
-                      </div>
-                      <div class="row">
-                        <spring:message code="name"/>: <c:out value="${request.user.firstName} ${request.user.lastName}"/>
-                      </div>
-                    </div>
-
-                    <div class="col-5">
-                      <div class="row">
-                        <spring:message code="quantity"/>: <c:out value="${request.quantity}"/>
-                      </div>
-                      <div class="row">
-                        <spring:message code="total"/>: $<c:out value="${total}"/>
-                      </div>
-                    </div>
-
-                    <div class="col-1 d-flex justify-content-end"><i class="fa fa-check text-success"></i></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="col-md-6">
+            <%@ include file="/templates/request_card.jsp" %>
           </div>
         </c:forEach>
       </div>

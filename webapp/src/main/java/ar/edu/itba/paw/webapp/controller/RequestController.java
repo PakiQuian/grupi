@@ -62,7 +62,12 @@ public class RequestController extends BaseController {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         requestService.toggleDelivered(request.getId());
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_toggled")});
+        if (request.isDelivered()) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_undelivered")});
+        } else {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
+        }
+
         final String next = nextUrl != null ? nextUrl : "/pools";
         return new ModelAndView("redirect:/" + next);
     }

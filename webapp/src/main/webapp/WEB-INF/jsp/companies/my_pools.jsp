@@ -10,14 +10,13 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <!-- TODO: Agregar filtros -->
 
   <div class="row d-flex justify-content-between">
     <div class="col-8">
       <h2><spring:message code="company_pools" arguments="${auth_user.company.name}"/></h2>
     </div>
     <div class="col-4 d-flex justify-content-end align-items-center">
-      <a class="btn btn-primary button-color" href="${baseURL}pools/create"><i
+      <a class="btn btn-primary button-color" href="${baseURL}pools/create?nexturl=my_pools"><i
         class="fa fa-circle-plus me-2"></i><spring:message code="pool.create"/></a>
     </div>
   </div>
@@ -28,8 +27,7 @@
     <c:if test="${empty pools.list}">
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
     </c:if>
-    <c:if test="${!empty pools.list}">
-      <!-- TODO: Funcionalidad de delete-->
+    <c:if test="${not empty pools.list}">
       <div class="accordion shadow">
         <c:forEach items="${pools.list}" var="pool">
           <div class="accordion-item">
@@ -44,15 +42,13 @@
 
                 <div class="row d-flex justify-content-between align-items-center">
                   <div class="col-2">
-                    <a href="${baseURL}pools/${pool.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
+                    <a href="${baseURL}pools/${pool.id}?nexturl=my_pools" class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <a href="${baseURL}pools/${pool.id}/edit" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
+                    <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools" class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/>
                     </a>
-                    <button class="btn btn-danger w-100 shadow"><i class="fa fa-trash me-2"></i><spring:message
-                      code="delete"/></button>
                   </div>
 
                   <div class="col-2">
