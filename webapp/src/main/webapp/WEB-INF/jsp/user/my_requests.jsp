@@ -97,17 +97,15 @@
 
         <c:if test="${not empty requests}">
           <c:set var="pool_nexturl" value="my_requests"/>
-          <c:forEach items="${requests}" var="request">
-            <c:set value="${request.pool}" var="pool"/>
-            <div class="row">
-              <div class="col-6">
+          <div class="row">
+            <c:set var="my_request" value="${0}"/>
+            <c:forEach items="${requests}" var="request">
+              <c:set value="${request.pool}" var="pool"/>
+              <div class="col-md-6">
                 <%@ include file="/templates/pool_card.jsp" %>
               </div>
-              <div class="col-6">
-                <%@ include file="/templates/request_card.jsp" %>
-              </div>
-            </div>
-          </c:forEach>
+            </c:forEach>
+          </div>
         </c:if>
 
       </div>

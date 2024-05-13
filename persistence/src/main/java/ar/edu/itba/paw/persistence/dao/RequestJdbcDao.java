@@ -84,7 +84,8 @@ public class RequestJdbcDao implements RequestDao {
             "FROM requests re, users u, locations l, (" +
             String.format(PoolJdbcDao.BASE_QUERY, "") +
             ") x " +
-            "WHERE re.user_id = u.id AND u.location_id = l.id AND re.pool_id = x.id %s";
+            "WHERE re.user_id = u.id AND u.location_id = l.id AND re.pool_id = x.id %s " +
+            "ORDER BY re.id DESC";
 
     @Autowired
     public RequestJdbcDao(final DataSource ds) {

@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -15,10 +15,13 @@
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
           <div class="input-group shadow-sm">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search"
+                   class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+            <c:if
+              test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i
+                class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>
@@ -28,7 +31,9 @@
     <div class="row mt-4 justify-content-between">
       <div class="col-lg-3 pe-lg-5 pb-3">
         <div class="mb-3">
-          <h5><spring:message code="total"/>: <span class="text-muted"><spring:message code="pools.total" arguments="${pools.totalItems}"/></span></h5>
+          <h5><spring:message code="total"/>: <span class="text-muted"><spring:message code="pools.total"
+                                                                                       arguments="${pools.totalItems}"/></span>
+          </h5>
         </div>
 
         <div class="mb-3">
@@ -52,8 +57,10 @@
             <c:forEach items="${locations}" var="location">
               <c:if test="${location.id != 1}">
                 <li style="list-style: none" class="mx-0 my-1">
-                  <a href="${url_without_location_param}location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
-                    <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/>
+                  <a href="${url_without_location_param}location_id=${location.id}"
+                     class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
+                    <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out
+                    value="${location.name}"/>
                   </a>
                 </li>
               </c:if>
@@ -67,8 +74,10 @@
           <ul class="m-0 p-0">
             <c:forEach items="${categories}" var="category">
               <li style="list-style: none" class="mx-0 my-1">
-                <a href="${url_without_category_param}category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
-                  <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/>
+                <a href="${url_without_category_param}category_id=${category.id}"
+                   class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
+                  <c:if test="${param.category_id == category.id}"><i
+                    class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/>
                 </a>
               </li>
             </c:forEach>
@@ -80,20 +89,25 @@
       <div class="col-lg-9">
         <c:if test="${empty pools.list}">
           <div class="text-center">
-            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+                 alt="Empty list">
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>
 
         <c:set var="pool_nexturl" value="pools"/>
-        <c:forEach items="${pools.list}" var="pool">
-          <!-- TODO: Query bien hecha -->
-          <c:if test="${!pool.finished && !pool.canceled}">
-            <%@ include file="/templates/pool_card.jsp" %>
-          </c:if>
-        </c:forEach>
+        <div class="row">
+          <c:forEach items="${pools.list}" var="pool">
+            <!-- TODO: Query bien hecha -->
+            <c:if test="${!pool.finished && !pool.canceled}">
+              <div class="col-6">
+                <%@ include file="/templates/pool_card.jsp" %>
+              </div>
+            </c:if>
+          </c:forEach>
+        </div>
 
-        <c:set var="paginator" value="${pools}" scope="request" />
+        <c:set var="paginator" value="${pools}" scope="request"/>
         <%@ include file="/templates/page_navigator.jsp" %>
       </div>
     </div>

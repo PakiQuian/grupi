@@ -253,7 +253,7 @@
                   <c:if test="${pool.requestsCount < pool.minQuantity}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><span class="fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span></td>
+                      <td><span class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span></td>
                     </tr>
                   </c:if>
                   <c:if test="${pool.requestsCount >= pool.minQuantity && not empty notDeliveredRequests}">
@@ -307,7 +307,7 @@
     </div>
   </div>
 
-  <!-- STATUS: 0 PENDING/FINISHED/CANCELLED, 1 TO DELIVER, 2 DELIVERED -->
+  <!-- STATUS: 0 WAITING/FINISHED/CANCELLED, 1 TO DELIVER, 2 DELIVERED -->
 
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId}">
     <c:if test="${not pool.finished && not pool.canceled}">
