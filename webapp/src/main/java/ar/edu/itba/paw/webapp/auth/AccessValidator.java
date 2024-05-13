@@ -58,6 +58,11 @@ public class AccessValidator {
         return pool.isPresent() && !pool.get().isCanceled() && pool.get().getMinQuantity() <= sum;
     }
 
+    public boolean canEditPool(String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() && !pool.get().isCanceled() && !pool.get().isFinished();
+    }
+
     public boolean isRequestPoolOwner(AuthUser user, String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() && isPoolOwner(user, String.valueOf(request.get().getPoolId()));
