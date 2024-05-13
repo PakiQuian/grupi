@@ -159,13 +159,13 @@ public class PoolController extends BaseController {
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
         poolService.updateFinished(id, true);
-        return new ModelAndView("redirect:/pools/"+ id);
+        return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
         poolService.updateCanceled(id);
-        return new ModelAndView("redirect:/pools/"+ id);
+        return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}")
@@ -213,61 +213,38 @@ public class PoolController extends BaseController {
             HttpServletRequest req
     ) {
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-
-        if (requestService.findByUserAndPool(getAuthUser().getId(), id).isPresent()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("request_already_created")});
-            return new ModelAndView("redirect:/pools/" + id);
-        }
+        Request request = requestService.findByUserAndPool(getAuthUser().getId(), id).orElse(null);
 
         if (errors.hasErrors()) {
             return detailPool(id, form, new Error(true));
         }
-        if (form.getQuantity() > (pool.getMinQuantity() - pool.getRequestsCount())) {
-            errors.rejectValue("quantity", "requestQuantityExceeded");
-            return detailPool(id, form, new Error(true));
-        }
-
-        final User user = getAuthUser();
-        final Request request = requestService.findById(requestService.create(form.getQuantity(), user.getId(), id).getId()).orElse(null);
 
         Map<String, Object> params = new HashMap<>();
+
+        if (request != null) {
+            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getRequestsCount() + request.getQuantity())) {
+                errors.rejectValue("quantity", "requestQuantityExceeded");
+                return detailPool(id, form, new Error(true));
+            }
+
+            requestService.edit(id, form.getQuantity());
+            request.setQuantity(form.getQuantity());
+
+            params.put("edited", true);
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
+        } else {
+            if (form.getQuantity() > (pool.getMinQuantity() - pool.getRequestsCount())) {
+                errors.rejectValue("quantity", "requestQuantityExceeded");
+                return detailPool(id, form, new Error(true));
+            }
+
+            final User user = getAuthUser();
+            request = requestService.findById(requestService.create(form.getQuantity(), user.getId(), id).getId()).orElse(null);
+
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
+        }
         final Locale locale = req.getLocale();
         emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
-
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-
-        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
-    }
-
-    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/edit")
-    public ModelAndView editRequestForPool(
-            @PathVariable("id") final int id,
-            @Valid @ModelAttribute("request_form") final RequestForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
-    ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-
-        if (errors.hasErrors()) {
-            return detailPool(id, form, new Error(true));
-        }
-        if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getRequestsCount() + request.getQuantity())) {
-            errors.rejectValue("quantity", "requestQuantityExceeded");
-            return detailPool(id, form, new Error(true));
-        }
-
-        requestService.edit(id, form.getQuantity());
-        request.setQuantity(form.getQuantity());
-
-        Map<String, Object> params = new HashMap<>();
-        final Locale locale = req.getLocale();
-        params.put("edited", true);
-
-        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
-
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
 
         final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);

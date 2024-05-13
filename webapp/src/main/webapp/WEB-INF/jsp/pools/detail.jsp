@@ -31,14 +31,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
 
-          <c:if test="${request != null}">
-            <c:set value="${baseURL}requests/${request.id}/edit" var="action"/>
-          </c:if>
-          <c:if test="${request == null}">
-            <c:set value="${baseURL}pools/${pool.id}/requests/create" var="action"/>
-          </c:if>
-
-          <form:form modelAttribute="request_form" action="${action}" method="post">
+          <form:form modelAttribute="request_form" action="${baseURL}pools/${pool.id}/requests/create" method="post">
             <div class="modal-body">
               <div class="table-responsive">
                 <table class="table table-striped table-borderless">
