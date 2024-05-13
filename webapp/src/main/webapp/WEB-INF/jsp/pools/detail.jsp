@@ -155,6 +155,38 @@
       </div>
     </div>
   </c:if>
+  <!-- MODAL: Cancel Pool -->
+  <c:if
+    test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId && not pool.finished && not request.pool.canceled}">
+    <div class="modal fade" id="pool_deletion" tabindex="-1" aria-labelledby="exampleModalLabel"
+         aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h1 class="modal-title fs-5"><spring:message code="delete_pool"/></h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <form action="${baseURL}pools/${pool.id}/cancel" method="post">
+            <div class="modal-body">
+              <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle me-2"></i><spring:message
+                code="delete_pool_confirmation"/>
+                <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <i class="fa fa-close me-2"></i><spring:message code="cancel"/>
+              </button>
+              <button class="btn btn-danger">
+                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </c:if>
 
   <a href="<c:if test="${param.nexturl != null}">
                   ${baseURL}<c:out value="${param.nexturl}"/>
@@ -185,13 +217,11 @@
                   </div>
                 </c:if>
 
-                <!-- TODO: MODAL -->
                 <c:if test="${not pool.canceled}">
                   <div class="col-3">
-                    <form action="${baseURL}pools/${pool.id}/cancel" method="post">
-                      <button type="submit" class="btn btn-danger w-100 shadow"><i
-                        class="fa fa-trash me-2"></i><spring:message code="cancel"/></button>
-                    </form>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#pool_deletion">
+                      <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+                    </button>
                   </div>
                 </c:if>
               </div>
@@ -239,33 +269,38 @@
               <c:if test="${pool.canceled}">
                 <tr>
                   <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></span></td>
+                  <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message
+                    code="status.cancelled"/></span></td>
                 </tr>
               </c:if>
               <c:if test="${not pool.canceled}">
                 <c:if test="${pool.finished}">
                   <tr>
                     <th scope="row"><spring:message code="status"/></th>
-                    <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></span></td>
+                    <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message
+                      code="status.finished"/></span></td>
                   </tr>
                 </c:if>
                 <c:if test="${not pool.finished}">
                   <c:if test="${pool.requestsCount < pool.minQuantity}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><span class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span></td>
+                      <td><span class="fw-bold" style="text-transform: uppercase"><spring:message
+                        code="status.waiting"/></span></td>
                     </tr>
                   </c:if>
                   <c:if test="${pool.requestsCount >= pool.minQuantity && not empty notDeliveredRequests}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></span></td>
+                      <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message
+                        code="status.delivering"/></span></td>
                     </tr>
                   </c:if>
                   <c:if test="${pool.requestsCount >= pool.minQuantity && empty notDeliveredRequests}">
                     <tr>
                       <th scope="row"><spring:message code="status"/></th>
-                      <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></span></td>
+                      <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message
+                        code="status.delivered"/></span></td>
                     </tr>
                   </c:if>
                 </c:if>
@@ -286,7 +321,8 @@
                 </button>
 
                 <c:if test="${request != null}">
-                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal" data-bs-target="#request-deletion">
+                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"
+                          data-bs-target="#request-deletion">
                     <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
                   </button>
                 </c:if>
@@ -296,7 +332,8 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${pool.product.imageId != null}">
-              <img src="${baseURL}images/${pool.product.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}images/${pool.product.imageId}" class="rounded"
+                   style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${pool.product.imageId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">

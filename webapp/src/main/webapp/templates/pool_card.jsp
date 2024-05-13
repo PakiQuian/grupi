@@ -36,7 +36,7 @@
       <c:if test="${my_request == 0}">
         <hr>
         <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
-        <p class="card-text mb-2"><spring:message code="total"/><c:out
+        <p class="card-text"><spring:message code="total"/><c:out
           value=": $${pool.product.price * request.quantity}"/></p>
         <c:if test="${pool.canceled}">
           <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
@@ -68,7 +68,7 @@
            style="height: 150px; object-fit: cover" alt="Product Image">
     </div>
   </div>
-  <div class="progress mx-2">
+  <div class="progress mx-3">
     <div class="progress-bar
                 <c:if test="${percentage < 15}">bg-danger</c:if>
                 <c:if test="${percentage >= 15 && percentage < 50}">bg-warning</c:if>
