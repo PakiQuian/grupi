@@ -55,6 +55,12 @@
                       code="edit"/>
                     </c:if>
                     </a>
+                    <c:if test="${pool.canceled || pool.finished}">
+                      <a href="${baseURL}pools/${pool.id}/copy"
+                         class="btn btn-success d-block mb-2 w-100 shadow">
+                        <i class="fa fa-arrows-rotate me-2"></i><spring:message code="restart_pool"/>
+                      </a>
+                    </c:if>
                   </div>
 
                   <div class="col-2">

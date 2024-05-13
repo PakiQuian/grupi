@@ -108,10 +108,14 @@ public class PoolController extends BaseController {
     }
 
     @RequestMapping("/pools/{id}/copy")
-    public ModelAndView reCreatePool(@PathVariable("id") final int id) {
+    public ModelAndView reCreatePool(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl
+    ) {
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
-        return new ModelAndView("redirect:/products/" + pool.getProductId());
+        final String next = nextUrl == null ? ("products/"+ pool.getProductId()) : nextUrl;
+        return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/pools/{id}/edit")
