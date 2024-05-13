@@ -16,7 +16,6 @@ public class Pool {
         this.locationId = locationId;
         this.finished = finished;
         this.canceled = canceled;
-
     }
 
     public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int requestsCount, final boolean canceled) {
@@ -24,7 +23,6 @@ public class Pool {
         this.product = product;
         this.location = location;
         this.requestsCount = requestsCount;
-
     }
 
     public int getId() {

@@ -76,11 +76,10 @@
     <hr class="mt-2">
   </div>
   <c:if test="${empty products.list}">
-    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-         alt="Empty list">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
   </c:if>
-  <c:if test="${!empty products.list}">
-    <div class="row" id="list">
+  <c:if test="${not empty products.list}">
+    <div class="row">
       <c:forEach items="${products.list}" var="product">
         <div class="col-sm-6 col-md-4">
           <%@ include file="/templates/product_card.jsp" %>

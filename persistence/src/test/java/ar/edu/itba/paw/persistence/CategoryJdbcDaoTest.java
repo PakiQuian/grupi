@@ -81,8 +81,8 @@ public class CategoryJdbcDaoTest {
         final List<Category> categories = categoryDao.getAll();
 
         assertEquals(2, categoryDao.getAll().size());
-        assertEquals(categories.getFirst(), cat);
-        assertEquals(categories.getLast(), cat2);
+        assertEquals(categories.getFirst(), cat2);
+        assertEquals(categories.getLast(), cat);
     }
 
     @Test

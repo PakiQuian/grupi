@@ -63,6 +63,8 @@
       </form>
     </div>
   </div>
+
+  <!-- TODO: volar a la mierda -->
   <c:if test="${auth_user.companyId == null}">
     <c:set var="pool_nexturl" value="profile" scope="request"/>
     <div class="col-lg-8">

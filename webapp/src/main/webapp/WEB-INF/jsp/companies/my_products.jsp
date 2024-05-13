@@ -14,7 +14,7 @@
 
   <div class="row d-flex justify-content-between">
     <div class="col-8">
-  <h1><spring:message code="company_products" arguments="${auth_user.company.name}"/></h1>
+      <h2><spring:message code="company_products" arguments="${auth_user.company.name}"/></h2>
     </div>
     <div class="col-4 d-flex justify-content-end align-items-center">
       <a class="btn btn-primary button-color" href="${baseURL}products/create"><i class="fa fa-circle-plus me-2"></i><spring:message code="product.create"/></a>
@@ -25,8 +25,7 @@
 
   <div class="col-lg-12">
     <c:if test="${empty products.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-           alt="Empty list">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
     </c:if>
     <c:if test="${!empty products.list}">
       <!-- TODO: Funcionalidad de delete-->

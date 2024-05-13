@@ -1,6 +1,7 @@
 <%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
@@ -10,14 +11,126 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
+  <c:if test="${auth_user.company == null || auth_user.companyId != pool.product.companyId}">
+  <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <c:if test="${request != null}">
+              <h1 class="modal-title fs-5"><spring:message code="edit_your_request"/></h1>
+            </c:if>
+            <c:if test="${request == null}">
+              <h1 class="modal-title fs-5"><spring:message code="make_your_request"/></h1>
+            </c:if>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+
+          <c:if test="${request != null}">
+            <c:set value="${baseURL}requests/${request.id}/edit" var="action"/>
+          </c:if>
+          <c:if test="${request == null}">
+            <c:set value="${baseURL}pools/${pool.id}/requests/create" var="action"/>
+          </c:if>
+
+          <form:form modelAttribute="request_form" action="${action}" method="post">
+            <div class="modal-body">
+              <div class="table-responsive">
+                <table class="table table-striped table-borderless">
+                  <tr>
+                    <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
+                    <td><c:out value="${pool.minQuantity}"/></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><spring:message code="pool.request_count"/></th>
+                    <td><c:out value="${pool.requestsCount}"/></td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><spring:message code="available_items"/></th>
+                    <td><c:out value="${pool.minQuantity - pool.requestsCount}"/></td>
+                  </tr>
+                  <c:if test="${request != null}">
+                    <tr>
+                      <th scope="row"><spring:message code="your_request"/></th>
+                      <td><c:out value="${request.quantity}"/></td>
+                    </tr>
+                  </c:if>
+                  <tr>
+                    <th scope="row"><spring:message code="price_per_item"/></th>
+                    <td>$<c:out value="${pool.product.price}"/></td>
+                  </tr>
+                </table>
+              </div>
+
+              <fieldset>
+                <div class="my-3">
+                  <form:label path="quantity" cssClass="form-label"><spring:message code="quantity"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
+                    <c:if test="${request != null}">
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.requestsCount + request.quantity}" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
+                      <span class="input-group-text"><spring:message code="total"/>: $<span id="total">${request.quantity * pool.product.price}</span></span>
+                    </c:if>
+                    <c:if test="${request == null}">
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.requestsCount}" type="number" cssClass="form-control" required="required"/>
+                      <span class="input-group-text"><spring:message code="total"/>: $<span id="total">0</span></span>
+                    </c:if>
+                  </div>
+                  <form:errors path="quantity" cssClass="text-danger" element="p"/>
+                </div>
+
+                <form:input type="hidden" path="nextURL" value="pools/${pool.id}"/>
+              </fieldset>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                <i class="fa fa-close me-2"></i><spring:message code="close"/>
+              </button>
+              <button class="btn btn-success">
+                <c:if test="${request != null}">
+                  <i class="fa fa-save me-2"></i><spring:message code="save"/>
+                </c:if>
+                <c:if test="${request == null}">
+                  <i class="fa fa-right-to-bracket me-2"></i><spring:message code="send"/>
+                </c:if>
+              </button>
+            </div>
+          </form:form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quantityInput = document.querySelector('input[name="quantity"]');
+      const total = document.querySelector('#total');
+
+      quantityInput.addEventListener('input', () => {
+        const quantity = quantityInput.value;
+        if (quantity === '') {
+          total.textContent = '0';
+          return;
+        }
+        const price = ${pool.product.price};
+        total.textContent = `\${(quantity * price).toLocaleString()}`;
+      });
+    </script>
+
+    <c:if test="${error}">
+      <script>
+        $(window).on('load', () => {
+          $('#request-interaction').modal('show');
+        })
+      </script>
+    </c:if>
+  </c:if>
+
   <a href="<c:if test="${param.nexturl != null}">
                   ${baseURL}<c:out value="${param.nexturl}"/>
                 </c:if>
                 <c:if test="${param.nexturl == null}">
-                  ${baseURL}products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-    class="fa fa-angle-left me-2"></i><spring:message
-    code="back"/></a>
+                  ${baseURL}pools
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+  </a>
 
   <div class="mb-4">
     <div class="card shadow p-0">
@@ -45,9 +158,7 @@
               </tr>
               <tr>
                 <th scope="row"><spring:message code="category"/></th>
-                <td>
-                  <c:out value="${pool.product.category.name}"/>
-                </td>
+                <td><spring:message code="category.${pool.product.category.name}"/></td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="location"/></th>
@@ -97,6 +208,19 @@
               </c:if>
               </tbody>
             </table>
+
+            <c:if test="${(auth_user.company == null || auth_user.companyId != pool.product.companyId) && pool.requestsCount < pool.minQuantity}">
+              <div class="d-grid mt-4">
+                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal" data-bs-target="#request-interaction">
+                  <c:if test="${request != null}">
+                    <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
+                  </c:if>
+                  <c:if test="${request == null}">
+                    <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+                  </c:if>
+                </button>
+              </div>
+            </c:if>
           </div>
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
@@ -117,7 +241,7 @@
   <!-- TODO: Boton para desentregar un request -->
   <c:if test="${auth_user.company != null && auth_user.companyId == pool.product.companyId}">
     <c:if test="${pool.requestsCount < pool.minQuantity}">
-      <h1 class="mt-4 logo-color"><spring:message code="requests"/></h1>
+      <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
       <hr>
       <div class="row mb-4">
         <c:set var="number" value="${0}"/>
@@ -158,9 +282,10 @@
         </c:forEach>
       </div>
     </c:if>
+
     <c:if test="${pool.requestsCount >= pool.minQuantity}">
       <c:if test="${not empty notDeliveredRequests}">
-        <h1 class="mt-4 logo-color"><spring:message code="to_deliver" arguments="${notDeliveredRequests.size()}"/></h1>
+        <h2 class="mt-4 logo-color"><spring:message code="to_deliver" arguments="${notDeliveredRequests.size()}"/></h2>
         <hr>
         <div class="row mb-4">
           <c:set var="number" value="${0}"/>
@@ -210,10 +335,10 @@
       </c:if>
 
       <c:if test="${not empty notDeliveredRequests}">
-      <h1 class="logo-color"><spring:message code="delivered" arguments="${deliveredRequests.size()}"/></h1>
+        <h2 class="logo-color"><spring:message code="delivered" arguments="${deliveredRequests.size()}"/></h2>
       </c:if>
       <c:if test="${empty notDeliveredRequests}">
-        <h1 class="logo-color"><spring:message code="everything_delivered" arguments="${deliveredRequests.size()}"/></h1>
+        <h2 class="logo-color"><spring:message code="everything_delivered" arguments="${deliveredRequests.size()}"/></h2>
       </c:if>
       <hr>
       <div class="row mb-4">
@@ -234,8 +359,7 @@
                         <spring:message code="email"/>: <c:out value="${request.user.email}"/>
                       </div>
                       <div class="row">
-                        <spring:message code="name"/>: <c:out
-                        value="${request.user.firstName} ${request.user.lastName}"/>
+                        <spring:message code="name"/>: <c:out value="${request.user.firstName} ${request.user.lastName}"/>
                       </div>
                     </div>
 
@@ -258,12 +382,6 @@
       </div>
     </c:if>
   </c:if>
-
-  <c:if test="${auth_user.company == null || auth_user.companyId != pool.product.companyId}">
-    <!-- TODO: Vista de consumidor-->
-  </c:if>
-
-
 </div>
 </body>
 </html>
