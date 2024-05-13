@@ -46,7 +46,7 @@ public class RequestController extends BaseController {
         final Locale locale = req.getLocale();
         params.put("edited", false);
 
-        emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         final String next = nextUrl != null ? nextUrl : "/pools";

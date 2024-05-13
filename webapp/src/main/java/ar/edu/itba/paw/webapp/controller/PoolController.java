@@ -228,15 +228,11 @@ public class PoolController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Request request = requestService.create(form.getQuantity(), user.getId(), id);
+        final Request request = requestService.findById(requestService.create(form.getQuantity(), user.getId(), id).getId()).orElse(null);
 
         Map<String, Object> params = new HashMap<>();
         final Locale locale = req.getLocale();
-        emailService.sendOrderEmailAsync(locale, params, pool.getProduct(), pool, user, request, getBaseUrl(req));
-
-        if (pool.getMinQuantity() <= pool.getRequestsCount() + request.getQuantity()) {
-            emailService.sendCompletePoolEmailAsync(locale, params, pool.getProduct(), pool, getBaseUrl(req));
-        }
+        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
 
@@ -269,10 +265,7 @@ public class PoolController extends BaseController {
         final Locale locale = req.getLocale();
         params.put("edited", true);
 
-        emailService.sendOrderEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), request.getUser(), request, getBaseUrl(req));
-        if (request.getPool().getMinQuantity() <= request.getPool().getRequestsCount() + request.getQuantity()) {
-            emailService.sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), getBaseUrl(req));
-        }
+        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
 

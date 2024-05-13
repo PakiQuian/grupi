@@ -103,7 +103,7 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public CompletableFuture<Void> sendCompanyEmail(Locale locale, Map<String, Object> params) {
+    public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
         params.put(COMPANY_DETAILS, messageSource.getMessage(EMAIL + DOT + COMPANY_DETAILS, null, locale));
         params.put(COMPANY_NAME, messageSource.getMessage(EMAIL + DOT + COMPANY_NAME, null, locale));
         params.put(CONTACT_EMAIL, messageSource.getMessage(EMAIL + DOT + CONTACT_EMAIL, null, locale));
@@ -113,13 +113,19 @@ public class EmailServiceImpl implements EmailService {
         params.put(POOL_COMPLETED_MESSAGE, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_MESSAGE, null, locale));
         String tittle = messageSource.getMessage(EMAIL + DOT + COMPANY_TITLE, new Object[]{params.get(NAME)}, locale);
         sendMessageUsingThymeleafTemplate(COMPANY_TEMPLATE, OUR_MAIL, tittle, locale, params);
-        return CompletableFuture.completedFuture(null);
+        CompletableFuture.completedFuture(null);
     }
 
     @Async
     @Override
-    public CompletableFuture<Void> sendOrderEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
-        setMailParams(params, product, pool, user, request, baseUrl);
+    public void sendOrderEmailAsync(Locale locale, Map<String, Object> params, Request request, String baseUrl) {
+        Pool pool = request.getPool();
+        User user = request.getUser();
+        setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
+        if (request.getPool().getMinQuantity() <= request.getPool().getRequestsCount() + request.getQuantity()) {
+            setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
+            sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), baseUrl);
+        }
         String title = messageSource.getMessage(EMAIL + DOT + ORDER_CREATED, null, locale);
         if (params.get("edited") != null) {
             if ((boolean) params.get("edited")) {
@@ -141,12 +147,12 @@ public class EmailServiceImpl implements EmailService {
         params.put(ORDER_MODIFY, messageSource.getMessage(EMAIL + DOT + ORDER_MODIFY, null, locale));
         params.put(PRICE, messageSource.getMessage(EMAIL + DOT + PRICE, null, locale));
         sendMessageUsingThymeleafTemplate(ORDER_TEMPLATE, user.getEmail(), title, locale, params);
-        return CompletableFuture.completedFuture(null);
+        CompletableFuture.completedFuture(null);
     }
 
     @Async
     @Override
-    public CompletableFuture<Void> sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl) {
+    public void sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl) {
         String tittle = messageSource.getMessage(EMAIL + DOT + COMPLETE_POOL_TITLE, new Object[]{product.getName()}, locale);
         params.put(COMPLETE_POOL_TITLE, tittle);
         params.put(POOL_COMPLETED_DETAILS, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_DETAILS, null, locale));
@@ -155,7 +161,7 @@ public class EmailServiceImpl implements EmailService {
         params.put(PRICE, messageSource.getMessage(EMAIL + DOT + PRICE, null, locale));
         params.put(POOL_COMPLETED_MESSAGE, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_MESSAGE, null, locale));
         params.put(VIEW_DETAILS, messageSource.getMessage(EMAIL + DOT + VIEW_DETAILS, null, locale));
-        setMailParams(params, product, pool, null, null, baseUrl);
+
 
         Set<String> uniqueEmails = new HashSet<>();
 
@@ -177,20 +183,20 @@ public class EmailServiceImpl implements EmailService {
             }
         }
 
-        return CompletableFuture.completedFuture(null);
+        CompletableFuture.completedFuture(null);
     }
 
 
     @Async
     @Override
-    public CompletableFuture<Void> sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
+    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
         Map<String, Object> params = new HashMap<>();
         params.put("baseURL", baseUrl);
         params.put(WELCOME, messageSource.getMessage(EMAIL + DOT + WELCOME, null, locale));
         params.put(WELCOME_MESSAGE, messageSource.getMessage(EMAIL + DOT + WELCOME_MESSAGE, null, locale));
         params.put(HELP, messageSource.getMessage(EMAIL + DOT + HELP, new Object[]{OUR_MAIL}, locale));
         sendMessageUsingThymeleafTemplate(WELCOME_TEMPLATE, email, messageSource.getMessage(EMAIL + DOT + WELCOME_TITLE, null, locale), locale, params);
-        return CompletableFuture.completedFuture(null);
+        CompletableFuture.completedFuture(null);
     }
 
     private void sendHtmlMessage(String to, String subject, String htmlBody) {
@@ -226,7 +232,7 @@ public class EmailServiceImpl implements EmailService {
         sendHtmlMessage(to, subject, htmlBody);
     }
 
-    private void setMailParams(Map<String, Object> params, Product product, Pool pool, User user, Request request, String baseUrl) {
+    private void setMailParams(Map<String, Object> params, Product product, Pool pool, Request request, String baseUrl) {
         if (request != null) {
             params.put("quantity", request.getQuantity());
             params.put("total", product.getPrice() * request.getQuantity());
