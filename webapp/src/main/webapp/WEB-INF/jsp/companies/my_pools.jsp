@@ -48,10 +48,12 @@
                        class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
+                    <c:if test="${not pool.canceled && not pool.finished}">
                     <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
                        class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/>
+                    </c:if>
                     </a>
                   </div>
 

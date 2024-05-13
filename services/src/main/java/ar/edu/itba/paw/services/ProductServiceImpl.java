@@ -33,6 +33,12 @@ public class ProductServiceImpl implements ProductService {
         productDao.edit(id, name, description, price, categoryId, imageId);
     }
 
+    @Transactional
+    @Override
+    public void delete(final int id) {
+        productDao.delete(id);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<Product> findById(final int id) {

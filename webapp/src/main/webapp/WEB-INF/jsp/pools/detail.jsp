@@ -157,8 +157,7 @@
   <!-- MODAL: Cancel Pool -->
   <c:if
     test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId && not pool.finished && not request.pool.canceled}">
-    <div class="modal fade" id="pool_deletion" tabindex="-1" aria-labelledby="exampleModalLabel"
-         aria-hidden="true">
+    <div class="modal fade" id="pool_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">

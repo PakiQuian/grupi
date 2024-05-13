@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -26,8 +26,13 @@
           <form:form method="post" modelAttribute="pool_form">
             <fieldset>
               <div class="mb-3">
-                <form:label path="minQuantity" class="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
-                <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}" required="required"/>
+                <form:label path="minQuantity" class="form-label"><spring:message
+                  code="pool.minimun_quantity"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
+                  <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}"
+                              required="required"/>
+                </div>
                 <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
               </div>
 
@@ -49,22 +54,6 @@
         </div>
       </div>
     </div>
-  </div>
-  <div class="row">
-    <c:forEach var="request" items="${requests}">
-      <c:set var="total" value="${pool.product.price * request.quantity}"/>
-      <div class="col-lg-3">
-        <div class="card shadow mb-3">
-          <div class="card-body">
-            <h6 class="card-title"><spring:message code="requestId"/>: ${request.id}</h6>
-            <p class="card-text"><spring:message code="quantity"/>: ${request.quantity}</p>
-            <p class="card-text"><spring:message code="email"/>: ${request.user.email}</p>
-            <p class="card-text"><spring:message code="name"/>: ${request.user.firstName} ${request.user.lastName}</p>
-            <p class="card-text"><spring:message code="total"/>: $${total}</p>
-          </div>
-        </div>
-      </div>
-    </c:forEach>
   </div>
 </div>
 </body>

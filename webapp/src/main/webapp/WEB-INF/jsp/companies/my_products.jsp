@@ -49,8 +49,6 @@
                        class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/></a>
-                    <button class="btn btn-danger w-100 shadow"><i class="fa fa-trash me-2"></i><spring:message
-                      code="delete"/></button>
                   </div>
 
                   <div class="col-4">

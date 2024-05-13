@@ -86,6 +86,11 @@ public class ProductJdbcDao implements ProductDao {
     }
 
     @Override
+    public void delete(final int id) {
+        jdbcTemplate.update("DELETE FROM products WHERE id=?", id);
+    }
+
+    @Override
     public Optional<Product> findById(final int id) {
         final String query = String.format(BASE_QUERY, "AND p.id=?");
         final List<Product> products = jdbcTemplate.query(query, ROW_MAPPER, id);

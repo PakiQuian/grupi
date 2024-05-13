@@ -153,4 +153,10 @@ public class ProductController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
+    @RequestMapping("/products/{id}/delete")
+    public ModelAndView deleteProduct(@PathVariable("id") final int id) {
+        productService.delete(id);
+        return new ModelAndView("redirect:/my_products");
+    }
+
 }

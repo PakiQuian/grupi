@@ -12,6 +12,8 @@ public interface ProductService {
 
     void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId);
 
+    void delete(final int id);
+
     Optional<Product> findById(final int id);
 
     Paginator<Product> getAll(final int page);
