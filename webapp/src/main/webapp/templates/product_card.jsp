@@ -11,7 +11,7 @@
     </a>
   </div>
 
-  <div class="row card-body">
+  <div class="row card-body align-items-center">
     <div class="col-md-8">
       <h5 class="card-title">
         <a href="${baseURL}products/${product.id}" class="text-decoration-none link-color">
@@ -21,12 +21,13 @@
       <p class="card-text">
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>
+
       <p class="card-text">$<c:out value="${product.price}"/></p>
-      <p class="card-text"><c:out value="${product.description}"/></p>
+      <p class="card-text text-truncate pb-2"><c:out value="${product.description}"/></p>
     </div>
 
     <div class="col-md-4">
-      <img src="${baseURL}images/${product.imageId}" class="img-fluid min-width-200 min-height-200 rounded" alt="Product Image">
+      <img src="${baseURL}images/${product.imageId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
     </div>
   </div>
 

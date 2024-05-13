@@ -58,7 +58,7 @@ public abstract class BaseController {
 
         while (paramNames.hasMoreElements()) {
             String paramName = paramNames.nextElement();
-            if (paramName.equals(param))
+            if (paramName.equals(param) || paramName.equals("page"))
                 continue;
             String paramValue = req.getParameter(paramName);
             ret.append(paramName).append("=").append(paramValue);
