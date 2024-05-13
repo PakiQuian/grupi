@@ -68,7 +68,6 @@
     </div>
   </div>
 
-
   <c:set var="pool_nexturl" value="product/${product.id}" scope="request"/>
 
   <div class="mb-4 mt-5">

@@ -182,20 +182,22 @@ public class PoolController extends BaseController {
 
         final User user = getAuthUser();
 
-        HashMap<String, Object> conditionsDelivered = new HashMap<>();
-        conditionsDelivered.put("pool_id", id);
-        conditionsDelivered.put("re.delivered", true);
+        if (user != null) {
+            HashMap<String, Object> conditionsDelivered = new HashMap<>();
+            conditionsDelivered.put("pool_id", id);
+            conditionsDelivered.put("re.delivered", true);
 
-        HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
-        conditionsNotDelivered.put("pool_id", id);
-        conditionsNotDelivered.put("re.delivered", false);
+            HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
+            conditionsNotDelivered.put("pool_id", id);
+            conditionsNotDelivered.put("re.delivered", false);
 
-        mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
-        mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
+            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
+            mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
 
-        if (user.getCompanyId() == null) {
-            final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);
-            mav.addObject("request", request);
+            if (user.getCompanyId() == null) {
+                final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);
+                mav.addObject("request", request);
+            }
         }
 
         mav.addObject("error", error.getError());

@@ -15,9 +15,9 @@
                 </c:if>
                 <c:if test="${param.nexturl == null}">
                   ${baseURL}products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-    class="fa fa-angle-left me-2"></i><spring:message
-    code="back"/></a>
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+  </a>
 
   <div class="mb-4">
     <div class="card shadow p-0">
@@ -52,8 +52,7 @@
           </div>
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${company.imageId != null}">
-              <img src="${baseURL}images/${company.imageId}" class="rounded"
-                   style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}images/${company.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${company.imageId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">

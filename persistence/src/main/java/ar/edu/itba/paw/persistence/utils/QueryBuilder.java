@@ -17,8 +17,10 @@ public class QueryBuilder {
             if (value == null || (value instanceof String v && v.isEmpty()))
                 continue;
 
-            if (value instanceof String) {
-                sb.append("LOWER(").append(key).append(") LIKE LOWER('%").append(value).append("%')");
+            if (value instanceof String s) {
+                sb.append("LOWER(").append(key).append(") LIKE LOWER('%")
+                        .append(s.replaceAll("%", "\\\\%").replaceAll("_", "\\\\_"))
+                        .append("%')");
             } else {
                 sb.append(key).append(" = ").append(value);
             }

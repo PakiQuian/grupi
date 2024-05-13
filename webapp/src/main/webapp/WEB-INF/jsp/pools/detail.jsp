@@ -11,8 +11,8 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <c:if test="${auth_user.company == null || auth_user.companyId != pool.product.companyId}">
-  <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
+  <c:if test="${auth_user == null || auth_user.company == null || auth_user.companyId != pool.product.companyId}">
+    <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
@@ -209,7 +209,7 @@
               </tbody>
             </table>
 
-            <c:if test="${(auth_user.company == null || auth_user.companyId != pool.product.companyId) && pool.requestsCount < pool.minQuantity}">
+            <c:if test="${auth_user != null && auth_user.company == null && pool.requestsCount < pool.minQuantity}">
               <div class="d-grid mt-4">
                 <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal" data-bs-target="#request-interaction">
                   <c:if test="${request != null}">
@@ -239,7 +239,7 @@
 
   <!-- TODO: Botones para cancelar la pool o finalizar la pool cuando este todo entregado -->
   <!-- TODO: Boton para desentregar un request -->
-  <c:if test="${auth_user.company != null && auth_user.companyId == pool.product.companyId}">
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId}">
     <c:if test="${pool.requestsCount < pool.minQuantity}">
       <h2 class="mt-4 logo-color"><spring:message code="requests"/></h2>
       <hr>
