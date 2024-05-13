@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
@@ -11,7 +12,7 @@
   <%@ include file="/templates/messages.jsp" %>
 
   <div class="row justify-content-center">
-    <div class="col-lg-10 col-md-12">
+    <div class="col-lg-6 col-md-8">
 
       <a href="<c:if test="${param.nexturl != null}">
                   ${baseURL}<c:out value="${param.nexturl}"/>
@@ -22,28 +23,35 @@
         class="fa fa-angle-left me-2"></i><spring:message
         code="back"/></a>
 
-      <div class="card shadow">
+      <div class="card shadow rounded-4">
         <div class="card-body">
-          <legend class="border-bottom fw-bold mb-4"><spring:message code="change_password"/></legend>
-          <form method="post">
+          <form:form modelAttribute="change_password_form" method="post">
             <fieldset>
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label for="old_password" class="form-label"><spring:message code="old_password"/></label>
-                  <input name="old_password" id="old_password" type="password" class="form-control" required>
+              <div class="row mb-3">
+                <div class="col-6">
+                  <form:label path="oldPassword" cssClass="form-label"><spring:message code="old_password"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                    <form:input path="oldPassword" type="password" cssClass="form-control" required="required"/>
+                  </div>
+                  <form:errors path="oldPassword" cssClass="text-danger" element="p"/>
                 </div>
-                <div class="col-md-6 mb-3">
-                  <label for="new_password" class="form-label"><spring:message code="new_password"/></label>
-                  <input name="new_password" id="new_password" type="password" class="form-control" required>
+                <div class="col-6">
+                  <form:label path="newPassword" cssClass="form-label"><spring:message code="new_password"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                    <form:input path="newPassword" type="password" cssClass="form-control"
+                                required="required"/>
+                  </div>
+                  <form:errors path="newPassword" cssClass="text-danger" element="p"/>
                 </div>
               </div>
 
-              <div class="mt-2">
-                <a href="${baseURL}profile" class="btn btn-secondary"><spring:message code="cancel"/></a>
-                <button class="btn btn-outline-success"><spring:message code="change_password"/></button>
+              <div class="mt-2 d-grid">
+                <button class="btn btn-primary button-color"><spring:message code="change_password"/></button>
               </div>
             </fieldset>
-          </form>
+          </form:form>
         </div>
       </div>
     </div>

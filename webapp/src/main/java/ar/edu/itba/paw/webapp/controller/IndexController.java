@@ -5,10 +5,11 @@ import ar.edu.itba.paw.models.Company;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Message;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
+import ar.edu.itba.paw.webapp.form.UserEditForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -18,7 +19,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -34,8 +34,6 @@ public class IndexController extends BaseController {
 
     private final CompanyService companyService;
     private final PoolService poolService;
-    private final RequestService requestService;
-    private final ProductService productService;
     private final CategoryService categoryService;
     private final LocationService locationService;
     private final EmailService emailService;
@@ -46,9 +44,7 @@ public class IndexController extends BaseController {
     public IndexController(
             final CompanyService companyService,
             final PoolService poolService,
-            final RequestService requestService,
             final UserService userService,
-            final ProductService productService,
             final CategoryService categoryService,
             final LocationService locationService,
             final EmailService emailService,
@@ -58,8 +54,6 @@ public class IndexController extends BaseController {
         super(userService);
         this.companyService = companyService;
         this.poolService = poolService;
-        this.requestService = requestService;
-        this.productService = productService;
         this.categoryService = categoryService;
         this.locationService = locationService;
         this.emailService = emailService;
@@ -112,12 +106,6 @@ public class IndexController extends BaseController {
             return registerUser(form);
         }
 
-        if (userService.findByEmail(form.getEmail()) != null) {
-            errors.rejectValue("email", "EmailExists");
-            return registerUser(form);
-        }
-
-
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
@@ -155,7 +143,6 @@ public class IndexController extends BaseController {
         if (errors.hasErrors()) {
             return registerCompany(form);
         }
-
         if (!form.getPassword().equals(form.getPasswordConfirmation())) {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
             return registerCompany(form);
@@ -198,75 +185,53 @@ public class IndexController extends BaseController {
     }
 
     @RequestMapping("/profile")
-    public ModelAndView profile(
-            @RequestParam(name = "products_page", required = false, defaultValue = "0") final int productsPage,
-            @RequestParam(name = "pools_age", required = false, defaultValue = "0") final int poolsPage
-    ) {
-        final ModelAndView mav = new ModelAndView("index/profile");
+    public ModelAndView profile() {
+        return new ModelAndView("index/profile");
+    }
 
+    @RequestMapping("/profile/edit")
+    public ModelAndView editProfile(@ModelAttribute("edit_profile_form") final UserEditForm form) {
         final User user = getAuthUser();
-
-        if (user.getCompanyId() != null) {
-            HashMap<String, Object> conditions = new HashMap<>();
-            conditions.put("company_id", user.getCompanyId());
-            mav.addObject("products", productService.filter(conditions, productsPage));
-            conditions.put("p.active", true);
-
-            mav.addObject("pools", poolService.filter(conditions, poolsPage));
-            conditions.put("p.active", false);
-            conditions.put("p.canceled", false);
-            mav.addObject("finishedPools", poolService.filter(conditions, poolsPage));
-            conditions.put("p.canceled", true);
-            mav.addObject("canceledPools", poolService.filter(conditions, poolsPage));
-
-
-            return mav;
-        }
-
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("user_id", user.getId());
-
-        mav.addObject("requests", requestService.filter(conditions));
+        final ModelAndView mav = new ModelAndView("index/edit_profile");
+        mav.addObject("user", user);
         mav.addObject("locations", locationService.getAll());
-
         return mav;
     }
 
-    // TODO: pasar a form
     @RequestMapping(method = RequestMethod.POST, value = "/profile/edit")
     public ModelAndView editProfile(
-            @RequestParam("first_name") final String firstName,
-            @RequestParam("last_name") final String lastName,
-            @RequestParam("preferred_location") final Integer locationId
+            @Valid @ModelAttribute("edit_profile_form") final UserEditForm form,
+            final BindingResult errors
     ) {
+        if (errors.hasErrors()) {
+            return editProfile(form);
+        }
+
         User user = getAuthUser();
-        userService.edit(user.getId(), firstName, lastName, user.getCompanyId(), locationId);
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompanyId(), form.getLocationId());
         return new ModelAndView("redirect:/profile");
     }
 
     @RequestMapping("/change_password")
-    public ModelAndView changePassword() {
+    public ModelAndView changePassword(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
         return new ModelAndView("index/change_password");
     }
 
     @RequestMapping(method = RequestMethod.POST, value = "/change_password")
     public ModelAndView changePassword(
-            @RequestParam("old_password") final String oldPassword,
-            @RequestParam("new_password") final String newPassword,
-            RedirectAttributes redirectAttributes
+            @Valid @ModelAttribute("change_password_form") final ChangePasswordForm form,
+            final BindingResult errors
     ) {
+        if (errors.hasErrors()) {
+            return changePassword(form);
+        }
+
         final User user = getAuthUser();
-        if (!userService.changePassword(user.getId(), oldPassword, newPassword)) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("wrong_password")});
-            return new ModelAndView("redirect:/change_password");
+        if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
+            errors.rejectValue("oldPassword", "wrong_password");
+            return changePassword(form);
         }
         return new ModelAndView("redirect:/profile");
     }
-
-    // TODO: arreglar 404
-//    @RequestMapping(value = "/{otherPath:[a-zA-Z0-9]+}", method = RequestMethod.GET)
-//    public ModelAndView showError() throws PageNotFoundException {
-//        throw new PageNotFoundException();
-//    }
 
 }

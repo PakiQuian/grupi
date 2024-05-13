@@ -1,0 +1,45 @@
+package ar.edu.itba.paw.webapp.form;
+
+import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+public class UserEditForm {
+
+    @LocationIdExists
+    private int locationId;
+
+    @Size(min = 1, max = 30)
+    @NotNull
+    private String firstName;
+
+    @Size(min = 1, max = 30)
+    @NotNull
+    private String lastName;
+
+    public int getLocationId() {
+        return locationId;
+    }
+
+    public void setLocationId(final int locationId) {
+        this.locationId = locationId;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(final String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(final String lastName) {
+        this.lastName = lastName;
+    }
+
+}

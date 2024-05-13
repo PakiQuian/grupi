@@ -9,7 +9,7 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
   <div class="row justify-content-center">
-    <div class="col-lg-4 col-md-6">
+    <div class="col-lg-6 col-md-8">
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
@@ -23,11 +23,17 @@
             <fieldset>
               <div class="mb-3">
                 <label for="email" class="form-label"><spring:message code="email"/></label>
-                <input type="email" id="email" name="email" class="form-control" required>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-envelope"></i></span>
+                  <input type="email" id="email" name="email" class="form-control" required>
+                </div>
               </div>
               <div class="mb-3">
                 <label for="password" class="form-label"><spring:message code="password"/></label>
-                <input type="password" id="password" name="password" class="form-control" required>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                  <input type="password" id="password" name="password" class="form-control" required>
+                </div>
               </div>
               <div class="form-check mb-3">
                 <input type="checkbox" name="rememberme" id="rememberme" class="form-check-input">

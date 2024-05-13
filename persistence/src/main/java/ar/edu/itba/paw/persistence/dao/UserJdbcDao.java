@@ -30,7 +30,7 @@ public class UserJdbcDao implements UserDao {
                 rs.getString("company_email"),
                 rs.getString("phone"),
                 rs.getBoolean("active"),
-                rs.getInt("image_id")
+                rs.getObject("image_id", Integer.class)
         );
         return new User(
                 rs.getInt("id"),
