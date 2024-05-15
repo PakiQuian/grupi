@@ -1,6 +1,5 @@
 # Group by sharing - Proyecto de Aplicaciones Web (PAW)
 
-_TODO: Descripción útil del proyecto_
 
 ## Dependencias
 
