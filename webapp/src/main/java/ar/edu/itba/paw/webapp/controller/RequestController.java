@@ -53,7 +53,7 @@ public class RequestController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/toggle")
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/toggleDeliver")
     public ModelAndView toggleRequest(
             @PathVariable("id") final int id,
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
@@ -67,6 +67,36 @@ public class RequestController extends BaseController {
         } else {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
         }
+
+        final String next = nextUrl != null ? nextUrl : "/pools";
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/accept")
+    public ModelAndView acceptRequest(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        requestService.accept(request.getId());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
+
+        final String next = nextUrl != null ? nextUrl : "/pools";
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/reject")
+    public ModelAndView rejectRequest(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        requestService.reject(request.getId());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_rejected")});
 
         final String next = nextUrl != null ? nextUrl : "/pools";
         return new ModelAndView("redirect:/" + next);

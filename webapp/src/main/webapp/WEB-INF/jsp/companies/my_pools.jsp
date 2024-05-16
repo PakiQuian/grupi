@@ -74,11 +74,11 @@
                           code="status.finished"/></p>
                       </c:if>
                       <c:if test="${not pool.finished}">
-                        <c:if test="${pool.requestsCount < pool.minQuantity}">
+                        <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
                           <p class="fw-bold m-0" style="text-transform: uppercase"><spring:message
                             code="status.waiting"/></p>
                         </c:if>
-                        <c:if test="${pool.requestsCount >= pool.minQuantity}">
+                        <c:if test="${pool.productsRequestedCount >= pool.minQuantity}">
                           <p class="text-warning fw-bold m-0" style="text-transform: uppercase"><spring:message
                             code="status.delivering"/>/<spring:message code="status.delivered"/></p>
                         </c:if>
@@ -91,7 +91,7 @@
                   </div>
 
                   <div class="col-2 text-center">
-                    <spring:message code="total_requests" arguments="${pool.requestsCount}"/>
+                    <spring:message code="total_requests" arguments="${pool.productsRequestedCount}"/>
                   </div>
 
                   <div class="col-4 d-none d-md-block text-center">

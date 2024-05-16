@@ -119,7 +119,7 @@
 
   <div class="mb-4 mt-5">
     <h2>
-      <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+      <a href="${baseURL}pools?search=${product.id}" class="text-decoration-none link-color">
         <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>

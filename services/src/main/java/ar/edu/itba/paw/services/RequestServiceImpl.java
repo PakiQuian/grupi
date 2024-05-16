@@ -69,5 +69,16 @@ public class RequestServiceImpl implements RequestService {
         request.ifPresent(value -> requestDao.setDelivered(id, !value.isDelivered()));
     }
 
+    @Override
+    public void accept(final int id) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.accept(id));
+    }
+
+    @Override
+    public void reject(final int id) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.reject(id));
+    }
 
 }

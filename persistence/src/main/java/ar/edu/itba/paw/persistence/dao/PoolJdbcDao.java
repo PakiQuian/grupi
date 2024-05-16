@@ -50,7 +50,7 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getString("location_name")
             ),
             rs.getBoolean("finished"),
-            rs.getInt("requests_count"),
+            rs.getInt("products_requested_count"),
             rs.getBoolean("canceled")
     );
 
@@ -60,7 +60,7 @@ public class PoolJdbcDao implements PoolDao {
             "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name, " +
             "l.id AS location_id, l.name AS location_name, " +
-            "COALESCE(SUM(r.quantity), 0) AS requests_count " +
+            "COALESCE(SUM(CASE WHEN r.accepted = true THEN r.quantity ELSE 0 END), 0) AS products_requested_count " +
             "FROM products pr, companies c, categories ca, locations l, pools p " +
             "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
             "WHERE p.product_id = pr.id AND pr.company_id = c.id AND pr.category_id = ca.id AND p.location_id = l.id %s " +

@@ -33,4 +33,4 @@ INSERT INTO users VALUES (2, 'testuser2@email.com', 'password', 'Test', 'User2',
 INSERT INTO pools VALUES (1, 10, 1, 1, FALSE, FALSE);
 
 -- Insert default requests if they do not exist
-INSERT INTO requests VALUES (1, 2, 1, 1, FALSE);
+INSERT INTO requests VALUES (1, 2, 1, 1, FALSE, FALSE, FALSE);

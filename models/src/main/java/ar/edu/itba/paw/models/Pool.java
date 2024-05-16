@@ -7,7 +7,7 @@ public class Pool {
 
     private Product product;
     private Location location;
-    private int requestsCount;
+    private int productsRequestedCount;
 
     public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean finished, final boolean canceled) {
         this.id = id;
@@ -18,11 +18,11 @@ public class Pool {
         this.canceled = canceled;
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int requestsCount, final boolean canceled) {
+    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int productsRequestedCount, final boolean canceled) {
         this(id, minQuantity, product.getId(), location.getId(), finished, canceled);
         this.product = product;
         this.location = location;
-        this.requestsCount = requestsCount;
+        this.productsRequestedCount = productsRequestedCount;
     }
 
     public int getId() {
@@ -53,8 +53,8 @@ public class Pool {
         return finished;
     }
 
-    public int getRequestsCount() {
-        return requestsCount;
+    public int getProductsRequestedCount() {
+        return productsRequestedCount;
     }
 
     public boolean isCanceled() {

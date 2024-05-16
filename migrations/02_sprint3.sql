@@ -30,9 +30,6 @@ ALTER TABLE pools ADD COLUMN IF NOT EXISTS finished BOOLEAN NOT NULL DEFAULT FAL
 UPDATE pools SET finished = NOT active;
 ALTER TABLE pools DROP COLUMN IF EXISTS active;
 
--- Insert migration 2 applied on migrations table
-INSERT INTO migrations (id) VALUES (2);
-
 -- Merge all existing requests into the last one
 UPDATE requests a SET quantity = (
     SELECT SUM(quantity) FROM requests r
@@ -45,3 +42,6 @@ WHERE id NOT IN (
     SELECT MAX(id) FROM requests
     GROUP BY user_id, pool_id
 );
+
+-- Insert migration 2 applied on migrations table
+INSERT INTO migrations (id) VALUES (2);

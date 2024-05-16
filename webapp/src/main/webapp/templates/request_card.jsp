@@ -30,7 +30,7 @@
 
       <c:if test="${status == 1}">
         <div class="col d-flex justify-content-end">
-          <form action="${baseURL}requests/${request.id}/toggle" method="post">
+          <form action="${baseURL}requests/${request.id}/toggleDeliver" method="post">
             <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
             <button type="submit" class="btn btn-success"><i
               class="fa fa-circle-check me-2"></i><spring:message code="deliver"/></button>
@@ -40,7 +40,7 @@
 
       <c:if test="${status == 2}">
         <div class="col d-flex justify-content-end">
-          <form action="${baseURL}requests/${request.id}/toggle" method="post">
+          <form action="${baseURL}requests/${request.id}/toggleDeliver" method="post">
             <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
             <button type="submit" class="btn btn-danger"><i
               class="fa fa-xmark me-2"></i><spring:message code="undo_deliver"/></button>
@@ -48,8 +48,31 @@
         </div>
       </c:if>
 
-      <c:if test="${status == 0}">
+      <c:if test="${status == 0 && not request.accepted}">
+        <div class="col d-flex flex-column align-items-center">
+          <div class="row mb-2">
+            <form action="${baseURL}requests/${request.id}/accept" method="post">
+              <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+              <button type="submit" class="btn btn-warning"><i
+                class="fa fa-clipboard-check me-2"></i><spring:message code="accept"/></button>
+            </form>
+          </div>
+          <div class="row">
+            <form action="${baseURL}requests/${request.id}/reject" method="post">
+              <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+              <button type="submit" class="btn btn-danger"><i
+                class="fa fa-ban me-2"></i><spring:message code="reject"/></button>
+            </form>
+          </div>
+        </div>
+      </c:if>
+
+      <c:if test="${status == 3}">
         <div class="col d-flex justify-content-end"><i class="fa fa-check text-success"></i></div>
+      </c:if>
+
+      <c:if test="${status == 4}">
+        <div class="col d-flex justify-content-end"><i class="fa fa-xmark text-danger"></i></div>
       </c:if>
     </div>
   </div>

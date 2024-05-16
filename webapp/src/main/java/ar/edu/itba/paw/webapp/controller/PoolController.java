@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.utils.Error;
 import ar.edu.itba.paw.webapp.form.PoolForm;
@@ -148,7 +147,7 @@ public class PoolController extends BaseController {
         if (errors.hasErrors()) {
             return editPool(id, form);
         }
-        if (pool.getRequestsCount() > form.getMinQuantity()) {
+        if (pool.getProductsRequestedCount() > form.getMinQuantity()) {
             errors.rejectValue("minQuantity", "minQuantityExceeded");
             return editPool(id, form);
         }
@@ -186,15 +185,34 @@ public class PoolController extends BaseController {
         final User user = getAuthUser();
 
         if (user != null) {
+            HashMap<String, Object> conditionsRejected = new HashMap<>();
+            conditionsRejected.put("pool_id", id);
+            conditionsRejected.put("re.rejected", true);
+
+            mav.addObject("rejectedRequests", requestService.filter(conditionsRejected));
+
+            HashMap<String, Object> conditionsAccepted = new HashMap<>();
+            conditionsAccepted.put("pool_id", id);
+            conditionsAccepted.put("re.accepted", true);
+
+            mav.addObject("acceptedRequests", requestService.filter(conditionsAccepted));
+
+            HashMap<String, Object> conditionsNotAccepted = new HashMap<>();
+            conditionsNotAccepted.put("pool_id", id);
+            conditionsNotAccepted.put("re.accepted", false);
+
+            mav.addObject("notAcceptedRequests", requestService.filter(conditionsNotAccepted));
+
             HashMap<String, Object> conditionsDelivered = new HashMap<>();
             conditionsDelivered.put("pool_id", id);
             conditionsDelivered.put("re.delivered", true);
+
+            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
 
             HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
             conditionsNotDelivered.put("pool_id", id);
             conditionsNotDelivered.put("re.delivered", false);
 
-            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
             mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
 
             if (user.getCompanyId() == null) {
@@ -226,7 +244,7 @@ public class PoolController extends BaseController {
         Map<String, Object> params = new HashMap<>();
 
         if (request != null) {
-            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getRequestsCount() + request.getQuantity())) {
+            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getProductsRequestedCount() + request.getQuantity())) {
                 errors.rejectValue("quantity", "requestQuantityExceeded");
                 return detailPool(id, form, new Error(true));
             }
@@ -237,7 +255,7 @@ public class PoolController extends BaseController {
             params.put("edited", true);
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
         } else {
-            if (form.getQuantity() > (pool.getMinQuantity() - pool.getRequestsCount())) {
+            if (form.getQuantity() > (pool.getMinQuantity() - pool.getProductsRequestedCount())) {
                 errors.rejectValue("quantity", "requestQuantityExceeded");
                 return detailPool(id, form, new Error(true));
             }
