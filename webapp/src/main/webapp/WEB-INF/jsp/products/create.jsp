@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
 <html>
@@ -41,7 +42,9 @@
                     <form:select path="categoryId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
                       <c:forEach items="${categories}" var="category">
-                        <form:option value="${category.id}" label="${category.name}"/>
+                        <form:option value="${category.id}">
+                          <spring:message code="category.${category.name}"/>
+                        </form:option>
                       </c:forEach>
                     </form:select>
                   </div>
