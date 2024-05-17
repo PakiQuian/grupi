@@ -2,13 +2,13 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 @Service
@@ -53,7 +53,7 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
+    public Paginator<Pool> filter(final QueryArguments conditions, final int page) {
         return poolDao.filter(conditions, page);
     }
 

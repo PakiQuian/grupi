@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -72,8 +74,8 @@ public class RequestServiceImplTest {
         List<Request> requests = new ArrayList<>();
         requests.add(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, STATUS));
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pool_id", POOL_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pool_id", POOL_ID, QueryCondition.EQUALS, false);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(requests);
 
@@ -91,8 +93,8 @@ public class RequestServiceImplTest {
     public void testGetAllEmpty() {
         List<Request> requests = new ArrayList<>();
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pool_id", POOL_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pool_id", POOL_ID, QueryCondition.EQUALS, false);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions))).thenReturn(requests);
 

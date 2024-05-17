@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.db.Pool.Status;
 import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -114,7 +115,7 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page) {
+    public Paginator<Pool> filter(final QueryArguments conditions, final int page) {
         String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
         return getPoolPaginator(page, query, total);

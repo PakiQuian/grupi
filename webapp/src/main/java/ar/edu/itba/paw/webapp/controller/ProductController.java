@@ -63,7 +63,7 @@ public class ProductController extends BaseController {
         conditions.put("p.price", priceMin, QueryCondition.GREATER_EQUALS, false);
         conditions.put("p.price", priceMax, QueryCondition.LESS_EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, page));
+        mav.addObject("products", productService.filter(conditions, page < 0 ? 0 : page));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 
@@ -78,9 +78,9 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/detail");
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("product_id", id);
-        conditions.put("p.status", Pool.Status.WAITING.ordinal());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("product_id", id, QueryCondition.EQUALS, false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);

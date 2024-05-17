@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.persistence.dao.*;
 import org.junit.Before;
 import org.junit.Test;
@@ -95,8 +97,8 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testFilterByUser() {
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("re.user_id", FOUND_USER_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("re.user_id", FOUND_USER_ID, QueryCondition.EQUALS, false);
 
         final List<Request> foundRequest = requestDao.filter(conditions);
 
@@ -111,8 +113,8 @@ public class RequestJdbcDaoTest {
 
     @Test
     public void testFilterByUserEmpty() {
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("re.user_id", USER_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("re.user_id", USER_ID, QueryCondition.EQUALS, false);
 
         final List<Request> foundRequest = requestDao.filter(conditions);
 
