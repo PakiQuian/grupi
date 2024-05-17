@@ -3,6 +3,8 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.utils.Message;
 import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
@@ -63,8 +65,8 @@ public class IndexController extends BaseController {
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.status", Pool.Status.WAITING.ordinal());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
         mav.addObject("pools", poolService.filter(conditions, 0));
         mav.addObject("categories", categoryService.getAll());

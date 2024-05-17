@@ -102,15 +102,9 @@ public class ProductJdbcDao implements ProductDao {
         return getProductPaginator(page, query, total);
     }
 
-    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
-        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
-        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
-        return getProductPaginator(page, query, total);
-    }
-
     @Override
     public Paginator<Product> filter(final QueryArguments conditions, final int page) {
-        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery2(conditions, true));
+        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
         return getProductPaginator(page, query, total);
     }

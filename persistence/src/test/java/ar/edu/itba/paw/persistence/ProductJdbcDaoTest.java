@@ -2,6 +2,8 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.persistence.dao.ProductJdbcDao;
 import org.junit.Before;
 import org.junit.Test;
@@ -91,8 +93,8 @@ public class ProductJdbcDaoTest {
 
     @Test
     public void testFilterByName() {
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", FOUND_NAME);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.name", FOUND_NAME, QueryCondition.ILIKE, false);
 
         final Paginator<Product> foundProduct = productDao.filter(conditions, -1);
 
@@ -103,8 +105,8 @@ public class ProductJdbcDaoTest {
 
     @Test
     public void testFilterByNameEmpty() {
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", NAME);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.name", NAME, QueryCondition.ILIKE, false);
 
         final Paginator<Product> foundProduct = productDao.filter(conditions, -1);
 

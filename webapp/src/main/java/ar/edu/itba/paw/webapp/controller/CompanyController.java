@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.HashMap;
-
 @Controller
 public class CompanyController extends BaseController {
 
@@ -39,10 +37,7 @@ public class CompanyController extends BaseController {
     }
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(
-            @PathVariable("id") final int id,
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
-    ) {
+    public ModelAndView detailCompany(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
 
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
@@ -50,7 +45,7 @@ public class CompanyController extends BaseController {
         QueryArguments conditions = new QueryArguments();
         conditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, page));
+        mav.addObject("products", productService.filter(conditions, 0));
         mav.addObject("company", company);
 
         return mav;
@@ -69,13 +64,11 @@ public class CompanyController extends BaseController {
     }
 
     @RequestMapping("/my_pools")
-    public ModelAndView myPools(
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int pools
-    ) {
+    public ModelAndView myPools(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("companies/my_pools");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("company_id", getAuthUser().getCompanyId());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
 
         // TODO:Revisar este codigo
         mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
@@ -84,7 +77,7 @@ public class CompanyController extends BaseController {
         mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
         mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
-        mav.addObject("pools", poolService.filter(conditions, pools));
+        mav.addObject("pools", poolService.filter(conditions, page));
 
         return mav;
     }

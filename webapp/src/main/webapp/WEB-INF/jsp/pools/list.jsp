@@ -15,13 +15,10 @@
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
           <div class="input-group shadow-sm">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search"
-                   class="form-control" aria-label="search" value="${param.search}">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if
-              test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i
-                class="fa fa-broom"></i></a>
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>
@@ -31,8 +28,8 @@
     <div class="row mt-4 justify-content-between">
       <div class="col-lg-3 pe-lg-5 pb-3">
         <div class="mb-3">
-          <h5><spring:message code="total"/>: <span class="text-muted"><spring:message code="pools.total"
-                                                                                       arguments="${pools.totalItems}"/></span>
+          <h5>
+            <spring:message code="total"/>: <span class="text-muted"><spring:message code="pools.total" arguments="${pools.totalItems}"/></span>
           </h5>
         </div>
 
@@ -48,6 +45,19 @@
                 </option>
               </c:forEach>
             </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="row">
+            <div class="col-6">
+              <label for="price_min" class="form-label"><spring:message code="price_min"/></label>
+              <input type="number" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}"/>
+            </div>
+            <div class="col-6">
+              <label for="price_max" class="form-label"><spring:message code="price_max"/></label>
+              <input type="number" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}"/>
+            </div>
           </div>
         </div>
 
