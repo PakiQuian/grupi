@@ -94,18 +94,16 @@
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>
-
-        <c:set var="pool_nexturl" value="pools"/>
-        <div class="row">
-          <c:forEach items="${pools.list}" var="pool">
-            <!-- TODO: Query bien hecha -->
-            <c:if test="${!pool.finished && !pool.canceled}">
+        <c:if test="${not empty pools.list}">
+          <c:set var="pool_nexturl" value="pools"/>
+          <div class="row">
+            <c:forEach items="${pools.list}" var="pool">
               <div class="col-6">
                 <%@ include file="/templates/pool_card.jsp" %>
               </div>
-            </c:if>
-          </c:forEach>
-        </div>
+            </c:forEach>
+          </div>
+        </c:if>
 
         <c:set var="paginator" value="${pools}" scope="request"/>
         <%@ include file="/templates/page_navigator.jsp" %>

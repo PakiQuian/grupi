@@ -53,20 +53,61 @@ public class RequestController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/toggle")
-    public ModelAndView toggleRequest(
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/accept")
+    public ModelAndView acceptRequest(
             @PathVariable("id") final int id,
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.toggleDelivered(request.getId());
+        requestService.setStatus(request.getId(), Request.Status.ACCEPTED.ordinal());
 
-        if (request.isDelivered()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_undelivered")});
-        } else {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
-        }
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
+
+        final String next = nextUrl != null ? nextUrl : "/pools";
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/reject")
+    public ModelAndView rejectRequest(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        requestService.setStatus(request.getId(), Request.Status.REJECTED.ordinal());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_rejected")});
+
+        final String next = nextUrl != null ? nextUrl : "/pools";
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/deliver")
+    public ModelAndView deliverRequest(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        requestService.setStatus(request.getId(), Request.Status.DELIVERED.ordinal());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
+
+        final String next = nextUrl != null ? nextUrl : "/pools";
+        return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/requests/{id}/await")
+    public ModelAndView awaitRequest(
+            @PathVariable("id") final int id,
+            @RequestParam(value = "nexturl", required = false) final String nextUrl,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        requestService.setStatus(request.getId(), Request.Status.PENDING.ordinal());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_pending")});
 
         final String next = nextUrl != null ? nextUrl : "/pools";
         return new ModelAndView("redirect:/" + next);

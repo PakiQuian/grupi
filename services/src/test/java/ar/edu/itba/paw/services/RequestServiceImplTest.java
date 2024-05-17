@@ -22,8 +22,7 @@ public class RequestServiceImplTest {
     private final static int QUANTITY = 1;
     private final static int CUSTOMER_ID = 1;
     private final static int POOL_ID = 1;
-
-    private final static Boolean ACTIVE = true;
+    private final static int STATUS = 0;
 
     @InjectMocks
     private RequestServiceImpl requestService;
@@ -33,7 +32,7 @@ public class RequestServiceImplTest {
 
     @Test
     public void testCreateRequest() {
-        Mockito.when(mockDao.create(Mockito.eq(QUANTITY), Mockito.eq(CUSTOMER_ID), Mockito.eq(POOL_ID))).thenReturn(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE));
+        Mockito.when(mockDao.create(Mockito.eq(QUANTITY), Mockito.eq(CUSTOMER_ID), Mockito.eq(POOL_ID))).thenReturn(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, STATUS));
 
         Request maybeRequest = requestService.create(QUANTITY, CUSTOMER_ID, POOL_ID);
 
@@ -46,7 +45,7 @@ public class RequestServiceImplTest {
 
     @Test
     public void testFindById() {
-        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE)));
+        Mockito.when(mockDao.findById(Mockito.eq(ID))).thenReturn(Optional.of(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, STATUS)));
 
         Optional<Request> maybeRequest = requestService.findById(ID);
 
@@ -71,7 +70,7 @@ public class RequestServiceImplTest {
     @Test
     public void testGetAll() {
         List<Request> requests = new ArrayList<>();
-        requests.add(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, ACTIVE));
+        requests.add(new Request(ID, QUANTITY, CUSTOMER_ID, POOL_ID, STATUS));
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("pool_id", POOL_ID);

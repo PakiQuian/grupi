@@ -74,6 +74,7 @@ public class ProductController extends BaseController {
 
         final HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("product_id", id);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal());
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);

@@ -22,5 +22,5 @@ public interface RequestService {
 
     List<Request> filter(final HashMap<String, Object> conditions);
 
-    void toggleDelivered(final int id);
+    void setStatus(final int id, final int status);
 }

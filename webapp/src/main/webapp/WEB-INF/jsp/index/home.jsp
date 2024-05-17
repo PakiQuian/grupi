@@ -34,20 +34,20 @@
   </div>
   <div class="row mt-4">
     <c:if test="${empty pools.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+           alt="Empty list">
     </c:if>
-    <c:forEach items="${pools.list}" var="pool">
-      <!-- TODO: Traerlos en la query -->
-      <c:if test="${!pool.finished && !pool.canceled}">
+    <c:if test="${not empty pools.list}">
+      <c:forEach items="${pools.list}" var="pool">
         <div class="col-lg-4 col-sm-6">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
-        </c:if>
       </c:forEach>
-    </div>
-    <div class="text-center mt-4">
-      <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
-    </div>
+    </c:if>
   </div>
+  <div class="text-center mt-4">
+    <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
+  </div>
+</div>
 </body>
 </html>

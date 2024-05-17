@@ -1,6 +1,6 @@
 <%@page contentType="text/html;charset=UTF-8" %>
 
-<c:set var="percentage" scope="session" value="${pool.requestsCount * 100 / pool.minQuantity}"/>
+<c:set var="percentage" scope="session" value="${pool.productsRequestedCount * 100 / pool.minQuantity}"/>
 
 <div class="card shadow mb-3">
 
@@ -47,14 +47,14 @@
               code="status.finished"/></p>
           </c:if>
           <c:if test="${not pool.finished}">
-            <c:if test="${pool.requestsCount < pool.minQuantity}">
+            <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
               <p class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
             </c:if>
-            <c:if test="${pool.requestsCount >= pool.minQuantity && !request.delivered}">
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && !request.delivered}">
               <p class="text-warning fw-bold" style="text-transform: uppercase"><spring:message
                 code="status.delivering"/></p>
             </c:if>
-            <c:if test="${pool.requestsCount >= pool.minQuantity && request.delivered}">
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.delivered}">
               <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message
                 code="status.delivered"/></p>
             </c:if>
@@ -75,5 +75,5 @@
                 <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;">
     </div>
   </div>
-  <p class="text-center text-muted"><c:out value="${pool.requestsCount}"/>/<c:out value="${pool.minQuantity}"/></p>
+  <p class="text-center text-muted"><c:out value="${pool.productsRequestedCount}"/>/<c:out value="${pool.minQuantity}"/></p>
 </div>

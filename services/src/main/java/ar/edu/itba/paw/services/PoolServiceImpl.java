@@ -35,14 +35,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public void updateFinished(final int id, final boolean finished) {
-        poolDao.updateFinished(id, finished);
-    }
-
-    @Transactional
-    @Override
-    public void updateCanceled(int id) {
-        poolDao.updateCanceled(id);
+    public void setStatus(final int id, final int status) {
+        poolDao.setStatus(id, status);
     }
 
     @Transactional(readOnly = true)

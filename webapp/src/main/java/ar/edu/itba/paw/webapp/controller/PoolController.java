@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.utils.Error;
 import ar.edu.itba.paw.webapp.form.PoolForm;
@@ -66,8 +65,7 @@ public class PoolController extends BaseController {
         conditions.put("pr.company_id", companyId);
         conditions.put("p.location_id", locationId);
         conditions.put("pr.category_id", categoryId);
-        conditions.put("p.finished", false);
-        conditions.put("p.canceled", false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal());
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("companies", companyService.getAll());
@@ -114,7 +112,7 @@ public class PoolController extends BaseController {
     ) {
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
-        final String next = nextUrl == null ? ("products/"+ pool.getProductId()) : nextUrl;
+        final String next = nextUrl == null ? ("products/" + pool.getProductId()) : nextUrl;
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -148,7 +146,7 @@ public class PoolController extends BaseController {
         if (errors.hasErrors()) {
             return editPool(id, form);
         }
-        if (pool.getRequestsCount() > form.getMinQuantity()) {
+        if (pool.getProductsRequestedCount() > form.getMinQuantity()) {
             errors.rejectValue("minQuantity", "minQuantityExceeded");
             return editPool(id, form);
         }
@@ -162,13 +160,31 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.updateFinished(id, true);
+        poolService.setStatus(id, Pool.Status.FINISHED.ordinal());
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
-        poolService.updateCanceled(id);
+        poolService.setStatus(id, Pool.Status.CANCELLED.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/pause")
+    public ModelAndView pausePool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.PAUSED.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/deliver")
+    public ModelAndView deliverPool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.DELIVERING.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/await")
+    public ModelAndView awaitPool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.WAITING.ordinal());
         return new ModelAndView("redirect:/pools/" + id);
     }
 
@@ -182,20 +198,52 @@ public class PoolController extends BaseController {
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
+        // TODO:Revisar este codigo
+        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
+        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
+        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
+        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
+        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
         final User user = getAuthUser();
 
         if (user != null) {
-            HashMap<String, Object> conditionsDelivered = new HashMap<>();
-            conditionsDelivered.put("pool_id", id);
-            conditionsDelivered.put("re.delivered", true);
 
-            HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
-            conditionsNotDelivered.put("pool_id", id);
-            conditionsNotDelivered.put("re.delivered", false);
+//          POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
+//          REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
 
-            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
-            mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
+            HashMap<String, Object> conditions = new HashMap<>();
+            conditions.put("pool_id", id);
+            conditions.put("re.status", 2);
+
+            mav.addObject("rejectedRequests", requestService.filter(conditions));
+
+            List<Request> acceptedRequests = new ArrayList<>();
+            List<Request> pendingRequests = new ArrayList<>();
+            List<Request> deliveredRequests = new ArrayList<>();
+
+            switch (pool.getStatus()) {
+                case WAITING, PAUSED -> {
+                    conditions.put("re.status", 0);
+                    pendingRequests = requestService.filter(conditions);
+                    conditions.put("re.status", 1);
+                    acceptedRequests = requestService.filter(conditions);
+                }
+                case DELIVERING -> {
+                    conditions.put("re.status", 1);
+                    acceptedRequests = requestService.filter(conditions);
+                    conditions.put("re.status", 3);
+                    deliveredRequests = requestService.filter(conditions);
+                }
+                case FINISHED -> {
+                    conditions.put("re.status", 3);
+                    deliveredRequests = requestService.filter(conditions);
+                }
+            }
+
+            mav.addObject("acceptedRequests", acceptedRequests);
+            mav.addObject("pendingRequests", pendingRequests);
+            mav.addObject("deliveredRequests", deliveredRequests);
 
             if (user.getCompanyId() == null) {
                 final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);
@@ -226,7 +274,7 @@ public class PoolController extends BaseController {
         Map<String, Object> params = new HashMap<>();
 
         if (request != null) {
-            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getRequestsCount() + request.getQuantity())) {
+            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getProductsRequestedCount() + request.getQuantity())) {
                 errors.rejectValue("quantity", "requestQuantityExceeded");
                 return detailPool(id, form, new Error(true));
             }
@@ -237,7 +285,7 @@ public class PoolController extends BaseController {
             params.put("edited", true);
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
         } else {
-            if (form.getQuantity() > (pool.getMinQuantity() - pool.getRequestsCount())) {
+            if (form.getQuantity() > (pool.getMinQuantity() - pool.getProductsRequestedCount())) {
                 errors.rejectValue("quantity", "requestQuantityExceeded");
                 return detailPool(id, form, new Error(true));
             }

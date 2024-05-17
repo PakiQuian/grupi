@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Message;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
@@ -66,8 +63,7 @@ public class IndexController extends BaseController {
         final ModelAndView mav = new ModelAndView("index/home");
 
         HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.finished", false);
-        conditions.put("p.canceled", false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal());
 
         mav.addObject("pools", poolService.filter(conditions, 0));
         mav.addObject("categories", categoryService.getAll());
