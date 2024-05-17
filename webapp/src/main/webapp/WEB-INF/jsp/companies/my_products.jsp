@@ -58,7 +58,7 @@
                   <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
 
                   <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; "
+                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 100px; "
                          alt="Product Image"/>
                   </div>
                 </div>
