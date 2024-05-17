@@ -2,6 +2,8 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.persistence.dao.*;
 import org.junit.Before;
 import org.junit.Test;
@@ -98,8 +100,8 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testGetAllByProductId() {
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("product_id", FOUND_PRODUCT_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("product_id", FOUND_PRODUCT_ID, QueryCondition.EQUALS, false);
 
         final Paginator<Pool> foundPool = poolDao.filter(conditions, -1);
 
@@ -114,8 +116,8 @@ public class PoolJdbcDaoTest {
 
     @Test
     public void testGetAllByProductIdEmpty() {
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("product_id", PRODUCT_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("product_id", PRODUCT_ID, QueryCondition.EQUALS, false);
 
         final Paginator<Pool> foundPool = poolDao.filter(conditions, -1);
 

@@ -59,20 +59,24 @@ public class PoolController extends BaseController {
     public ModelAndView listPools(
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "company_id", required = false) final Integer companyId,
+            @RequestParam(value = "price_min", required = false) final Double priceMin,
+            @RequestParam(value = "price_max", required = false) final Double priceMax,
             @RequestParam(value = "location_id", required = false) final Integer locationId,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pr.name", search);
-        conditions.put("pr.company_id", companyId);
-        conditions.put("p.location_id", locationId);
-        conditions.put("pr.category_id", categoryId);
-        conditions.put("p.status", Pool.Status.WAITING.ordinal());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pr.name", search, QueryCondition.ILIKE, false);
+        conditions.put("pr.company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("pr.price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        conditions.put("pr.price", priceMax, QueryCondition.LESS_EQUALS, false);
+        conditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
+        conditions.put("pr.category_id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
-        mav.addObject("pools", poolService.filter(conditions, page));
+        mav.addObject("pools", poolService.filter(conditions, page < 0 ? 0 : page));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("locations", locationService.getAll());
         mav.addObject("categories", categoryService.getAll());
@@ -130,8 +134,8 @@ public class PoolController extends BaseController {
 
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pool_id", id);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pool_id", id, QueryCondition.EQUALS, false);
 
         mav.addObject("requests", requestService.filter(conditions));
         mav.addObject("pool", pool);
@@ -213,13 +217,11 @@ public class PoolController extends BaseController {
         final User user = getAuthUser();
 
         if (user != null) {
-
-//          POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
-//          REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
-
-            HashMap<String, Object> conditions = new HashMap<>();
-            conditions.put("pool_id", id);
-            conditions.put("re.status", 2);
+            // POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
+            // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
+            QueryArguments conditions = new QueryArguments();
+            conditions.put("pool_id", id, QueryCondition.EQUALS, false);
+            conditions.put("re.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
 
             mav.addObject("rejectedRequests", requestService.filter(conditions));
 
@@ -229,19 +231,19 @@ public class PoolController extends BaseController {
 
             switch (pool.getStatus()) {
                 case WAITING, PAUSED -> {
-                    conditions.put("re.status", 0);
+                    conditions.put("re.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
                     pendingRequests = requestService.filter(conditions);
-                    conditions.put("re.status", 1);
+                    conditions.put("re.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
                     acceptedRequests = requestService.filter(conditions);
                 }
                 case DELIVERING -> {
-                    conditions.put("re.status", 1);
+                    conditions.put("re.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
                     acceptedRequests = requestService.filter(conditions);
-                    conditions.put("re.status", 3);
+                    conditions.put("re.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
                     deliveredRequests = requestService.filter(conditions);
                 }
                 case FINISHED -> {
-                    conditions.put("re.status", 3);
+                    conditions.put("re.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
                     deliveredRequests = requestService.filter(conditions);
                 }
             }

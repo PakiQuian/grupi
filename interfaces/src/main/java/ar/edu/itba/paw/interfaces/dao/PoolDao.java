@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces.dao;
 
 import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 
 import java.util.HashMap;
 import java.util.Optional;
@@ -18,6 +19,6 @@ public interface PoolDao {
 
     Paginator<Pool> getAll(final int page);
 
-    Paginator<Pool> filter(final HashMap<String, Object> conditions, final int page);
+    Paginator<Pool> filter(final QueryArguments conditions, final int page);
 
 }

@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,12 +41,12 @@ public class UserController extends BaseController{
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("user_id", getAuthUser().getId());
-        conditions.put("x.name", search);
-        conditions.put("x.company_id", companyId);
-        conditions.put("x.location_id", locationId);
-        conditions.put("x.category_id", categoryId);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("user_id", getAuthUser().getId(), QueryCondition.EQUALS, false);
+        conditions.put("x.name", search, QueryCondition.ILIKE, false);
+        conditions.put("x.company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("x.location_id", locationId, QueryCondition.EQUALS, false);
+        conditions.put("x.category_id", categoryId, QueryCondition.EQUALS, false);
 
         mav.addObject("categories", categoryService.getAll());
         mav.addObject("companies", companyService.getAll());

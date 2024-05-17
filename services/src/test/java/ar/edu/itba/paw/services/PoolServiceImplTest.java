@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
-import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,7 +14,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -109,8 +110,8 @@ public class PoolServiceImplTest {
 
         Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 1);
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pr.id", PRODUCT_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pr.id", PRODUCT_ID, QueryCondition.EQUALS, false);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -130,8 +131,8 @@ public class PoolServiceImplTest {
 
         Paginator<Pool> paginator = new Paginator<>(pools, 0, 1, 0);
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pr.id", PRODUCT_ID);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pr.id", PRODUCT_ID, QueryCondition.EQUALS, false);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
 

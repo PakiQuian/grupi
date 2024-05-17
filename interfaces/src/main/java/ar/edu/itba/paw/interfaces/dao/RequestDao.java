@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces.dao;
 
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,7 +21,7 @@ public interface RequestDao {
 
     List<Request> getAll();
 
-    List<Request> filter(final HashMap<String, Object> conditions);
+    List<Request> filter(final QueryArguments conditions);
 
     void setStatus(final int id, final int status);
 

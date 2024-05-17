@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -136,7 +137,7 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public List<Request> filter(final HashMap<String, Object> conditions) {
+    public List<Request> filter(final QueryArguments conditions) {
         final String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
         return jdbcTemplate.query(query, ROW_MAPPER_FULL);
     }
