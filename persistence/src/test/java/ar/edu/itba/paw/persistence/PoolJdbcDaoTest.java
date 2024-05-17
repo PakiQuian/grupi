@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.persistence.dao.*;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,7 +15,6 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
-import java.util.List;
 
 import static org.junit.Assert.*;
 

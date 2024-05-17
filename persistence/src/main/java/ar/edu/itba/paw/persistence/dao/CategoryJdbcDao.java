@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.CategoryDao;
-import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.db.Category;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;

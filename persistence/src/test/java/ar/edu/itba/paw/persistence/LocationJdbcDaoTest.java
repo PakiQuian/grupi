@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.persistence.dao.LocationJdbcDao;
 import org.junit.Before;
 import org.junit.Test;

@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Pool;
 
 import java.util.HashMap;
 import java.util.Optional;

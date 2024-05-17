@@ -2,7 +2,7 @@ package ar.edu.itba.paw.webapp.form.validations;
 
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;

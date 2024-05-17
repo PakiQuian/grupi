@@ -47,6 +47,19 @@
         </div>
 
         <div class="mb-3">
+          <div class="row">
+            <div class="col-6">
+              <label for="price_min" class="form-label"><spring:message code="price_min"/></label>
+              <input type="number" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}"/>
+            </div>
+            <div class="col-6">
+              <label for="price_max" class="form-label"><spring:message code="price_max"/></label>
+              <input type="number" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
           <h5><spring:message code="filters.category"/></h5>
           <ul class="m-0 p-0">
             <c:forEach items="${categories}" var="category">
@@ -69,18 +82,19 @@
           </div>
         </c:if>
 
-      <div class="row">
-        <c:forEach items="${products.list}" var="product">
-          <div class="col-sm-6">
-            <%@ include file="/templates/product_card.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
+        <div class="row">
+          <c:forEach items="${products.list}" var="product">
+            <div class="col-sm-6">
+              <%@ include file="/templates/product_card.jsp" %>
+            </div>
+          </c:forEach>
+        </div>
 
-      <c:set var="paginator" value="${products}" scope="request" />
-      <%@ include file="/templates/page_navigator.jsp" %>
+        <c:set var="paginator" value="${products}" scope="request" />
+        <%@ include file="/templates/page_navigator.jsp" %>
+      </div>
     </div>
-  </div>
+  </form>
 </div>
 </body>
 </html>

@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -91,8 +93,8 @@ public class ProductServiceImplTest {
 
         Paginator<Product> paginator = new Paginator<>(products, 0, 1, 1);
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", NAME);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.name", NAME, QueryCondition.ILIKE, false);
 
         Mockito.when(mockDao.filter(Mockito.eq(conditions), Mockito.eq(PAGE))).thenReturn(paginator);
 
@@ -110,8 +112,9 @@ public class ProductServiceImplTest {
     @Test
     public void testFilterEmpty() {
         List<Product> products = new ArrayList<>();
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", NAME);
+
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.name", NAME, QueryCondition.ILIKE, false);
 
         Paginator<Product> paginator = new Paginator<>(products, 0, 1, 0);
 

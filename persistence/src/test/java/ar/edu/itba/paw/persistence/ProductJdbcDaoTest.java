@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.persistence.dao.ProductJdbcDao;
 import org.junit.Before;
 import org.junit.Test;

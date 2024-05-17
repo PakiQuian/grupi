@@ -1,8 +1,13 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -42,8 +47,8 @@ public class CompanyController extends BaseController {
 
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("company_id", company.getId());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
         mav.addObject("company", company);
@@ -55,8 +60,8 @@ public class CompanyController extends BaseController {
     public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("company_id", getAuthUser().getCompanyId());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
 

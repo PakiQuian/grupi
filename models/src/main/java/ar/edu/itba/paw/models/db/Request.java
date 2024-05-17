@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.db;
 
 public class Request {
     public enum Status {PENDING, ACCEPTED, REJECTED, DELIVERED}

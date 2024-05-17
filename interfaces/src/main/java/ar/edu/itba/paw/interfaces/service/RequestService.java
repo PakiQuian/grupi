@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.db.Request;
 
 import java.util.HashMap;
 import java.util.List;

@@ -1,12 +1,17 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.utils.Message;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
-import ar.edu.itba.paw.webapp.form.utils.Error;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
+import ar.edu.itba.paw.webapp.form.utils.Error;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -79,8 +84,8 @@ public class PoolController extends BaseController {
     public ModelAndView createPool(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
 
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("company_id", getAuthUser().getCompanyId());
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, -1));
         mav.addObject("locations", locationService.getAll());

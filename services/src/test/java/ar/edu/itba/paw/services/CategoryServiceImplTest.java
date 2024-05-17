@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CategoryDao;
-import ar.edu.itba.paw.models.Category;
+import ar.edu.itba.paw.models.db.Category;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;

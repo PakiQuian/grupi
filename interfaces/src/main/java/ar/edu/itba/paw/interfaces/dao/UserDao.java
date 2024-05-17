@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.interfaces.dao;
 
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.db.User;
 
 import java.util.Optional;
 

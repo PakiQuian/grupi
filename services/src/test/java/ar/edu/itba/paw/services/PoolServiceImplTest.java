@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Pool;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;

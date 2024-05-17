@@ -1,10 +1,11 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
-import ar.edu.itba.paw.models.Category;
-import ar.edu.itba.paw.models.Company;
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.db.Category;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,10 +14,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public class ProductJdbcDao implements ProductDao {
@@ -104,9 +102,15 @@ public class ProductJdbcDao implements ProductDao {
         return getProductPaginator(page, query, total);
     }
 
-    @Override
     public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
         String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery(conditions, true));
+        Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
+        return getProductPaginator(page, query, total);
+    }
+
+    @Override
+    public Paginator<Product> filter(final QueryArguments conditions, final int page) {
+        String query = String.format(BASE_QUERY, QueryBuilder.buildWhereQuery2(conditions, true));
         Integer total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM (" + query + ") AS q", Integer.class);
         return getProductPaginator(page, query, total);
     }

@@ -1,9 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.utils.Message;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
-import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,14 +50,18 @@ public class ProductController extends BaseController {
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "company_id", required = false) final Integer companyId,
+            @RequestParam(value = "price_min", required = false) final Double priceMin,
+            @RequestParam(value = "price_max", required = false) final Double priceMax,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", search);
-        conditions.put("category_id", categoryId);
-        conditions.put("company_id", companyId);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.name", search, QueryCondition.ILIKE, false);
+        conditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("p.price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        conditions.put("p.price", priceMax, QueryCondition.LESS_EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
         mav.addObject("companies", companyService.getAll());

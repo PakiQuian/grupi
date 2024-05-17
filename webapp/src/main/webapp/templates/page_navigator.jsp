@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
-<jsp:useBean id="paginator" scope="request" type="ar.edu.itba.paw.models.Paginator"/>
+<jsp:useBean id="paginator" scope="request" type="ar.edu.itba.paw.models.utils.Paginator"/>
 <jsp:useBean id="url_without_page_param" scope="request" type="java.lang.String"/>
 
 <c:if test="${paginator.lastPage > 0}">

@@ -2,8 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Pool;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Pool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

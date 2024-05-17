@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.db;
 
 public class Pool {
     public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}

@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.interfaces.dao;
 
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 public interface ProductDao {
@@ -18,6 +18,6 @@ public interface ProductDao {
 
     Paginator<Product> getAll(final int page);
 
-    Paginator<Product> filter(final HashMap<String, Object> conditions, final int page);
+    Paginator<Product> filter(final QueryArguments conditions, final int page);
 
 }

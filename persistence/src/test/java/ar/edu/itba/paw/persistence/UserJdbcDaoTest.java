@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.persistence.dao.UserJdbcDao;
 import org.junit.Before;
 import org.junit.Test;

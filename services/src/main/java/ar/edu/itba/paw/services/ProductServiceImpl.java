@@ -2,13 +2,13 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.models.Paginator;
-import ar.edu.itba.paw.models.Product;
+import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.utils.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 @Service
@@ -53,8 +53,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Product> filter(final HashMap<String, Object> conditions, final int page) {
+    public Paginator<Product> filter(QueryArguments conditions, int page) {
         return productDao.filter(conditions, page);
     }
-
 }
