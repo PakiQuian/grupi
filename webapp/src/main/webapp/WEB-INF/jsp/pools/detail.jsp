@@ -34,7 +34,7 @@
                     <td><c:out value="${pool.minQuantity}"/></td>
                   </tr>
                   <tr>
-                    <th scope="row"><spring:message code="pool.request_count"/></th>
+                    <th scope="row"><spring:message code="pool.products_requests_count"/></th>
                     <td><c:out value="${pool.productsRequestedCount}"/></td>
                   </tr>
                   <tr>
@@ -270,7 +270,7 @@
                 <td><c:out value="${pool.minQuantity}"/></td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="pool.request_count"/></th>
+                <th scope="row"><spring:message code="pool.products_requests_count"/></th>
                 <td><c:out value="${pool.productsRequestedCount}"/></td>
               </tr>
               <c:if test="${pool.status == STATUS_CANCELLED}">

@@ -229,6 +229,7 @@ public class PoolController extends BaseController {
             List<Request> pendingRequests = new ArrayList<>();
             List<Request> deliveredRequests = new ArrayList<>();
 
+            //TODO: conditions.put no pisa el anterior
             switch (pool.getStatus()) {
                 case WAITING, PAUSED -> {
                     conditions.put("re.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
