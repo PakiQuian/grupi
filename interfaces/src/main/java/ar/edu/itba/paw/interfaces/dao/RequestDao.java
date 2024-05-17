@@ -22,10 +22,6 @@ public interface RequestDao {
 
     List<Request> filter(final HashMap<String, Object> conditions);
 
-    void setDelivered(final int id, final boolean active);
-
-    void accept(final int id);
-
-    void reject(final int id);
+    void setStatus(final int id, final int status);
 
 }

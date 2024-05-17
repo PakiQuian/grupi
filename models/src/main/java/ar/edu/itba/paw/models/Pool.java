@@ -1,25 +1,23 @@
 package ar.edu.itba.paw.models;
 
 public class Pool {
-
+    public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
     private final int id, minQuantity, productId, locationId;
-    private final boolean finished, canceled;
-
+    private final Status status;
     private Product product;
     private Location location;
     private int productsRequestedCount;
 
-    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final boolean finished, final boolean canceled) {
+    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final int status) {
         this.id = id;
         this.minQuantity = minQuantity;
         this.productId = productId;
         this.locationId = locationId;
-        this.finished = finished;
-        this.canceled = canceled;
+        this.status = Status.values()[status];
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final Location location, final boolean finished, final int productsRequestedCount, final boolean canceled) {
-        this(id, minQuantity, product.getId(), location.getId(), finished, canceled);
+    public Pool(final int id, final int minQuantity, final Product product, final Location location, final int productsRequestedCount, final int status) {
+        this(id, minQuantity, product.getId(), location.getId(), status);
         this.product = product;
         this.location = location;
         this.productsRequestedCount = productsRequestedCount;
@@ -49,16 +47,12 @@ public class Pool {
         return location;
     }
 
-    public boolean isFinished() {
-        return finished;
-    }
-
     public int getProductsRequestedCount() {
         return productsRequestedCount;
     }
 
-    public boolean isCanceled() {
-        return canceled;
+    public Status getStatus() {
+        return status;
     }
 
 }

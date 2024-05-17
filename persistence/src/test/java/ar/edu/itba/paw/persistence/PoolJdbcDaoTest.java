@@ -32,8 +32,7 @@ public class PoolJdbcDaoTest {
     private static final int FOUND_MIN_QUANTITY = 10;
     private static final int FOUND_PRODUCT_ID = 1;
     private static final int FOUND_LOCATION_ID = 1;
-    private static final boolean FOUND_FINISHED = false;
-    private static final boolean FOUND_CANCELED = false;
+    private static final int FOUND_STATUS = 0;
 
     @Autowired
     private DataSource ds;
@@ -67,8 +66,7 @@ public class PoolJdbcDaoTest {
         assertEquals(FOUND_MIN_QUANTITY, foundPool.getMinQuantity());
         assertEquals(FOUND_PRODUCT_ID, foundPool.getProductId());
         assertEquals(FOUND_LOCATION_ID, foundPool.getLocationId());
-        assertEquals(FOUND_FINISHED, foundPool.isFinished());
-        assertEquals(FOUND_CANCELED, foundPool.isCanceled());
+        assertEquals(FOUND_STATUS, foundPool.getStatus().ordinal());
     }
 
     @Test
@@ -88,8 +86,7 @@ public class PoolJdbcDaoTest {
         assertEquals(FOUND_MIN_QUANTITY, foundPool.getList().getFirst().getMinQuantity());
         assertEquals(FOUND_PRODUCT_ID, foundPool.getList().getFirst().getProductId());
         assertEquals(FOUND_LOCATION_ID, foundPool.getList().getFirst().getLocationId());
-        assertEquals(FOUND_FINISHED, foundPool.getList().getFirst().isFinished());
-        assertEquals(FOUND_CANCELED, foundPool.getList().getFirst().isCanceled());
+        assertEquals(FOUND_STATUS, foundPool.getList().getFirst().getStatus().ordinal());
     }
 
     @Test
@@ -112,8 +109,7 @@ public class PoolJdbcDaoTest {
         assertEquals(FOUND_MIN_QUANTITY, foundPool.getList().getFirst().getMinQuantity());
         assertEquals(FOUND_PRODUCT_ID, foundPool.getList().getFirst().getProductId());
         assertEquals(FOUND_LOCATION_ID, foundPool.getList().getFirst().getLocationId());
-        assertEquals(FOUND_FINISHED, foundPool.getList().getFirst().isFinished());
-        assertEquals(FOUND_CANCELED, foundPool.getList().getFirst().isCanceled());
+        assertEquals(FOUND_STATUS, foundPool.getList().getFirst().getStatus().ordinal());
     }
 
     @Test

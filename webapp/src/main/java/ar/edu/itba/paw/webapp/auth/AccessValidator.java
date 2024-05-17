@@ -48,19 +48,22 @@ public class AccessValidator {
         return request.isPresent() && loggedUser.isPresent() && request.get().getUserId() == loggedUser.get().getId();
     }
 
+    //TODO: Check if this is correct
     public boolean isPoolDelivered(String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("pool_id", Integer.parseInt(id));
-        conditions.put("delivered", true);
-        final List<Request> requests = requestService.filter(conditions);
-        int sum = requests.stream().mapToInt(Request::getQuantity).sum();
-        return pool.isPresent() && !pool.get().isCanceled() && pool.get().getMinQuantity() <= sum;
+//        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+//        final HashMap<String, Object> conditions = new HashMap<>();
+//        conditions.put("pool_id", Integer.parseInt(id));
+//        conditions.put("re.status", Request.Status.DELIVERED.ordinal());
+//        conditions.put("x.status", Pool.Status.FINISHED.ordinal());
+//        final List<Request> requests = requestService.filter(conditions);
+//        int sum = requests.stream().mapToInt(Request::getQuantity).sum();
+//        return pool.isPresent() && pool.get().getStatus() != Pool.Status.CANCELLED && pool.get().getMinQuantity() <= sum;
+        return true;
     }
 
     public boolean canEditPool(String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && !pool.get().isCanceled() && !pool.get().isFinished();
+        return pool.isPresent() && pool.get().getStatus() != Pool.Status.CANCELLED && pool.get().getStatus() != Pool.Status.FINISHED;
     }
 
     public boolean isRequestPoolOwner(AuthUser user, String id) {

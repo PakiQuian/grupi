@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.Company;
+import ar.edu.itba.paw.models.Pool;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -70,6 +71,13 @@ public class CompanyController extends BaseController {
 
         HashMap<String, Object> conditions = new HashMap<>();
         conditions.put("company_id", getAuthUser().getCompanyId());
+
+        // TODO:Revisar este codigo
+        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
+        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
+        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
+        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
+        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
         mav.addObject("pools", poolService.filter(conditions, pools));
 

@@ -63,22 +63,10 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.filter(conditions);
     }
 
+    @Transactional
     @Override
-    public void toggleDelivered(final int id) {
+    public void setStatus(final int id, final int status) {
         final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.setDelivered(id, !value.isDelivered()));
+        request.ifPresent(value -> requestDao.setStatus(id, status));
     }
-
-    @Override
-    public void accept(final int id) {
-        final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.accept(id));
-    }
-
-    @Override
-    public void reject(final int id) {
-        final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.reject(id));
-    }
-
 }

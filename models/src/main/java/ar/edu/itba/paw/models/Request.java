@@ -1,37 +1,34 @@
 package ar.edu.itba.paw.models;
 
 public class Request {
-
+    public enum Status {PENDING, ACCEPTED, REJECTED, DELIVERED}
     private final int id, userId, poolId;
+    private final Status status;
     private int quantity;
-    private boolean delivered, accepted, rejected;
-
     private User user;
     private Pool pool;
 
-    public Request(final int id, final int quantity, final int userId, final int poolId, final boolean delivered, final boolean accepted, final boolean rejected) {
+    public Request(final int id, final int quantity, final int userId, final int poolId, final int status) {
         this.id = id;
         this.quantity = quantity;
         this.userId = userId;
         this.poolId = poolId;
-        this.delivered = delivered;
-        this.accepted = accepted;
-        this.rejected = rejected;
+        this.status = Status.values()[status];
     }
 
-    public Request(final int id, final int quantity, final User user, final Pool pool, final boolean delivered, final boolean accepted, final boolean rejected) {
-        this(id, quantity, user.getId(), pool.getId(), delivered, accepted, rejected);
+    public Request(final int id, final int quantity, final User user, final Pool pool, final int status) {
+        this(id, quantity, user.getId(), pool.getId(), status);
         this.user = user;
         this.pool = pool;
     }
 
-    public Request(final int id, final int quantity, final int userId, final Pool pool, final boolean delivered, final boolean accepted, final boolean rejected) {
-        this(id, quantity, userId, pool.getId(), delivered, accepted, rejected);
+    public Request(final int id, final int quantity, final int userId, final Pool pool, final int status) {
+        this(id, quantity, userId, pool.getId(), status);
         this.pool = pool;
     }
 
-    public Request(int id, int quantity, int userId, int poolId, User user, final boolean delivered, final boolean accepted, final boolean rejected) {
-        this(id, quantity, userId, poolId, delivered, accepted, rejected);
+    public Request(int id, int quantity, int userId, int poolId, User user, final int status) {
+        this(id, quantity, userId, poolId, status);
         this.user = user;
     }
 
@@ -63,28 +60,8 @@ public class Request {
         return user;
     }
 
-    public boolean isDelivered() {
-        return delivered;
-    }
-
-    public void setDelivered(boolean delivered) {
-        this.delivered = delivered;
-    }
-
-    public boolean isAccepted() {
-        return accepted;
-    }
-
-    public void setAccepted(boolean accepted) {
-        this.accepted = accepted;
-    }
-
-    public boolean isRejected() {
-        return rejected;
-    }
-
-    public void setRejected(boolean rejected) {
-        this.rejected = rejected;
+    public Status getStatus() {
+        return status;
     }
 
 }

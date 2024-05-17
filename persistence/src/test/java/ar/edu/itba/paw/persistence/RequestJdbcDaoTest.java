@@ -28,17 +28,12 @@ public class RequestJdbcDaoTest {
     private static final int QUANTITY = 10;
     private static final int USER_ID = 2;
     private static final int POOL_ID = 1;
-    private static final boolean DELIVERED = false;
-    private static final boolean ACCEPTED = false;
-    private static final boolean REJECTED = false;
 
     private static final int FOUND_ID = 1;
     private static final int FOUND_QUANTITY = 2;
     private static final int FOUND_USER_ID = 1;
     private static final int FOUND_POOL_ID = 1;
-    private static final boolean FOUND_DELIVERED = false;
-    private static final boolean FOUND_ACCEPTED = false;
-    private static final boolean FOUND_REJECTED = false;
+    private static final int FOUND_STATUS = 0;
 
     @Autowired
     private DataSource ds;
@@ -62,9 +57,6 @@ public class RequestJdbcDaoTest {
         assertEquals(QUANTITY, request.getQuantity());
         assertEquals(USER_ID, request.getUserId());
         assertEquals(POOL_ID, request.getPoolId());
-        assertEquals(DELIVERED, request.isDelivered());
-        assertEquals(ACCEPTED, request.isAccepted());
-        assertEquals(REJECTED, request.isRejected());
         assertEquals(2, JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests"));
     }
 
@@ -77,9 +69,7 @@ public class RequestJdbcDaoTest {
         assertEquals(FOUND_QUANTITY, request.getQuantity());
         assertEquals(FOUND_USER_ID, request.getUserId());
         assertEquals(FOUND_POOL_ID, request.getPoolId());
-        assertEquals(FOUND_DELIVERED, request.isDelivered());
-        assertEquals(FOUND_ACCEPTED, request.isAccepted());
-        assertEquals(FOUND_REJECTED, request.isRejected());
+        assertEquals(FOUND_STATUS, request.getStatus().ordinal());
     }
 
     @Test
@@ -100,9 +90,7 @@ public class RequestJdbcDaoTest {
         assertEquals(FOUND_QUANTITY, foundRequest.getFirst().getQuantity());
         assertEquals(FOUND_USER_ID, foundRequest.getFirst().getUserId());
         assertEquals(FOUND_POOL_ID, foundRequest.getFirst().getPoolId());
-        assertEquals(FOUND_DELIVERED, foundRequest.getFirst().isDelivered());
-        assertEquals(FOUND_ACCEPTED, foundRequest.getFirst().isAccepted());
-        assertEquals(FOUND_REJECTED, foundRequest.getFirst().isRejected());
+        assertEquals(FOUND_STATUS, foundRequest.getFirst().getStatus().ordinal());
     }
 
     @Test
@@ -118,9 +106,7 @@ public class RequestJdbcDaoTest {
         assertEquals(FOUND_QUANTITY, foundRequest.getFirst().getQuantity());
         assertEquals(FOUND_USER_ID, foundRequest.getFirst().getUserId());
         assertEquals(FOUND_POOL_ID, foundRequest.getFirst().getPoolId());
-        assertEquals(FOUND_DELIVERED, foundRequest.getFirst().isDelivered());
-        assertEquals(FOUND_ACCEPTED, foundRequest.getFirst().isAccepted());
-        assertEquals(FOUND_REJECTED, foundRequest.getFirst().isRejected());
+        assertEquals(FOUND_STATUS, foundRequest.getFirst().getStatus().ordinal());
     }
 
     @Test

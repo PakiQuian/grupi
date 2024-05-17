@@ -48,14 +48,14 @@
                        class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <c:if test="${not pool.canceled && not pool.finished}">
+                    <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
                     <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
                        class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/>
                     </c:if>
                     </a>
-                    <c:if test="${pool.canceled || pool.finished}">
+                    <c:if test="${pool.status == STATUS_CANCELLED || pool.status == STATUS_FINISHED}">
                       <a href="${baseURL}pools/${pool.id}/copy"
                          class="btn btn-success d-block mb-2 w-100 shadow">
                         <i class="fa fa-arrows-rotate me-2"></i><spring:message code="restart_pool"/>
@@ -64,25 +64,25 @@
                   </div>
 
                   <div class="col-2">
-                    <c:if test="${pool.canceled}">
+                    <c:if test="${pool.status == STATUS_CANCELLED}">
                       <p class="text-danger fw-bold m-0" style="text-transform: uppercase"><spring:message
                         code="status.cancelled"/></p>
                     </c:if>
-                    <c:if test="${not pool.canceled}">
-                      <c:if test="${pool.finished}">
-                        <p class="text-success fw-bold m-0" style="text-transform: uppercase"><spring:message
-                          code="status.finished"/></p>
-                      </c:if>
-                      <c:if test="${not pool.finished}">
-                        <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
-                          <p class="fw-bold m-0" style="text-transform: uppercase"><spring:message
-                            code="status.waiting"/></p>
-                        </c:if>
-                        <c:if test="${pool.productsRequestedCount >= pool.minQuantity}">
-                          <p class="text-warning fw-bold m-0" style="text-transform: uppercase"><spring:message
-                            code="status.delivering"/>/<spring:message code="status.delivered"/></p>
-                        </c:if>
-                      </c:if>
+                    <c:if test="${pool.status == STATUS_FINISHED}">
+                      <p class="text-success fw-bold m-0" style="text-transform: uppercase"><spring:message
+                        code="status.finished"/></p>
+                    </c:if>
+                    <c:if test="${pool.status == STATUS_PAUSED}">
+                      <p class="text-info fw-bold m-0" style="text-transform: uppercase"><spring:message
+                        code="status.paused"/></p>
+                    </c:if>
+                    <c:if test="${pool.status == STATUS_WAITING}">
+                      <p class="text-secondary fw-bold m-0" style="text-transform: uppercase"><spring:message
+                        code="status.waiting"/></p>
+                    </c:if>
+                    <c:if test="${pool.status == STATUS_DELIVERING}">
+                      <p class="text-warning fw-bold m-0" style="text-transform: uppercase"><spring:message
+                        code="status.delivering"/></p>
                     </c:if>
                   </div>
 

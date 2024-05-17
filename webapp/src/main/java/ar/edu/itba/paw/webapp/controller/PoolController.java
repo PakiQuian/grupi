@@ -65,8 +65,7 @@ public class PoolController extends BaseController {
         conditions.put("pr.company_id", companyId);
         conditions.put("p.location_id", locationId);
         conditions.put("pr.category_id", categoryId);
-        conditions.put("p.finished", false);
-        conditions.put("p.canceled", false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal());
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("companies", companyService.getAll());
@@ -113,7 +112,7 @@ public class PoolController extends BaseController {
     ) {
         Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         poolService.create(pool.getMinQuantity(), pool.getProductId(), pool.getLocationId());
-        final String next = nextUrl == null ? ("products/"+ pool.getProductId()) : nextUrl;
+        final String next = nextUrl == null ? ("products/" + pool.getProductId()) : nextUrl;
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -161,13 +160,31 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.updateFinished(id, true);
+        poolService.setStatus(id, Pool.Status.FINISHED.ordinal());
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
-        poolService.updateCanceled(id);
+        poolService.setStatus(id, Pool.Status.CANCELLED.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/pause")
+    public ModelAndView pausePool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.PAUSED.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/deliver")
+    public ModelAndView deliverPool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.DELIVERING.ordinal());
+        return new ModelAndView("redirect:/pools/" + id);
+    }
+
+    @RequestMapping("/pools/{id}/await")
+    public ModelAndView awaitPool(@PathVariable("id") final int id) {
+        poolService.setStatus(id, Pool.Status.WAITING.ordinal());
         return new ModelAndView("redirect:/pools/" + id);
     }
 
@@ -181,39 +198,52 @@ public class PoolController extends BaseController {
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
+        // TODO:Revisar este codigo
+        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
+        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
+        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
+        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
+        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
         final User user = getAuthUser();
 
         if (user != null) {
-            HashMap<String, Object> conditionsRejected = new HashMap<>();
-            conditionsRejected.put("pool_id", id);
-            conditionsRejected.put("re.rejected", true);
 
-            mav.addObject("rejectedRequests", requestService.filter(conditionsRejected));
+//          POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
+//          REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
 
-            HashMap<String, Object> conditionsAccepted = new HashMap<>();
-            conditionsAccepted.put("pool_id", id);
-            conditionsAccepted.put("re.accepted", true);
+            HashMap<String, Object> conditions = new HashMap<>();
+            conditions.put("pool_id", id);
+            conditions.put("re.status", 2);
 
-            mav.addObject("acceptedRequests", requestService.filter(conditionsAccepted));
+            mav.addObject("rejectedRequests", requestService.filter(conditions));
 
-            HashMap<String, Object> conditionsNotAccepted = new HashMap<>();
-            conditionsNotAccepted.put("pool_id", id);
-            conditionsNotAccepted.put("re.accepted", false);
+            List<Request> acceptedRequests = new ArrayList<>();
+            List<Request> pendingRequests = new ArrayList<>();
+            List<Request> deliveredRequests = new ArrayList<>();
 
-            mav.addObject("notAcceptedRequests", requestService.filter(conditionsNotAccepted));
+            switch (pool.getStatus()) {
+                case WAITING, PAUSED -> {
+                    conditions.put("re.status", 0);
+                    pendingRequests = requestService.filter(conditions);
+                    conditions.put("re.status", 1);
+                    acceptedRequests = requestService.filter(conditions);
+                }
+                case DELIVERING -> {
+                    conditions.put("re.status", 1);
+                    acceptedRequests = requestService.filter(conditions);
+                    conditions.put("re.status", 3);
+                    deliveredRequests = requestService.filter(conditions);
+                }
+                case FINISHED -> {
+                    conditions.put("re.status", 3);
+                    deliveredRequests = requestService.filter(conditions);
+                }
+            }
 
-            HashMap<String, Object> conditionsDelivered = new HashMap<>();
-            conditionsDelivered.put("pool_id", id);
-            conditionsDelivered.put("re.delivered", true);
-
-            mav.addObject("deliveredRequests", requestService.filter(conditionsDelivered));
-
-            HashMap<String, Object> conditionsNotDelivered = new HashMap<>();
-            conditionsNotDelivered.put("pool_id", id);
-            conditionsNotDelivered.put("re.delivered", false);
-
-            mav.addObject("notDeliveredRequests", requestService.filter(conditionsNotDelivered));
+            mav.addObject("acceptedRequests", acceptedRequests);
+            mav.addObject("pendingRequests", pendingRequests);
+            mav.addObject("deliveredRequests", deliveredRequests);
 
             if (user.getCompanyId() == null) {
                 final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);

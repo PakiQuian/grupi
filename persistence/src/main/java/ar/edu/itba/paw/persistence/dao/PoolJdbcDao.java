@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+import ar.edu.itba.paw.models.Pool.Status;
 
 import javax.sql.DataSource;
 import java.util.HashMap;
@@ -49,18 +50,17 @@ public class PoolJdbcDao implements PoolDao {
                     rs.getInt("location_id"),
                     rs.getString("location_name")
             ),
-            rs.getBoolean("finished"),
             rs.getInt("products_requested_count"),
-            rs.getBoolean("canceled")
+            rs.getInt("status")
     );
 
     private static final int PAGE_SIZE = 12;
-    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.finished, p.canceled, " +
+    public static final String BASE_QUERY = "SELECT p.id, p.min_quantity, p.status, " +
             "pr.id AS product_id, pr.name, pr.description, pr.price, pr.image_id, " +
             "c.id AS company_id, c.name AS company_name, c.email, c.address, c.phone, c.active AS company_active, " +
             "ca.id AS category_id, ca.name AS category_name, ca.icon_name, " +
             "l.id AS location_id, l.name AS location_name, " +
-            "COALESCE(SUM(CASE WHEN r.accepted = true THEN r.quantity ELSE 0 END), 0) AS products_requested_count " +
+            "COALESCE(SUM(CASE WHEN r.status = 1 THEN r.quantity ELSE 0 END), 0) AS products_requested_count " +
             "FROM products pr, companies c, categories ca, locations l, pools p " +
             "LEFT OUTER JOIN requests r ON p.id = r.pool_id " +
             "WHERE p.product_id = pr.id AND pr.company_id = c.id AND pr.category_id = ca.id AND p.location_id = l.id %s " +
@@ -82,10 +82,10 @@ public class PoolJdbcDao implements PoolDao {
         args.put("min_quantity", minQuantity);
         args.put("product_id", productId);
         args.put("location_id", locationId);
-        args.put("finished", false);
-        args.put("canceled", false);
+        args.put("status", Status.WAITING.ordinal());
+
         final Number poolId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Pool(poolId.intValue(), minQuantity, productId, locationId, true, false);
+        return new Pool(poolId.intValue(), minQuantity, productId, locationId, Status.WAITING.ordinal());
     }
 
     @Override
@@ -94,13 +94,8 @@ public class PoolJdbcDao implements PoolDao {
     }
 
     @Override
-    public void updateFinished(int id, boolean finished) {
-        jdbcTemplate.update("UPDATE pools SET finished=? WHERE id=?", finished, id);
-    }
-
-    @Override
-    public void updateCanceled(int id) {
-        jdbcTemplate.update("UPDATE pools SET canceled=true WHERE id=?", id);
+    public void setStatus(int id, int status) {
+        jdbcTemplate.update("UPDATE pools SET status=? WHERE id=?", status, id);
     }
 
     @Override

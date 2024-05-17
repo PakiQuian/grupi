@@ -64,20 +64,16 @@ public class RequestJdbcDao implements RequestDao {
                             rs.getInt("pool_location_id"),
                             rs.getString("pool_location_name")
                     ),
-                    rs.getBoolean("finished"),
                     rs.getInt("products_requested_count"),
-                    rs.getBoolean("canceled")
-
+                    rs.getInt("status")
             ),
-            rs.getBoolean("delivered"),
-            rs.getBoolean("accepted"),
-            rs.getBoolean("rejected")
+            rs.getInt("status")
     );
 
-    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.delivered, re.accepted, re.rejected, " +
+    private static final String BASE_QUERY = "SELECT re.id, re.quantity, re.status, " +
             "u.id AS user_id, u.email, u.password, u.first_name, u.last_name, u.company_id AS user_company_id, " +
             "l.id AS user_location_id, l.name AS user_location_name, " +
-            "x.id AS pool_id, x.min_quantity, x.finished, x.canceled, " +
+            "x.id AS pool_id, x.min_quantity, x.status, " +
             "x.product_id, x.name AS product_name, x.description, x.price, x.image_id, " +
             "x.company_id, x.company_name, x.email AS company_email, x.address, x.phone, x.company_active, " +
             "x.category_id, x.category_name, x.icon_name, " +
@@ -103,12 +99,10 @@ public class RequestJdbcDao implements RequestDao {
         args.put("quantity", quantity);
         args.put("user_id", userId);
         args.put("pool_id", poolId);
-        args.put("delivered", false);
-        args.put("accepted", false);
-        args.put("rejected", false);
+        args.put("status", Request.Status.PENDING.ordinal());
 
         final Number requestId = simpleJdbcInsert.executeAndReturnKey(args);
-        return new Request(requestId.intValue(), quantity, userId, poolId, false, false, false);
+        return new Request(requestId.intValue(), quantity, userId, poolId, Request.Status.PENDING.ordinal());
     }
 
     @Override
@@ -148,18 +142,8 @@ public class RequestJdbcDao implements RequestDao {
     }
 
     @Override
-    public void setDelivered(final int id, final boolean delivered) {
-        jdbcTemplate.update("UPDATE requests SET delivered=? WHERE id=?", delivered, id);
-    }
-
-    @Override
-    public void accept(final int id) {
-        jdbcTemplate.update("UPDATE requests SET accepted=true WHERE id=?", id);
-    }
-
-    @Override
-    public void reject(final int id) {
-        jdbcTemplate.update("UPDATE requests SET rejected=true WHERE id=?", id);
+    public void setStatus(final int id, final int status) {
+        jdbcTemplate.update("UPDATE requests SET status=? WHERE id=?", status, id);
     }
 
 }

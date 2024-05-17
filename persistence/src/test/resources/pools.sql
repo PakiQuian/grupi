@@ -24,4 +24,4 @@ INSERT INTO products VALUES (2, 'Sprite', 'Bebida gaseosa', 100, 1, 2, 1);
 INSERT INTO locations VALUES (1, 'Casa Central');
 
 -- Insert default pools if they do not exist
-INSERT INTO pools VALUES (1, 10, 1, 1, FALSE, FALSE);
+INSERT INTO pools VALUES (1, 10, 1, 1, 0);

@@ -59,11 +59,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         return handler;
     }
 
+    //TODO: Agregar que se rechazen todas las requests pending al marcar una pool como delivered
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
-            .and().authorizeHttpRequests()
+                .and().authorizeHttpRequests()
                 .requestMatchers("/login", "/register/**").anonymous()
                 .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**").permitAll()
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
@@ -83,22 +84,22 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")
                 .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
                 .requestMatchers("/**").authenticated()
-            .and().formLogin()
+                .and().formLogin()
                 .loginPage("/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
                 .defaultSuccessUrl("/", false)
-            .and().rememberMe()
+                .and().rememberMe()
                 .rememberMeParameter("rememberme")
                 .userDetailsService(userDetailsService)
                 .key(getSecretKey())
                 .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-            .and().logout()
+                .and().logout()
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
-            .and().exceptionHandling()
+                .and().exceptionHandling()
                 .accessDeniedPage("/errors/403")
-            .and().csrf().disable();
+                .and().csrf().disable();
     }
 
     @Override
