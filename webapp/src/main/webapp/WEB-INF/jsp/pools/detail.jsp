@@ -352,10 +352,9 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${pool.product.imageId != null}">
-              <img src="${baseURL}images/${pool.product.imageId}" class="rounded"
+              <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded"
                    style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
-            <!-- TODO: Foto se sale de la tabla -->
             <c:if test="${pool.product.imageId == null}">
               <img src="${baseURL}media/business.svg" class="card-img-bottom rounded"
                    style="height: 200px; object-fit: cover" alt="Company Image">
