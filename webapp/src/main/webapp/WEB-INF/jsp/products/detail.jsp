@@ -10,15 +10,6 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
-  </a>
-
   <!-- MODAL: Delete Product -->
   <c:if
     test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId }">
@@ -119,7 +110,7 @@
 
   <div class="mb-4 mt-5">
     <h2>
-      <a href="${baseURL}pools?search=${product.id}" class="text-decoration-none link-color">
+      <a href="${baseURL}pools?search=${product.name}" class="text-decoration-none link-color">
         <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>

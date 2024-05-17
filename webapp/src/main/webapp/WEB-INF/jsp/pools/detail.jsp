@@ -11,12 +11,6 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <c:if test="${auth_user == null}">
-    <div class="alert alert-info shadow">
-      <i class="fa fa-info-circle me-2"></i><spring:message code="login_to_make_request"/>
-    </div>
-  </c:if>
-
   <c:if test="${auth_user == null || auth_user.company == null || auth_user.companyId != pool.product.companyId}">
     <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
@@ -188,15 +182,6 @@
     </div>
   </c:if>
 
-  <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}pools
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
-  </a>
-
   <div class="mb-4">
     <div class="card shadow p-0">
       <div class="card-header">
@@ -326,9 +311,15 @@
 
               </tbody>
             </table>
-
+            <c:if test="${auth_user == null}">
+              <div class="d-grid mt-4">
+                <a href="${baseURL}login" class="btn btn-primary button-color">
+                  <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+                </a>
+              </div>
+            </c:if>
             <c:if
-              test="${auth_user != null && auth_user.company == null && pool.productsRequestedCount < pool.minQuantity}">
+              test="${auth_user != null && auth_user.company == null && pool.status == STATUS_WAITING}">
               <div class="d-grid mt-4">
                 <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
                         data-bs-target="#request-interaction">
