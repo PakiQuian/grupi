@@ -51,9 +51,19 @@
           </div>
           <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId}">
             <div class="col-6 text-end">
-              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
-                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
-              </button>
+              <div class="row d-flex justify-content-end align-items-center">
+                <div class="col-auto">
+                  <a href="${baseURL}products/${product.id}/create_pool" class="btn btn-primary button-color">
+                    <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
+                  </a>
+                </div>
+                <div class="col-auto">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                          data-bs-target="#product_deletion">
+                    <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+                  </button>
+                </div>
+              </div>
             </div>
           </c:if>
         </div>

@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -27,6 +28,7 @@ public class ProductController extends BaseController {
     private final CompanyService companyService;
     private final ImageService imageService;
     private final CategoryService categoryService;
+    private final LocationService locationService;
 
     @Autowired
     public ProductController(
@@ -35,7 +37,8 @@ public class ProductController extends BaseController {
             final PoolService poolService,
             final CompanyService companyService,
             final ImageService imageService,
-            final CategoryService categoryService
+            final CategoryService categoryService,
+            final LocationService locationService
     ) {
         super(userService);
         this.productService = productService;
@@ -43,6 +46,7 @@ public class ProductController extends BaseController {
         this.companyService = companyService;
         this.imageService = imageService;
         this.categoryService = categoryService;
+        this.locationService = locationService;
     }
 
     @RequestMapping("/products")
@@ -164,6 +168,40 @@ public class ProductController extends BaseController {
     public ModelAndView deleteProduct(@PathVariable("id") final int id) {
         productService.delete(id);
         return new ModelAndView("redirect:/my_products");
+    }
+
+    @RequestMapping("/products/{id}/create_pool")
+    public ModelAndView createPool(
+            @PathVariable("id") final int id,
+            @ModelAttribute("pool_form") final PoolForm form
+    ) {
+        final ModelAndView mav = new ModelAndView("products/create_pool");
+
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
+
+        mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
+        mav.addObject("locations", locationService.getAll());
+
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/create_pool")
+    public ModelAndView createPool(
+            @PathVariable("id") final int id,
+            @Valid @ModelAttribute("pool_form") final PoolForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (errors.hasErrors()) {
+            return createPool(id, form);
+        }
+
+        poolService.create(form.getMinQuantity(), id, form.getLocationId());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
+
+        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
 }
