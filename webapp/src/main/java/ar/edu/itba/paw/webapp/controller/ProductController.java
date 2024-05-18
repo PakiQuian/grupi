@@ -7,7 +7,7 @@ import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import ar.edu.itba.paw.webapp.form.PoolForm;
+import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -18,7 +18,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.HashMap;
 
 @Controller
 public class ProductController extends BaseController {
@@ -110,7 +109,7 @@ public class ProductController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Image productImage = imageService.create(form.getImage().getBytes());
+        final Image image = imageService.create(form.getImage().getBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
@@ -118,12 +117,12 @@ public class ProductController extends BaseController {
                 form.getDescription(),
                 form.getPrice(),
                 user.getCompanyId(),
-                productImage.getId(),
+                image.getId(),
                 category.getId()
         );
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
-        String next = form.getNextURL() == null ? "my_products" : form.getNextURL();
+        String next = form.getNextURL() == null ? ("products/" + product.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -170,15 +169,12 @@ public class ProductController extends BaseController {
         return new ModelAndView("redirect:/my_products");
     }
 
-    @RequestMapping("/products/{id}/create_pool")
-    public ModelAndView createPool(
+    @RequestMapping("/products/{id}/pools/create")
+    public ModelAndView createPoolFromProduct(
             @PathVariable("id") final int id,
-            @ModelAttribute("pool_form") final PoolForm form
+            @ModelAttribute("pool_form") final PoolFromProductForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/create_pool");
-
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
         mav.addObject("locations", locationService.getAll());
@@ -186,21 +182,23 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/create_pool")
-    public ModelAndView createPool(
+    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
+    public ModelAndView createPoolFromProduct(
             @PathVariable("id") final int id,
-            @Valid @ModelAttribute("pool_form") final PoolForm form,
+            @Valid @ModelAttribute("pool_form") final PoolFromProductForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
+        productService.findById(id).orElseThrow(ProductNotFoundException::new);
+
         if (errors.hasErrors()) {
-            return createPool(id, form);
+            return createPoolFromProduct(id, form);
         }
 
-        poolService.create(form.getMinQuantity(), id, form.getLocationId());
+        final Pool pool = poolService.create(form.getMinQuantity(), id, form.getLocationId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
-        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
+        final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 

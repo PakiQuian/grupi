@@ -1,4 +1,5 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -16,9 +17,9 @@
                 </c:if>
                 <c:if test="${param.nexturl == null}">
                   ${baseURL}products/${id}
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-        class="fa fa-angle-left me-2"></i><spring:message
-        code="back"/></a>
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
 
       <div class="card shadow">
         <div class="card-body">
@@ -26,17 +27,6 @@
           <form:form modelAttribute="pool_form" method="post">
             <fieldset>
               <div class="row">
-                <div class="col-md-6 mb-3">
-                  <form:label path="productId" cssClass="form-label"><spring:message code="product"/></form:label>
-                  <div class="input-group">
-                    <span class="input-group-text"><i class="fa fa-box"></i></span>
-                    <!-- TODO: No funca -->
-                    <form:select path="productId" cssClass="form-select form-control" required="required" disabled="true">
-                      <form:option value="${product.id}" label="${product.name}"/>
-                    </form:select>
-                  </div>
-                  <form:errors path="productId" cssClass="text-danger" element="p"/>
-                </div>
                 <div class="col-md-6 mb-3">
                   <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
                   <div class="input-group">
@@ -50,14 +40,14 @@
                   </div>
                   <form:errors path="locationId" cssClass="text-danger" element="p"/>
                 </div>
-              </div>
-              <div class="mb-3">
-                <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
-                  <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
+                <div class="col-md-6 mb-3">
+                  <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
+                    <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
+                  </div>
+                  <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
                 </div>
-                <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
               </div>
 
               <c:if test="${param.nexturl != null}">
