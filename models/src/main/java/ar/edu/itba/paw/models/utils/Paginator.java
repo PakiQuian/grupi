@@ -4,6 +4,8 @@ import java.util.List;
 
 public class Paginator<T> {
 
+    public static final int DEFAULT_PAGE_SIZE = 12;
+
     private final List<T> list;
     private final Integer page, pageSize, lastPage, totalItems;
 

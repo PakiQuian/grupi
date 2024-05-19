@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.interfaces.dao;
 
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.utils.QueryArguments;
@@ -9,7 +11,7 @@ import java.util.Optional;
 
 public interface PoolDao {
 
-    Pool create(final int minQuantity, final int productId, final int locationId);
+    Pool create(final int minQuantity, final Product product, final Location location);
 
     void edit(final int id, final int minQuantity);
 

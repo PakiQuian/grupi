@@ -1,35 +1,38 @@
 package ar.edu.itba.paw.models.db;
 
+import javax.persistence.*;
+
+@Entity
+@Table(name = "requests")
 public class Request {
+
     public enum Status {PENDING, ACCEPTED, REJECTED, DELIVERED}
-    private final int id, userId, poolId;
-    private final Status status;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "requests_id_seq")
+    @SequenceGenerator(name = "requests_id_seq", sequenceName = "requests_id_seq", allocationSize = 1)
+    private int id;
+
+    @Enumerated(EnumType.ORDINAL)
+    private Status status;
+
+    @Column(nullable = false)
     private int quantity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private Pool pool;
 
-    public Request(final int id, final int quantity, final int userId, final int poolId, final int status) {
-        this.id = id;
+    /* default */ protected Request() {
+    }
+
+    public Request(final int quantity, final Status status, final User user, final Pool pool) {
         this.quantity = quantity;
-        this.userId = userId;
-        this.poolId = poolId;
-        this.status = Status.values()[status];
-    }
-
-    public Request(final int id, final int quantity, final User user, final Pool pool, final int status) {
-        this(id, quantity, user.getId(), pool.getId(), status);
+        this.status = status;
         this.user = user;
         this.pool = pool;
-    }
-
-    public Request(final int id, final int quantity, final int userId, final Pool pool, final int status) {
-        this(id, quantity, userId, pool.getId(), status);
-        this.pool = pool;
-    }
-
-    public Request(int id, int quantity, int userId, int poolId, User user, final int status) {
-        this(id, quantity, userId, poolId, status);
-        this.user = user;
     }
 
     public int getId() {
@@ -40,28 +43,20 @@ public class Request {
         return quantity;
     }
 
-    public int getUserId() {
-        return userId;
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
-    public int getPoolId() {
-        return poolId;
+    public Status getStatus() {
+        return status;
     }
 
     public Pool getPool() {
         return pool;
     }
 
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-
     public User getUser() {
         return user;
-    }
-
-    public Status getStatus() {
-        return status;
     }
 
 }

@@ -1,15 +1,16 @@
 package ar.edu.itba.paw.interfaces.dao;
 
+import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 public interface RequestDao {
 
-    Request create(final int quantity, final int customerId, final int poolId);
+    Request create(final int quantity, final User user, final Pool pool);
 
     void edit(final int id, final long quantity);
 

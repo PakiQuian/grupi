@@ -1,26 +1,43 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
+import javax.persistence.*;
+
+@Entity
+@Table(name = "pools")
 public class Pool {
+
     public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
-    private final int id, minQuantity, productId, locationId;
-    private final Status status;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pools_id_seq")
+    @SequenceGenerator(name = "pools_id_seq", sequenceName = "pools_id_seq", allocationSize = 1)
+    private int id;
+
+    @Column(nullable = false)
+    private int minQuantity;
+
+    @Enumerated(EnumType.ORDINAL)
+    private Status status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private Product product;
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private Location location;
+
+    @Formula("(SELECT COUNT(*) FROM requests WHERE requests.pool_id = id)")
     private int productsRequestedCount;
 
-    public Pool(final int id, final int minQuantity, final int productId, final int locationId, final int status) {
-        this.id = id;
-        this.minQuantity = minQuantity;
-        this.productId = productId;
-        this.locationId = locationId;
-        this.status = Status.values()[status];
+    /* default */ protected Pool() {
     }
 
-    public Pool(final int id, final int minQuantity, final Product product, final Location location, final int productsRequestedCount, final int status) {
-        this(id, minQuantity, product.getId(), location.getId(), status);
+    public Pool(final int minQuantity, final Status status, final Product product, final Location location) {
+        this.minQuantity = minQuantity;
+        this.status = status;
         this.product = product;
         this.location = location;
-        this.productsRequestedCount = productsRequestedCount;
     }
 
     public int getId() {
@@ -31,12 +48,8 @@ public class Pool {
         return minQuantity;
     }
 
-    public int getProductId() {
-        return productId;
-    }
-
-    public int getLocationId() {
-        return locationId;
+    public Status getStatus() {
+        return status;
     }
 
     public Product getProduct() {
@@ -49,10 +62,6 @@ public class Pool {
 
     public int getProductsRequestedCount() {
         return productsRequestedCount;
-    }
-
-    public Status getStatus() {
-        return status;
     }
 
 }

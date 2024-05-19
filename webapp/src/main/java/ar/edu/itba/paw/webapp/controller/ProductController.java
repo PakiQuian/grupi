@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.utils.Message;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
@@ -116,9 +117,9 @@ public class ProductController extends BaseController {
                 form.getName(),
                 form.getDescription(),
                 form.getPrice(),
-                user.getCompanyId(),
                 image.getId(),
-                category.getId()
+                user.getCompany(),
+                category
         );
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
@@ -195,7 +196,10 @@ public class ProductController extends BaseController {
             return createPoolFromProduct(id, form);
         }
 
-        final Pool pool = poolService.create(form.getMinQuantity(), id, form.getLocationId());
+        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+
+        final Pool pool = poolService.create(form.getMinQuantity(), product, location);
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
         final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();

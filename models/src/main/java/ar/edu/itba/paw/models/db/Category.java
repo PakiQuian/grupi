@@ -1,13 +1,25 @@
 package ar.edu.itba.paw.models.db;
 
+import javax.persistence.*;
+
+@Entity
+@Table(name = "categories")
 public class Category {
 
-    private final int id;
-    private final String name;
-    private final String iconName;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "categories_id_seq")
+    private int id;
 
-    public Category(final int id, final String name, final String iconName) {
-        this.id = id;
+    @Column(nullable = false, unique = true, length = 30)
+    private String name;
+
+    @Column(nullable = false, length = 30)
+    private String iconName;
+
+    /* default */ protected Category() {
+    }
+
+    public Category(final String name, final String iconName) {
         this.name = name;
         this.iconName = iconName;
     }

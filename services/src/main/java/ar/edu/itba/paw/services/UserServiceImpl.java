@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
 import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -30,10 +32,10 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final Integer companyId,
-            final Integer locationId
+            final Company company,
+            final Location location
     ) {
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, companyId, locationId);
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, company, location);
     }
 
     @Transactional

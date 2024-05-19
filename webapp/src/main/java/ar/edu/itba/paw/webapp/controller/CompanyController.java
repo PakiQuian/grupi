@@ -56,7 +56,7 @@ public class CompanyController extends BaseController {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
 
@@ -68,7 +68,7 @@ public class CompanyController extends BaseController {
         final ModelAndView mav = new ModelAndView("companies/my_pools");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         // TODO:Revisar este codigo
         mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);

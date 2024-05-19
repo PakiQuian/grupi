@@ -171,7 +171,7 @@ public class EmailServiceImpl implements EmailService {
         conditions.put("pool_id", pool.getId(), QueryCondition.EQUALS, false);
 
         for (Request request : requestService.filter(conditions)) {
-            User user = userService.findById(request.getUserId()).orElseThrow(NoSuchElementException::new);
+            User user = userService.findById(request.getUser().getId()).orElseThrow(NoSuchElementException::new);
             uniqueEmails.add(user.getEmail());
         }
 
@@ -239,11 +239,11 @@ public class EmailServiceImpl implements EmailService {
             params.put("quantity", request.getQuantity());
             params.put("total", product.getPrice() * request.getQuantity());
             params.put("requestId", request.getId());
-            params.put("poolId", request.getPoolId());
+            params.put("poolId", request.getPool().getId());
         }
         params.put("name", product.getName());
         params.put("price", product.getPrice());
-        params.put("productId", pool.getProductId());
+        params.put("productId", pool.getProduct().getId());
         params.put("baseURL", baseUrl);
     }
 

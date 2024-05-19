@@ -2,7 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +25,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public Pool create(final int minQuantity, final int productId, final int locationId) {
-        return poolDao.create(minQuantity, productId, locationId);
+    public Pool create(final int minQuantity, final Product product, final Location location) {
+        return poolDao.create(minQuantity, product, location);
     }
 
     @Transactional

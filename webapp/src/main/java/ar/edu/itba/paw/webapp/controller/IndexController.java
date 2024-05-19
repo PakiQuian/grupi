@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.utils.Message;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
@@ -105,13 +106,15 @@ public class IndexController extends BaseController {
             return registerUser(form);
         }
 
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
                 null,
-                form.getLocationId()
+                location
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
@@ -156,13 +159,15 @@ public class IndexController extends BaseController {
                 companyImage.getId()
         );
 
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                company.getId(),
-                form.getLocationId()
+                company,
+                location
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
@@ -207,7 +212,7 @@ public class IndexController extends BaseController {
         }
 
         User user = getAuthUser();
-        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompanyId(), form.getLocationId());
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompany().getId(), form.getLocationId());
         return new ModelAndView("redirect:/profile");
     }
 
