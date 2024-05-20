@@ -66,11 +66,10 @@ public class IndexController extends BaseController {
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
 
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
-
-        mav.addObject("pools", poolService.filter(conditions, 0));
+        // TODO: filtrar por status
+        mav.addObject("pools", poolService.getAll(0));
         mav.addObject("categories", categoryService.getAll());
+
         return mav;
     }
 
@@ -113,7 +112,6 @@ public class IndexController extends BaseController {
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                null,
                 location
         );
 
@@ -151,23 +149,23 @@ public class IndexController extends BaseController {
         }
 
         final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
-        final Company company = companyService.create(
-                form.getCompanyName(),
-                form.getCompanyAddress(),
-                form.getCompanyEmail(),
-                form.getCompanyPhone(),
-                companyImage.getId()
-        );
-
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
-        userService.create(
+        final User owner = userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                company,
                 location
+        );
+
+        companyService.create(
+                form.getCompanyName(),
+                form.getCompanyAddress(),
+                form.getCompanyEmail(),
+                form.getCompanyPhone(),
+                companyImage.getId(),
+                owner
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());

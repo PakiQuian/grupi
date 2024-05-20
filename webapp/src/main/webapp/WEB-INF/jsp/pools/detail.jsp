@@ -11,7 +11,7 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <c:if test="${auth_user == null || auth_user.company == null || auth_user.companyId != pool.product.companyId}">
+  <c:if test="${auth_user == null || auth_user.company == null || auth_user.company.id != pool.product.company.id}">
     <div class="modal modal-lg fade" id="request-interaction" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -152,7 +152,7 @@
   </c:if>
   <!-- MODAL: Cancel Pool -->
   <c:if
-    test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED)}">
+    test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED)}">
     <div class="modal fade" id="pool_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -189,8 +189,7 @@
           <div class="col-4">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if
-            test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId}">
+          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
             <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
               <div class="col-8 text-end">
                 <div class="row d-flex justify-content-end align-items-center">
@@ -244,7 +243,7 @@
               <tr>
                 <th style="width: 50%" scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${pool.product.companyId}" class="text-decoration-none link-color">
+                  <a href="${baseURL}companies/${pool.product.company.id}" class="text-decoration-none link-color">
                     <c:out value="${pool.product.company.name}"/>
                   </a>
                 </td>
@@ -252,7 +251,7 @@
               <tr>
                 <th scope="row"><spring:message code="product"/></th>
                 <td>
-                  <a href="${baseURL}products/${pool.productId}" class="text-decoration-none link-color">
+                  <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
                     <c:out value="${pool.product.name}"/>
                   </a>
                 </td>
@@ -359,7 +358,7 @@
   <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == pool.product.companyId}">
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
     <c:set var="productPrice" value="${pool.product.price}"/>
 
     <!-- TODO: Fijarse tema paused -->
@@ -380,8 +379,7 @@
 
     <c:if test="${pool.status == STATUS_DELIVERING}">
       <c:set var="poolStatus" value="${1}"/>
-      <h2 class="mt-4 logo-color"><spring:message code="requests_not_delivered"
-                                                  arguments="${acceptedRequests.size()}"/></h2>
+      <h2 class="mt-4 logo-color"><spring:message code="requests_not_delivered" arguments="${acceptedRequests.size()}"/></h2>
       <hr>
       <c:set var="requestStatus" value="${1}"/>
       <c:set var="requestList" value="${acceptedRequests}"/>

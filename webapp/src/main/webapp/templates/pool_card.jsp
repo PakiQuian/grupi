@@ -5,7 +5,7 @@
 <div class="card shadow mb-3">
 
   <div class="card-header">
-    <a href="${baseURL}products/${pool.productId}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
+    <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
       <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
     </a>
   </div>
@@ -14,10 +14,10 @@
     <div class="col-md-8">
       <h5 class="card-title">
         <a href="${baseURL}pools/${pool.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
-          <c:if test="${pool.locationId == null || pool.locationId == 1}">
+          <c:if test="${pool.location.id == null || pool.location.id == 1}">
             <spring:message code="pool.no_location"/>
           </c:if>
-          <c:if test="${pool.locationId != null && pool.locationId != 1}">
+          <c:if test="${pool.location.id != null && pool.location.id != 1}">
             <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
           </c:if>
         </a>
@@ -29,34 +29,30 @@
 
       <p class="card-text"><spring:message code="category.${pool.product.category.name}"/></p>
 
-      <a href="${baseURL}companies/${pool.product.companyId}?nexturl=${pool_nexturl}"
+      <a href="${baseURL}companies/${pool.product.company.id}?nexturl=${pool_nexturl}"
          class="text-decoration-none link-color">
         <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
       </a>
       <c:if test="${my_request == 0}">
         <hr>
         <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
-        <p class="card-text"><spring:message code="total"/><c:out
-          value=": $${pool.product.price * request.quantity}"/></p>
-        <c:if test="${pool.canceled}">
+        <p class="card-text"><spring:message code="total"/><c:out value=": $${pool.product.price * request.quantity}"/></p>
+        <c:if test="${pool.status == 3}">
           <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
         </c:if>
-        <c:if test="${not pool.canceled}">
-          <c:if test="${pool.finished}">
-            <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message
-              code="status.finished"/></p>
+        <c:if test="${pool.status != 3}">
+          <c:if test="${pool.status == 4}">
+            <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
           </c:if>
-          <c:if test="${not pool.finished}">
+          <c:if test="${pool.status != 4}">
             <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
               <p class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
             </c:if>
-            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && !request.delivered}">
-              <p class="text-warning fw-bold" style="text-transform: uppercase"><spring:message
-                code="status.delivering"/></p>
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status != 3}">
+              <p class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>
             </c:if>
-            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.delivered}">
-              <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message
-                code="status.delivered"/></p>
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status == 3}">
+              <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
             </c:if>
           </c:if>
         </c:if>
@@ -64,8 +60,7 @@
     </div>
 
     <div class="col-md-4 d-flex align-items-center">
-      <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded"
-           style="height: 150px; object-fit: cover" alt="Product Image">
+      <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
     </div>
   </div>
   <div class="progress mx-3">

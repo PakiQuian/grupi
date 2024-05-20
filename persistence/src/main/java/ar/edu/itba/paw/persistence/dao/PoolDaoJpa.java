@@ -50,8 +50,8 @@ public class PoolDaoJpa implements PoolDao {
         query.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
         Query queryTotal = entityManager.createQuery("select count(p.id) from Pool p");
-        int countResult = (int) queryTotal.getSingleResult();
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        long countResult = (long) queryTotal.getSingleResult();
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, (int) countResult);
     }
 
     @Override

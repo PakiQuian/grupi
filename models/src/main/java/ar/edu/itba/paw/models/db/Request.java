@@ -9,8 +9,8 @@ public class Request {
     public enum Status {PENDING, ACCEPTED, REJECTED, DELIVERED}
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "requests_id_seq")
-    @SequenceGenerator(name = "requests_id_seq", sequenceName = "requests_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "request_id_seq")
+    @SequenceGenerator(name = "request_id_seq", sequenceName = "request_id_seq", allocationSize = 1)
     private int id;
 
     @Enumerated(EnumType.ORDINAL)
@@ -19,10 +19,10 @@ public class Request {
     @Column(nullable = false)
     private int quantity;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private User user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private Pool pool;
 
     /* default */ protected Request() {

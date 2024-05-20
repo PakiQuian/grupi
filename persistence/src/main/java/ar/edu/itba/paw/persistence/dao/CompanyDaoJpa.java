@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.User;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -16,8 +17,8 @@ public class CompanyDaoJpa implements CompanyDao {
     private EntityManager entityManager;
 
     @Override
-    public Company create(String name, String address, String email, String phone, int imageId) {
-        final Company company = new Company(name, address, email, phone, false, imageId);
+    public Company create(String name, String address, String email, String phone, int imageId, User owner) {
+        final Company company = new Company(name, address, email, phone, false, imageId, owner);
         entityManager.persist(company);
         return company;
     }

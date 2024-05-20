@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -17,17 +18,20 @@ public class User {
     @Column(nullable = false, length = 100)
     private String password;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = 30, name = "first_name")
     private String firstName;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = 30, name = "last_name")
     private String lastName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Company company;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     private Location location;
+
+    @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
+    private Set<Company> companies;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    private Set<Request> requests;
 
     /* default */ protected User() {
     }
@@ -37,14 +41,12 @@ public class User {
             final String password,
             final String firstName,
             final String lastName,
-            final Company company,
             final Location location
     ) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.company = company;
         this.location = location;
     }
 
@@ -68,12 +70,16 @@ public class User {
         return lastName;
     }
 
-    public Company getCompany() {
-        return company;
-    }
-
     public Location getLocation() {
         return location;
+    }
+
+    public Company getCompany() {
+        return companies.stream().findFirst().orElse(null);
+    }
+
+    public Set<Request> getRequests() {
+        return requests;
     }
 
 }

@@ -32,10 +32,9 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final Company company,
             final Location location
     ) {
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, company, location);
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location);
     }
 
     @Transactional

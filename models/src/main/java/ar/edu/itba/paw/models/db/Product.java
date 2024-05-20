@@ -1,14 +1,15 @@
 package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Entity
 @Table(name = "products")
 public class Product {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "products_id_seq")
-    @SequenceGenerator(name = "products_id_seq", sequenceName = "products_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "product_id_seq")
+    @SequenceGenerator(name = "product_id_seq", sequenceName = "product_id_seq", allocationSize = 1)
     private int id;
 
     @Column(nullable = false, length = 30)
@@ -20,14 +21,17 @@ public class Product {
     @Column(nullable = false, precision = 2)
     private double price;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "image_id")
     private int imageId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private Company company;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private Category category;
+
+    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    private Set<Pool> pools;
 
     /* default */ protected Product() {
     }

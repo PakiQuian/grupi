@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Entity
 @Table(name = "locations")
@@ -13,6 +14,12 @@ public class Location {
 
     @Column(nullable = false, unique = true, length = 100)
     private String name;
+
+    @OneToMany(mappedBy = "location")
+    private Set<User> users;
+
+    @OneToMany(mappedBy = "location")
+    private Set<Pool> pools;
 
     /* default */ protected Location() {
     }

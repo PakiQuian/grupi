@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.stereotype.Repository;
@@ -18,8 +17,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Company company, Location location) {
-        final User user = new User(email, password, firstName, lastName, company, location);
+    public User create(String email, String password, String firstName, String lastName, Location location) {
+        final User user = new User(email, password, firstName, lastName, location);
         entityManager.persist(user);
         return user;
     }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Entity
 @Table(name = "pools")
@@ -11,23 +12,26 @@ public class Pool {
     public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pools_id_seq")
-    @SequenceGenerator(name = "pools_id_seq", sequenceName = "pools_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pool_id_seq")
+    @SequenceGenerator(name = "pool_id_seq", sequenceName = "pool_id_seq", allocationSize = 1)
     private int id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "min_quantity")
     private int minQuantity;
 
     @Enumerated(EnumType.ORDINAL)
     private Status status;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private Product product;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
     private Location location;
 
-    @Formula("(SELECT COUNT(*) FROM requests WHERE requests.pool_id = id)")
+    @OneToMany(mappedBy = "pool")
+    private Set<Request> requests;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
     private int productsRequestedCount;
 
     /* default */ protected Pool() {

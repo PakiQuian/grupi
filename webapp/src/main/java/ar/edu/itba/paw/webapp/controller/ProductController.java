@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.utils.Message;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
+import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;

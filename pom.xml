@@ -15,9 +15,8 @@
 
     <!-- Spring base -->
     <org.springframework.version>5.3.33</org.springframework.version>
-    <org.hibernate.version>5.1.0.Final</org.hibernate.version>
-    <org.hibernate.jpa.version>1.0.0.Final</org.hibernate.jpa.version>
-    <jaxb.xml.bind.api.version>2.3.1</jaxb.xml.bind.api.version>
+    <org.hibernate.version>5.6.15.Final</org.hibernate.version>
+    <javax.persistence.api.version>2.2</javax.persistence.api.version>
     <javax.servlet.api.version>2.5</javax.servlet.api.version>
     <javax.servlet.jstl>1.2</javax.servlet.jstl>
     <org.postgresql.version>42.7.2</org.postgresql.version>
@@ -46,6 +45,11 @@
     <org.slf4j.version>1.7.5</org.slf4j.version>
     <ch.qos.logback.version>1.1.2</ch.qos.logback.version>
     <org.logback-extensions.logback-ext-spring.version>0.1.1</org.logback-extensions.logback-ext-spring.version>
+
+    <!-- JAXB -->
+    <jaxb.xml.bind.api.version>2.3.1</jaxb.xml.bind.api.version>
+    <com.sun.xml.bind.jaxb.core.version>2.3.0.1</com.sun.xml.bind.jaxb.core.version>
+    <com.sun.xml.bind.jaxb.impl.version>2.3.2</com.sun.xml.bind.jaxb.impl.version>
 
     <!-- Plugins -->
     <org.apache.maven.plugins.war.version>3.2.2</org.apache.maven.plugins.war.version>
@@ -85,14 +89,9 @@
         <version>${org.hibernate.version}</version>
       </dependency>
       <dependency>
-        <groupId>org.hibernate.javax.persistence</groupId>
-        <artifactId>hibernate-jpa-2.1-api</artifactId>
-        <version>${org.hibernate.jpa.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>javax.xml.bind</groupId>
-        <artifactId>jaxb-api</artifactId>
-        <version>${jaxb.xml.bind.api.version}</version>
+        <groupId>javax.persistence</groupId>
+        <artifactId>javax.persistence-api</artifactId>
+        <version>${javax.persistence.api.version}</version>
       </dependency>
       <dependency>
         <groupId>javax.servlet</groupId>
@@ -223,6 +222,23 @@
         <groupId>org.springframework</groupId>
         <artifactId>spring-tx</artifactId>
         <version>${org.springframework.version}</version>
+      </dependency>
+
+      <!-- JAXB -->
+      <dependency>
+        <groupId>javax.xml.bind</groupId>
+        <artifactId>jaxb-api</artifactId>
+        <version>${jaxb.xml.bind.api.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-core</artifactId>
+        <version>${com.sun.xml.bind.jaxb.core.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.sun.xml.bind</groupId>
+        <artifactId>jaxb-impl</artifactId>
+        <version>${com.sun.xml.bind.jaxb.impl.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
