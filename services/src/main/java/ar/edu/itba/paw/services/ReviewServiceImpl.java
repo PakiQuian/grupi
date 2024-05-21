@@ -1,0 +1,53 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.dao.ReviewDao;
+import ar.edu.itba.paw.interfaces.service.ReviewService;
+import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+@Service
+public class ReviewServiceImpl implements ReviewService {
+
+    private final ReviewDao reviewDao;
+
+    @Autowired
+    public ReviewServiceImpl(final ReviewDao reviewDao) {
+        this.reviewDao = reviewDao;
+    }
+
+    @Transactional
+    @Override
+    public Review create(final User reviewer, Company reviewedCompany , Product reviewedProduct, final String description, final double rating) {
+        return reviewDao.create(reviewer,reviewedCompany,reviewedProduct,description,rating);
+    }
+
+    @Transactional
+    @Override
+    public void edit(final int id, String description, double rating) {
+        reviewDao.edit(id, description, rating);
+    }
+
+    @Transactional
+    @Override
+    public void delete(final int id) {
+        reviewDao.delete(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<Review> findById(final int id) {
+        return reviewDao.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Review> filter(QueryArguments conditions, int page) {
+        return reviewDao.filter(conditions, page);
+    }
+}

@@ -1,11 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.service.CompanyService;
-import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
@@ -16,11 +14,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.management.Query;
+
 @Controller
 public class CompanyController extends BaseController {
 
     private final CompanyService companyService;
     private final ProductService productService;
+    private final ReviewService reviewService;
     private final PoolService poolService;
 
     @Autowired
@@ -28,12 +29,14 @@ public class CompanyController extends BaseController {
             final CompanyService companyService,
             final UserService userService,
             final ProductService productService,
-            final PoolService poolService
-    ) {
+            final PoolService poolService,
+            final ReviewService reviewService
+            ) {
         super(userService);
         this.companyService = companyService;
         this.productService = productService;
         this.poolService = poolService;
+        this.reviewService = reviewService;
     }
 
     @RequestMapping("/companies/{id}")
@@ -46,6 +49,12 @@ public class CompanyController extends BaseController {
         conditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, 0));
+
+        QueryArguments reviewConditions = new QueryArguments();
+
+        reviewConditions.put("reviewed_company_id", company.getId(), QueryCondition.EQUALS, false);
+        mav.addObject("reviews", reviewService.filter(reviewConditions,0));
+
         mav.addObject("company", company);
 
         return mav;

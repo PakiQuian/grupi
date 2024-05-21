@@ -75,6 +75,26 @@
       </c:forEach>
     </div>
   </c:if>
+
+
+  <div class="mb-4 mt-5">
+    <h2>
+        <spring:message code="company_reviews" arguments="${company.name}"/><i class="fa fa-angle-right ms-2 link-color"></i>
+    </h2>
+    <hr class="mt-2">
+  </div>
+  <c:if test="${empty reviews.list}">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+  </c:if>
+  <c:if test="${not empty reviews.list}">
+    <div class="row">
+      <c:forEach items="${reviews.list}" var="review">
+        <div class="col-sm-6 col-md-4">
+          <%@ include file="/templates/review_card.jsp" %>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
 </div>
 </body>
 </html>
