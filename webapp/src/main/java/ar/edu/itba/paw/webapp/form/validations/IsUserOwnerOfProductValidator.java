@@ -28,7 +28,8 @@ public class IsUserOwnerOfProductValidator implements ConstraintValidator<IsUser
             return false;
         AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User user = userService.findById(authUser.getUserId()).orElse(null);
-        return productService.findById(productId).map(product -> product.getCompanyId() == user.getCompanyId()).orElse(false);
+        return user != null && user.getCompany() != null
+                && productService.findById(productId).map(product -> product.getCompany().getId() == user.getCompany().getId()).orElse(false);
     }
 
 }

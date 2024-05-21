@@ -11,8 +11,6 @@ import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -34,18 +32,18 @@ public class AccessValidator {
     public boolean isProductOwner(AuthUser user, String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));
         final Optional<User> loggedUser = userService.findById(user.getUserId());
-        return product.isPresent() && loggedUser.isPresent() && product.get().getCompanyId() == loggedUser.get().getCompanyId();
+        return product.isPresent() && loggedUser.isPresent() && product.get().getCompany().getId() == loggedUser.get().getCompany().getId();
     }
 
     public boolean isPoolOwner(AuthUser user, String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && isProductOwner(user, String.valueOf(pool.get().getProductId()));
+        return pool.isPresent() && isProductOwner(user, String.valueOf(pool.get().getProduct().getId()));
     }
 
     public boolean isRequestOwner(AuthUser user, String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         final Optional<User> loggedUser = userService.findById(user.getUserId());
-        return request.isPresent() && loggedUser.isPresent() && request.get().getUserId() == loggedUser.get().getId();
+        return request.isPresent() && loggedUser.isPresent() && request.get().getUser().getId() == loggedUser.get().getId();
     }
 
     //TODO: Check if this is correct
@@ -68,7 +66,7 @@ public class AccessValidator {
 
     public boolean isRequestPoolOwner(AuthUser user, String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && isPoolOwner(user, String.valueOf(request.get().getPoolId()));
+        return request.isPresent() && isPoolOwner(user, String.valueOf(request.get().getPool().getId()));
     }
 
 }

@@ -2,9 +2,11 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.db.Category;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,14 +25,14 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public Product create(final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
-        return productDao.create(name, description, price, companyId, imageId, categoryId);
+    public Product create(final String name, final String description, final double price, final int imageId, final Company company, final Category category) {
+        return productDao.create(name, description, price, imageId, company, category);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final int categoryId, final int imageId) {
-        productDao.edit(id, name, description, price, categoryId, imageId);
+    public void edit(final int id, final String name, final String description, final double price, final int imageId, final Category category) {
+        productDao.edit(id, name, description, price, imageId, category);
     }
 
     @Transactional

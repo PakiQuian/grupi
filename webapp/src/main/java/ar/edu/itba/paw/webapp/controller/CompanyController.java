@@ -6,8 +6,8 @@ import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -56,7 +56,7 @@ public class CompanyController extends BaseController {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
 
@@ -68,7 +68,7 @@ public class CompanyController extends BaseController {
         final ModelAndView mav = new ModelAndView("companies/my_pools");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompanyId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         // TODO:Revisar este codigo
         mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);

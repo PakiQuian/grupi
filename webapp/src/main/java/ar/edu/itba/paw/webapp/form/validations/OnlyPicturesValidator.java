@@ -8,12 +8,17 @@ import java.util.Arrays;
 
 public class OnlyPicturesValidator implements ConstraintValidator<OnlyPictures, MultipartFile> {
 
+    private boolean optional;
+
     @Override
     public void initialize(OnlyPictures constraintAnnotation) {
+         this.optional = constraintAnnotation.optional();
     }
 
     @Override
     public boolean isValid(MultipartFile file, ConstraintValidatorContext constraintValidatorContext) {
+        if (optional && file.isEmpty())
+            return true;
         return Arrays.asList("image/jpeg", "image/jpg", "image/png").contains(file.getContentType());
     }
 

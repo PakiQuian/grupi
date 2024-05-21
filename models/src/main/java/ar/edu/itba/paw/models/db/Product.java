@@ -1,26 +1,53 @@
 package ar.edu.itba.paw.models.db;
 
+import javax.persistence.*;
+import java.util.Set;
+
+@Entity
+@Table(name = "products")
 public class Product {
 
-    private final int id, companyId, imageId, categoryId;
-    private final String name, description;
-    private final double price;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "product_id_seq")
+    @SequenceGenerator(name = "product_id_seq", sequenceName = "product_id_seq", allocationSize = 1)
+    private int id;
 
+    @Column(nullable = false, length = 30)
+    private String name;
+
+    @Column(nullable = false, length = 100)
+    private String description;
+
+    @Column(nullable = false, precision = 2)
+    private double price;
+
+    @Column(nullable = false, name = "image_id")
+    private int imageId;
+
+    @ManyToOne(optional = false)
     private Company company;
+
+    @ManyToOne(optional = false)
     private Category category;
 
-    public Product(final int id, final String name, final String description, final double price, final int companyId, final int imageId, final int categoryId) {
-        this.id = id;
+    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    private Set<Pool> pools;
+
+    /* default */ protected Product() {
+    }
+
+    public Product(
+            final String name,
+            final String description,
+            final double price,
+            final int imageId,
+            final Company company,
+            final Category category
+    ) {
         this.name = name;
         this.description = description;
         this.price = price;
-        this.companyId = companyId;
         this.imageId = imageId;
-        this.categoryId = categoryId;
-    }
-
-    public Product(final int id, final String name, final String description, final double price, final Company company, final int imageId, final Category category) {
-        this(id, name, description, price, company.getId(), imageId, category.getId());
         this.company = company;
         this.category = category;
     }
@@ -33,32 +60,44 @@ public class Product {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getDescription() {
         return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public double getPrice() {
         return price;
     }
 
-    public int getCompanyId() {
-        return companyId;
-    }
-
-    public Company getCompany() {
-        return company;
+    public void setPrice(double price) {
+        this.price = price;
     }
 
     public int getImageId() {
         return imageId;
     }
 
-    public int getCategoryId() {
-        return categoryId;
+    public void setImageId(int imageId) {
+        this.imageId = imageId;
+    }
+
+    public Company getCompany() {
+        return company;
     }
 
     public Category getCategory() {
         return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
 }

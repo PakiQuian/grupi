@@ -4,9 +4,8 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <div class="card shadow mb-3">
-
   <div class="card-header">
-    <a href="${baseURL}companies/${product.companyId}" class="text-decoration-none link-color">
+    <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
       <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
     </a>
   </div>

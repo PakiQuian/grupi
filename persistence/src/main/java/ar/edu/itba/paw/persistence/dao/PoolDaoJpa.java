@@ -1,0 +1,85 @@
+package ar.edu.itba.paw.persistence.dao;
+
+import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+import javax.persistence.TypedQuery;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class PoolDaoJpa implements PoolDao {
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Override
+    public Pool create(int minQuantity, Product product, Location location) {
+        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, product, location);
+        entityManager.persist(pool);
+        return pool;
+    }
+
+    @Override
+    public void edit(int id, int minQuantity) {
+        Pool pool = entityManager.find(Pool.class, id);
+        pool.setMinQuantity(minQuantity);
+        entityManager.merge(pool);
+    }
+
+    @Override
+    public void setStatus(int id, Pool.Status status) {
+        Pool pool = entityManager.find(Pool.class, id);
+        pool.setStatus(status);
+        entityManager.merge(pool);
+    }
+
+    @Override
+    public Optional<Pool> findById(int id) {
+        return Optional.ofNullable(entityManager.find(Pool.class, id));
+    }
+
+    @Override
+    public Paginator<Pool> getAll(int page) {
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT p.id FROM pools p");
+
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+    }
+
+    @Override
+    public Paginator<Pool> filter(QueryArguments conditions, int page) {
+        String query = "SELECT p.id FROM pools p JOIN products pr ON p.product_id = pr.id " +
+                QueryBuilder.buildWhereQuery(conditions, false);
+        Query paginatorQuery = entityManager.createNativeQuery(query);
+        QueryBuilder.setParameters(paginatorQuery, conditions);
+
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+    }
+
+    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult) {
+        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        @SuppressWarnings("unchecked")
+        List<Integer> paginatedIdsList = paginatorQuery.getResultList();
+
+        TypedQuery<Pool> query = entityManager.createQuery("from Pool where id in :ids_list", Pool.class);
+        query.setParameter("ids_list", paginatedIdsList);
+
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+    }
+
+}

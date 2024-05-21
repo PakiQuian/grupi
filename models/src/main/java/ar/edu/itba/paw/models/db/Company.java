@@ -1,20 +1,60 @@
 package ar.edu.itba.paw.models.db;
 
+import javax.persistence.*;
+import java.util.Set;
+
+@Entity
+@Table(name = "companies")
 public class Company {
 
-    private final int id;
-    private final String name, address, email, phone;
-    private final boolean active;
-    private final Integer imageId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "company_id_seq")
+    @SequenceGenerator(name = "company_id_seq", sequenceName = "company_id_seq", allocationSize = 1)
+    private int id;
 
-    public Company(final int id, final String name, final String address, final String email, final String phone, final boolean active, final Integer imageId) {
-        this.id = id;
+    @Column(nullable = false, unique = true, length = 30)
+    private String name;
+
+    @Column(nullable = false, length = 100)
+    private String address;
+
+    @Column(nullable = false, length = 30)
+    private String email;
+
+    @Column(nullable = false, length = 15)
+    private String phone;
+
+    @Column(nullable = false)
+    private boolean active;
+
+    @Column(name = "image_id")
+    private Integer imageId;
+
+    @ManyToOne(optional = false)
+    private User owner;
+
+    @OneToMany(mappedBy = "company")
+    private Set<Product> products;
+
+    /* default */ protected Company() {
+    }
+
+    public Company(
+            final String name,
+            final String address,
+            final String email,
+            final String phone,
+            final boolean active,
+            final Integer imageId,
+            final User owner
+    ) {
         this.name = name;
         this.address = address;
         this.email = email;
         this.phone = phone;
         this.active = active;
-        this.imageId= imageId;
+        this.imageId = imageId;
+        this.owner = owner;
     }
 
     public int getId() {
@@ -37,10 +77,20 @@ public class Company {
         return phone;
     }
 
-    public Integer getImageId() { return imageId;}
+    public Integer getImageId() {
+        return imageId;
+    }
 
-    public boolean isActive() {
+    public boolean getActive() {
         return active;
+    }
+
+    public User getOwner() {
+        return owner;
+    }
+
+    public Set<Product> getProducts() {
+        return products;
     }
 
     @Override

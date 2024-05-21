@@ -1,10 +1,14 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.utils.Message;
-import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
+import ar.edu.itba.paw.models.db.Image;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
@@ -70,6 +74,7 @@ public class IndexController extends BaseController {
 
         mav.addObject("pools", poolService.filter(conditions, 0));
         mav.addObject("categories", categoryService.getAll());
+
         return mav;
     }
 
@@ -105,13 +110,14 @@ public class IndexController extends BaseController {
             return registerUser(form);
         }
 
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+
         userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                null,
-                form.getLocationId()
+                location
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
@@ -148,21 +154,23 @@ public class IndexController extends BaseController {
         }
 
         final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
-        final Company company = companyService.create(
-                form.getCompanyName(),
-                form.getCompanyAddress(),
-                form.getCompanyEmail(),
-                form.getCompanyPhone(),
-                companyImage.getId()
-        );
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
-        userService.create(
+        final User owner = userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                company.getId(),
-                form.getLocationId()
+                location
+        );
+
+        companyService.create(
+                form.getCompanyName(),
+                form.getCompanyAddress(),
+                form.getCompanyEmail(),
+                form.getCompanyPhone(),
+                companyImage.getId(),
+                owner
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
@@ -207,7 +215,8 @@ public class IndexController extends BaseController {
         }
 
         User user = getAuthUser();
-        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompanyId(), form.getLocationId());
+        Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
         return new ModelAndView("redirect:/profile");
     }
 

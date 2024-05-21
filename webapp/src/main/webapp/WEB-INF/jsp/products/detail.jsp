@@ -10,7 +10,7 @@
   <%@ include file="/templates/messages.jsp" %>
 
   <!-- MODAL: Delete Product -->
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId}">
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
     <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -46,7 +46,7 @@
           <div class="col-6">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId}">
+          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
             <div class="col-6 text-end">
               <div class="row d-flex justify-content-end align-items-center">
                 <div class="col-auto">
