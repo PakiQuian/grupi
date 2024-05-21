@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models.utils;
+package ar.edu.itba.paw.models.paginator;
 
 import java.util.List;
 

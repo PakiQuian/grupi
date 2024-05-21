@@ -1,25 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.utils.Paginator;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
-import ar.edu.itba.paw.persistence.dao.*;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-import org.springframework.test.jdbc.JdbcTestUtils;
-
-import javax.sql.DataSource;
-import java.util.HashMap;
-
-import static org.junit.Assert.*;
-
 // TODO: reimplementar estos tests
 //@RunWith(SpringJUnit4ClassRunner.class)
 //@ContextConfiguration(classes = TestConfig.class)

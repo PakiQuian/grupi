@@ -1,22 +1,5 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.dao.PoolDao;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.utils.Paginator;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.junit.MockitoJUnitRunner;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
 // TODO: reimplementar estos tests
 //@RunWith(MockitoJUnitRunner.class)
 //public class PoolServiceImplTest {

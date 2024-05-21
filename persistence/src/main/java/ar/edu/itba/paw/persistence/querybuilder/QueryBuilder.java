@@ -1,8 +1,8 @@
-package ar.edu.itba.paw.persistence.utils;
+package ar.edu.itba.paw.persistence.querybuilder;
 
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
-import ar.edu.itba.paw.models.utils.QueryObject;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.models.querybuilder.QueryObject;
 
 import javax.persistence.Query;
 

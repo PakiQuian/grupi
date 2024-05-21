@@ -4,8 +4,8 @@ import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.persistence.utils.QueryBuilder;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;

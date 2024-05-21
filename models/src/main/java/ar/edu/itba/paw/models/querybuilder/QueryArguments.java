@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models.utils;
+package ar.edu.itba.paw.models.querybuilder;
 
 import java.util.ArrayList;
 import java.util.Iterator;

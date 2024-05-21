@@ -3,8 +3,8 @@ package ar.edu.itba.paw.interfaces.dao;
 import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.utils.Paginator;
-import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 

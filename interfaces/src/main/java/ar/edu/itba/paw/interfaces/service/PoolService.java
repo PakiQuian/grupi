@@ -2,11 +2,10 @@ package ar.edu.itba.paw.interfaces.service;
 
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.utils.Paginator;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
-import java.util.HashMap;
 import java.util.Optional;
 
 public interface PoolService {
