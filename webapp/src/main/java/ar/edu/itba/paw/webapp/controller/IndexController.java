@@ -1,10 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.db.Image;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.utils.Message;
-import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.models.utils.QueryArguments;
-import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
@@ -210,7 +210,8 @@ public class IndexController extends BaseController {
         }
 
         User user = getAuthUser();
-        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), user.getCompany().getId(), form.getLocationId());
+        Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
         return new ModelAndView("redirect:/profile");
     }
 

@@ -42,11 +42,13 @@
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <form:select path="categoryId" cssClass="form-select form-control" required="required">
                       <c:forEach items="${categories}" var="category">
-                        <c:if test="${category.id == product.categoryId}">
+                        <c:if test="${category.id == product.category.id}">
                           <form:option value="${category.id}" label="${category.name}" selected="selected"/>
                         </c:if>
-                        <c:if test="${category.id != product.categoryId}">
-                          <form:option value="${category.id}" label="${category.name}"/>
+                        <c:if test="${category.id != product.category.id}">
+                          <form:option value="${category.id}">
+                            <spring:message code="category.${category.name}"/>
+                          </form:option>
                         </c:if>
                       </c:forEach>
                     </form:select>
@@ -59,7 +61,7 @@
                 <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
-                  <textarea name="description" id="description" class="form-control" required="required">${product.description}</textarea>
+                  <textarea name="description" id="description" class="form-control" required="required" aria-label="description">${product.description}</textarea>
                 </div>
                 <form:errors path="description" cssClass="text-danger" element="p"/>
               </div>

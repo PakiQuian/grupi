@@ -6,9 +6,9 @@ import ar.edu.itba.paw.models.utils.Message;
 import ar.edu.itba.paw.models.utils.QueryArguments;
 import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
-import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,11 +62,11 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/list");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("p.name", search, QueryCondition.ILIKE, false);
-        conditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
-        conditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("p.price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        conditions.put("p.price", priceMax, QueryCondition.LESS_EQUALS, false);
+        conditions.put("name", search, QueryCondition.ILIKE, false);
+        conditions.put("category.id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("company.id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        conditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page < 0 ? 0 : page));
         mav.addObject("companies", companyService.getAll());
@@ -131,7 +131,7 @@ public class ProductController extends BaseController {
     @RequestMapping("/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
-            @ModelAttribute("product_form") final ProductForm form
+            @ModelAttribute("product_form") final EditProductForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/edit");
 
@@ -144,7 +144,7 @@ public class ProductController extends BaseController {
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
-            @Valid @ModelAttribute("product_form") final ProductForm form,
+            @Valid @ModelAttribute("product_form") final EditProductForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) throws IOException {
@@ -157,7 +157,7 @@ public class ProductController extends BaseController {
             imageId = imageService.create(form.getImage().getBytes()).getId();
         }
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), category.getId(), imageId);
+        productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), imageId, category);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
 

@@ -6,13 +6,14 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -29,13 +30,20 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public void edit(int id, String name, String description, double price, int categoryId, int imageId) {
-        // TODO: Implement
+    public void edit(int id, String name, String description, double price, int imageId, Category category) {
+        Product product = entityManager.find(Product.class, id);
+        product.setName(name);
+        product.setDescription(description);
+        product.setPrice(price);
+        product.setImageId(imageId);
+        product.setCategory(category);
+        entityManager.merge(product);
     }
 
     @Override
     public void delete(int id) {
-        // TODO: Implement
+        Product product = entityManager.find(Product.class, id);
+        entityManager.remove(product);
     }
 
     @Override
@@ -45,20 +53,34 @@ public class ProductDaoJpa implements ProductDao {
 
     @Override
     public Paginator<Product> getAll(int page) {
-        TypedQuery<Product> query = entityManager.createQuery("from Product", Product.class);
-        query.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        query.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT id FROM products");
 
-        Query queryTotal = entityManager.createQuery("select count(p.id) from Product p");
-        int countResult = (int) queryTotal.getSingleResult();
+        long countResult = (long) paginatorQuery.getSingleResult();
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return getProductPaginator(page, paginatorQuery, (int) countResult);
     }
 
     @Override
     public Paginator<Product> filter(QueryArguments conditions, int page) {
-        // TODO: Implement
-        return new Paginator<>(new ArrayList<>(), 0, 0, 0);
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT p.id FROM products p " + QueryBuilder.buildWhereQuery(conditions, false));
+        QueryBuilder.setParameters(paginatorQuery, conditions);
+
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getProductPaginator(page, paginatorQuery, (int) countResult);
+    }
+
+    private Paginator<Product> getProductPaginator(int page, Query paginatorQuery, int countResult) {
+        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        @SuppressWarnings("unchecked")
+        List<Integer> paginatedIdsList = paginatorQuery.getResultList();
+
+        TypedQuery<Product> query = entityManager.createQuery("from Product where id in :ids_list", Product.class);
+        query.setParameter("ids_list", paginatedIdsList);
+
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
     }
 
 }

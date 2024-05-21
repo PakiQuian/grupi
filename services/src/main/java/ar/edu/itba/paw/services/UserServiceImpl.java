@@ -39,8 +39,8 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
-        userDao.edit(id, firstName, lastName, companyId, locationId);
+    public void edit(final int id, final String firstName, final String lastName, final Location location) {
+        userDao.edit(id, firstName, lastName, location);
     }
 
     @Transactional

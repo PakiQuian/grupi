@@ -24,13 +24,19 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public void edit(int id, String firstName, String lastName, Integer companyId, Integer locationId) {
-        // TODO: Implement
+    public void edit(int id, String firstName, String lastName, Location location) {
+        User user = entityManager.find(User.class, id);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setLocation(location);
+        entityManager.merge(user);
     }
 
     @Override
     public void updatePassword(String email, String password) {
-        // TODO: Implement
+        User user = findByEmail(email).orElseThrow();
+        user.setPassword(password);
+        entityManager.merge(user);
     }
 
     @Override

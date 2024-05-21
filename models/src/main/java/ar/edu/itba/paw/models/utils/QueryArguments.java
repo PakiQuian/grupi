@@ -9,6 +9,8 @@ public class QueryArguments implements Iterable<QueryObject> {
     private final List<QueryObject> conditions = new ArrayList<>();
 
     public void put(String column, Object value, QueryCondition condition, boolean or) {
+        if (value == null || (value instanceof String s && s.isEmpty()))
+            return;
         conditions.add(new QueryObject(column, value, condition, or));
     }
 
