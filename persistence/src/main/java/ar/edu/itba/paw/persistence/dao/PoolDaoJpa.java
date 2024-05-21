@@ -6,13 +6,14 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.utils.Paginator;
 import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -30,12 +31,16 @@ public class PoolDaoJpa implements PoolDao {
 
     @Override
     public void edit(int id, int minQuantity) {
-        // TODO: Implement
+        Pool pool = entityManager.find(Pool.class, id);
+        pool.setMinQuantity(minQuantity);
+        entityManager.merge(pool);
     }
 
     @Override
-    public void setStatus(int id, int status) {
-        // TODO: Implement
+    public void setStatus(int id, Pool.Status status) {
+        Pool pool = entityManager.find(Pool.class, id);
+        pool.setStatus(status);
+        entityManager.merge(pool);
     }
 
     @Override
@@ -45,19 +50,36 @@ public class PoolDaoJpa implements PoolDao {
 
     @Override
     public Paginator<Pool> getAll(int page) {
-        TypedQuery<Pool> query = entityManager.createQuery("from Pool", Pool.class);
-        query.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        query.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT p.id FROM pools p");
 
-        Query queryTotal = entityManager.createQuery("select count(p.id) from Pool p");
-        long countResult = (long) queryTotal.getSingleResult();
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, (int) countResult);
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getPoolPaginator(page, paginatorQuery, (int) countResult);
     }
 
     @Override
     public Paginator<Pool> filter(QueryArguments conditions, int page) {
-        // TODO: Implement
-        return new Paginator<>(new ArrayList<>(), 0, 0, 0);
+        String query = "SELECT p.id FROM pools p JOIN products pr ON p.product_id = pr.id " +
+                QueryBuilder.buildWhereQuery(conditions, false);
+        Query paginatorQuery = entityManager.createNativeQuery(query);
+        QueryBuilder.setParameters(paginatorQuery, conditions);
+
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+    }
+
+    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult) {
+        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        @SuppressWarnings("unchecked")
+        List<Integer> paginatedIdsList = paginatorQuery.getResultList();
+
+        TypedQuery<Pool> query = entityManager.createQuery("from Pool where id in :ids_list", Pool.class);
+        query.setParameter("ids_list", paginatedIdsList);
+
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
     }
 
 }

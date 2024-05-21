@@ -171,31 +171,31 @@ public class PoolController extends BaseController {
 
     @RequestMapping("/pools/{id}/finish")
     public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.FINISHED.ordinal());
+        poolService.setStatus(id, Pool.Status.FINISHED);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/cancel")
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.CANCELLED.ordinal());
+        poolService.setStatus(id, Pool.Status.CANCELLED);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/pause")
     public ModelAndView pausePool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.PAUSED.ordinal());
+        poolService.setStatus(id, Pool.Status.PAUSED);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/deliver")
     public ModelAndView deliverPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.DELIVERING.ordinal());
+        poolService.setStatus(id, Pool.Status.DELIVERING);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping("/pools/{id}/await")
     public ModelAndView awaitPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.WAITING.ordinal());
+        poolService.setStatus(id, Pool.Status.WAITING);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
@@ -222,8 +222,8 @@ public class PoolController extends BaseController {
             // POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
             // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
             QueryArguments conditions = new QueryArguments();
-            conditions.put("pool_id", id, QueryCondition.EQUALS, false);
-            conditions.put("re.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
+            conditions.put("pool.id", id, QueryCondition.EQUALS, false);
+            conditions.put("status", Request.Status.REJECTED, QueryCondition.EQUALS, false);
 
             mav.addObject("rejectedRequests", requestService.filter(conditions));
 
@@ -231,22 +231,21 @@ public class PoolController extends BaseController {
             List<Request> pendingRequests = new ArrayList<>();
             List<Request> deliveredRequests = new ArrayList<>();
 
-            //TODO: conditions.put no pisa el anterior
             switch (pool.getStatus()) {
                 case WAITING, PAUSED -> {
-                    conditions.put("re.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
+                    conditions.replace("status", Request.Status.PENDING, QueryCondition.EQUALS, false);
                     pendingRequests = requestService.filter(conditions);
-                    conditions.put("re.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
+                    conditions.replace("status", Request.Status.ACCEPTED, QueryCondition.EQUALS, false);
                     acceptedRequests = requestService.filter(conditions);
                 }
                 case DELIVERING -> {
-                    conditions.put("re.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
+                    conditions.replace("status", Request.Status.ACCEPTED, QueryCondition.EQUALS, false);
                     acceptedRequests = requestService.filter(conditions);
-                    conditions.put("re.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+                    conditions.replace("status", Request.Status.DELIVERED, QueryCondition.EQUALS, false);
                     deliveredRequests = requestService.filter(conditions);
                 }
                 case FINISHED -> {
-                    conditions.put("re.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+                    conditions.replace("status", Request.Status.DELIVERED, QueryCondition.EQUALS, false);
                     deliveredRequests = requestService.filter(conditions);
                 }
             }

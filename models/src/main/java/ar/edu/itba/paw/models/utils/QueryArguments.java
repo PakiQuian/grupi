@@ -14,6 +14,11 @@ public class QueryArguments implements Iterable<QueryObject> {
         conditions.add(new QueryObject(column, value, condition, or));
     }
 
+    public void replace(String column, Object value, QueryCondition condition, boolean or) {
+        conditions.removeIf(q -> q.column.equals(column));
+        put(column, value, condition, or);
+    }
+
     @Override
     public Iterator<QueryObject> iterator() {
         return conditions.iterator();

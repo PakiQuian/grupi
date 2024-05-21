@@ -15,7 +15,7 @@ public interface PoolService {
 
     void edit(final int id, final int minQuantity);
 
-    void setStatus(final int id, final int status);
+    void setStatus(final int id, final Pool.Status status);
 
     Optional<Pool> findById(final int id);
 

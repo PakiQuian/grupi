@@ -29,7 +29,7 @@ public class CategoryDaoJpa implements CategoryDao {
 
     @Override
     public List<Category> getAll() {
-        return entityManager.createQuery("from Category", Category.class).getResultList();
+        return entityManager.createQuery("from Category order by id desc", Category.class).getResultList();
     }
 
 }

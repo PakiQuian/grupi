@@ -42,11 +42,11 @@ public class UserController extends BaseController{
         final ModelAndView mav = new ModelAndView("user/my_requests");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("user_id", getAuthUser().getId(), QueryCondition.EQUALS, false);
-        conditions.put("x.name", search, QueryCondition.ILIKE, false);
-        conditions.put("x.company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("x.location_id", locationId, QueryCondition.EQUALS, false);
-        conditions.put("x.category_id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("user.id", getAuthUser().getId(), QueryCondition.EQUALS, false);
+        conditions.put("pool.product.name", search, QueryCondition.ILIKE, false);
+        conditions.put("pool.product.company.id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("pool.location.id", locationId, QueryCondition.EQUALS, false);
+        conditions.put("pool.product.category.id", categoryId, QueryCondition.EQUALS, false);
 
         mav.addObject("categories", categoryService.getAll());
         mav.addObject("companies", companyService.getAll());

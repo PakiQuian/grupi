@@ -51,6 +51,10 @@ public class Request {
         return status;
     }
 
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
     public Pool getPool() {
         return pool;
     }

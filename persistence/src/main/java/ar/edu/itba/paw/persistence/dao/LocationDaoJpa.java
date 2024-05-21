@@ -29,7 +29,7 @@ public class LocationDaoJpa implements LocationDao {
 
     @Override
     public List<Location> getAll() {
-        return entityManager.createQuery("from Location", Location.class).getResultList();
+        return entityManager.createQuery("from Location order by name", Location.class).getResultList();
     }
 
 }

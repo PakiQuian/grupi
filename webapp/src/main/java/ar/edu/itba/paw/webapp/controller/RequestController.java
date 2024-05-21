@@ -61,7 +61,7 @@ public class RequestController extends BaseController {
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.ACCEPTED.ordinal());
+        requestService.setStatus(request.getId(), Request.Status.ACCEPTED);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
 
@@ -76,7 +76,7 @@ public class RequestController extends BaseController {
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.REJECTED.ordinal());
+        requestService.setStatus(request.getId(), Request.Status.REJECTED);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_rejected")});
 
@@ -91,7 +91,7 @@ public class RequestController extends BaseController {
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.DELIVERED.ordinal());
+        requestService.setStatus(request.getId(), Request.Status.DELIVERED);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
 
@@ -106,7 +106,7 @@ public class RequestController extends BaseController {
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.PENDING.ordinal());
+        requestService.setStatus(request.getId(), Request.Status.PENDING);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_pending")});
 

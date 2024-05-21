@@ -37,21 +37,21 @@
         <hr>
         <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
         <p class="card-text"><spring:message code="total"/><c:out value=": $${pool.product.price * request.quantity}"/></p>
-        <c:if test="${pool.status == 3}">
+        <c:if test="${pool.status == 'CANCELLED'}">
           <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
         </c:if>
-        <c:if test="${pool.status != 3}">
-          <c:if test="${pool.status == 4}">
+        <c:if test="${pool.status != 'CANCELLED'}">
+          <c:if test="${pool.status == 'FINISHED'}">
             <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
           </c:if>
-          <c:if test="${pool.status != 4}">
+          <c:if test="${pool.status != 'FINISHED'}">
             <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
               <p class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
             </c:if>
-            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status != 3}">
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status != 'DELIVERED'}">
               <p class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>
             </c:if>
-            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status == 3}">
+            <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status == 'DELIVERED'}">
               <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
             </c:if>
           </c:if>

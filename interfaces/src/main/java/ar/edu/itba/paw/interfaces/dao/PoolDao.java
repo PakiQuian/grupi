@@ -15,7 +15,7 @@ public interface PoolDao {
 
     void edit(final int id, final int minQuantity);
 
-    void setStatus(int id, int status);
+    void setStatus(int id, Pool.Status status);
 
     Optional<Pool> findById(final int id);
 

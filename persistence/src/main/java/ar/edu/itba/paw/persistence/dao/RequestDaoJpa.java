@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.persistence.utils.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -27,13 +28,23 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public void edit(int id, long quantity) {
-        // TODO: Implement
+    public void edit(int id, int quantity) {
+        Request request = entityManager.find(Request.class, id);
+        request.setQuantity(quantity);
+        entityManager.merge(request);
     }
 
     @Override
     public void delete(int id) {
-        // TODO: Implement
+        Request request = entityManager.find(Request.class, id);
+        entityManager.remove(request);
+    }
+
+    @Override
+    public void setStatus(int id, Request.Status status) {
+        Request request = entityManager.find(Request.class, id);
+        request.setStatus(status);
+        entityManager.merge(request);
     }
 
     @Override
@@ -43,9 +54,9 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public Optional<Request> findByUserAndPool(int userId, int poolId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where user_id = :userId and pool_id = :poolId", Request.class);
-        query.setParameter("userId", userId);
-        query.setParameter("poolId", poolId);
+        TypedQuery<Request> query = entityManager.createQuery("from Request where user.id = :user_id and pool.id = :pool_id", Request.class);
+        query.setParameter("user_id", userId);
+        query.setParameter("pool_id", poolId);
         return query.getResultList().stream().findFirst();
     }
 
@@ -56,13 +67,9 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public List<Request> filter(QueryArguments conditions) {
-        // TODO: Implement
-        return List.of();
-    }
-
-    @Override
-    public void setStatus(int id, int status) {
-        // TODO: Implement
+        TypedQuery<Request> query = entityManager.createQuery("from Request " + QueryBuilder.buildWhereQuery(conditions, false), Request.class);
+        QueryBuilder.setParameters(query, conditions);
+        return query.getResultList();
     }
 
 }

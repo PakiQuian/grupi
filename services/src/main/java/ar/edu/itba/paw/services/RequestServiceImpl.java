@@ -32,7 +32,7 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void edit(final int id, final long quantity) {
+    public void edit(final int id, final int quantity) {
         requestDao.edit(id, quantity);
     }
 
@@ -40,6 +40,13 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(final int id) {
         requestDao.delete(id);
+    }
+
+    @Transactional
+    @Override
+    public void setStatus(final int id, final Request.Status status) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.setStatus(id, status));
     }
 
     @Transactional(readOnly = true)
@@ -66,10 +73,4 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.filter(conditions);
     }
 
-    @Transactional
-    @Override
-    public void setStatus(final int id, final int status) {
-        final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.setStatus(id, status));
-    }
 }

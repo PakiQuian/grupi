@@ -3,8 +3,11 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.Image;
 import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.utils.Message;
+import ar.edu.itba.paw.models.utils.QueryArguments;
+import ar.edu.itba.paw.models.utils.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
@@ -66,8 +69,10 @@ public class IndexController extends BaseController {
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
 
-        // TODO: filtrar por status
-        mav.addObject("pools", poolService.getAll(0));
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+
+        mav.addObject("pools", poolService.filter(conditions, 0));
         mav.addObject("categories", categoryService.getAll());
 
         return mav;

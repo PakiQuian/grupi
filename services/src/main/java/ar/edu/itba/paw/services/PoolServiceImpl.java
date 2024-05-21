@@ -37,7 +37,7 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public void setStatus(final int id, final int status) {
+    public void setStatus(final int id, final Pool.Status status) {
         poolDao.setStatus(id, status);
     }
 

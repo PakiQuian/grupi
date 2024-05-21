@@ -89,7 +89,7 @@
                           <tr>
                             <th scope="row"><spring:message code="product"/></th>
                             <td>
-                              <a href="${baseURL}products/${pool.productId}" class="text-decoration-none link-color">
+                              <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
                                 <c:out value="${pool.product.name}"/>
                               </a>
                             </td>
@@ -113,36 +113,41 @@
                           <c:if test="${pool.status == STATUS_CANCELLED}">
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
-                              <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message
-                                code="status.cancelled"/></span></td>
+                              <td>
+                                <span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></span>
+                              </td>
                             </tr>
                           </c:if>
                           <c:if test="${pool.status == STATUS_DELIVERING}">
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
-                              <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message
-                                code="status.delivering"/></span></td>
+                              <td>
+                                <span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></span>
+                              </td>
                             </tr>
                           </c:if>
                           <c:if test="${pool.status == STATUS_FINISHED}">
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
-                              <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message
-                                code="status.finished"/></span></td>
+                              <td>
+                                <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></span>
+                              </td>
                             </tr>
                           </c:if>
                           <c:if test="${pool.status == STATUS_PAUSED}">
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
-                              <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message
-                                code="status.paused"/></span></td>
+                              <td>
+                                <span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.paused"/></span>
+                              </td>
                             </tr>
                           </c:if>
                           <c:if test="${pool.status == STATUS_WAITING}">
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
-                              <td><span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message
-                                code="status.waiting"/></span></td>
+                              <td>
+                                <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span>
+                              </td>
                             </tr>
                           </c:if>
                           </tbody>

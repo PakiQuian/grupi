@@ -31,7 +31,7 @@ public class Pool {
     @OneToMany(mappedBy = "pool")
     private Set<Request> requests;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
     private int productsRequestedCount;
 
     /* default */ protected Pool() {
@@ -52,8 +52,16 @@ public class Pool {
         return minQuantity;
     }
 
+    public void setMinQuantity(int minQuantity) {
+        this.minQuantity = minQuantity;
+    }
+
     public Status getStatus() {
         return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
     }
 
     public Product getProduct() {

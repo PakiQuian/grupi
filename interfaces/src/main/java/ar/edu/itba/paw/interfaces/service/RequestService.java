@@ -13,9 +13,11 @@ public interface RequestService {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final long quantity);
+    void edit(final int id, final int quantity);
 
     void delete(final int id);
+
+    void setStatus(final int id, final Request.Status status);
 
     Optional<Request> findById(final int id);
 
@@ -24,7 +26,5 @@ public interface RequestService {
     List<Request> getAll();
 
     List<Request> filter(final QueryArguments conditions);
-
-    void setStatus(final int id, final int status);
 
 }

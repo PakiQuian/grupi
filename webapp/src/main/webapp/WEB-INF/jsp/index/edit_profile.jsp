@@ -44,12 +44,17 @@
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-location-dot"></i></span>
                   <form:select path="locationId" cssClass="form-select form-control" required="required">
+                    <c:if test="${auth_user.location.id == 1}">
+                      <form:option value="-1" label="---------" selected="selected"/>
+                    </c:if>
                     <c:forEach items="${locations}" var="location">
-                      <c:if test="${location.id == user.locationId}">
-                        <form:option value="${location.id}" label="${location.name}" selected="selected"/>
-                      </c:if>
-                      <c:if test="${location.id != user.locationId}">
-                        <form:option value="${location.id}" label="${location.name}"/>
+                      <c:if test="${location.id != 1}">
+                        <c:if test="${location.id == user.location.id}">
+                          <form:option value="${location.id}" label="${location.name}" selected="selected"/>
+                        </c:if>
+                        <c:if test="${location.id != user.location.id}">
+                          <form:option value="${location.id}" label="${location.name}"/>
+                        </c:if>
                       </c:if>
                     </c:forEach>
                   </form:select>
