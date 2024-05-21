@@ -37,6 +37,10 @@
                 <th scope="row"><spring:message code="total_products"/></th>
                 <td><c:out value="${products.totalItems}"/></td>
               </tr>
+              <tr>
+                <th scope="row"><spring:message code="average_rating"/></th>
+                <td><c:out value="${company.averageRating}"/></td>
+              </tr>
               </tbody>
             </table>
           </div>
@@ -78,8 +82,8 @@
 
 
   <div class="mb-4 mt-5">
-    <h2>
-        <spring:message code="company_reviews" arguments="${company.name}"/><i class="fa fa-angle-right ms-2 link-color"></i>
+    <h2 class="link-color">
+        <spring:message code="company_reviews" arguments="${company.name}"/><i class="fa fa-angle-right ms-2"></i>
     </h2>
     <hr class="mt-2">
   </div>
