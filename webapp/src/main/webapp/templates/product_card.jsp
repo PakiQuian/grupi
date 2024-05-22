@@ -3,20 +3,16 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-<div class="card shadow mb-3">
+<div class="card shadow-sm shadow-card">
   <div class="card-header">
     <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
       <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
     </a>
   </div>
 
-  <div class="row card-body align-items-center">
+  <div class="row card-body align-items-center" onclick="location.href='${baseURL}products/${product.id}'">
     <div class="col-md-8">
-      <h5 class="card-title">
-        <a href="${baseURL}products/${product.id}" class="text-decoration-none link-color">
-          <c:out value="${product.name}"/>
-        </a>
-      </h5>
+      <h5 class="card-title"><c:out value="${product.name}"/></h5>
       <p class="card-text">
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>

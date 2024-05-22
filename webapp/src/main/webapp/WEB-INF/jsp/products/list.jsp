@@ -107,7 +107,7 @@
 
         <div class="row">
           <c:forEach items="${products.list}" var="product">
-            <div class="col-sm-6">
+            <div class="col-sm-6 mb-3">
               <%@ include file="/templates/product_card.jsp" %>
             </div>
           </c:forEach>

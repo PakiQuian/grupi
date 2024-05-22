@@ -69,7 +69,7 @@
   <c:if test="${not empty products.list}">
     <div class="row">
       <c:forEach items="${products.list}" var="product">
-        <div class="col-sm-6 col-md-4">
+        <div class="col-sm-6 col-md-4 mb-3">
           <%@ include file="/templates/product_card.jsp" %>
         </div>
       </c:forEach>
