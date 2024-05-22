@@ -23,6 +23,15 @@
 
       <p class="card-text">$<c:out value="${product.price}"/></p>
       <p class="card-text text-truncate pb-2"><c:out value="${product.description}"/></p>
+      <h5 class="card-title">
+        <c:set var="rating" value="${product.averageRating}" />
+        <c:forEach var="i" begin="1" end="${rating}" step="1">
+          <i class="fas fa-star star"></i>
+        </c:forEach>
+        <c:if test="${rating % 1 >= 0.5}">
+          <i class="fas fa-star-half-alt star"></i>
+        </c:if>
+      </h5>
     </div>
 
     <div class="col-md-4">

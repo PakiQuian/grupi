@@ -30,6 +30,7 @@ public class ProductController extends BaseController {
     private final ImageService imageService;
     private final CategoryService categoryService;
     private final LocationService locationService;
+    private final ReviewService reviewService;
 
     @Autowired
     public ProductController(
@@ -39,6 +40,7 @@ public class ProductController extends BaseController {
             final CompanyService companyService,
             final ImageService imageService,
             final CategoryService categoryService,
+            final ReviewService reviewService,
             final LocationService locationService
     ) {
         super(userService);
@@ -47,6 +49,7 @@ public class ProductController extends BaseController {
         this.companyService = companyService;
         this.imageService = imageService;
         this.categoryService = categoryService;
+        this.reviewService = reviewService;
         this.locationService = locationService;
     }
 
@@ -86,6 +89,11 @@ public class ProductController extends BaseController {
         QueryArguments conditions = new QueryArguments();
         conditions.put("pr.id", id, QueryCondition.EQUALS, false);
         conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+
+        QueryArguments reviewConditions = new QueryArguments();
+
+        reviewConditions.put("reviewed_product_id", product.getId(), QueryCondition.EQUALS, false);
+        mav.addObject("reviews", reviewService.filter(reviewConditions,0));
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);

@@ -6,7 +6,16 @@
 
   <div class="card-header">
     <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
-      <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
+      <div class="d-flex-inline">
+      <i class="fa fa-box me-2"></i><c:out value="${pool.product.name} "/>
+      <c:set var="rating" value="${pool.product.averageRating}" />
+      <c:forEach var="i" begin="1" end="${rating}" step="1">
+        <i class="fas fa-star fa-xs star"></i>
+      </c:forEach>
+      <c:if test="${rating % 1 >= 0.5}">
+        <i class="fas fa-star-half-alt fa-xs star"></i>
+      </c:if>
+      </div>
     </a>
   </div>
 
