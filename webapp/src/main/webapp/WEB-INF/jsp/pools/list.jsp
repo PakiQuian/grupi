@@ -49,14 +49,13 @@
         </div>
 
         <div class="mb-3">
+          <h5><spring:message code="price"/></h5>
           <div class="row">
             <div class="col-6">
-              <label for="price_min" class="form-label"><spring:message code="price_min"/></label>
-              <input type="number" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}"/>
+              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
             </div>
             <div class="col-6">
-              <label for="price_max" class="form-label"><spring:message code="price_max"/></label>
-              <input type="number" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}"/>
+              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
             </div>
           </div>
         </div>
