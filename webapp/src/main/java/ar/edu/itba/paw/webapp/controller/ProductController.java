@@ -11,6 +11,7 @@ import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
+import ar.edu.itba.paw.webapp.form.ReviewForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -82,9 +83,13 @@ public class ProductController extends BaseController {
     public ModelAndView detailProduct(
             @PathVariable("id") final int id,
             @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+            ,@ModelAttribute("review_form") final ReviewForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/detail");
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
+
+        form.setProductId(id);
+        form.setCompanyId(0);
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("pr.id", id, QueryCondition.EQUALS, false);
@@ -92,7 +97,7 @@ public class ProductController extends BaseController {
 
         QueryArguments reviewConditions = new QueryArguments();
 
-        reviewConditions.put("reviewed_product_id", product.getId(), QueryCondition.EQUALS, false);
+        reviewConditions.put("product_id", product.getId(), QueryCondition.EQUALS, false);
         mav.addObject("reviews", reviewService.filter(reviewConditions,0));
 
         mav.addObject("pools", poolService.filter(conditions, page));

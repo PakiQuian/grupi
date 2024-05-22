@@ -21,21 +21,21 @@ public class Review {
     @Column(nullable = false, precision = 2)
     private double rating;
 
-    @ManyToOne(optional = true)
-    private Product reviewedProduct;
+    @ManyToOne(optional = false)
+    private Product product;
 
-    @ManyToOne(optional = true)
-    private Company reviewedCompany;
+    @ManyToOne(optional = false)
+    private Company company;
 
     /* default */ protected Review() {
     }
 
     public Review(
-            final User reviewer, Company reviewedCompany , Product reviewedProduct, String description, double rating
+            final User reviewer, Company company , Product product, String description, double rating
     ) {
         this.reviewer=reviewer;
-        this.reviewedCompany = reviewedCompany;
-        this.reviewedProduct = reviewedProduct;
+        this.company = company;
+        this.product = product;
         this.description = description;
         this.rating = rating;
     }
@@ -46,11 +46,11 @@ public class Review {
     public User getReviewer() {
         return reviewer;
     }
-    public Company getReviewedCompany() {
-        return reviewedCompany;
+    public Company getCompany() {
+        return company;
     }
-    public Product getReviewedProduct() {
-        return reviewedProduct;
+    public Product getProduct() {
+        return product;
     }
     public String getDescription() {
         return description;
@@ -63,10 +63,10 @@ public class Review {
         this.reviewer = user;
     }
     public void setCompany(Company company) {
-        this.reviewedCompany = company;
+        this.company = company;
     }
     public void setProduct(Product product) {
-        this.reviewedProduct = product;
+        this.product = product;
     }
     public void setDescription(String description) {
         this.description = description;

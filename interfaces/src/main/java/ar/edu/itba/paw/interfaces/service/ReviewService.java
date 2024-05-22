@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface ReviewService {
 
-    Review create(final User reviewer, Company reviewedCompany , Product reviewedProduct, final String description, final double rating);
+    Review create(final User reviewer, Company company , Product product,  final String description, final double rating);
 
     void edit(final int id, String description, double rating);
 

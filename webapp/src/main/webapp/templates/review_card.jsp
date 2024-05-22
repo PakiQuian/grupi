@@ -11,6 +11,7 @@
     <div class="row card-body align-items-center">
         <div class="col-md-8">
             <h5 class="card-title">
+                <c:if test="${not empty review}">
                 <c:set var="rating" value="${review.rating}" />
                 <c:forEach var="i" begin="1" end="${rating}" step="1">
                     <i class="fas fa-star star"></i>
@@ -21,6 +22,7 @@
                 <c:forEach var="i" begin="1" end="${5-rating}" step="1">
                     <i class="far fa-star star"></i>
                 </c:forEach>
+                </c:if>
             </h5>
 
             <p class="card-text text-truncate pb-2"><c:out value="${review.description}"/></p>

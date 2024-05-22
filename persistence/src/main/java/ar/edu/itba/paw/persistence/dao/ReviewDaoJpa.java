@@ -21,8 +21,8 @@ public class ReviewDaoJpa implements ReviewDao {
     private EntityManager entityManager;
 
     @Override
-    public Review create(final User reviewer, Company reviewedCompany , Product reviewedProduct, final String description, final double rating) {
-        final Review review = new Review(reviewer,reviewedCompany,reviewedProduct,description,rating);
+    public Review create(final User reviewer, Company company , Product product, final String description, final double rating) {
+        final Review review = new Review(reviewer,company,product,description,rating);
         entityManager.persist(review);
         return review;
     }
@@ -48,7 +48,7 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Paginator<Review> filter(QueryArguments conditions, int page) {
-        Query paginatorQuery = entityManager.createNativeQuery("SELECT p.id FROM reviews p " + QueryBuilder.buildWhereQuery(conditions, false));
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false));
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
         long countResult = paginatorQuery.getResultList().size();

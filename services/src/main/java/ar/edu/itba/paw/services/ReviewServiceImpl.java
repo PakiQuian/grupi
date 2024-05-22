@@ -23,8 +23,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public Review create(final User reviewer, Company reviewedCompany , Product reviewedProduct, final String description, final double rating) {
-        return reviewDao.create(reviewer,reviewedCompany,reviewedProduct,description,rating);
+    public Review create(final User reviewer, Company company , Product product, final String description, final double rating) {
+        return reviewDao.create(reviewer,company,product,description,rating);
     }
 
     @Transactional

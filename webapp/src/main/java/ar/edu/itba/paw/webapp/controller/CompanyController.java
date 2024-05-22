@@ -7,8 +7,11 @@ import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
+import ar.edu.itba.paw.webapp.form.ReviewForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,10 +43,16 @@ public class CompanyController extends BaseController {
     }
 
     @RequestMapping("/companies/{id}")
-    public ModelAndView detailCompany(@PathVariable("id") final int id) {
+    public ModelAndView detailCompany(@PathVariable("id") final int id
+                                      ,@ModelAttribute("review_form") final ReviewForm form
+    ) {
         final ModelAndView mav = new ModelAndView("companies/detail");
 
+
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
+
+        form.setCompanyId(id);
+        form.setProductId(0);
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
@@ -52,7 +61,7 @@ public class CompanyController extends BaseController {
 
         QueryArguments reviewConditions = new QueryArguments();
 
-        reviewConditions.put("reviewed_company_id", company.getId(), QueryCondition.EQUALS, false);
+        reviewConditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
         mav.addObject("reviews", reviewService.filter(reviewConditions,0));
 
         mav.addObject("company", company);
