@@ -33,6 +33,9 @@ public class Product {
     @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
     private Set<Pool> pools;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean active;
+
     /* default */ protected Product() {
     }
 
@@ -50,6 +53,7 @@ public class Product {
         this.imageId = imageId;
         this.company = company;
         this.category = category;
+        this.active = true;
     }
 
     public int getId() {
@@ -98,6 +102,22 @@ public class Product {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    public Set<Pool> getPools() {
+        return pools;
+    }
+
+    public void setPools(Set<Pool> pools) {
+        this.pools = pools;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
 }

@@ -2,10 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.models.db.Category;
-import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,6 +36,8 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public void delete(final int id) {
+        Product product = productDao.findById(id).orElseThrow();
+        product.getPools().forEach(pool -> pool.setStatus(Pool.Status.CANCELLED));
         productDao.delete(id);
     }
 

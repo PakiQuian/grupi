@@ -43,7 +43,7 @@ public class ProductDaoJpa implements ProductDao {
     @Override
     public void delete(int id) {
         Product product = entityManager.find(Product.class, id);
-        entityManager.remove(product);
+        product.setActive(false);
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ProductDaoJpa implements ProductDao {
 
     @Override
     public Paginator<Product> getAll(int page) {
-        Query paginatorQuery = entityManager.createNativeQuery("SELECT id FROM products");
+        Query paginatorQuery = entityManager.createNativeQuery("SELECT id FROM products WHERE active = true");
 
         long countResult = (long) paginatorQuery.getSingleResult();
 

@@ -57,6 +57,7 @@ public class CompanyController extends BaseController {
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
+        conditions.put("active", true, QueryCondition.EQUALS, false);
 
         mav.addObject("products", productService.filter(conditions, page));
 

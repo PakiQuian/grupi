@@ -67,6 +67,8 @@ public class ProductController extends BaseController {
         conditions.put("company_id", companyId, QueryCondition.EQUALS, false);
         conditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
         conditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
+        conditions.put("active", true, QueryCondition.EQUALS, false);
+
 
         mav.addObject("products", productService.filter(conditions, page < 0 ? 0 : page));
         mav.addObject("companies", companyService.getAll());

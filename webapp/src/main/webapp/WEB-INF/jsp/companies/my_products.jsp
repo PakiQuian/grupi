@@ -49,6 +49,8 @@
                        class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/></a>
+                    <a href="${baseURL}products/${product.id}/delete"
+                       class="btn btn-danger d-block w-100 shadow"><i> <spring:message code="delete"/></i></a>
                   </div>
 
                   <div class="col-4">
