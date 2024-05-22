@@ -26,11 +26,14 @@
       <h5 class="card-title">
         <c:set var="rating" value="${product.averageRating}" />
         <c:forEach var="i" begin="1" end="${rating}" step="1">
-          <i class="fas fa-star star"></i>
+          <i class="fas fa-star fa-xs star"></i>
         </c:forEach>
         <c:if test="${rating % 1 >= 0.5}">
-          <i class="fas fa-star-half-alt star"></i>
+          <i class="far fa-star-half-alt fa-xs star"></i>
         </c:if>
+        <c:forEach var="i" begin="1" end="${5-rating}" step="1">
+          <i class="far fa-star fa-xs star"></i>
+        </c:forEach>
       </h5>
     </div>
 

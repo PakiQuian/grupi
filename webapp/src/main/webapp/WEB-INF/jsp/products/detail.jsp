@@ -93,6 +93,10 @@
                 <th scope="row"><spring:message code="category"/></th>
                 <td><spring:message code="category.${product.category.name}"/></td>
               </tr>
+              <tr>
+                <th scope="row"><spring:message code="average_rating"/></th>
+                <td><c:out value="${product.averageRating}"/></td>
+              </tr>
               </tbody>
             </table>
           </div>

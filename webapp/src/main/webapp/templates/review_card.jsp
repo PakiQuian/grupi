@@ -16,8 +16,11 @@
                     <i class="fas fa-star star"></i>
                 </c:forEach>
                 <c:if test="${rating % 1 >= 0.5}">
-                    <i class="fas fa-star-half-alt star"></i>
+                    <i class="far fa-star-half-alt star"></i>
                 </c:if>
+                <c:forEach var="i" begin="1" end="${5-rating}" step="1">
+                    <i class="far fa-star star"></i>
+                </c:forEach>
             </h5>
 
             <p class="card-text text-truncate pb-2"><c:out value="${review.description}"/></p>

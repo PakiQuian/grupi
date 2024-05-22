@@ -13,8 +13,11 @@
         <i class="fas fa-star fa-xs star"></i>
       </c:forEach>
       <c:if test="${rating % 1 >= 0.5}">
-        <i class="fas fa-star-half-alt fa-xs star"></i>
+        <i class="far fa-star-half-alt fa-xs star"></i>
       </c:if>
+        <c:forEach var="i" begin="1" end="${5-rating}" step="1">
+          <i class="far fa-star fa-xs star"></i>
+        </c:forEach>
       </div>
     </a>
   </div>
