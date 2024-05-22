@@ -8,7 +8,7 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-public class CompanyRegisterForm extends UserRegisterForm{
+public class CompanyRegisterForm extends UserRegisterForm {
 
     @Size(min = 1, max = 30)
     private String companyName;
