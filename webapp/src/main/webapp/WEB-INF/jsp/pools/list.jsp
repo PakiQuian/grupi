@@ -37,7 +37,7 @@
           <h5><spring:message code="filters.company"/></h5>
           <div class="mt-2 input-group shadow-sm">
             <span class="input-group-text"><i class="fa fa-building"></i></span>
-            <select name="company_id" class="form-control form-select" aria-label="company">
+            <select id="companySelect" name="company_id" class="form-control form-select" aria-label="company">
               <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
               <c:forEach items="${companies}" var="company">
                 <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>>
@@ -122,4 +122,10 @@
   </form>
 </div>
 </body>
+
+<script>
+  document.getElementById('companySelect').addEventListener('change', function() {
+    this.form.submit();
+  });
+</script>
 </html>
