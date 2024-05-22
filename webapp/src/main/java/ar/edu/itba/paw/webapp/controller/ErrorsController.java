@@ -41,10 +41,10 @@ public class ErrorsController extends BaseController {
         return new ModelAndView("errors/404");
     }
 
-//    @ExceptionHandler(Exception.class)
-//    @ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR)
-//    public ModelAndView error500() {
-//        return new ModelAndView("errors/500");
-//    }
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR)
+    public ModelAndView error500() {
+        return new ModelAndView("errors/500");
+    }
 
 }
