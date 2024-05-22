@@ -49,6 +49,8 @@
                        class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                       class="fa fa-pencil me-2"></i><spring:message
                       code="edit"/></a>
+                    <a href="${baseURL}products/${product.id}/delete"
+                       class="btn btn-danger d-block w-100 shadow"><i> <spring:message code="delete"/></i></a>
                   </div>
 
                   <div class="col-4">
@@ -58,7 +60,7 @@
                   <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
 
                   <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 200px; "
+                    <img src="${baseURL}images/${product.imageId}" class="img-fluid rounded" style="max-height: 100px; "
                          alt="Product Image"/>
                   </div>
                 </div>

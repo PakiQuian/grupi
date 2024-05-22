@@ -1,0 +1,79 @@
+package ar.edu.itba.paw.models.db;
+
+import org.hibernate.annotations.Formula;
+
+import javax.persistence.*;
+import java.util.Set;
+
+@Entity
+@Table(name = "pools")
+public class Pool {
+
+    public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pool_id_seq")
+    @SequenceGenerator(name = "pool_id_seq", sequenceName = "pool_id_seq", allocationSize = 1)
+    private int id;
+
+    @Column(nullable = false, name = "min_quantity")
+    private int minQuantity;
+
+    @Enumerated(EnumType.ORDINAL)
+    private Status status;
+
+    @ManyToOne(optional = false)
+    private Product product;
+
+    @ManyToOne(optional = false)
+    private Location location;
+
+    @OneToMany(mappedBy = "pool")
+    private Set<Request> requests;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
+    private int productsRequestedCount;
+
+    /* default */ protected Pool() {
+    }
+
+    public Pool(final int minQuantity, final Status status, final Product product, final Location location) {
+        this.minQuantity = minQuantity;
+        this.status = status;
+        this.product = product;
+        this.location = location;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public int getMinQuantity() {
+        return minQuantity;
+    }
+
+    public void setMinQuantity(int minQuantity) {
+        this.minQuantity = minQuantity;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public int getProductsRequestedCount() {
+        return productsRequestedCount;
+    }
+
+}

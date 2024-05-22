@@ -1,18 +1,22 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
 public interface RequestService {
 
-    Request create(final int quantity, final int customerId, final int poolId);
+    Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final long quantity);
+    void edit(final int id, final int quantity);
 
     void delete(final int id);
+
+    void setStatus(final int id, final Request.Status status);
 
     Optional<Request> findById(final int id);
 
@@ -20,7 +24,6 @@ public interface RequestService {
 
     List<Request> getAll();
 
-    List<Request> filter(final HashMap<String, Object> conditions);
+    List<Request> filter(final QueryArguments conditions);
 
-    void toggleDelivered(final int id);
 }

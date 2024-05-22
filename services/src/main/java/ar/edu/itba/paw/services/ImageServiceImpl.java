@@ -2,9 +2,10 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ImageDao;
 import ar.edu.itba.paw.interfaces.service.ImageService;
-import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.db.Image;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -18,6 +19,7 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
 
+    @Transactional
     @Override
     public Image create(final byte[] bytes) {
         return imageDao.create(bytes);
@@ -27,5 +29,4 @@ public class ImageServiceImpl implements ImageService {
     public Optional<Image> findById(final int id) {
         return imageDao.findById(id);
     }
-
 }

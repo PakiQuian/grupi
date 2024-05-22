@@ -2,7 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,16 +32,15 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final Integer companyId,
-            final Integer locationId
+            final Location location
     ) {
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, companyId, locationId);
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String firstName, final String lastName, final Integer companyId, final Integer locationId) {
-        userDao.edit(id, firstName, lastName, companyId, locationId);
+    public void edit(final int id, final String firstName, final String lastName, final Location location) {
+        userDao.edit(id, firstName, lastName, location);
     }
 
     @Transactional

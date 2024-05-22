@@ -2,12 +2,14 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,13 +25,13 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public Request create(final int quantity, final int customerId, final int poolId) {
-        return requestDao.create(quantity, customerId, poolId);
+    public Request create(final int quantity, final User user, final Pool pool) {
+        return requestDao.create(quantity, user, pool);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final long quantity) {
+    public void edit(final int id, final int quantity) {
         requestDao.edit(id, quantity);
     }
 
@@ -37,6 +39,13 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(final int id) {
         requestDao.delete(id);
+    }
+
+    @Transactional
+    @Override
+    public void setStatus(final int id, final Request.Status status) {
+        final Optional<Request> request = requestDao.findById(id);
+        request.ifPresent(value -> requestDao.setStatus(id, status));
     }
 
     @Transactional(readOnly = true)
@@ -59,15 +68,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Request> filter(final HashMap<String, Object> conditions) {
+    public List<Request> filter(final QueryArguments conditions) {
         return requestDao.filter(conditions);
     }
-
-    @Override
-    public void toggleDelivered(final int id) {
-        final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.setDelivered(id, !value.isDelivered()));
-    }
-
 
 }

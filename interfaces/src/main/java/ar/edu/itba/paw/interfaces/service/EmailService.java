@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.Pool;
-import ar.edu.itba.paw.models.Product;
-import ar.edu.itba.paw.models.Request;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.Request;
 
 import java.util.Locale;
 import java.util.Map;

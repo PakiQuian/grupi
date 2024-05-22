@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.db.Location;
 
 import java.util.List;
 import java.util.Optional;

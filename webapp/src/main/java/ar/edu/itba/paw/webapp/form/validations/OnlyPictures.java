@@ -12,6 +12,8 @@ public @interface OnlyPictures {
 
     String message() default "File must be an image (jpeg, jpg, png)";
 
+    boolean optional() default false;
+
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};

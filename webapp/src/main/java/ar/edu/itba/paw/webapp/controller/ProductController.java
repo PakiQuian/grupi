@@ -1,10 +1,15 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
-import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.form.EditProductForm;
+import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -15,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.io.IOException;
-import java.util.HashMap;
 
 @Controller
 public class ProductController extends BaseController {
@@ -25,6 +29,7 @@ public class ProductController extends BaseController {
     private final CompanyService companyService;
     private final ImageService imageService;
     private final CategoryService categoryService;
+    private final LocationService locationService;
 
     @Autowired
     public ProductController(
@@ -33,7 +38,8 @@ public class ProductController extends BaseController {
             final PoolService poolService,
             final CompanyService companyService,
             final ImageService imageService,
-            final CategoryService categoryService
+            final CategoryService categoryService,
+            final LocationService locationService
     ) {
         super(userService);
         this.productService = productService;
@@ -41,6 +47,7 @@ public class ProductController extends BaseController {
         this.companyService = companyService;
         this.imageService = imageService;
         this.categoryService = categoryService;
+        this.locationService = locationService;
     }
 
     @RequestMapping("/products")
@@ -48,16 +55,24 @@ public class ProductController extends BaseController {
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "company_id", required = false) final Integer companyId,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
+            @RequestParam(value = "price_min", required = false) final Double priceMin,
+            @RequestParam(value = "price_max", required = false) final Double priceMax,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false) final String orderBy,
+            @RequestParam(value = "desc", required = false) final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-        HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("p.name", search);
-        conditions.put("category_id", categoryId);
-        conditions.put("company_id", companyId);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("name", search, QueryCondition.ILIKE, false);
+        conditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        conditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
+        conditions.put("active", true, QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, page));
+
+        mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 
@@ -72,8 +87,9 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/detail");
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
-        final HashMap<String, Object> conditions = new HashMap<>();
-        conditions.put("product_id", id);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("pr.id", id, QueryCondition.EQUALS, false);
+        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);
@@ -99,27 +115,27 @@ public class ProductController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Image productImage = imageService.create(form.getImage().getBytes());
+        final Image image = imageService.create(form.getImage().getBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
                 form.getName(),
                 form.getDescription(),
                 form.getPrice(),
-                user.getCompanyId(),
-                productImage.getId(),
-                category.getId()
+                image.getId(),
+                user.getCompany(),
+                category
         );
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
 
-        String next = form.getNextURL() == null ? "my_products" : form.getNextURL();
+        String next = form.getNextURL() == null ? ("products/" + product.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
     @RequestMapping("/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
-            @ModelAttribute("product_form") final ProductForm form
+            @ModelAttribute("product_form") final EditProductForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/edit");
 
@@ -132,7 +148,7 @@ public class ProductController extends BaseController {
     @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
-            @Valid @ModelAttribute("product_form") final ProductForm form,
+            @Valid @ModelAttribute("product_form") final EditProductForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) throws IOException {
@@ -145,7 +161,7 @@ public class ProductController extends BaseController {
             imageId = imageService.create(form.getImage().getBytes()).getId();
         }
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), category.getId(), imageId);
+        productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), imageId, category);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
 
@@ -157,6 +173,42 @@ public class ProductController extends BaseController {
     public ModelAndView deleteProduct(@PathVariable("id") final int id) {
         productService.delete(id);
         return new ModelAndView("redirect:/my_products");
+    }
+
+    @RequestMapping("/products/{id}/pools/create")
+    public ModelAndView createPoolFromProduct(
+            @PathVariable("id") final int id,
+            @ModelAttribute("pool_form") final PoolFromProductForm form
+    ) {
+        final ModelAndView mav = new ModelAndView("products/create_pool");
+
+        mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
+        mav.addObject("locations", locationService.getAll());
+
+        return mav;
+    }
+
+    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
+    public ModelAndView createPoolFromProduct(
+            @PathVariable("id") final int id,
+            @Valid @ModelAttribute("pool_form") final PoolFromProductForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes
+    ) {
+        productService.findById(id).orElseThrow(ProductNotFoundException::new);
+
+        if (errors.hasErrors()) {
+            return createPoolFromProduct(id, form);
+        }
+
+        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+
+        final Pool pool = poolService.create(form.getMinQuantity(), product, location);
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
+
+        final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();
+        return new ModelAndView("redirect:/" + next);
     }
 
 }

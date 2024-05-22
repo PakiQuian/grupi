@@ -38,6 +38,19 @@ body {
     filter: drop-shadow(0 0 10px #262a96);
 }
 
+.shadow-card {
+    transition: filter 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+.shadow-card .card-body {
+    cursor: pointer;
+}
+
+.shadow-card:hover {
+    filter: drop-shadow(0 0 10px #a0a0a0);
+    transform: scale(1.02);
+}
+
 .aesthetic-text {
     font-size: 16px;
     color: #333;
@@ -45,4 +58,67 @@ body {
     text-transform: uppercase;
     margin-top: 10px;
     display: block;
+}
+
+.status-waiting {
+    background-color: #c2c3c5;
+    border: 1px solid #a2a3a5;
+}
+
+.status-waiting.accordion-button:not(.collapsed) {
+    color: black;
+    background-color: #c2c3c5;
+    border: 1px solid #a2a3a5;
+}
+
+.status-paused {
+    background-color: #99c4fa;
+    border: 1px solid #79a4da;
+}
+
+.status-paused.accordion-button:not(.collapsed) {
+    color: black;
+    background-color: #99c4fa;
+    border: 1px solid #79a4da;
+}
+
+.status-delivering {
+    background-color: #ffee74;
+    border: 1px solid #dfce54;
+}
+
+.status-delivering.accordion-button:not(.collapsed) {
+    color: black;
+    background-color: #ffee74;
+    border: 1px solid #dfce54;
+}
+
+.status-finished {
+    background-color: #a6e3a1;
+    border: 1px solid #86c381;
+}
+
+.status-finished.accordion-button:not(.collapsed) {
+    color: black;
+    background-color: #a6e3a1;
+    border: 1px solid #86c381;
+}
+
+.status-cancelled{
+    background-color: #ff6d67;
+    border: 1px solid #df4d47;
+}
+
+.status-cancelled.accordion-button:not(.collapsed) {
+    color: black;
+    background-color: #ff6d67;
+    border: 1px solid #df4d47;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+}
+
+.accordion .accordion-body {
+    background-color: #fafafa;
 }

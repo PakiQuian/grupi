@@ -17,7 +17,7 @@
           <div class="input-group shadow-sm">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
@@ -32,6 +32,30 @@
         </div>
 
         <div class="mb-3">
+          <h5><spring:message code="order_by"/></h5>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-filter"></i></span>
+            <select name="order_by" class="form-control form-select" aria-label="order_by">
+              <option value="" <c:if test="${param.order_by == null}">selected</c:if>>---------</option>
+              <option value="name" <c:if test="${param.order_by == 'name'}">selected</c:if>><spring:message code="name"/></option>
+              <option value="price" <c:if test="${param.order_by == 'price'}">selected</c:if>><spring:message code="price"/></option>
+            </select>
+          </div>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-arrow-down-a-z"></i></span>
+            <select name="desc" class="form-control form-select" aria-label="order_by">
+              <option value="" <c:if test="${param.desc == null}">selected</c:if>>---------</option>
+              <option value="${true}" <c:if test="${param.desc == 'true'}">selected</c:if>><spring:message code="desc"/></option>
+              <option value="${false}" <c:if test="${param.desc == 'false'}">selected</c:if>><spring:message code="asc"/></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <h5><spring:message code="order_by"/></h5>
+        </div>
+
+        <div class="mb-3">
           <h5><spring:message code="filters.company"/></h5>
           <div class="mt-2 input-group shadow-sm">
             <span class="input-group-text"><i class="fa fa-building"></i></span>
@@ -43,6 +67,18 @@
                 </option>
               </c:forEach>
             </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <h5><spring:message code="price"/></h5>
+          <div class="row">
+            <div class="col-6">
+              <input type="number" placeholder="<spring:message code="max"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
+            </div>
+            <div class="col-6">
+              <input type="number" placeholder="<spring:message code="min"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
+            </div>
           </div>
         </div>
 
@@ -69,18 +105,26 @@
           </div>
         </c:if>
 
-      <div class="row">
-        <c:forEach items="${products.list}" var="product">
-          <div class="col-sm-6">
-            <%@ include file="/templates/product_card.jsp" %>
-          </div>
-        </c:forEach>
-      </div>
+        <div class="row">
+          <c:forEach items="${products.list}" var="product">
+            <div class="col-sm-6 mb-3">
+              <%@ include file="/templates/product_card.jsp" %>
+            </div>
+          </c:forEach>
+        </div>
 
-      <c:set var="paginator" value="${products}" scope="request" />
-      <%@ include file="/templates/page_navigator.jsp" %>
+        <c:set var="paginator" value="${products}" scope="request" />
+        <%@ include file="/templates/page_navigator.jsp" %>
+      </div>
     </div>
-  </div>
+  </form>
 </div>
 </body>
+<script>
+  document.querySelectorAll('select').forEach(select => {
+    select.addEventListener('change', function() {
+      this.form.submit()
+    })
+  })
+</script>
 </html>

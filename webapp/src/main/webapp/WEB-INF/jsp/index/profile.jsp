@@ -57,7 +57,7 @@
     </div>
   </div>
 
-  <c:if test="${auth_user.companyId != null}">
+  <c:if test="${auth_user.company != null}">
     <div class="card shadow mt-4">
       <div class="card-header">
         <i class="fa fa-building me-2"></i><spring:message code="my_company"/>

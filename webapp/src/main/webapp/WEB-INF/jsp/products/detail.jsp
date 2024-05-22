@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
@@ -6,22 +6,11 @@
 <html>
 <%@ include file="/templates/head.jsp" %>
 <body>
-
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
-  <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-    <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
-  </a>
-
   <!-- MODAL: Delete Product -->
-  <c:if
-    test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId }">
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
     <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -32,8 +21,7 @@
           <form action="${baseURL}products/${product.id}/delete" method="post">
             <div class="modal-body">
               <div class="alert alert-warning">
-                <i class="fa fa-exclamation-triangle me-2"></i><spring:message
-                code="delete_product_confirmation"/>
+                <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_product_confirmation"/>
                 <input type="hidden" name="nexturl" value="products/${product.id}"/>
               </div>
             </div>
@@ -58,11 +46,20 @@
           <div class="col-6">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if test="${auth_user != null && auth_user.company != null && auth_user.companyId == product.companyId}">
+          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
             <div class="col-6 text-end">
-              <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
-                <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
-              </button>
+              <div class="row d-flex justify-content-end align-items-center">
+                <div class="col-auto">
+                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color">
+                    <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
+                  </a>
+                </div>
+                <div class="col-auto">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
+                    <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+                  </button>
+                </div>
+              </div>
             </div>
           </c:if>
         </div>
@@ -87,8 +84,7 @@
               <tr>
                 <th scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}"
-                     class="text-decoration-none link-color">
+                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}" class="text-decoration-none link-color">
                     <c:out value="${product.company.name}"/>
                   </a>
                 </td>
@@ -103,8 +99,7 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${product.imageId != null}">
-              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover"
-                   alt="Company Image">
+              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${product.imageId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
@@ -119,15 +114,14 @@
 
   <div class="mb-4 mt-5">
     <h2>
-      <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+      <a href="${baseURL}pools?search=${product.name}" class="text-decoration-none link-color">
         <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
     <hr class="mt-2">
   </div>
   <c:if test="${empty pools.list}">
-    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-         alt="Empty list">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
   </c:if>
   <c:if test="${!empty pools.list}">
     <div class="row" id="list">

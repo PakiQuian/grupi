@@ -2,7 +2,7 @@ package ar.edu.itba.paw.webapp.form.validations;
 
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,7 +28,8 @@ public class IsUserOwnerOfProductValidator implements ConstraintValidator<IsUser
             return false;
         AuthUser authUser = (AuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User user = userService.findById(authUser.getUserId()).orElse(null);
-        return productService.findById(productId).map(product -> product.getCompanyId() == user.getCompanyId()).orElse(false);
+        return user != null && user.getCompany() != null
+                && productService.findById(productId).map(product -> product.getCompany().getId() == user.getCompany().getId()).orElse(false);
     }
 
 }

@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <!DOCTYPE html>
 <html>
@@ -16,9 +17,9 @@
                 </c:if>
                 <c:if test="${param.nexturl == null}">
                   ${baseURL}my_products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-        class="fa fa-angle-left me-2"></i><spring:message
-        code="back"/></a>
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
 
       <div class="card shadow">
         <div class="card-body">
@@ -41,7 +42,9 @@
                     <form:select path="categoryId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
                       <c:forEach items="${categories}" var="category">
-                        <form:option value="${category.id}" label="${category.name}"/>
+                        <form:option value="${category.id}">
+                          <spring:message code="category.${category.name}"/>
+                        </form:option>
                       </c:forEach>
                     </form:select>
                   </div>
