@@ -175,8 +175,6 @@ public class EmailServiceImpl implements EmailService {
             uniqueEmails.add(user.getEmail());
         }
 
-        uniqueEmails.add(product.getCompany().getEmail());
-
         for (String email : uniqueEmails) {
             try {
                 sendMessageUsingThymeleafTemplate(COMPLETE_POOL_TEMPLATE, email, tittle, locale, params);
@@ -184,6 +182,8 @@ public class EmailServiceImpl implements EmailService {
                 LOGGER.error("Failed to send email to {} with subject {}", email, tittle, e);
             }
         }
+        params.put("companyEmail", true);
+        sendMessageUsingThymeleafTemplate(COMPLETE_POOL_TEMPLATE, product.getCompany().getEmail(), tittle, locale, params);
 
         CompletableFuture.completedFuture(null);
     }
