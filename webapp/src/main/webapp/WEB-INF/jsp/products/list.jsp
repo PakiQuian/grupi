@@ -32,10 +32,34 @@
         </div>
 
         <div class="mb-3">
+          <h5><spring:message code="order_by"/></h5>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-filter"></i></span>
+            <select name="order_by" class="form-control form-select" aria-label="order_by">
+              <option value="" <c:if test="${param.order_by == null}">selected</c:if>>---------</option>
+              <option value="name" <c:if test="${param.order_by == 'name'}">selected</c:if>><spring:message code="name"/></option>
+              <option value="price" <c:if test="${param.order_by == 'price'}">selected</c:if>><spring:message code="price"/></option>
+            </select>
+          </div>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-arrow-down-a-z"></i></span>
+            <select name="desc" class="form-control form-select" aria-label="order_by">
+              <option value="" <c:if test="${param.desc == null}">selected</c:if>>---------</option>
+              <option value="${true}" <c:if test="${param.desc == 'true'}">selected</c:if>><spring:message code="desc"/></option>
+              <option value="${false}" <c:if test="${param.desc == 'false'}">selected</c:if>><spring:message code="asc"/></option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <h5><spring:message code="order_by"/></h5>
+        </div>
+
+        <div class="mb-3">
           <h5><spring:message code="filters.company"/></h5>
           <div class="mt-2 input-group shadow-sm">
             <span class="input-group-text"><i class="fa fa-building"></i></span>
-            <select id="companySelect" name="company_id" class="form-control form-select" aria-label="company">
+            <select name="company_id" class="form-control form-select" aria-label="company">
               <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
               <c:forEach items="${companies}" var="company">
                 <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>>
@@ -47,14 +71,13 @@
         </div>
 
         <div class="mb-3">
+          <h5><spring:message code="price"/></h5>
           <div class="row">
             <div class="col-6">
-              <label for="price_min" class="form-label"><spring:message code="price_min"/></label>
-              <input type="number" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}"/>
+              <input type="number" placeholder="<spring:message code="max"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
             </div>
             <div class="col-6">
-              <label for="price_max" class="form-label"><spring:message code="price_max"/></label>
-              <input type="number" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}"/>
+              <input type="number" placeholder="<spring:message code="min"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
             </div>
           </div>
         </div>
@@ -98,8 +121,10 @@
 </div>
 </body>
 <script>
-  document.getElementById('companySelect').addEventListener('change', function() {
-    this.form.submit();
-  });
+  document.querySelectorAll('select').forEach(select => {
+    select.addEventListener('change', function() {
+      this.form.submit()
+    })
+  })
 </script>
 </html>

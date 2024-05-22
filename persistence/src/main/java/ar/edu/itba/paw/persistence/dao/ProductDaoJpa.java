@@ -57,27 +57,31 @@ public class ProductDaoJpa implements ProductDao {
 
         long countResult = (long) paginatorQuery.getSingleResult();
 
-        return getProductPaginator(page, paginatorQuery, (int) countResult);
+        return getProductPaginator(page, paginatorQuery, (int) countResult, "id", true);
     }
 
     @Override
-    public Paginator<Product> filter(QueryArguments conditions, int page) {
-        Query paginatorQuery = entityManager.createNativeQuery("SELECT p.id FROM products p " + QueryBuilder.buildWhereQuery(conditions, false));
+    public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        String query = "SELECT p.id FROM products p " +
+                QueryBuilder.buildWhereQuery(conditions, false);
+        Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getProductPaginator(page, paginatorQuery, (int) countResult);
+        return getProductPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Product> getProductPaginator(int page, Query paginatorQuery, int countResult) {
+    private Paginator<Product> getProductPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
         paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        TypedQuery<Product> query = entityManager.createQuery("from Product where id in :ids_list", Product.class);
+        String orderedQuery = "from Product where id in :ids_list" +
+                QueryBuilder.buildOrderByQuery(orderBy, desc);
+        TypedQuery<Product> query = entityManager.createQuery(orderedQuery, Product.class);
         query.setParameter("ids_list", paginatedIdsList);
 
         return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);

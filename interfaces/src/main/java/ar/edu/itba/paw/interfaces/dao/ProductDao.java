@@ -20,6 +20,6 @@ public interface ProductDao {
 
     Paginator<Product> getAll(final int page);
 
-    Paginator<Product> filter(final QueryArguments conditions, final int page);
+    Paginator<Product> filter(final QueryArguments conditions, final int page, String orderBy, boolean desc);
 
 }

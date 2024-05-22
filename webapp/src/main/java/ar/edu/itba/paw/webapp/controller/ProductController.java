@@ -57,7 +57,9 @@ public class ProductController extends BaseController {
             @RequestParam(value = "company_id", required = false) final Integer companyId,
             @RequestParam(value = "price_min", required = false) final Double priceMin,
             @RequestParam(value = "price_max", required = false) final Double priceMax,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false) final String orderBy,
+            @RequestParam(value = "desc", required = false) final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
@@ -70,7 +72,7 @@ public class ProductController extends BaseController {
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
 
-        mav.addObject("products", productService.filter(conditions, page < 0 ? 0 : page));
+        mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
 

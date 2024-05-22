@@ -20,6 +20,6 @@ public interface ProductService {
 
     Paginator<Product> getAll(final int page);
 
-    Paginator<Product> filter(final QueryArguments conditions, final int page);
+    Paginator<Product> filter(final QueryArguments conditions, final int page, String orderBy, Boolean desc);
 
 }

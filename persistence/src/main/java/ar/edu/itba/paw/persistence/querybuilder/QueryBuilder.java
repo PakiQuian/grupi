@@ -21,6 +21,12 @@ public abstract class QueryBuilder {
         return sb.append(" ").toString();
     }
 
+    public static String buildOrderByQuery(String column, boolean desc) {
+        if (column == null || column.isEmpty())
+            return "";
+        return " ORDER BY " + column + (desc ? " DESC" : " ASC");
+    }
+
     public static void setParameters(Query query, QueryArguments conditions) {
         if (conditions == null || conditions.isEmpty())
             return;

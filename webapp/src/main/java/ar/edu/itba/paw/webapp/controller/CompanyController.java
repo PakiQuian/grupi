@@ -45,7 +45,7 @@ public class CompanyController extends BaseController {
         QueryArguments conditions = new QueryArguments();
         conditions.put("company_id", company.getId(), QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, 0));
+        mav.addObject("products", productService.filter(conditions, 0, null, false));
         mav.addObject("company", company);
 
         return mav;
@@ -59,7 +59,8 @@ public class CompanyController extends BaseController {
         conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, page));
+        // TODO: order by
+        mav.addObject("products", productService.filter(conditions, page, "p.id", false));
 
         return mav;
     }
