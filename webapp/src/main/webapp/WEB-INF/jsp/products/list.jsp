@@ -52,10 +52,6 @@
         </div>
 
         <div class="mb-3">
-          <h5><spring:message code="order_by"/></h5>
-        </div>
-
-        <div class="mb-3">
           <h5><spring:message code="filters.company"/></h5>
           <div class="mt-2 input-group shadow-sm">
             <span class="input-group-text"><i class="fa fa-building"></i></span>
