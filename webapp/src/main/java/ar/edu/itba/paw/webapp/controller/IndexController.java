@@ -65,7 +65,7 @@ public class IndexController extends BaseController {
         this.authenticationManager = authenticationManager;
     }
 
-    @RequestMapping("/")
+    @RequestMapping(path = "/", method = RequestMethod.GET)
     public ModelAndView home() {
         final ModelAndView mav = new ModelAndView("index/home");
 
@@ -78,18 +78,18 @@ public class IndexController extends BaseController {
         return mav;
     }
 
-    @RequestMapping("/login")
+    @RequestMapping(path = "/login", method = RequestMethod.GET)
     public ModelAndView login() {
         return new ModelAndView("index/login");
     }
 
-    @RequestMapping("/register")
+    @RequestMapping(path = "/register", method = RequestMethod.GET)
     public ModelAndView register() {
         return new ModelAndView("index/register");
     }
 
-    @RequestMapping("/register/user")
-    public ModelAndView registerUser(@ModelAttribute("register_form") final UserRegisterForm form) {
+    @RequestMapping(path = "/register/user", method = RequestMethod.GET)
+    public ModelAndView registerUserForm(@ModelAttribute("register_form") final UserRegisterForm form) {
         ModelAndView mav = new ModelAndView("index/register_user");
         mav.addObject("locations", locationService.getAll());
         return mav;
@@ -103,11 +103,11 @@ public class IndexController extends BaseController {
             HttpServletRequest req
     ) {
         if (errors.hasErrors()) {
-            return registerUser(form);
+            return registerUserForm(form);
         }
         if (!form.getPassword().equals(form.getPasswordConfirmation())) {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return registerUser(form);
+            return registerUserForm(form);
         }
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
@@ -131,8 +131,8 @@ public class IndexController extends BaseController {
         return new ModelAndView("redirect:/");
     }
 
-    @RequestMapping("/register/company")
-    public ModelAndView registerCompany(@ModelAttribute("register_form") final CompanyRegisterForm form) {
+    @RequestMapping(path = "/register/company", method = RequestMethod.GET)
+    public ModelAndView registerCompanyForm(@ModelAttribute("register_form") final CompanyRegisterForm form) {
         ModelAndView mav = new ModelAndView("index/register_company");
         mav.addObject("locations", locationService.getAll());
         return mav;
@@ -144,16 +144,16 @@ public class IndexController extends BaseController {
             final BindingResult errors,
             RedirectAttributes redirectAttributes,
             HttpServletRequest req
-    ) throws IOException {
+    ) {
         if (errors.hasErrors()) {
-            return registerCompany(form);
+            return registerCompanyForm(form);
         }
         if (!form.getPassword().equals(form.getPasswordConfirmation())) {
             errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return registerCompany(form);
+            return registerCompanyForm(form);
         }
 
-        final Image companyImage = imageService.create(form.getCompanyImage().getBytes());
+        final Image companyImage = imageService.create(form.getCompanyImageBytes());
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
         final User owner = userService.create(
@@ -191,13 +191,13 @@ public class IndexController extends BaseController {
         return new ModelAndView("redirect:/");
     }
 
-    @RequestMapping("/profile")
+    @RequestMapping(path = "/profile", method = RequestMethod.GET)
     public ModelAndView profile() {
         return new ModelAndView("index/profile");
     }
 
-    @RequestMapping("/profile/edit")
-    public ModelAndView editProfile(@ModelAttribute("edit_profile_form") final UserEditForm form) {
+    @RequestMapping(path = "/profile/edit", method = RequestMethod.GET)
+    public ModelAndView editProfileForm(@ModelAttribute("edit_profile_form") final UserEditForm form) {
         final User user = getAuthUser();
         final ModelAndView mav = new ModelAndView("index/edit_profile");
         mav.addObject("user", user);
@@ -205,13 +205,13 @@ public class IndexController extends BaseController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, value = "/profile/edit")
+    @RequestMapping(path = "/profile/edit", method = RequestMethod.POST)
     public ModelAndView editProfile(
             @Valid @ModelAttribute("edit_profile_form") final UserEditForm form,
             final BindingResult errors
     ) {
         if (errors.hasErrors()) {
-            return editProfile(form);
+            return editProfileForm(form);
         }
 
         User user = getAuthUser();
@@ -220,24 +220,24 @@ public class IndexController extends BaseController {
         return new ModelAndView("redirect:/profile");
     }
 
-    @RequestMapping("/change_password")
-    public ModelAndView changePassword(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
+    @RequestMapping(path = "/change_password", method = RequestMethod.GET)
+    public ModelAndView changePasswordForm(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
         return new ModelAndView("index/change_password");
     }
 
-    @RequestMapping(method = RequestMethod.POST, value = "/change_password")
+    @RequestMapping(path = "/change_password", method = RequestMethod.POST)
     public ModelAndView changePassword(
             @Valid @ModelAttribute("change_password_form") final ChangePasswordForm form,
             final BindingResult errors
     ) {
         if (errors.hasErrors()) {
-            return changePassword(form);
+            return changePasswordForm(form);
         }
 
         final User user = getAuthUser();
         if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
             errors.rejectValue("oldPassword", "wrong_password");
-            return changePassword(form);
+            return changePasswordForm(form);
         }
         return new ModelAndView("redirect:/profile");
     }

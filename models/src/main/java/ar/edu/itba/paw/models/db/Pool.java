@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -33,6 +34,18 @@ public class Pool {
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
     private int productsRequestedCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    private int pendingRequestsCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    private int acceptedRequestsCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 2)")
+    private int rejectedRequestsCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    private int deliveredRequestsCount;
 
     /* default */ protected Pool() {
     }
@@ -74,6 +87,22 @@ public class Pool {
 
     public int getProductsRequestedCount() {
         return productsRequestedCount;
+    }
+
+    public int getPendingRequestsCount() {
+        return pendingRequestsCount;
+    }
+
+    public int getAcceptedRequestsCount() {
+        return acceptedRequestsCount;
+    }
+
+    public int getRejectedRequestsCount() {
+        return rejectedRequestsCount;
+    }
+
+    public int getDeliveredRequestsCount() {
+        return deliveredRequestsCount;
     }
 
 }

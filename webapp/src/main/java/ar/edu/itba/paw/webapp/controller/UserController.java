@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -30,7 +31,7 @@ public class UserController extends BaseController{
         this.locationService = locationService;
     }
 
-    @RequestMapping("/my_requests")
+    @RequestMapping(path = "/my_requests", method = RequestMethod.GET)
     public ModelAndView myRequests(
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "company_id", required = false) final Integer companyId,

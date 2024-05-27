@@ -19,7 +19,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.io.IOException;
 
 @Controller
 public class ProductController extends BaseController {
@@ -50,7 +49,7 @@ public class ProductController extends BaseController {
         this.locationService = locationService;
     }
 
-    @RequestMapping("/products")
+    @RequestMapping(path = "/products", method = RequestMethod.GET)
     public ModelAndView listProducts(
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
@@ -71,7 +70,6 @@ public class ProductController extends BaseController {
         conditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
-
         mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("categories", categoryService.getAll());
@@ -79,7 +77,7 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    @RequestMapping("/products/{id}")
+    @RequestMapping(path = "/products/{id}", method = RequestMethod.GET)
     public ModelAndView detailProduct(
             @PathVariable("id") final int id,
             @RequestParam(name = "page", required = false, defaultValue = "0") final int page
@@ -97,25 +95,25 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    @RequestMapping("/products/create")
-    public ModelAndView createProduct(@ModelAttribute("product_form") final ProductForm form) {
+    @RequestMapping(path = "/products/create", method = RequestMethod.GET)
+    public ModelAndView createProductForm(@ModelAttribute("product_form") final ProductForm form) {
         final ModelAndView mav = new ModelAndView("products/create");
         mav.addObject("categories", categoryService.getAll());
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/products/create")
+    @RequestMapping(path = "/products/create", method = RequestMethod.POST)
     public ModelAndView createProduct(
             @Valid @ModelAttribute("product_form") final ProductForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
-    ) throws IOException {
+    ) {
         if (errors.hasErrors()) {
-            return createProduct(form);
+            return createProductForm(form);
         }
 
         final User user = getAuthUser();
-        final Image image = imageService.create(form.getImage().getBytes());
+        final Image image = imageService.create(form.getImageBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
@@ -132,8 +130,8 @@ public class ProductController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping("/products/{id}/edit")
-    public ModelAndView editProduct(
+    @RequestMapping(path = "/products/{id}/edit", method = RequestMethod.GET)
+    public ModelAndView editProductForm(
             @PathVariable("id") final int id,
             @ModelAttribute("product_form") final EditProductForm form
     ) {
@@ -145,21 +143,21 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/edit")
+    @RequestMapping(path = "/products/{id}/edit", method = RequestMethod.POST)
     public ModelAndView editProduct(
             @PathVariable("id") final int id,
             @Valid @ModelAttribute("product_form") final EditProductForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
-    ) throws IOException {
+    ) {
         if (errors.hasErrors()) {
-            return editProduct(id, form);
+            return editProductForm(id, form);
         }
 
         int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getImageId();
-        if (!form.getImage().isEmpty()) {
-            imageId = imageService.create(form.getImage().getBytes()).getId();
-        }
+        if (!form.getImage().isEmpty())
+            imageId = imageService.create(form.getImageBytes()).getId();
+
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), imageId, category);
 
@@ -169,14 +167,14 @@ public class ProductController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping("/products/{id}/delete")
+    @RequestMapping(path = "/products/{id}/delete", method = RequestMethod.GET)
     public ModelAndView deleteProduct(@PathVariable("id") final int id) {
         productService.delete(id);
         return new ModelAndView("redirect:/my_products");
     }
 
-    @RequestMapping("/products/{id}/pools/create")
-    public ModelAndView createPoolFromProduct(
+    @RequestMapping(path = "/products/{id}/pools/create", method = RequestMethod.GET)
+    public ModelAndView createPoolFromProductForm(
             @PathVariable("id") final int id,
             @ModelAttribute("pool_form") final PoolFromProductForm form
     ) {
@@ -188,7 +186,7 @@ public class ProductController extends BaseController {
         return mav;
     }
 
-    @RequestMapping(method = RequestMethod.POST, path = "/products/{id}/pools/create")
+    @RequestMapping(path = "/products/{id}/pools/create", method = RequestMethod.POST)
     public ModelAndView createPoolFromProduct(
             @PathVariable("id") final int id,
             @Valid @ModelAttribute("pool_form") final PoolFromProductForm form,
@@ -198,7 +196,7 @@ public class ProductController extends BaseController {
         productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
         if (errors.hasErrors()) {
-            return createPoolFromProduct(id, form);
+            return createPoolFromProductForm(id, form);
         }
 
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);

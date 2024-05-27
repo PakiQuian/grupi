@@ -66,6 +66,14 @@ public class EditProductForm {
         return image;
     }
 
+    public byte[] getImageBytes() {
+        try {
+            return image.getBytes();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void setImage(final MultipartFile image) {
         this.image = image;
     }

@@ -4,8 +4,8 @@ import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -36,7 +37,7 @@ public class CompanyController extends BaseController {
         this.poolService = poolService;
     }
 
-    @RequestMapping("/companies/{id}")
+    @RequestMapping(path = "/companies/{id}", method = RequestMethod.GET)
     public ModelAndView detailCompany(@PathVariable("id") final int id) {
         final ModelAndView mav = new ModelAndView("companies/detail");
 
@@ -51,7 +52,7 @@ public class CompanyController extends BaseController {
         return mav;
     }
 
-    @RequestMapping("/my_products")
+    @RequestMapping(path = "/my_products", method = RequestMethod.GET)
     public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("companies/my_products");
 
@@ -59,13 +60,13 @@ public class CompanyController extends BaseController {
         conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
-        // TODO: order by
+        // TODO: order by y filters
         mav.addObject("products", productService.filter(conditions, page, "p.id", false));
 
         return mav;
     }
 
-    @RequestMapping("/my_pools")
+    @RequestMapping(path = "/my_pools", method = RequestMethod.GET)
     public ModelAndView myPools(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("companies/my_pools");
 

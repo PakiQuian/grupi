@@ -7,6 +7,7 @@ import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 
 public class CompanyRegisterForm extends UserRegisterForm {
 
@@ -62,6 +63,14 @@ public class CompanyRegisterForm extends UserRegisterForm {
 
     public MultipartFile getCompanyImage() {
         return image;
+    }
+
+    public byte[] getCompanyImageBytes() {
+        try {
+            return image.getBytes();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void setCompanyImage(final MultipartFile image) {

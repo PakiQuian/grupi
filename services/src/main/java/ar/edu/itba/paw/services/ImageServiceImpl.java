@@ -25,8 +25,10 @@ public class ImageServiceImpl implements ImageService {
         return imageDao.create(bytes);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Optional<Image> findById(final int id) {
         return imageDao.findById(id);
     }
+
 }

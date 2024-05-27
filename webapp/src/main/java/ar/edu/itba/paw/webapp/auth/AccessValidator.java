@@ -11,7 +11,9 @@ import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Component
 public class AccessValidator {
@@ -22,51 +24,114 @@ public class AccessValidator {
     private final RequestService requestService;
 
     @Autowired
-    public AccessValidator(UserService userService, ProductService productService, PoolService poolService, RequestService requestService) {
+    public AccessValidator(
+            final UserService userService,
+            final ProductService productService,
+            final PoolService poolService,
+            final RequestService requestService
+    ) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
         this.requestService = requestService;
     }
 
-    public boolean isProductOwner(AuthUser user, String id) {
+    public boolean isProductOwner(final AuthUser authUser, final String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));
-        final Optional<User> loggedUser = userService.findById(user.getUserId());
-        return product.isPresent() && loggedUser.isPresent() && product.get().getCompany().getId() == loggedUser.get().getCompany().getId();
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
     }
 
-    public boolean isPoolOwner(AuthUser user, String id) {
+    public boolean canDeleteProduct(final String id) {
+        final Optional<Product> product = productService.findById(Integer.parseInt(id));
+        return product.isPresent() && product.get().getPools().stream().allMatch(pool -> pool.getStatus() == Pool.Status.FINISHED);
+    }
+
+    public boolean isPoolOwner(final AuthUser authUser, final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && isProductOwner(user, String.valueOf(pool.get().getProduct().getId()));
+        return pool.isPresent() && isProductOwner(authUser, String.valueOf(pool.get().getProduct().getId()));
     }
 
-    public boolean isRequestOwner(AuthUser user, String id) {
+    public boolean isRequestOwner(final AuthUser authUser, final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        final Optional<User> loggedUser = userService.findById(user.getUserId());
-        return request.isPresent() && loggedUser.isPresent() && request.get().getUser().getId() == loggedUser.get().getId();
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        return request.isPresent() && user.isPresent() && request.get().getUser().getId() == user.get().getId();
     }
 
-    //TODO: Check if this is correct
-    public boolean isPoolDelivered(String id) {
-//        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-//        final HashMap<String, Object> conditions = new HashMap<>();
-//        conditions.put("pool_id", Integer.parseInt(id));
-//        conditions.put("re.status", Request.Status.DELIVERED.ordinal());
-//        conditions.put("x.status", Pool.Status.FINISHED.ordinal());
-//        final List<Request> requests = requestService.filter(conditions);
-//        int sum = requests.stream().mapToInt(Request::getQuantity).sum();
-//        return pool.isPresent() && pool.get().getStatus() != Pool.Status.CANCELLED && pool.get().getMinQuantity() <= sum;
-        return true;
+    public boolean isRequestPoolOwner(final AuthUser authUser, final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && isPoolOwner(authUser, String.valueOf(request.get().getPool().getId()));
     }
 
-    public boolean canEditPool(String id) {
+    public boolean canEditPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() != Pool.Status.CANCELLED && pool.get().getStatus() != Pool.Status.FINISHED;
+        return pool.isPresent() && Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
     }
 
-    public boolean isRequestPoolOwner(AuthUser user, String id) {
+    public boolean canAwaitPool(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        if (pool.isEmpty())
+            return false;
+        if (pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getDeliveredRequestsCount() == 0)
+            return true;
+        return Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
+    }
+
+    public boolean canPausePool(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.WAITING;
+    }
+
+    public boolean canCancelPool(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() && Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
+    }
+
+    public boolean canDeliverPool(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() &&
+                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus()) &&
+                pool.get().getAcceptedRequestsCount() >= pool.get().getMinQuantity();
+    }
+
+    public boolean canFinishPool(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
+    }
+
+    public boolean canCreateRequest(final String id) {
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.WAITING;
+    }
+
+    public boolean canEditRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && isPoolOwner(user, String.valueOf(request.get().getPool().getId()));
+        return request.isPresent() && request.get().getStatus() == Request.Status.PENDING;
+    }
+
+    public boolean canDeleteRequest(final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && Stream.of(Request.Status.PENDING, Request.Status.ACCEPTED).anyMatch(status -> status == request.get().getStatus());
+    }
+
+    public boolean canAwaitRequest(final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.PENDING;
+    }
+
+    public boolean canAcceptRequest(final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.PENDING;
+    }
+
+    public boolean canRejectRequest(final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.PENDING;
+    }
+
+    public boolean canDeliverRequest(final String id) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING && request.get().getStatus() == Request.Status.ACCEPTED;
     }
 
 }

@@ -27,7 +27,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(final String email) throws UsernameNotFoundException {
         final User user = userService.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("No user for email" + email));
 
         if (!BCRYPT_PATTERN.matcher(user.getPassword()).matches()) {
@@ -45,6 +45,8 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_VIEW"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_EDIT"));
         } else {
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_VIEW"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
