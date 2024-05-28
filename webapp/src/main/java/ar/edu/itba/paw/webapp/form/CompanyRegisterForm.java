@@ -21,7 +21,7 @@ public class CompanyRegisterForm extends UserRegisterForm {
     @Size(min = 1, max = 30)
     private String companyEmail;
 
-    @Pattern(regexp = "(?:(?:00)?549?)?0?(?:11|[2368]\\d)(?:(?=\\d{0,2}15)\\d{2})??\\d{8}")
+    @Pattern(regexp = "\\d{10}")
     @Size(min = 1, max = 15)
     private String companyPhone;
 

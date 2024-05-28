@@ -14,7 +14,7 @@
     <div class="row justify-content-center mb-4">
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
-          <div class="input-group shadow-sm">
+          <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
             <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
@@ -70,10 +70,14 @@
           <h5><spring:message code="price"/></h5>
           <div class="row">
             <div class="col-6">
-              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
+              <div class="shadow-sm rounded-2">
+                <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
+              </div>
             </div>
             <div class="col-6">
-              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
+              <div class="shadow-sm rounded-2">
+                <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
+              </div>
             </div>
           </div>
         </div>
