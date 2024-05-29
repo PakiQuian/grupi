@@ -2,10 +2,13 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.CategoryDao;
 import ar.edu.itba.paw.models.db.Category;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,11 +36,13 @@ public class CategoryDaoJpa implements CategoryDao {
     }
 
     @Override
-    public List<Category> getNotEmptyCategories() {
-        return entityManager.createQuery(
-                "SELECT c FROM Category c WHERE EXISTS (SELECT 1 FROM Product p WHERE p.category.id = c.id AND p.active = true)",
-                Category.class
-        ).getResultList();
+    public List<Category> filter(QueryArguments conditions) {
+        String queryString = "from Category " +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                " order by id desc";
+        TypedQuery<Category> query = entityManager.createQuery(queryString, Category.class);
+        QueryBuilder.setParameters(query, conditions);
+        return query.getResultList();
     }
 
 }

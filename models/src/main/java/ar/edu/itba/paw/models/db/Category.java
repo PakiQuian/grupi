@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 
 @Entity
@@ -16,6 +18,9 @@ public class Category {
 
     @Column(nullable = false, length = 30, name = "icon_name")
     private String iconName;
+
+    @Formula("(SELECT COUNT(*) FROM products p WHERE p.category_id = id AND p.active = true)")
+    private int productsCount;
 
     /* default */ protected Category() {
     }
@@ -35,6 +40,10 @@ public class Category {
 
     public String getIconName() {
         return iconName;
+    }
+
+    public int getProductsCount() {
+        return productsCount;
     }
 
     @Override

@@ -82,19 +82,21 @@
           </div>
         </div>
 
-        <div class="mb-3">
-          <h5><spring:message code="filters.category"/></h5>
-          <ul class="m-0 p-0">
-            <c:forEach items="${categories}" var="category">
-              <li style="list-style: none" class="mx-0 my-1">
-                <a href="${url_without_category_param}category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
-                  <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/>
-                </a>
-              </li>
-            </c:forEach>
-          </ul>
-          <input type="hidden" value="${param.category_id}" name="category_id"/>
-        </div>
+        <c:if test="${not empty categories}">
+          <div class="mb-3">
+            <h5><spring:message code="filters.category"/></h5>
+            <ul class="m-0 p-0">
+              <c:forEach items="${categories}" var="category">
+                <li style="list-style: none" class="mx-0 my-1">
+                  <a href="${url_without_category_param}category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
+                    <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/> (<c:out value="${category.productsCount}"/>)
+                  </a>
+                </li>
+              </c:forEach>
+            </ul>
+            <input type="hidden" value="${param.category_id}" name="category_id"/>
+          </div>
+        </c:if>
       </div>
 
       <div class="col-lg-9">
@@ -123,8 +125,8 @@
 <script>
   document.querySelectorAll('select').forEach(select => {
     select.addEventListener('change', function() {
-      this.form.submit()
-    })
-  })
+      this.form.submit();
+    });
+  });
 </script>
 </html>

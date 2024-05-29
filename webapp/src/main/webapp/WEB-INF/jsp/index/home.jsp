@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -34,19 +34,15 @@
   </div>
   <div class="row mt-4">
     <c:if test="${empty pools.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-           alt="Empty list">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
     </c:if>
     <c:if test="${not empty pools.list}">
       <c:forEach items="${pools.list}" var="pool">
-        <div class="col-lg-4 col-sm-6">
+        <div class="col-lg-4 col-sm-6 mb-3">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </c:if>
-  </div>
-  <div class="text-center mt-4">
-    <small class="text-muted"><a href="https://storyset.com"><spring:message code="storyset"/></a></small>
   </div>
 </div>
 </body>

@@ -21,6 +21,9 @@ public class Product {
     @Column(nullable = false, precision = 2)
     private double price;
 
+    @Column(nullable = false)
+    private boolean active;
+
     @Column(nullable = false, name = "image_id")
     private int imageId;
 
@@ -32,9 +35,6 @@ public class Product {
 
     @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
     private Set<Pool> pools;
-
-    @Column(nullable = false, columnDefinition = "boolean default true")
-    private boolean active;
 
     /* default */ protected Product() {
     }

@@ -116,7 +116,7 @@ public class AccessValidator {
 
     public boolean canAwaitRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.PENDING;
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.ACCEPTED;
     }
 
     public boolean canAcceptRequest(final String id) {

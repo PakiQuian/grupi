@@ -2,10 +2,13 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.LocationDao;
 import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +33,16 @@ public class LocationDaoJpa implements LocationDao {
     @Override
     public List<Location> getAll() {
         return entityManager.createQuery("from Location order by name", Location.class).getResultList();
+    }
+
+    @Override
+    public List<Location> filter(QueryArguments conditions) {
+        String queryString = "from Location " +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                " order by name";
+        TypedQuery<Location> query = entityManager.createQuery(queryString, Location.class);
+        QueryBuilder.setParameters(query, conditions);
+        return query.getResultList();
     }
 
 }

@@ -62,17 +62,20 @@ public class ProductController extends BaseController {
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", search, QueryCondition.ILIKE, false);
-        conditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
-        conditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        conditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
-        conditions.put("active", true, QueryCondition.EQUALS, false);
+        QueryArguments productsConditions = new QueryArguments();
+        productsConditions.put("name", search, QueryCondition.ILIKE, false);
+        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
+        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
+        productsConditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        productsConditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
+        productsConditions.put("active", true, QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
+        QueryArguments categoriesConditions = new QueryArguments();
+        categoriesConditions.put("productsCount", 0, QueryCondition.GREATER, false);
+
+        mav.addObject("products", productService.filter(productsConditions, page, orderBy, desc));
+        mav.addObject("categories", categoryService.filter(categoriesConditions));
         mav.addObject("companies", companyService.getAll());
-        mav.addObject("categories", categoryService.getNotEmptyCategories());
 
         return mav;
     }

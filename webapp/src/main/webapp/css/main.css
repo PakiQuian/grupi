@@ -39,7 +39,7 @@ body {
 }
 
 .shadow-card {
-    transition: filter 0.3s ease-in-out, transform 0.3s ease-in-out;
+    transition: filter 0.1s ease-in-out, transform 0.1s ease-in-out;
 }
 
 .shadow-card .card-body {
@@ -47,8 +47,8 @@ body {
 }
 
 .shadow-card:hover {
-    filter: drop-shadow(0 0 10px #a0a0a0);
-    transform: scale(1.02);
+    filter: drop-shadow(0 8px 10px #ccc);
+    transform: translateY(-5px);
 }
 
 .aesthetic-text {

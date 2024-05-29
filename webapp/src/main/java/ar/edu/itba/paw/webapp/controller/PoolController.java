@@ -66,19 +66,25 @@ public class PoolController extends BaseController {
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("pr.name", search, QueryCondition.ILIKE, false);
-        conditions.put("pr.company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("pr.price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        conditions.put("pr.price", priceMax, QueryCondition.LESS_EQUALS, false);
-        conditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
-        conditions.put("pr.category_id", categoryId, QueryCondition.EQUALS, false);
-        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        QueryArguments poolsConditions = new QueryArguments();
+        poolsConditions.put("pr.name", search, QueryCondition.ILIKE, false);
+        poolsConditions.put("pr.company_id", companyId, QueryCondition.EQUALS, false);
+        poolsConditions.put("pr.price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        poolsConditions.put("pr.price", priceMax, QueryCondition.LESS_EQUALS, false);
+        poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
+        poolsConditions.put("pr.category_id", categoryId, QueryCondition.EQUALS, false);
+        poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
-        mav.addObject("pools", poolService.filter(conditions, page < 0 ? 0 : page));
+        QueryArguments categoriesConditions = new QueryArguments();
+        categoriesConditions.put("productsCount", 0, QueryCondition.GREATER, false);
+
+        QueryArguments locationsConditions = new QueryArguments();
+        locationsConditions.put("poolsCount", 0, QueryCondition.GREATER, false);
+
+        mav.addObject("pools", poolService.filter(poolsConditions, page));
+        mav.addObject("categories", categoryService.filter(categoriesConditions));
+        mav.addObject("locations", locationService.filter(locationsConditions));
         mav.addObject("companies", companyService.getAll());
-        mav.addObject("locations", locationService.getAll());
-        mav.addObject("categories", categoryService.getNotEmptyCategories());
 
         return mav;
     }

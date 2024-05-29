@@ -1,4 +1,4 @@
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <nav class="navbar navbar-expand-md navbar-dark bg-violet fixed-top shadow px-4">
   <a class="navbar-brand" href="${baseURL}">
