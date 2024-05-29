@@ -54,3 +54,35 @@
     </ul>
   </div>
 </nav>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    var currentURL = window.location.href;
+    var navbarLinks = document.querySelectorAll(".navbar-nav a.nav-link");
+
+    navbarLinks.forEach(function(link) {
+      if (link.href === currentURL) {
+        link.classList.add("active");
+      }
+    });
+  });
+
+</script>
+
+<style>
+  .navbar-nav a.nav-link {
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  .navbar-nav a.nav-link:hover {
+    background-color: #6ab8f5;
+    color: #6c757d; /
+  }
+
+  .navbar-nav a.nav-link.active {
+    background-color: #f8f9fa;
+    color: #212529;
+  }
+
+
+</style>
