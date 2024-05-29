@@ -3,7 +3,7 @@
 <nav class="navbar navbar-expand-md navbar-dark bg-violet fixed-top shadow px-4">
   <a class="navbar-brand" href="${baseURL}">
     <img src="${baseURL}media/logo_bg.png" alt="logo" width="30" height="30" class="d-inline-block align-text-top">
-    <span class="fw-bold"><spring:message code="grupi"/></span>
+    <span class="fw-bold align-middle"><spring:message code="grupi"/></span>
   </a>
 
   <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
