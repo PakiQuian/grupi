@@ -15,11 +15,11 @@ user=root
 password=root
 database=paw
 
-host=10.16.1.110
-port=5432
-user=paw-2024a-07
-password=REMOVED
-database=paw-2024a-07
+# host=10.16.1.110
+# port=5432
+# user=paw-2024a-07
+# password=REMOVED
+# database=paw-2024a-07
 
 log_file=migrations/migrations-$(date +%Y-%m-%d-%H-%M).log
 log_file_tmp=migrations/migrations-tmp.log
