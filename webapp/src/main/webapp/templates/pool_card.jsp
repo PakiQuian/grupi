@@ -1,4 +1,5 @@
 <%@page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <c:set var="percentage" scope="session" value="${pool.productsRequestedCount * 100 / pool.minQuantity}"/>
 
@@ -22,7 +23,7 @@
         </h5>
 
         <p class="card-text">
-          <small class="text-muted">$<c:out value="${pool.product.price}"/></small>
+          <small class="text-muted"><fmt:formatNumber value="${pool.product.price}" type="currency"/></small>
         </p>
 
         <p class="card-text"><spring:message code="category.${pool.product.category.name}"/></p>
@@ -34,7 +35,7 @@
         <c:if test="${my_request == 0}">
           <hr>
           <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
-          <p class="card-text"><spring:message code="total"/><c:out value=": $${pool.product.price * request.quantity}"/></p>
+          <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
           <c:if test="${pool.status == 'CANCELLED'}">
             <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
           </c:if>

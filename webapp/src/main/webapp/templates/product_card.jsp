@@ -1,4 +1,5 @@
 <%@page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
@@ -14,7 +15,7 @@
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>
 
-      <p class="card-text">$<c:out value="${product.price}"/></p>
+      <p class="card-text"><fmt:formatNumber value="${product.price}" type="currency"/></p>
       <p class="card-text text-truncate pb-2"><c:out value="${product.description}"/></p>
     </div>
 

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
@@ -79,7 +79,7 @@
               </tr>
               <tr>
                 <th scope="row"><spring:message code="price"/></th>
-                <td>$<c:out value="${product.price}"/></td>
+                <td><fmt:formatNumber value="${product.price}" type="currency"/></td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="company"/></th>

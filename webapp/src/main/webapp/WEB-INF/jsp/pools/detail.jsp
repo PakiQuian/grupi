@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -49,7 +50,7 @@
                   </c:if>
                   <tr>
                     <th scope="row"><spring:message code="price_per_item"/></th>
-                    <td>$<c:out value="${pool.product.price}"/></td>
+                    <td><fmt:formatNumber value="${pool.product.price}" type="currency"/></td>
                   </tr>
                 </table>
               </div>
@@ -64,8 +65,9 @@
                                   max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}"
                                   type="number"
                                   cssClass="form-control" value="${request.quantity}" required="required"/>
-                      <span class="input-group-text"><spring:message code="total"/>: $<span
-                        id="total">${request.quantity * pool.product.price}</span></span>
+                      <span class="input-group-text">
+                        <spring:message code="total"/>: <span id="total"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></span>
+                      </span>
                     </c:if>
                     <c:if test="${request == null}">
                       <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}"

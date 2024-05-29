@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -24,7 +25,7 @@
           <spring:message code="quantity"/>: <c:out value="${request.quantity}"/>
         </div>
         <div class="row">
-          <spring:message code="total"/>: $<c:out value="${total}"/>
+          <spring:message code="total"/>: <fmt:formatNumber value="${total}" type="currency"/>
         </div>
       </div>
 
