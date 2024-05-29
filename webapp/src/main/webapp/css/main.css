@@ -122,3 +122,20 @@ body {
 .accordion .accordion-body {
     background-color: #fafafa;
 }
+
+.navbar-nav a.nav-link {
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link:hover {
+    background-color: #908CFF;
+    color: #000000;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link.active {
+    background-color: #f8f9fa;
+    color: #212529;
+    border-radius: 20px;
+}
