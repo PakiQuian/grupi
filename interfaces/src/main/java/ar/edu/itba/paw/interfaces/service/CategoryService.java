@@ -11,4 +11,6 @@ public interface CategoryService {
 
     List<Category> getAll();
 
+
+    List<Category> getNotEmptyCategories();
 }

@@ -72,7 +72,7 @@ public class ProductController extends BaseController {
 
         mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
         mav.addObject("companies", companyService.getAll());
-        mav.addObject("categories", categoryService.getAll());
+        mav.addObject("categories", categoryService.getNotEmptyCategories());
 
         return mav;
     }

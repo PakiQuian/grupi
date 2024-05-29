@@ -32,4 +32,12 @@ public class CategoryDaoJpa implements CategoryDao {
         return entityManager.createQuery("from Category order by id desc", Category.class).getResultList();
     }
 
+    @Override
+    public List<Category> getNotEmptyCategories() {
+        return entityManager.createQuery(
+                "SELECT c FROM Category c WHERE EXISTS (SELECT 1 FROM Product p WHERE p.category.id = c.id AND p.active = true)",
+                Category.class
+        ).getResultList();
+    }
+
 }

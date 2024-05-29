@@ -32,4 +32,10 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryDao.getAll();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<Category> getNotEmptyCategories() {
+        return categoryDao.getNotEmptyCategories();
+    }
+
 }

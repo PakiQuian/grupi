@@ -13,4 +13,5 @@ public interface CategoryDao {
 
     List<Category> getAll();
 
+    List<Category> getNotEmptyCategories();
 }

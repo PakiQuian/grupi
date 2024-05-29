@@ -78,7 +78,7 @@ public class PoolController extends BaseController {
         mav.addObject("pools", poolService.filter(conditions, page < 0 ? 0 : page));
         mav.addObject("companies", companyService.getAll());
         mav.addObject("locations", locationService.getAll());
-        mav.addObject("categories", categoryService.getAll());
+        mav.addObject("categories", categoryService.getNotEmptyCategories());
 
         return mav;
     }
