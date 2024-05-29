@@ -17,9 +17,6 @@
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
-            </c:if>
           </div>
         </div>
       </div>
@@ -104,6 +101,11 @@
         <c:if test="${empty products.list}">
           <div class="text-center">
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger">
+                <i class="fa fa-broom"></i> <span><spring:message code="remove_filters"/></span>
+              </a>
+            </c:if>
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>
