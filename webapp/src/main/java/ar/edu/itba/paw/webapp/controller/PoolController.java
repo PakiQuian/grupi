@@ -56,6 +56,7 @@ public class PoolController extends BaseController {
 
     @RequestMapping(path = "/pools", method = RequestMethod.GET)
     public ModelAndView listPools(
+            @RequestParam(value = "product_id", required = false) final Integer productId,
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "company_id", required = false) final Integer companyId,
             @RequestParam(value = "price_min", required = false) final Double priceMin,
@@ -67,6 +68,7 @@ public class PoolController extends BaseController {
         final ModelAndView mav = new ModelAndView("pools/list");
 
         QueryArguments poolsConditions = new QueryArguments();
+        poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
         poolsConditions.put("pr.name", search, QueryCondition.ILIKE, false);
         poolsConditions.put("pr.company_id", companyId, QueryCondition.EQUALS, false);
         poolsConditions.put("pr.price", priceMin, QueryCondition.GREATER_EQUALS, false);

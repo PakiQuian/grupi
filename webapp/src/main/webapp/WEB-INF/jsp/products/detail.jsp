@@ -114,7 +114,7 @@
 
   <div class="mb-4 mt-5">
     <h2>
-      <a href="${baseURL}pools?search=${product.name}" class="text-decoration-none link-color">
+      <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
         <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
@@ -126,7 +126,7 @@
   <c:if test="${!empty pools.list}">
     <div class="row" id="list">
       <c:forEach items="${pools.list}" var="pool">
-        <div class="col-sm-6 col-md-4">
+        <div class="col-sm-6 col-md-4 mb-3">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
       </c:forEach>

@@ -32,13 +32,13 @@ public class LocationDaoJpa implements LocationDao {
 
     @Override
     public List<Location> getAll() {
-        return entityManager.createQuery("from Location order by name", Location.class).getResultList();
+        return entityManager.createQuery("from Location where name != 'Desconocido' order by name", Location.class).getResultList();
     }
 
     @Override
     public List<Location> filter(QueryArguments conditions) {
-        String queryString = "from Location " +
-                QueryBuilder.buildWhereQuery(conditions, false) +
+        String queryString = "from Location where name != 'Desconocido' " +
+                QueryBuilder.buildWhereQuery(conditions, true) +
                 " order by name";
         TypedQuery<Location> query = entityManager.createQuery(queryString, Location.class);
         QueryBuilder.setParameters(query, conditions);
