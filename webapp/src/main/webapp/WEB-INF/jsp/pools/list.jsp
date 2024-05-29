@@ -52,11 +52,12 @@
           <h5><spring:message code="price"/></h5>
           <div class="row">
             <div class="col-6">
-              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
+              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control shadow-sm" id="price_min" value="${param.price_min}" aria-label="minimum_price" min="0" />
             </div>
             <div class="col-6">
-              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
+              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price" min="0" />
             </div>
+
           </div>
         </div>
 
@@ -128,5 +129,15 @@
       this.form.submit();
     });
   });
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var priceMinInput = document.getElementById("price_min");
+    var priceMaxInput = document.getElementById("price_max");
+
+    priceMinInput.addEventListener("input", function() {
+      priceMaxInput.min = this.value;
+    });
+  });
+
 </script>
 </html>

@@ -69,17 +69,18 @@
         <div class="mb-3">
           <h5><spring:message code="price"/></h5>
           <div class="row">
-            <div class="col-6">
-              <div class="shadow-sm rounded-2">
-                <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control" id="price_min" value="${param.price_min}" aria-label="minimum_price"/>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="shadow-sm rounded-2">
-                <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control" id="price_max" value="${param.price_max}" aria-label="maximum_price"/>
-              </div>
+          <div class="col-6">
+            <div class="shadow-sm rounded-2">
+              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control" id="price_min" value="${param.price_min}" aria-label="minimum_price" min="0" />
             </div>
           </div>
+          <div class="col-6">
+            <div class="shadow-sm rounded-2">
+              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control" id="price_max" value="${param.price_max}" aria-label="maximum_price" min="0" />
+            </div>
+          </div>
+        </div>
+
         </div>
 
         <c:if test="${not empty categories}">
@@ -128,5 +129,15 @@
       this.form.submit();
     });
   });
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var priceMinInput = document.getElementById("price_min");
+    var priceMaxInput = document.getElementById("price_max");
+
+    priceMinInput.addEventListener("input", function() {
+      priceMaxInput.min = this.value;
+    });
+  });
+
 </script>
 </html>
