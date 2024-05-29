@@ -33,7 +33,7 @@ public abstract class QueryBuilder {
 
         for (QueryObject condition : conditions) {
             query.setParameter(
-                    condition.column.replaceAll("\\.", "_"),
+                    condition.column.replaceAll("\\.", "_") + condition.condition.name(),
                     condition.condition.equals(QueryCondition.ILIKE) ?
                             "%" + condition.value.toString().toLowerCase() + "%" :
                             condition.value

@@ -163,7 +163,7 @@ public class PoolController extends BaseController {
         QueryArguments conditions = new QueryArguments();
         conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
-        mav.addObject("products", productService.filter(conditions, -1, "", false));
+        mav.addObject("products", productService.filter(conditions, -1, "id", false));
         mav.addObject("locations", locationService.getAll());
 
         return mav;

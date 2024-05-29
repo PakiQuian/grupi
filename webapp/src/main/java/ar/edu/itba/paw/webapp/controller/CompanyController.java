@@ -61,7 +61,7 @@ public class CompanyController extends BaseController {
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
         // TODO: order by y filters
-        mav.addObject("products", productService.filter(conditions, page, "", false));
+        mav.addObject("products", productService.filter(conditions, page, "id", false));
 
         return mav;
     }
