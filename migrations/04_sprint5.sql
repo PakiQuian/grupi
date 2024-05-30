@@ -1,3 +1,12 @@
+CREATE TABLE IF NOT EXISTS reviews (
+                                       id SERIAL PRIMARY KEY,
+                                       reviewer_id INTEGER REFERENCES  users(id) ON DELETE CASCADE,
+                                       reviewed_product_id INTEGER REFERENCES products(id) ON DELETE CASCADE,
+                                       reviewed_company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
+                                       rating DECIMAL(10,2) NOT NULL,
+                                       description VARCHAR(256) NOT NULL
+);
+
 ALTER TABLE products ADD COLUMN IF NOT EXISTS active boolean DEFAULT TRUE NOT NULL;
 
 -- Insert migration 4 applied on migrations table

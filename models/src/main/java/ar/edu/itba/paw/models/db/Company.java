@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 import java.util.Set;
 
@@ -35,6 +37,10 @@ public class Company {
 
     @OneToMany(mappedBy = "company")
     private Set<Product> products;
+
+    @Formula("(SELECT COALESCE(AVG(re.rating),5) FROM reviews re WHERE re.company_id = id)")
+    private double averageRating;
+
 
     /* default */ protected Company() {
     }
@@ -98,4 +104,7 @@ public class Company {
         return (this == o) || (o instanceof Company c && id == c.id);
     }
 
+    public double getAverageRating() {
+        return averageRating;
+    }
 }

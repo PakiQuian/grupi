@@ -11,6 +11,7 @@ import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
+import ar.edu.itba.paw.webapp.form.ReviewForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -29,6 +30,7 @@ public class ProductController extends BaseController {
     private final ImageService imageService;
     private final CategoryService categoryService;
     private final LocationService locationService;
+    private final ReviewService reviewService;
 
     @Autowired
     public ProductController(
@@ -38,6 +40,7 @@ public class ProductController extends BaseController {
             final CompanyService companyService,
             final ImageService imageService,
             final CategoryService categoryService,
+            final ReviewService reviewService,
             final LocationService locationService
     ) {
         super(userService);
@@ -46,6 +49,7 @@ public class ProductController extends BaseController {
         this.companyService = companyService;
         this.imageService = imageService;
         this.categoryService = categoryService;
+        this.reviewService = reviewService;
         this.locationService = locationService;
     }
 
@@ -84,13 +88,22 @@ public class ProductController extends BaseController {
     public ModelAndView detailProduct(
             @PathVariable("id") final int id,
             @RequestParam(name = "page", required = false, defaultValue = "0") final int page
+            ,@ModelAttribute("review_form") final ReviewForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/detail");
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
+        form.setProductId(id);
+        form.setCompanyId(0);
+
         QueryArguments conditions = new QueryArguments();
         conditions.put("pr.id", id, QueryCondition.EQUALS, false);
         conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+
+        QueryArguments reviewConditions = new QueryArguments();
+
+        reviewConditions.put("product_id", product.getId(), QueryCondition.EQUALS, false);
+        mav.addObject("reviews", reviewService.filter(reviewConditions,0));
 
         mav.addObject("pools", poolService.filter(conditions, page));
         mav.addObject("product", product);

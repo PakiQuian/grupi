@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
@@ -93,6 +94,10 @@
                 <th scope="row"><spring:message code="category"/></th>
                 <td><spring:message code="category.${product.category.name}"/></td>
               </tr>
+              <tr>
+                <th scope="row"><spring:message code="average_rating"/></th>
+                <td><c:out value="${product.averageRating}"/></td>
+              </tr>
               </tbody>
             </table>
           </div>
@@ -132,6 +137,102 @@
       </c:forEach>
     </div>
   </c:if>
+
+  <div class="mb-4 mt-5">
+    <h2 class="link-color">
+      <spring:message code="reviews" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
+    </h2>
+    <hr class="mt-2">
+  </div>
+  <form:form action="${baseURL}reviews/create" modelAttribute="review_form" method="post">
+    <fieldset>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+
+          <div class="mb-3">
+            <form:label path="description" cssClass="form-label"><spring:message code="write_review"></spring:message></form:label>
+            <div class="input-group">
+              <span class="input-group-text"></span>
+              <form:input path="description" type="string" cssClass="form-control" required="required"/>
+            </div>
+            <form:errors path="description" cssClass="text-danger" element="p"/>
+          </div>
+
+            <form:input value="${product.id}" path="productId" type="hidden" cssClass="form-control" required="required"/>
+            <form:errors path="productId" cssClass="text-danger" element="p"/>
+
+            <form:input value="1" path="rating" type="hidden" cssClass="form-control" required="required"/>
+            <form:errors path="rating" cssClass="text-danger" element="p"/>
+
+          <div id="starRating">
+            <i class="fas fa-star" data-value="1"></i>
+            <i class="far fa-star" data-value="2"></i>
+            <i class="far fa-star" data-value="3"></i>
+            <i class="far fa-star" data-value="4"></i>
+            <i class="far fa-star" data-value="5"></i>
+          </div>
+
+          <div class="mt-4 d-grid">
+            <button class="btn btn-success">
+              <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
+            </button>
+          </div>
+
+    </fieldset>
+  </form:form>
+  <c:if test="${empty reviews.list}">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+  </c:if>
+  <c:if test="${not empty reviews.list}">
+    <div class="row">
+      <c:forEach items="${reviews.list}" var="review">
+        <div class="col-sm-6 col-md-4">
+          <%@ include file="/templates/review_card.jsp" %>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
 </div>
 </body>
 </html>
+
+<script>
+  const stars = document.querySelectorAll('#starRating .fa-star');
+  const ratingValueInput = document.getElementById('rating');
+
+  function handleStarHover(event) {
+    let hoveredStarValue = parseInt(event.target.dataset.value);
+    let past = false;
+    stars.forEach(star => {
+      if (hoveredStarValue <= 0){
+        past = true;
+      }
+      if (past) {
+        star.classList.add("far");
+        star.classList.remove("fas");
+      } else {
+        star.classList.remove("far");
+        star.classList.add("fas");
+      }
+      hoveredStarValue -= 1;
+      console.log(hoveredStarValue);
+    });
+  }
+
+  function handleStarClick(event) {
+    const clickedStarValue = parseInt(event.target.dataset.value);
+    ratingValueInput.value = clickedStarValue;
+    stars.forEach(star => {
+      const starValue = parseInt(star.dataset.value);
+      star.classList.toggle('checked', starValue <= clickedStarValue);
+    });
+  }
+
+  stars.forEach(star => {
+    star.addEventListener('mouseover', handleStarHover);
+  });
+
+  stars.forEach(star => {
+    star.addEventListener('click', handleStarClick);
+  });
+</script>

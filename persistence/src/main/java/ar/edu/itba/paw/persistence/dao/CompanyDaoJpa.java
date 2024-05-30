@@ -18,7 +18,7 @@ public class CompanyDaoJpa implements CompanyDao {
 
     @Override
     public Company create(String name, String address, String email, String phone, int imageId, User owner) {
-        final Company company = new Company(name, address, email, phone, false, imageId, owner);
+        final Company company = new Company(name, address, email, phone, true, imageId, owner);
         entityManager.persist(company);
         return company;
     }

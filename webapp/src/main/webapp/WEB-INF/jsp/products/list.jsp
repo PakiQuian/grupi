@@ -36,6 +36,7 @@
               <option value="" <c:if test="${param.order_by == null}">selected</c:if>>---------</option>
               <option value="name" <c:if test="${param.order_by == 'name'}">selected</c:if>><spring:message code="name"/></option>
               <option value="price" <c:if test="${param.order_by == 'price'}">selected</c:if>><spring:message code="price"/></option>
+              <option value="averageRating" <c:if test="${param.order_by == 'averageRating'}">selected</c:if>><spring:message code="rating"/></option>
             </select>
           </div>
           <div class="mt-2 input-group shadow-sm">
