@@ -115,7 +115,7 @@ public class ReviewController extends BaseController {
 
         final Product product = isReviewCompany ? null : productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Company company = isReviewCompany ? companyService.findById(form.getCompanyId()).orElseThrow(CompanyNotFoundException::new): null ;
-
+        System.out.println(isReviewCompany);
         reviewService.create(getAuthUser(),company,product,form.getDescription(), form.getRating());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("review_created")});
 
