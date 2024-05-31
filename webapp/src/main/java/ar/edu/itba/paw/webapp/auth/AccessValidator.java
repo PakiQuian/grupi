@@ -89,9 +89,10 @@ public class AccessValidator {
 
     public boolean canDeliverPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+
         return pool.isPresent() &&
                 Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus()) &&
-                pool.get().getAcceptedRequestsCount() >= pool.get().getMinQuantity();
+                pool.get().getAcceptedRequestsSum() >= pool.get().getMinQuantity();
     }
 
     public boolean canFinishPool(final String id) {

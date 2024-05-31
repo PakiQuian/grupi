@@ -244,31 +244,31 @@ public class PoolController extends BaseController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping(path = "/pools/{id}/await", method = RequestMethod.GET)
+    @RequestMapping(path = "/pools/{id}/await", method = RequestMethod.POST)
     public ModelAndView awaitPool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.WAITING);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
-    @RequestMapping(path = "/pools/{id}/pause", method = RequestMethod.GET)
+    @RequestMapping(path = "/pools/{id}/pause", method = RequestMethod.POST)
     public ModelAndView pausePool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.PAUSED);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
-    @RequestMapping(path = "/pools/{id}/cancel", method = RequestMethod.GET)
+    @RequestMapping(path = "/pools/{id}/cancel", method = RequestMethod.POST)
     public ModelAndView cancelPool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.CANCELLED);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
-    @RequestMapping(path = "/pools/{id}/deliver", method = RequestMethod.GET)
+    @RequestMapping(path = "/pools/{id}/deliver", method = RequestMethod.POST)
     public ModelAndView deliverPool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.DELIVERING);
         return new ModelAndView("redirect:/pools/" + id);
     }
 
-    @RequestMapping(path = "/pools/{id}/finish", method = RequestMethod.GET)
+    @RequestMapping(path = "/pools/{id}/finish", method = RequestMethod.POST)
     public ModelAndView finishPool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.FINISHED);
         return new ModelAndView("redirect:/pools/" + id);

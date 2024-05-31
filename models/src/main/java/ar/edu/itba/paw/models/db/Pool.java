@@ -41,6 +41,9 @@ public class Pool {
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
     private int acceptedRequestsCount;
 
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    private int acceptedRequestsSum;
+
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 2)")
     private int rejectedRequestsCount;
 
@@ -105,4 +108,7 @@ public class Pool {
         return deliveredRequestsCount;
     }
 
+    public int getAcceptedRequestsSum() {
+        return acceptedRequestsSum;
+    }
 }
