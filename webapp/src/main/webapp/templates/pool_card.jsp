@@ -53,11 +53,11 @@
           </c:if>
           <c:if test="${pool.status != 'CANCELLED'}">
             <c:if test="${pool.status == 'FINISHED'}">
-              <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
+              <p class="fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
             </c:if>
             <c:if test="${pool.status != 'FINISHED'}">
               <c:if test="${pool.productsRequestedCount < pool.minQuantity}">
-                <p class="fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
+                <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
               </c:if>
               <c:if test="${pool.productsRequestedCount >= pool.minQuantity && request.status != 'DELIVERED'}">
                 <p class="text-warning fw-bold" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>

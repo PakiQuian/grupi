@@ -36,15 +36,51 @@
               <div class="accordion-item">
                 <h2 class="accordion-header" id="panelsStayOpen-heading${pool.id}">
                   <button class="accordion-button collapsed p-2
-                <c:if test="${pool.status == STATUS_WAITING}">status-waiting</c:if>
-                <c:if test="${pool.status == STATUS_PAUSED}">status-paused</c:if>
-                <c:if test="${pool.status == STATUS_DELIVERING}">status-delivering</c:if>
-                <c:if test="${pool.status == STATUS_CANCELLED}">status-cancelled</c:if>
-                <c:if test="${pool.status == STATUS_FINISHED}">status-finished</c:if>
-                m-0" type="button" data-bs-toggle="collapse"
-                          data-bs-target="#panelsStayOpen-collapse${pool.id}">
-                    <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool_in_location"
-                                                                            arguments="${pool.product.name}, ${pool.location.name}"/>
+                  <c:if test="${pool.status == STATUS_WAITING}">status-waiting</c:if>
+                  <c:if test="${pool.status == STATUS_PAUSED}">status-paused</c:if>
+                  <c:if test="${pool.status == STATUS_DELIVERING}">status-delivering</c:if>
+                  <c:if test="${pool.status == STATUS_CANCELLED}">status-cancelled</c:if>
+                  <c:if test="${pool.status == STATUS_FINISHED}">status-finished</c:if>
+                  m-0 d-flex align-items-center w-100" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse${pool.id}" aria-expanded="false" aria-controls="panelsStayOpen-collapse${pool.id}">
+                    <span class="d-flex align-items-center col-4">
+                      <i class="fa status-icon
+                        <c:if test="${pool.status == STATUS_WAITING}">fa-hourglass-half</c:if>
+                        <c:if test="${pool.status == STATUS_PAUSED}">fa-pause</c:if>
+                        <c:if test="${pool.status == STATUS_DELIVERING}">fa-truck</c:if>
+                        <c:if test="${pool.status == STATUS_CANCELLED}">fa-ban</c:if>
+                        <c:if test="${pool.status == STATUS_FINISHED}">fa-flag-checkered</c:if>
+                      "></i>
+                      <span class="ms-2">
+                        <spring:message code="pool_in_location" arguments="${pool.product.name}, ${pool.location.name}"/>
+                      </span>
+                    </span>
+                    <span class="d-flex col-3">
+                        <spring:message code="min_qty" arguments="${pool.minQuantity}"/>
+                    </span>
+                    <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+                      <span class="d-flex col-2">
+                        <span><spring:message code="requests_pending" arguments="${pool.pendingRequestsCount}"/></span>
+                      </span>
+                      <span class="d-flex col-2">
+                        <span><spring:message code="requests_accepted" arguments="${pool.acceptedRequestsCount}"/></span>
+                      </span>
+                    </c:if>
+                    <c:if test="${pool.status == STATUS_DELIVERING}">
+                      <span class="d-flex col-2">
+                        <span><spring:message code="requests_not_delivered" arguments="${pool.acceptedRequestsCount}"/></span>
+                      </span>
+                      <span class="d-flex col-2">
+                        <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount}"/></span>
+                      </span>
+                    </c:if>
+                    <c:if test="${pool.status == STATUS_FINISHED}">
+<%--                      TODO: arreglar esto--%>
+                      <span class="d-flex col-2">
+                      </span>
+                      <span class="d-flex col-2">
+                        <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount}"/></span>
+                      </span>
+                    </c:if>
                   </button>
                 </h2>
                 <div id="panelsStayOpen-collapse${pool.id}" class="accordion-collapse collapse">
@@ -130,7 +166,7 @@
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
                               <td>
-                                <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></span>
+                                <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.finished"/></span>
                               </td>
                             </tr>
                           </c:if>
@@ -146,7 +182,7 @@
                             <tr>
                               <th scope="row"><spring:message code="status"/></th>
                               <td>
-                                <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span>
+                                <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span>
                               </td>
                             </tr>
                           </c:if>
@@ -154,63 +190,6 @@
                         </table>
                       </div>
                     </div>
-                      <%--                    <div class="row d-flex justify-content-between align-items-center text-center">--%>
-                      <%--                      <div class="col-2">--%>
-                      <%--                        <a href="${baseURL}pools/${pool.id}?nexturl=my_pools"--%>
-                      <%--                           class="btn btn-primary d-block mb-2 w-100 shadow">--%>
-                      <%--                          <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>--%>
-                      <%--                        </a>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">--%>
-                      <%--                        <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"--%>
-                      <%--                           class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i--%>
-                      <%--                          class="fa fa-pencil me-2"></i><spring:message--%>
-                      <%--                          code="edit"/>--%>
-                      <%--                          </c:if>--%>
-                      <%--                        </a>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_CANCELLED || pool.status == STATUS_FINISHED}">--%>
-                      <%--                          <a href="${baseURL}pools/${pool.id}/copy"--%>
-                      <%--                             class="btn btn-success d-block mb-2 w-100 shadow">--%>
-                      <%--                            <i class="fa fa-arrows-rotate me-2"></i><spring:message code="restart_pool"/>--%>
-                      <%--                          </a>--%>
-                      <%--                        </c:if>--%>
-                      <%--                      </div>--%>
-
-                      <%--                      <div class="col-2">--%>
-                      <%--                        <c:if test="${pool.status == STATUS_CANCELLED}">--%>
-                      <%--                          <p class="text-danger fw-bold m-0" style="text-transform: uppercase"><spring:message--%>
-                      <%--                            code="status.cancelled"/></p>--%>
-                      <%--                        </c:if>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_FINISHED}">--%>
-                      <%--                          <p class="text-success fw-bold m-0" style="text-transform: uppercase"><spring:message--%>
-                      <%--                            code="status.finished"/></p>--%>
-                      <%--                        </c:if>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_PAUSED}">--%>
-                      <%--                          <p class="text-info fw-bold m-0" style="text-transform: uppercase"><spring:message--%>
-                      <%--                            code="status.paused"/></p>--%>
-                      <%--                        </c:if>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_WAITING}">--%>
-                      <%--                          <p class="text-secondary fw-bold m-0" style="text-transform: uppercase"><spring:message--%>
-                      <%--                            code="status.waiting"/></p>--%>
-                      <%--                        </c:if>--%>
-                      <%--                        <c:if test="${pool.status == STATUS_DELIVERING}">--%>
-                      <%--                          <p class="text-warning fw-bold m-0" style="text-transform: uppercase"><spring:message--%>
-                      <%--                            code="status.delivering"/></p>--%>
-                      <%--                        </c:if>--%>
-                      <%--                      </div>--%>
-
-                      <%--                      <div class="col-2 text-center">--%>
-                      <%--                        <spring:message code="pool_capacity" arguments="${pool.minQuantity}"/>--%>
-                      <%--                      </div>--%>
-
-                      <%--                      <div class="col-2 text-center">--%>
-                      <%--                        <spring:message code="total_requests" arguments="${pool.productsRequestedCount}"/>--%>
-                      <%--                      </div>--%>
-
-                      <%--                      <div class="col-4 d-none d-md-block text-center">--%>
-                      <%--                        <img src="${baseURL}images/${pool.product.imageId}" class="img-fluid rounded"--%>
-                      <%--                             style="max-height: 100px; " alt="Product Image"/>--%>
-                      <%--                      </div>--%>
-                      <%--                    </div>--%>
                   </div>
                 </div>
               </div>
@@ -220,7 +199,6 @@
       </div>
     </div>
   </div>
-
 
   <c:set var="paginator" value="${pools}" scope="request"/>
   <%@ include file="/templates/page_navigator.jsp" %>

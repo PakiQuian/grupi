@@ -60,12 +60,12 @@ body {
     display: block;
 }
 
-.status-waiting {
+.status-finished {
     background-color: #c2c3c5;
     border: 1px solid #a2a3a5;
 }
 
-.status-waiting.accordion-button:not(.collapsed) {
+.status-finished.accordion-button:not(.collapsed) {
     color: black;
     background-color: #c2c3c5;
     border: 1px solid #a2a3a5;
@@ -93,12 +93,12 @@ body {
     border: 1px solid #dfce54;
 }
 
-.status-finished {
+.status-waiting {
     background-color: #a6e3a1;
     border: 1px solid #86c381;
 }
 
-.status-finished.accordion-button:not(.collapsed) {
+.status-waiting.accordion-button:not(.collapsed) {
     color: black;
     background-color: #a6e3a1;
     border: 1px solid #86c381;

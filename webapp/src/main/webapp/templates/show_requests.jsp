@@ -1,0 +1,109 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<div class="row mb-4">
+  <c:if test="${empty requestList}">
+    <div class="col-12 text-center">
+      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+           alt="Empty list">
+    </div>
+  </c:if>
+
+  <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
+  <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
+
+  <c:if test="${not empty requestList}">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+        <tr>
+          <th scope="col" class="col">#</th>
+          <th scope="col" class="col-3">Email</th>
+          <th scope="col" class="col-3">Name</th>
+          <th scope="col" class="col-2">Quantity</th>
+          <th scope="col" class="col-3">Price</th>
+          <th scope="col" class="col-1">Actions</th>
+        </tr>
+        </thead>
+        <tbody class="table-group-divider">
+        <c:set var="counter" value="${0}"/>
+        <c:forEach items="${requestList}" var="request">
+          <tr>
+            <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
+            <td class="align-middle"><c:out value="${request.user.email}"/></td>
+            <td class="align-middle"><c:out value="${request.user.firstName} ${request.user.lastName}"/></td>
+            <td class="align-middle"><c:out value="${request.quantity}"/></td>
+            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}"
+                                                       type="currency"/></td>
+            <td class="align-middle">
+              <c:if test="${requestStatus == 0}">
+                <!-- Aceptar/Rechazar -->
+                <div class="d-flex gap-2">
+                  <form action="${baseURL}requests/${request.id}/accept" method="post">
+                    <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                    <button type="submit" class="btn btn-warning"><i
+                      class="fa fa-clipboard-check"></i></button>
+                  </form>
+                  <form action="${baseURL}requests/${request.id}/reject" method="post">
+                    <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                    <button type="submit" class="btn btn-danger"><i
+                      class="fa fa-ban"></i></button>
+                  </form>
+                </div>
+              </c:if>
+              <c:if test="${requestStatus == 1}">
+                <c:if test="${poolStatus == 0}">
+                  <!-- Desaceptar -->
+                  <div class="d-flex gap-2">
+                    <form action="${baseURL}requests/${request.id}/await" method="post">
+                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                      <button type="submit" class="btn btn-danger"><i
+                        class="fa fa-rotate-left"></i></button>
+                    </form>
+                  </div>
+                </c:if>
+                <c:if test="${poolStatus == 1}">
+                  <!-- Entregar -->
+                  <div class="d-flex gap-2">
+                    <form action="${baseURL}requests/${request.id}/deliver" method="post">
+                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                      <button type="submit" class="btn btn-success"><i
+                        class="fa fa-truck-ramp-box"></i></button>
+                    </form>
+                  </div>
+                </c:if>
+              </c:if>
+              <c:if test="${requestStatus == 2}">
+                <!-- Sin acción -->
+                <div class="d-flex gap-2">
+                  <i class="fa fa-xmark text-danger"></i>
+                </div>
+              </c:if>
+              <c:if test="${requestStatus == 3}">
+                <c:if test="${poolStatus == 1}">
+                  <!-- Desentregar -->
+                  <div class="d-flex gap-2">
+                    <form action="${baseURL}requests/${request.id}/accept" method="post">
+                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                      <button type="submit" class="btn btn-danger"><i
+                        class="fa fa-rotate-left"></i></button>
+                    </form>
+                  </div>
+                </c:if>
+                <c:if test="${poolStatus == 4}">
+                  <!-- Sin acción -->
+                  <div class="d-flex gap-2">
+                    <i class="fa fa-check text-success"></i>
+                  </div>
+                </c:if>
+              </c:if>
+            </td>
+          </tr>
+          <c:set var="counter" value="${counter + 1}"/>
+        </c:forEach>
+        </tbody>
+      </table>
+    </div>
+  </c:if>
+</div>

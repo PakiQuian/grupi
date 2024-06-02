@@ -2,7 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -66,7 +66,8 @@
                                   type="number"
                                   cssClass="form-control" value="${request.quantity}" required="required"/>
                       <span class="input-group-text">
-                        <spring:message code="total"/>: <span id="total"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></span>
+                        <spring:message code="total"/>: <span id="total"><fmt:formatNumber
+                        value="${request.quantity * pool.product.price}" type="currency"/></span>
                       </span>
                     </c:if>
                     <c:if test="${request == null}">
@@ -191,7 +192,8 @@
           <div class="col-4">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
+          <c:if
+            test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
             <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
               <div class="col-8 text-end">
                 <div class="row d-flex justify-content-end align-items-center">
@@ -291,7 +293,7 @@
               <c:if test="${pool.status == STATUS_FINISHED}">
                 <tr>
                   <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message
+                  <td><span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message
                     code="status.finished"/></span></td>
                 </tr>
               </c:if>
@@ -305,7 +307,7 @@
               <c:if test="${pool.status == STATUS_WAITING}">
                 <tr>
                   <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message
+                  <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message
                     code="status.waiting"/></span></td>
                 </tr>
               </c:if>
@@ -361,57 +363,86 @@
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
-    <c:set var="productPrice" value="${pool.product.price}"/>
-
-    <!-- TODO: Fijarse tema paused -->
-    <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
-      <c:set var="poolStatus" value="${0}"/>
-      <h2 class="mt-4 logo-color"><spring:message code="requests_pending" arguments="${pendingRequests.size()}"/></h2>
-      <hr>
-      <c:set var="requestStatus" value="${0}"/>
-      <c:set var="requestList" value="${pendingRequests}"/>
-      <%@ include file="/templates/showRequestsList.jsp" %>
-
-      <h2 class="mt-4 logo-color"><spring:message code="requests_accepted" arguments="${acceptedRequests.size()}"/></h2>
-      <hr>
-      <c:set var="requestStatus" value="${1}"/>
-      <c:set var="requestList" value="${acceptedRequests}"/>
-      <%@ include file="/templates/showRequestsList.jsp" %>
-    </c:if>
-
-    <c:if test="${pool.status == STATUS_DELIVERING}">
-      <c:set var="poolStatus" value="${1}"/>
-      <h2 class="mt-4 logo-color"><spring:message code="requests_not_delivered" arguments="${acceptedRequests.size()}"/></h2>
-      <hr>
-      <c:set var="requestStatus" value="${1}"/>
-      <c:set var="requestList" value="${acceptedRequests}"/>
-      <%@ include file="/templates/showRequestsList.jsp" %>
-
-      <h2 class="mt-4 logo-color"><spring:message code="requests_delivered"
-                                                  arguments="${deliveredRequests.size()}"/></h2>
-      <hr>
-      <c:set var="requestStatus" value="${3}"/>
-      <c:set var="requestList" value="${deliveredRequests}"/>
-      <%@ include file="/templates/showRequestsList.jsp" %>
-    </c:if>
-
-    <c:if test="${pool.status == STATUS_FINISHED}">
-      <c:set var="poolStatus" value="${4}"/>
-      <h2 class="mt-4 logo-color"><spring:message code="requests_delivered"
-                                                  arguments="${deliveredRequests.size()}"/></h2>
-      <hr>
-      <c:set var="requestStatus" value="${3}"/>
-      <c:set var="requestList" value="${deliveredRequests}"/>
-      <%@ include file="/templates/showRequestsList.jsp" %>
-    </c:if>
-
-    <h2 class="mt-4 logo-color"><spring:message code="requests_rejected" arguments="${rejectedRequests.size()}"/></h2>
-    <hr>
-    <c:set var="requestStatus" value="${2}"/>
-    <c:set var="requestList" value="${rejectedRequests}"/>
-    <%@ include file="/templates/showRequestsList.jsp" %>
-
+    <div class="card">
+      <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane"
+                    type="button" role="tab">Pending
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane"
+                    type="button" role="tab">Accepted
+            </button>
+          </li>
+        </c:if>
+        <c:if test="${pool.status == STATUS_DELIVERING}">
+          <li class="nav-item active" role="presentation">
+            <button class="nav-link <c:if test="${pool.status == STATUS_DELIVERING}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane"
+                    type="button" role="tab">Undelivered
+            </button>
+          </li>
+        </c:if>
+        <c:if test="${pool.status == STATUS_DELIVERING || pool.status == STATUS_FINISHED}">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link <c:if test="${pool.status == STATUS_FINISHED}"> active </c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane"
+                    type="button" role="tab">Delivered
+            </button>
+          </li>
+        </c:if>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link <c:if test="${pool.status == STATUS_CANCELLED}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane"
+                  type="button" role="tab">Rejected
+          </button>
+        </li>
+      </ul>
+      <div class="tab-content" id="myTabContent">
+        <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+          <c:set var="poolStatus" value="${0}"/>
+          <div class="tab-pane fade show active py-2 px-4" id="pending-tab-pane" role="tabpanel" tabindex="0">
+            <c:set var="requestStatus" value="${0}"/>
+            <c:set var="requestList" value="${pendingRequests}"/>
+            <%@ include file="/templates/show_requests.jsp" %>
+          </div>
+          <div class="tab-pane fade py-2 px-4" id="accepted-tab-pane" role="tabpanel" tabindex="0">
+            <c:set var="poolStatus" value="${0}"/>
+            <c:set var="requestStatus" value="${1}"/>
+            <c:set var="requestList" value="${acceptedRequests}"/>
+            <%@ include file="/templates/show_requests.jsp" %>
+          </div>
+        </c:if>
+        <c:if test="${pool.status == STATUS_DELIVERING}">
+          <div class="tab-pane fade show active py-2 px-4" id="undelivered-tab-pane" role="tabpanel" tabindex="0">
+            <c:set var="poolStatus" value="${1}"/>
+            <c:set var="requestStatus" value="${1}"/>
+            <c:set var="requestList" value="${acceptedRequests}"/>
+            <%@ include file="/templates/show_requests.jsp" %>
+          </div>
+          <div class="tab-pane fade py-2 px-4" id="delivered-tab-pane" role="tabpanel" tabindex="0">
+            <c:set var="poolStatus" value="${1}"/>
+            <c:set var="requestStatus" value="${3}"/>
+            <c:set var="requestList" value="${deliveredRequests}"/>
+            <%@ include file="/templates/show_requests.jsp" %>
+          </div>
+        </c:if>
+        <c:if test="${pool.status == STATUS_FINISHED}">
+          <div class="tab-pane fade show active py-2 px-4" id="delivered-tab-pane" role="tabpanel" tabindex="0">
+            <c:set var="poolStatus" value="${4}"/>
+            <c:set var="requestStatus" value="${3}"/>
+            <c:set var="requestList" value="${deliveredRequests}"/>
+            <%@ include file="/templates/show_requests.jsp" %>
+          </div>
+        </c:if>
+        <div class="tab-pane fade py-2 px-4 <c:if test="${pool.status == STATUS_CANCELLED}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
+          <c:set var="requestStatus" value="${2}"/>
+          <c:set var="requestList" value="${rejectedRequests}"/>
+          <%@ include file="/templates/show_requests.jsp" %>
+        </div>
+      </div>
+    </div>
   </c:if>
 </div>
+<%--TODO: PAGINTOR FOR REQUESTS--%>
 </body>
 </html>
