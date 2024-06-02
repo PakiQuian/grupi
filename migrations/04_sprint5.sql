@@ -9,5 +9,7 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS active boolean DEFAULT TRUE NOT NULL;
 
+ALTER TABLE pools ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
+
 -- Insert migration 4 applied on migrations table
 INSERT INTO migrations (id) VALUES (4);

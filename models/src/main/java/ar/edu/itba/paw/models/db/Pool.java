@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -20,8 +21,12 @@ public class Pool {
     @Column(nullable = false, name = "min_quantity")
     private int minQuantity;
 
+
     @Enumerated(EnumType.ORDINAL)
     private Status status;
+
+    @Column(nullable = false, name = "created_at")
+    private Date createdAt;
 
     @ManyToOne(optional = false)
     private Product product;
@@ -78,6 +83,10 @@ public class Pool {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
     }
 
     public Product getProduct() {

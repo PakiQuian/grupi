@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
@@ -41,6 +43,18 @@ public class UserController extends BaseController{
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
         final User user = getAuthUser();
+
+        // TODO:Revisar este codigo
+        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
+        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
+        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
+        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
+        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
+
+        mav.addObject("REQUEST_STATUS_ACCEPTED", Request.Status.ACCEPTED);
+        mav.addObject("REQUEST_STATUS_REJECTED", Request.Status.REJECTED);
+        mav.addObject("REQUEST_STATUS_PENDING", Request.Status.PENDING);
+        mav.addObject("REQUEST_STATUS_DELIVERED", Request.Status.DELIVERED);
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("user.id", user.getId(), QueryCondition.EQUALS, false);

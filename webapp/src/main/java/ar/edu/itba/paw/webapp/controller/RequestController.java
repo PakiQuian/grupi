@@ -81,9 +81,15 @@ public class RequestController extends BaseController {
             RedirectAttributes redirectAttributes
     ) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        Request.Status oldStatus = request.getStatus();
+
         requestService.setStatus(request.getId(), Request.Status.ACCEPTED);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
+        if (oldStatus == Request.Status.PENDING) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
+        } else if ( oldStatus == Request.Status.DELIVERED) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_undelivered")});
+        }
 
         final String next = nextUrl != null ? nextUrl : "/pools";
         return new ModelAndView("redirect:/" + next);
