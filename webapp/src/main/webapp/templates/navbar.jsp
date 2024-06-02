@@ -57,14 +57,13 @@
 
 <script>
   document.addEventListener("DOMContentLoaded", function() {
-    var currentURL = window.location.href;
-    var navbarLinks = document.querySelectorAll(".navbar-nav a.nav-link");
+    const currentURL = window.location.href;
+    const navbarLinks = document.querySelectorAll(".navbar-nav a.nav-link");
 
-    navbarLinks.forEach(function(link) {
-      if (link.href === currentURL) {
+    navbarLinks.forEach((link) => {
+      if (currentURL.startsWith(link.href)) {
         link.classList.add("active");
       }
     });
   });
-
 </script>

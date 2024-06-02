@@ -1,32 +1,30 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <div class="card shadow mb-3">
-    <div class="card-header">
-            <i class="fa fa-pencil me-2"></i><spring:message code="review_by"/><c:out value="${review.reviewer.firstName}"/>
+<%--  <div class="card-header">--%>
+<%--    <i class="fa fa-pencil me-2"></i><spring:message code="review_by"/><c:out value="${review.reviewer.firstName}"/>--%>
+<%--  </div>--%>
+
+  <div class="card-body">
+    <h5 class="mb-2">
+      <span class="fw-bold"><spring:message code="review_by"/>:</span> <c:out value="${review.reviewer.email}"/>
+    </h5>
+
+    <div class="mb-2">
+      <span class="fw-bold me-1"><spring:message code="rating"/>:</span>
+      <c:forEach var="i" begin="1" end="${review.rating}" step="1">
+        <i class="fas fa-star star hovered-rating"></i>
+      </c:forEach>
+      <c:forEach var="i" begin="1" end="${5 - review.rating}" step="1">
+        <i class="far fa-star star hovered-rating"></i>
+      </c:forEach>
     </div>
 
-    <div class="row card-body align-items-center">
-        <div class="col-md-8">
-            <h5 class="card-title">
-                <c:if test="${not empty review}">
-                <c:set var="rating" value="${review.rating}" />
-                <c:forEach var="i" begin="1" end="${rating}" step="1">
-                    <i class="fas fa-star star"></i>
-                </c:forEach>
-                <c:if test="${rating % 1 >= 0.5}">
-                    <i class="far fa-star-half-alt star"></i>
-                </c:if>
-                <c:forEach var="i" begin="1" end="${5-rating}" step="1">
-                    <i class="far fa-star star"></i>
-                </c:forEach>
-                </c:if>
-            </h5>
-
-            <p class="card-text text-truncate pb-2"><c:out value="${review.description}"/></p>
-        </div>
+    <div class="mt-3">
+      <p class="card-text"><c:out value="${review.description}"/></p>
     </div>
-
+  </div>
 </div>

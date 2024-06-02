@@ -67,12 +67,12 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/list");
 
         QueryArguments productsConditions = new QueryArguments();
-        productsConditions.put("name", search, QueryCondition.ILIKE, false);
-        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
-        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        productsConditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        productsConditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
-        productsConditions.put("active", true, QueryCondition.EQUALS, false);
+        productsConditions.put("p.name", search, QueryCondition.ILIKE, false);
+        productsConditions.put("p.category_id", categoryId, QueryCondition.EQUALS, false);
+        productsConditions.put("p.company_id", companyId, QueryCondition.EQUALS, false);
+        productsConditions.put("p.price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        productsConditions.put("p.price", priceMax, QueryCondition.LESS_EQUALS, false);
+        productsConditions.put("p.active", true, QueryCondition.EQUALS, false);
 
         QueryArguments categoriesConditions = new QueryArguments();
         categoriesConditions.put("productsCount", 0, QueryCondition.GREATER, false);
@@ -87,26 +87,21 @@ public class ProductController extends BaseController {
     @RequestMapping(path = "/products/{id}", method = RequestMethod.GET)
     public ModelAndView detailProduct(
             @PathVariable("id") final int id,
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int page
-            ,@ModelAttribute("review_form") final ReviewForm form
+            @RequestParam(name = "page", required = false, defaultValue = "0") final int page,
+            @ModelAttribute("review_form") final ReviewForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/detail");
-        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
 
-        form.setProductId(id);
-        form.setCompanyId(0);
+        QueryArguments poolsConditions = new QueryArguments();
+        poolsConditions.put("pr.id", id, QueryCondition.EQUALS, false);
+        poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("pr.id", id, QueryCondition.EQUALS, false);
-        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        QueryArguments reviewsConditions = new QueryArguments();
+        reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);
 
-        QueryArguments reviewConditions = new QueryArguments();
-
-        reviewConditions.put("product_id", product.getId(), QueryCondition.EQUALS, false);
-        mav.addObject("reviews", reviewService.filter(reviewConditions,0));
-
-        mav.addObject("pools", poolService.filter(conditions, page));
-        mav.addObject("product", product);
+        mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
+        mav.addObject("pools", poolService.filter(poolsConditions, 0));
+        mav.addObject("reviews", reviewService.filter(reviewsConditions, page));
 
         return mav;
     }
@@ -223,6 +218,24 @@ public class ProductController extends BaseController {
 
         final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
+    }
+
+    @RequestMapping(path = "/products/{id}/reviews/create", method = RequestMethod.POST)
+    public ModelAndView createReviewForProduct(
+            @PathVariable("id") final int id,
+            @Valid @ModelAttribute("review_form") final ReviewForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (errors.hasErrors()) {
+            return detailProduct(id, 0, form);
+        }
+
+        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
+        reviewService.create(getAuthUser(), product, form.getDescription(), form.getRating());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("review_created")});
+
+        return new ModelAndView("redirect:/products/" + id);
     }
 
 }

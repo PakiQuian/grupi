@@ -2,7 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.Review;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +25,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public Review create(final User reviewer, Company company , Product product, final String description, final double rating) {
-        return reviewDao.create(reviewer,company,product,description,rating);
+    public Review create(final User reviewer, final Product product, final String description, final double rating) {
+        return reviewDao.create(reviewer, product, description, rating);
     }
 
     @Transactional
@@ -50,4 +52,5 @@ public class ReviewServiceImpl implements ReviewService {
     public Paginator<Review> filter(QueryArguments conditions, int page) {
         return reviewDao.filter(conditions, page);
     }
+
 }

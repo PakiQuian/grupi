@@ -139,3 +139,7 @@ body {
     color: #212529;
     border-radius: 20px;
 }
+
+.hovered-rating {
+    color: orange;
+}

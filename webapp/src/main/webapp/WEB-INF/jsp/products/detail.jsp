@@ -94,10 +94,6 @@
                 <th scope="row"><spring:message code="category"/></th>
                 <td><spring:message code="category.${product.category.name}"/></td>
               </tr>
-              <tr>
-                <th scope="row"><spring:message code="average_rating"/></th>
-                <td><c:out value="${product.averageRating}"/></td>
-              </tr>
               </tbody>
             </table>
           </div>
@@ -138,101 +134,187 @@
     </div>
   </c:if>
 
-  <div class="mb-4 mt-5">
-    <h2 class="link-color">
-      <spring:message code="reviews" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
-    </h2>
+  <div class="mb-4 mt-4">
+    <h2 class="logo-color"><spring:message code="reviews" arguments="${product.name}"/></h2>
     <hr class="mt-2">
   </div>
-  <form:form action="${baseURL}reviews/create" modelAttribute="review_form" method="post">
-    <fieldset>
-      <div class="row">
-        <div class="col-md-6 mb-3">
 
-          <div class="mb-3">
-            <form:label path="description" cssClass="form-label"><spring:message code="write_review"></spring:message></form:label>
-            <div class="input-group">
-              <span class="input-group-text"></span>
-              <form:input path="description" type="string" cssClass="form-control" required="required"/>
-            </div>
-            <form:errors path="description" cssClass="text-danger" element="p"/>
-          </div>
-
-            <form:input value="${product.id}" path="productId" type="hidden" cssClass="form-control" required="required"/>
-            <form:errors path="productId" cssClass="text-danger" element="p"/>
-
-            <form:input value="1" path="rating" type="hidden" cssClass="form-control" required="required"/>
-            <form:errors path="rating" cssClass="text-danger" element="p"/>
-
-          <div id="starRating">
-            <i class="fas fa-star" data-value="1"></i>
-            <i class="far fa-star" data-value="2"></i>
-            <i class="far fa-star" data-value="3"></i>
-            <i class="far fa-star" data-value="4"></i>
-            <i class="far fa-star" data-value="5"></i>
-          </div>
-
-          <div class="mt-4 d-grid">
-            <button class="btn btn-success">
-              <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
-            </button>
-          </div>
-
-    </fieldset>
-  </form:form>
-  <c:if test="${empty reviews.list}">
-    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-  </c:if>
-  <c:if test="${not empty reviews.list}">
-    <div class="row">
-      <c:forEach items="${reviews.list}" var="review">
-        <div class="col-sm-6 col-md-4">
-          <%@ include file="/templates/review_card.jsp" %>
+  <div class="row">
+    <div class="col-lg-4 col-md-5">
+      <div class="card shadow mb-3">
+        <div class="card-header">
+          <i class="fa fa-list-check me-2"></i><spring:message code="reviews.summary"/>
         </div>
-      </c:forEach>
+        <div class="card-body">
+          <h5>
+            <span class="fw-bold me-1"><spring:message code="reviews.user_rating"/></span>
+            <fmt:formatNumber value="${product.rating - (product.rating % 1)}" type="number" var="rating"/>
+            <c:forEach var="i" begin="1" end="${rating}" step="1">
+              <i class="fas fa-star hovered-rating"></i>
+            </c:forEach>
+            <c:if test="${product.rating % 1 >= 0.5}">
+              <i class="far fa-star-half-alt hovered-rating"></i>
+              <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+                <i class="far fa-star hovered-rating"></i>
+              </c:forEach>
+            </c:if>
+            <c:if test="${product.rating % 1 < 0.5}">
+              <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+                <i class="far fa-star hovered-rating"></i>
+              </c:forEach>
+            </c:if>
+          </h5>
+
+          <p class="card-title">
+            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>
+            <spring:message code="reviews.total" arguments="${reviews.totalItems}, ${rating}"/>
+          </p>
+
+          <hr class="my-2">
+
+          <div>
+            <div class="row align-items-center mb-1">
+              <div class="col-1 pe-0 text-end">5</div>
+              <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
+              <div class="col-8 px-0">
+                <div class="progress">
+                  <c:set var="fiveStars" value="${product.fiveStars / reviews.totalItems * 100}" />
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fiveStars}%" aria-valuenow="${fiveStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="col-2 ps-0 text-center"><c:out value="${product.fiveStars}"/></div>
+            </div>
+            <div class="row align-items-center mb-1">
+              <div class="col-1 pe-0 text-end">4</div>
+              <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
+              <div class="col-8 px-0">
+                <div class="progress">
+                  <c:set var="fourStars" value="${product.fourStars / reviews.totalItems * 100}" />
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fourStars}%" aria-valuenow="${fourStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="col-2 ps-0 text-center"><c:out value="${product.fourStars}"/></div>
+            </div>
+            <div class="row align-items-center mb-1">
+              <div class="col-1 pe-0 text-end">3</div>
+              <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
+              <div class="col-8 px-0">
+                <div class="progress">
+                  <c:set var="threeStars" value="${product.threeStars / reviews.totalItems * 100}" />
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${threeStars}%" aria-valuenow="${threeStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="col-2 ps-0 text-center"><c:out value="${product.threeStars}"/></div>
+            </div>
+            <div class="row align-items-center mb-1">
+              <div class="col-1 pe-0 text-end">2</div>
+              <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
+              <div class="col-8 px-0">
+                <div class="progress">
+                  <c:set var="twoStars" value="${product.twoStars / reviews.totalItems * 100}" />
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${twoStars}%" aria-valuenow="${twoStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="col-2 ps-0 text-center"><c:out value="${product.twoStars}"/></div>
+            </div>
+            <div class="row align-items-center">
+              <div class="col-1 pe-0 text-end">1</div>
+              <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
+              <div class="col-8 px-0">
+                <div class="progress">
+                  <c:set var="oneStar" value="${product.oneStar / reviews.totalItems * 100}" />
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${oneStar}%" aria-valuenow="${oneStar}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+              <div class="col-2 ps-0 text-center"><c:out value="${product.oneStar}"/></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow mb-3">
+        <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
+        <div class="card-body">
+          <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post" acceptCharset="UTF-8">
+            <fieldset>
+              <form:input path="rating" id="rating" type="hidden" required="required"/>
+              <div class="text-center">
+                <div id="star_rating" style="cursor: default">
+                  <i class="far fa-xl fa-star" onmouseover="hoverStars(1)" onclick="clickStar(1)"></i>
+                  <i class="far fa-xl fa-star" onmouseover="hoverStars(2)" onclick="clickStar(2)"></i>
+                  <i class="far fa-xl fa-star" onmouseover="hoverStars(3)" onclick="clickStar(3)"></i>
+                  <i class="far fa-xl fa-star" onmouseover="hoverStars(4)" onclick="clickStar(4)"></i>
+                  <i class="far fa-xl fa-star" onmouseover="hoverStars(5)" onclick="clickStar(5)"></i>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
+                  <form:textarea path="description" cssClass="form-control" required="required" />
+                </div>
+                <form:errors path="description" cssClass="text-danger" element="p"/>
+              </div>
+
+              <div class="mt-4 d-grid">
+                <button class="btn btn-success">
+                  <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
+                </button>
+              </div>
+            </fieldset>
+          </form:form>
+        </div>
+      </div>
     </div>
-  </c:if>
+
+    <div class="col-lg-8 col-md-7">
+      <c:if test="${empty reviews.list}">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+      </c:if>
+      <c:if test="${not empty reviews.list}">
+        <c:forEach items="${reviews.list}" var="review">
+          <div class="mb-3">
+            <%@ include file="/templates/review_card.jsp" %>
+          </div>
+        </c:forEach>
+      </c:if>
+
+      <c:set var="paginator" value="${reviews}" scope="request" />
+      <%@ include file="/templates/page_navigator.jsp" %>
+    </div>
+  </div>
 </div>
-</body>
-</html>
 
 <script>
-  const stars = document.querySelectorAll('#starRating .fa-star');
+  const starContainer = document.querySelector('#star_rating');
+  const stars = document.querySelectorAll('#star_rating .fa-star');
   const ratingValueInput = document.getElementById('rating');
 
-  function handleStarHover(event) {
-    let hoveredStarValue = parseInt(event.target.dataset.value);
-    let past = false;
-    stars.forEach(star => {
-      if (hoveredStarValue <= 0){
-        past = true;
-      }
-      if (past) {
-        star.classList.add("far");
-        star.classList.remove("fas");
-      } else {
-        star.classList.remove("far");
-        star.classList.add("fas");
-      }
-      hoveredStarValue -= 1;
-      console.log(hoveredStarValue);
+  function hoverStars(starNumber) {
+      stars.forEach((star, index) => {
+          star.classList.toggle('hovered-rating', index < starNumber);
+      });
+  }
+
+  function clickStar(starNumber) {
+    ratingValueInput.value = starNumber;
+    stars.forEach((star, index) => {
+        if (index < starNumber)
+            star.classList.replace('far', 'fas');
+        else
+            star.classList.replace('fas', 'far');
     });
   }
 
-  function handleStarClick(event) {
-    const clickedStarValue = parseInt(event.target.dataset.value);
-    ratingValueInput.value = clickedStarValue;
-    stars.forEach(star => {
-      const starValue = parseInt(star.dataset.value);
-      star.classList.toggle('checked', starValue <= clickedStarValue);
-    });
-  }
-
-  stars.forEach(star => {
-    star.addEventListener('mouseover', handleStarHover);
-  });
-
-  stars.forEach(star => {
-    star.addEventListener('click', handleStarClick);
+  starContainer.addEventListener('mouseleave', () => {
+      stars.forEach((star, index) => {
+          if (index >= ratingValueInput.value)
+              star.classList.remove('hovered-rating');
+          else
+              star.classList.add('hovered-rating');
+      });
   });
 </script>
+</body>
+</html>

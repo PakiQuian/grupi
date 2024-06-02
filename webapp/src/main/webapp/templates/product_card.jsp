@@ -10,25 +10,31 @@
 
   <div class="row card-body align-items-center" onclick="location.href='${baseURL}products/${product.id}'">
     <div class="col-md-8">
-      <h5 class="card-title"><c:out value="${product.name}"/></h5>
+      <h5 class="card-title text-truncate" title="<c:out value="${product.name}"/>"><c:out value="${product.name}"/></h5>
       <p class="card-text">
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>
 
       <p class="card-text"><fmt:formatNumber value="${product.price}" type="currency"/></p>
-      <p class="card-text text-truncate pb-2"><c:out value="${product.description}"/></p>
-      <h5 class="card-title">
-        <c:set var="rating" value="${product.averageRating}" />
+      <p class="card-text text-truncate" title="<c:out value="${product.description}"/>"><c:out value="${product.description}"/></p>
+
+      <div class="pb-2" title="<fmt:formatNumber value="${product.rating}" maxFractionDigits="2"/>">
+        <fmt:formatNumber value="${product.rating - (product.rating % 1)}" type="number" var="rating"/>
         <c:forEach var="i" begin="1" end="${rating}" step="1">
-          <i class="fas fa-star fa-xs star"></i>
+          <i class="fas fa-star hovered-rating"></i>
         </c:forEach>
-        <c:if test="${rating % 1 >= 0.5}">
-          <i class="far fa-star-half-alt fa-xs star"></i>
+        <c:if test="${product.rating % 1 >= 0.5}">
+          <i class="far fa-star-half-alt hovered-rating"></i>
+          <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+            <i class="far fa-star hovered-rating"></i>
+          </c:forEach>
         </c:if>
-        <c:forEach var="i" begin="1" end="${5-rating}" step="1">
-          <i class="far fa-star fa-xs star"></i>
-        </c:forEach>
-      </h5>
+        <c:if test="${product.rating % 1 < 0.5}">
+          <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+            <i class="far fa-star hovered-rating"></i>
+          </c:forEach>
+        </c:if>
+      </div>
     </div>
 
     <div class="col-md-4">
