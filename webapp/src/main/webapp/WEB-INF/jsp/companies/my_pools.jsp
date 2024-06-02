@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -55,7 +56,7 @@
                       </span>
                     </span>
                     <span class="d-flex col-3">
-                        <spring:message code="min_qty" arguments="${pool.minQuantity}"/>
+                        <spring:message code="min_qty"/> <fmt:formatNumber value="${pool.minQuantity}"/>
                     </span>
                     <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
                       <span class="d-flex col-2">
