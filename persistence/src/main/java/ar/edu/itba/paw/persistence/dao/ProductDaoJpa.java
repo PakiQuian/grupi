@@ -62,8 +62,7 @@ public class ProductDaoJpa implements ProductDao {
 
     @Override
     public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        String query = "SELECT p.id FROM products p " +
-                QueryBuilder.buildWhereQuery(conditions, false);
+        String query = "SELECT p.id FROM products p " + QueryBuilder.buildWhereQuery(conditions, false);
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
@@ -79,8 +78,7 @@ public class ProductDaoJpa implements ProductDao {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from Product where id in :ids_list" +
-                QueryBuilder.buildOrderByQuery(orderBy, desc);
+        String orderedQuery = "from Product where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
         TypedQuery<Product> query = entityManager.createQuery(orderedQuery, Product.class);
         query.setParameter("ids_list", paginatedIdsList);
 

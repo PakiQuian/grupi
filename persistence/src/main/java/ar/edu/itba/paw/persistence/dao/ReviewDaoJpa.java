@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.Review;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
@@ -21,8 +23,8 @@ public class ReviewDaoJpa implements ReviewDao {
     private EntityManager entityManager;
 
     @Override
-    public Review create(final User reviewer, Company company , Product product, final String description, final double rating) {
-        final Review review = new Review(reviewer,company,product,description,rating);
+    public Review create(final User reviewer, final Product product, final String description, final double rating) {
+        final Review review = new Review(reviewer, product, description, rating);
         entityManager.persist(review);
         return review;
     }
@@ -48,7 +50,8 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Paginator<Review> filter(QueryArguments conditions, int page) {
-        Query paginatorQuery = entityManager.createNativeQuery("SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false));
+        String query = "SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false);
+        Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
         long countResult = paginatorQuery.getResultList().size();

@@ -61,18 +61,13 @@
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <c:if test="${request != null}">
-                      <form:input path="quantity" min="1"
-                                  max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}"
-                                  type="number"
-                                  cssClass="form-control" value="${request.quantity}" required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
                       <span class="input-group-text">
                         <spring:message code="total"/>: <span id="total"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></span>
                       </span>
                     </c:if>
                     <c:if test="${request == null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}"
-                                  type="number"
-                                  cssClass="form-control" required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}" type="number" cssClass="form-control" required="required"/>
                       <span class="input-group-text"><spring:message code="total"/>: $<span id="total">0</span></span>
                     </c:if>
                   </div>
@@ -165,8 +160,7 @@
           <form action="${baseURL}pools/${pool.id}/cancel" method="post">
             <div class="modal-body">
               <div class="alert alert-warning">
-                <i class="fa fa-exclamation-triangle me-2"></i><spring:message
-                code="delete_pool_confirmation"/>
+                <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_pool_confirmation"/>
                 <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
               </div>
             </div>
@@ -198,28 +192,30 @@
                   <c:if test="${pool.status == STATUS_WAITING}">
                     <div class="col-auto">
                       <form action="${baseURL}pools/${pool.id}/pause" method="post">
-                        <button type="submit" class="btn btn-info shadow"><i
-                          class="fa fa-pause me-2"></i><spring:message code="pause"/></button>
+                        <button type="submit" class="btn btn-info shadow">
+                          <i class="fa fa-pause me-2"></i><spring:message code="pause"/>
+                        </button>
                       </form>
                     </div>
                   </c:if>
                   <c:if test="${pool.status == STATUS_PAUSED}">
                     <div class="col-auto">
                       <form action="${baseURL}pools/${pool.id}/await" method="post">
-                        <button type="submit" class="btn btn-info shadow"><i
-                          class="fa fa-play me-2"></i><spring:message code="resume"/></button>
+                        <button type="submit" class="btn btn-info shadow">
+                          <i class="fa fa-play me-2"></i><spring:message code="resume"/>
+                        </button>
                       </form>
                     </div>
                   </c:if>
                   <div class="col-auto">
                     <form action="${baseURL}pools/${pool.id}/deliver" method="post">
-                      <button type="submit" class="btn btn-warning shadow"><i
-                        class="fa fa-truck me-2"></i><spring:message code="start_delivery"/></button>
+                      <button type="submit" class="btn btn-warning shadow">
+                        <i class="fa fa-truck me-2"></i><spring:message code="start_delivery"/>
+                      </button>
                     </form>
                   </div>
                   <div class="col-auto">
-                    <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal"
-                            data-bs-target="#pool_deletion">
+                    <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal" data-bs-target="#pool_deletion">
                       <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
                     </button>
                   </div>
@@ -229,8 +225,9 @@
             <c:if test="${pool.status == STATUS_DELIVERING && acceptedRequests.size() == 0}">
               <div class="col-8 text-end">
                 <form action="${baseURL}pools/${pool.id}/finish" method="post">
-                  <button type="submit" class="btn btn-primary button-color shadow"><i
-                    class="fa fa-flag-checkered me-2"></i><spring:message code="pool.finish"/></button>
+                  <button type="submit" class="btn btn-primary button-color shadow">
+                    <i class="fa fa-flag-checkered me-2"></i><spring:message code="pool.finish"/>
+                  </button>
                 </form>
               </div>
             </c:if>
@@ -322,8 +319,7 @@
             <c:if
               test="${auth_user != null && auth_user.company == null && pool.status == STATUS_WAITING}">
               <div class="d-grid mt-4">
-                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
-                        data-bs-target="#request-interaction">
+                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal" data-bs-target="#request-interaction">
                   <c:if test="${request != null}">
                     <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
                   </c:if>
@@ -333,8 +329,7 @@
                 </button>
 
                 <c:if test="${request != null}">
-                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"
-                          data-bs-target="#request-deletion">
+                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal" data-bs-target="#request-deletion">
                     <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
                   </button>
                 </c:if>
@@ -344,12 +339,10 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${pool.product.imageId != null}">
-              <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded"
-                   style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${pool.product.imageId == null}">
-              <img src="${baseURL}media/business.svg" class="card-img-bottom rounded"
-                   style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}media/business.svg" class="card-img-bottom rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
           </div>
         </div>
@@ -410,7 +403,6 @@
     <c:set var="requestStatus" value="${2}"/>
     <c:set var="requestList" value="${rejectedRequests}"/>
     <%@ include file="/templates/showRequestsList.jsp" %>
-
   </c:if>
 </div>
 </body>

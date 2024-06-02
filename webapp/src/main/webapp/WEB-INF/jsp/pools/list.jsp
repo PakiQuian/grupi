@@ -16,6 +16,9 @@
         <div class="text-center">
           <div class="input-group shadow-sm">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+            </c:if>
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
           </div>
         </div>
@@ -54,7 +57,6 @@
             <div class="col-6">
               <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control shadow-sm" id="price_max" value="${param.price_max}" aria-label="maximum_price" min="0" />
             </div>
-
           </div>
         </div>
 
@@ -65,8 +67,7 @@
               <c:forEach items="${locations}" var="location">
                 <c:if test="${location.id != 1}">
                   <li style="list-style: none" class="mx-0 my-1">
-                    <a href="${url_without_location_param}location_id=${location.id}"
-                       class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
+                    <a href="${url_without_location_param}location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
                       <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/> (<c:out value="${location.poolsCount}"/>)
                     </a>
                   </li>
@@ -100,10 +101,9 @@
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
             <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger">
-                <i class="fa fa-broom"></i> <span><spring:message code="remove_filters"/></span>
+                <i class="fa fa-broom me-2"></i><span><spring:message code="remove_filters"/></span>
               </a>
             </c:if>
-
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>

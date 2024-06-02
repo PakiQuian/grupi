@@ -1,40 +1,39 @@
 package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
-import java.util.Set;
 
 @Entity
 @Table(name = "reviews")
 public class Review {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "review_id_seq")
-    @SequenceGenerator(name = "review_id_seq", sequenceName = "review_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "reviews_id_seq")
+    @SequenceGenerator(name = "reviews_id_seq", sequenceName = "reviews_id_seq", allocationSize = 1)
     private int id;
 
     @ManyToOne(optional = false)
     private User reviewer;
 
-    @Column(nullable = false, length = 256)
-    private String description;
+    @ManyToOne(optional = false)
+    private Product product;
 
     @Column(nullable = false, precision = 2)
     private double rating;
 
-    @ManyToOne(optional = false)
-    private Product product;
+    @Column(nullable = false, length = 1024)
+    private String description;
 
-    @ManyToOne(optional = false)
-    private Company company;
-
-    /* default */ protected Review() {
+    /* default */
+    protected Review() {
     }
 
     public Review(
-            final User reviewer, Company company , Product product, String description, double rating
+            final User reviewer,
+            final Product product,
+            final String description,
+            final double rating
     ) {
-        this.reviewer=reviewer;
-        this.company = company;
+        this.reviewer = reviewer;
         this.product = product;
         this.description = description;
         this.rating = rating;
@@ -43,35 +42,29 @@ public class Review {
     public int getId() {
         return id;
     }
+
     public User getReviewer() {
         return reviewer;
     }
-    public Company getCompany() {
-        return company;
-    }
+
     public Product getProduct() {
         return product;
     }
-    public String getDescription() {
-        return description;
-    }
+
     public double getRating() {
         return rating;
     }
 
-    public void setUser(User user) {
-        this.reviewer = user;
-    }
-    public void setCompany(Company company) {
-        this.company = company;
-    }
-    public void setProduct(Product product) {
-        this.product = product;
-    }
-    public void setDescription(String description) {
-        this.description = description;
-    }
     public void setRating(double rating) {
         this.rating = rating;
     }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
 }

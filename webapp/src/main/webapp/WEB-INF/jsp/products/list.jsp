@@ -16,6 +16,9 @@
         <div class="text-center">
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+            </c:if>
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
           </div>
         </div>
@@ -67,18 +70,17 @@
         <div class="mb-3">
           <h5><spring:message code="price"/></h5>
           <div class="row">
-          <div class="col-6">
-            <div class="shadow-sm rounded-2">
-              <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control" id="price_min" value="${param.price_min}" aria-label="minimum_price" min="0" />
+            <div class="col-6">
+              <div class="shadow-sm rounded-2">
+                <input type="number" placeholder="<spring:message code="min"/>" name="price_min" class="form-control" id="price_min" value="${param.price_min}" aria-label="minimum_price" min="0" />
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="shadow-sm rounded-2">
+                <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control" id="price_max" value="${param.price_max}" aria-label="maximum_price" min="0" />
+              </div>
             </div>
           </div>
-          <div class="col-6">
-            <div class="shadow-sm rounded-2">
-              <input type="number" placeholder="<spring:message code="max"/>" name="price_max" class="form-control" id="price_max" value="${param.price_max}" aria-label="maximum_price" min="0" />
-            </div>
-          </div>
-        </div>
-
         </div>
 
         <c:if test="${not empty categories}">
@@ -103,8 +105,8 @@
           <div class="text-center">
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
             <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger">
-                <i class="fa fa-broom"></i> <span><spring:message code="remove_filters"/></span>
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger shadow-sm">
+                <i class="fa fa-broom me-2"></i><span><spring:message code="remove_filters"/></span>
               </a>
             </c:if>
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
@@ -132,15 +134,5 @@
       this.form.submit();
     });
   });
-
-  document.addEventListener("DOMContentLoaded", function() {
-    var priceMinInput = document.getElementById("price_min");
-    var priceMaxInput = document.getElementById("price_max");
-
-    priceMinInput.addEventListener("input", function() {
-      priceMaxInput.min = this.value;
-    });
-  });
-
 </script>
 </html>

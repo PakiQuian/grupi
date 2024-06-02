@@ -6,44 +6,49 @@
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
     <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
-      <div class="d-flex-inline">
-      <i class="fa fa-box me-2"></i><c:out value="${pool.product.name} "/>
-      <c:set var="rating" value="${pool.product.averageRating}" />
-      <c:forEach var="i" begin="1" end="${rating}" step="1">
-        <i class="fas fa-star fa-xs star"></i>
-      </c:forEach>
-      <c:if test="${rating % 1 >= 0.5}">
-        <i class="far fa-star-half-alt fa-xs star"></i>
-      </c:if>
-        <c:forEach var="i" begin="1" end="${5-rating}" step="1">
-          <i class="far fa-star fa-xs star"></i>
-        </c:forEach>
-      </div>
+      <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
     </a>
   </div>
 
   <div class="card-body" onclick="location.href='${baseURL}pools/${pool.id}'">
     <div class="row">
       <div class="col-md-8">
-        <h5 class="card-title">
+        <h5 class="card-title text-truncate">
           <c:if test="${pool.location.id == null || pool.location.id == 1}">
             <spring:message code="pool.no_location"/>
           </c:if>
           <c:if test="${pool.location.id != null && pool.location.id != 1}">
-            <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
+            <span title="<c:out value="${pool.location.name}"/>">
+              <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
+            </span>
           </c:if>
         </h5>
 
         <p class="card-text">
-          <small class="text-muted"><fmt:formatNumber value="${pool.product.price}" type="currency"/></small>
+          <small class="text-muted"><c:out value="${pool.product.company.name}"/></small><br>
+          <small class="text-muted"><spring:message code="category.${pool.product.category.name}"/></small>
         </p>
 
-        <p class="card-text"><spring:message code="category.${pool.product.category.name}"/></p>
+        <p class="card-text"><fmt:formatNumber value="${pool.product.price}" type="currency"/></p>
 
-        <a href="${baseURL}companies/${pool.product.company.id}?nexturl=${pool_nexturl}"
-           class="text-decoration-none link-color">
-          <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
-        </a>
+        <div class="pb-2" title="<fmt:formatNumber value="${pool.product.rating}" maxFractionDigits="2"/>">
+          <fmt:formatNumber value="${pool.product.rating - (pool.product.rating % 1)}" type="number" var="rating"/>
+          <c:forEach var="i" begin="1" end="${rating}" step="1">
+            <i class="fas fa-star hovered-rating"></i>
+          </c:forEach>
+          <c:if test="${pool.product.rating % 1 >= 0.5}">
+            <i class="far fa-star-half-alt hovered-rating"></i>
+            <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+              <i class="far fa-star hovered-rating"></i>
+            </c:forEach>
+          </c:if>
+          <c:if test="${pool.product.rating % 1 < 0.5}">
+            <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+              <i class="far fa-star hovered-rating"></i>
+            </c:forEach>
+          </c:if>
+        </div>
+
         <c:if test="${my_request == 0}">
           <hr>
           <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>

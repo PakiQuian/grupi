@@ -38,10 +38,26 @@ public class Product {
     @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
     private Set<Pool> pools;
 
-    @Formula("(SELECT COALESCE(AVG(re.rating),2.5) FROM reviews re WHERE re.product_id = id)")
-    private double averageRating;
+    @Formula("(SELECT COALESCE(AVG(re.rating), 0) FROM reviews re WHERE re.product_id = id)")
+    private double rating;
 
-    /* default */ protected Product() {
+    @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 5)")
+    private int fiveStars;
+
+    @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 4)")
+    private int fourStars;
+
+    @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 3)")
+    private int threeStars;
+
+    @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 2)")
+    private int twoStars;
+
+    @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 1)")
+    private int oneStar;
+
+    /* default */
+    protected Product() {
     }
 
     public Product(
@@ -89,6 +105,14 @@ public class Product {
         this.price = price;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public int getImageId() {
         return imageId;
     }
@@ -109,9 +133,6 @@ public class Product {
         this.category = category;
     }
 
-    public double getAverageRating() {
-        return averageRating;
-    }
     public Set<Pool> getPools() {
         return pools;
     }
@@ -120,12 +141,28 @@ public class Product {
         this.pools = pools;
     }
 
-    public boolean isActive() {
-        return active;
+    public double getRating() {
+        return rating;
     }
 
-    public void setActive(boolean active) {
-        this.active = active;
+    public int getFiveStars() {
+        return fiveStars;
+    }
+
+    public int getFourStars() {
+        return fourStars;
+    }
+
+    public int getThreeStars() {
+        return threeStars;
+    }
+
+    public int getTwoStars() {
+        return twoStars;
+    }
+
+    public int getOneStar() {
+        return oneStar;
     }
 
 }

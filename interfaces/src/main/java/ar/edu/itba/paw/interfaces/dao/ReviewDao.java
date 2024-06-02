@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface ReviewDao {
 
-    Review create(final User reviewer, Company company , Product product, final String description, final double rating);
+    Review create(final User reviewer, final Product product, final String description, final double rating);
 
     void edit(final int id, String description, double rating);
 
@@ -20,4 +20,5 @@ public interface ReviewDao {
     Optional<Review> findById(final int id);
 
     Paginator<Review> filter(final QueryArguments conditions, final int page);
+
 }
