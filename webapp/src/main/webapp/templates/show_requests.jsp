@@ -19,11 +19,12 @@
         <thead>
         <tr>
           <th scope="col" class="col">#</th>
-          <th scope="col" class="col-3">Email</th>
-          <th scope="col" class="col-3">Name</th>
-          <th scope="col" class="col-2">Quantity</th>
-          <th scope="col" class="col-3">Price</th>
-          <th scope="col" class="col-1">Actions</th>
+          <th scope="col" class="col-3"><spring:message code="email"/></th>
+          <th scope="col" class="col-2"><spring:message code="name"/></th>
+          <th scope="col" class="col-2"><spring:message code="quantity"/></th>
+          <th scope="col" class="col-3"><spring:message code="price"/></th>
+          <th scope="col" class="col-1"><spring:message code="receipt"/></th>
+          <th scope="col" class="col-1"><spring:message code="actions"/></th>
         </tr>
         </thead>
         <tbody class="table-group-divider">
@@ -34,8 +35,14 @@
             <td class="align-middle"><c:out value="${request.user.email}"/></td>
             <td class="align-middle"><c:out value="${request.user.firstName} ${request.user.lastName}"/></td>
             <td class="align-middle"><c:out value="${request.quantity}"/></td>
-            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}"
-                                                       type="currency"/></td>
+            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></td>
+            <td class="align-middle">
+              <c:if test="${request.documentId != null}">
+                <a href="${baseURL}images/${request.documentId}" target="_blank" class="link-color text-decoration-none">
+                  <spring:message code="show"/>
+                </a>
+              </c:if>
+            </td>
             <td class="align-middle">
               <c:if test="${requestStatus == 0}">
                 <!-- Aceptar/Rechazar -->

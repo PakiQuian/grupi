@@ -314,7 +314,7 @@ public class PoolController extends BaseController {
             else
                 document = documentService.findById(request.getDocumentId()).orElseThrow(NoSuchElementException::new);
 
-            requestService.edit(id, form.getQuantity(), document.getId());
+            requestService.edit(request.getId(), form.getQuantity(), document.getId());
             request.setQuantity(form.getQuantity());
 
             params.put("edited", true);
