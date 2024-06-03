@@ -59,7 +59,7 @@ public class PoolDaoJpa implements PoolDao {
 
     @Override
     public Paginator<Pool> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        String query = "SELECT p.id FROM pools p JOIN (SELECT p.id, COALESCE(AVG(r.rating), 0) AS rating FROM products p LEFT JOIN reviews r ON r.product_id = p.id GROUP BY p.id) product ON p.product_id = product.id" +
+        String query = "SELECT p.id FROM pools p JOIN (SELECT p.id, p.company_id, COALESCE(AVG(r.rating), 0) AS rating FROM products p LEFT JOIN reviews r ON r.product_id = p.id GROUP BY p.id) product ON p.product_id = product.id" +
                 QueryBuilder.buildWhereQuery(conditions, false) +
                 QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(query);

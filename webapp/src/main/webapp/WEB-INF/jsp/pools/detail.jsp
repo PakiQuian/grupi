@@ -61,17 +61,13 @@
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <c:if test="${request != null}">
-                      <form:input path="quantity" min="1"
-                                  max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}"
-                                  type="number" cssClass="form-control" value="${request.quantity}"
-                                  required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
                       <span class="input-group-text">
                         <spring:message code="total"/>: <span id="total"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></span>
                       </span>
                     </c:if>
                     <c:if test="${request == null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}"
-                                  type="number" cssClass="form-control" required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}" type="number" cssClass="form-control" required="required"/>
                       <span class="input-group-text"><spring:message code="total"/>: $<span id="total">0</span></span>
                     </c:if>
                   </div>
@@ -250,86 +246,86 @@
 
   <%--  CARD  --%>
   <div class="row d-flex justify-content-evenly my-4">
-    <div class="col-7">
+    <div class="col-6">
       <div class="card shadow">
         <div class="card-body">
-          <div class="row">
-            <h2 class="card-title">
-              <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
-                <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mt-1 me-1">
+              <h2 class="card-title">
+                <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color card-title">
+                  <c:out value="${pool.product.name}"/>
+                </a>
+              </h2>
+
+              <a href="${baseURL}companies/${pool.product.company.id}" class="btn btn-light rounded-pill company-pill shadow-sm">
+                <c:if test="${pool.product.company.documentId == null}">
+                  <img src="${baseURL}media/business.svg" width="30" height="30" class="d-inline-block align-text-top" alt="Company Image">
+                </c:if>
+                <c:if test="${pool.product.company.documentId != null}">
+                  <img src="${baseURL}images/${pool.product.company.documentId}" style="object-fit: cover" alt="logo" width="30" height="30" class="d-inline-block align-text-top rounded-circle p-1">
+                </c:if>
+                <span class="align-middle fw-bold"><c:out value="${pool.product.company.name}"/></span>
               </a>
-            </h2>
-            <h3><fmt:formatNumber value="${pool.product.price}" type="currency"/></h3>
-            <span class="mt-1"><spring:message code="category"/>: <a
-              href="${baseURL}pools?category_id=${pool.product.category.id}"
-              class="link-color text-decoration-none"><c:out
-              value="${pool.product.category.name}"/></a></span>
-            <span class="mt-1"><spring:message code="location"/>: <a
-              href="${baseURL}pools?location_id=${pool.location.id}"
-              class="link-color text-decoration-none"><c:out
-              value="${pool.location.name}"/></a></span>
-            <span class="mt-1"><spring:message code="created_at"/>: <c:out
-              value="${pool.createdAt.toLocaleString()}"/></span>
-            <span class="mt-3"><c:out value="${pool.product.description}"/></span>
-          </div>
-        </div>
-        <ul class="list-group list-group-flush">
-          <li class="list-group-item">
-            <a href="${baseURL}companies/${pool.product.company.id}" class="text-decoration-none link-color">
-              <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
-            </a>
-          </li>
-        </ul>
-
-        <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
-        <c:set var="acceptedPercentage" scope="session"
-               value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
-        <div class="mt-4 mb-2 mx-2">
-          <div class="progress">
-            <div class="progress-bar
-                  <c:if test="${pendingPercentage < 15}">bg-danger</c:if>
-                  <c:if test="${pendingPercentage >= 15 && pendingPercentage < 50}">bg-warning</c:if>
-                  <c:if test="${pendingPercentage >= 50}">bg-success</c:if>" role="progressbar"
-                 style="width: ${pendingPercentage}%;">
             </div>
-            <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
+            <h4><fmt:formatNumber value="${pool.product.price}" type="currency"/></h4>
           </div>
-          <p class="text-center text-muted mb-0" title="Pending products/Accepted products/Minimum products"><c:out
-            value="${pool.pendingRequestsSum}"/>/<c:out
-            value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/>/<c:out value="${pool.minQuantity}"/></p>
-        </div>
+          <div class="mt-1 text-muted">
+            <spring:message code="category"/>: <a href="${baseURL}pools?category_id=${pool.product.category.id}" class="link-color text-decoration-none"><c:out value="${pool.product.category.name}"/></a>
+          </div>
+          <div class="mt-1 text-muted">
+            <spring:message code="location"/>: <a href="${baseURL}pools?location_id=${pool.location.id}" class="link-color text-decoration-none"><c:out value="${pool.location.name}"/></a>
+          </div>
+          <div class="mt-1 text-muted">
+            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
+          </div>
+          <div class="mt-3"><c:out value="${pool.product.description}"/></div>
 
-        <c:if test="${auth_user == null}">
-          <div class="d-grid p-2">
-            <a href="${baseURL}login" class="btn btn-primary button-color">
-              <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
-            </a>
+          <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
+          <c:set var="acceptedPercentage" scope="session" value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
+          <div class="mt-4 mb-2">
+            <div class="progress">
+              <div class="progress-bar
+                    <c:if test="${pendingPercentage < 15}">bg-danger</c:if>
+                    <c:if test="${pendingPercentage >= 15 && pendingPercentage < 50}">bg-warning</c:if>
+                    <c:if test="${pendingPercentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${pendingPercentage}%;"></div>
+              <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
+            </div>
+            <p class="text-center text-muted mb-0" title="Pending products/Accepted products/Minimum products">
+              <c:out value="${pool.pendingRequestsSum}"/>/<c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/>/<c:out value="${pool.minQuantity}"/>
+            </p>
           </div>
-        </c:if>
-        <c:if
-          test="${auth_user != null && auth_user.company == null && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED) }">
-          <div class="d-grid p-2">
-            <c:if test="${request != null && request.status == REQUEST_STATUS_PENDING}">
-              <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
-                      data-bs-target="#request-interaction">
-                <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
-              </button>
-            </c:if>
-            <c:if
-              test="${request != null && (request.status == REQUEST_STATUS_PENDING || request.status == REQUEST_STATUS_ACCEPTED) }">
-              <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"
-                      data-bs-target="#request-deletion">
-                <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
-              </button>
-            </c:if>
-            <c:if test="${request == null}">
-              <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
-                      data-bs-target="#request-interaction">
+
+          <c:if test="${auth_user == null}">
+            <div class="d-grid">
+              <a href="${baseURL}login" class="btn btn-primary button-color">
                 <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
-              </button>
-            </c:if>
-          </div>
-        </c:if>
+              </a>
+            </div>
+          </c:if>
+          <c:if test="${auth_user != null && auth_user.company == null && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED) }">
+            <div class="d-grid">
+              <c:if test="${request != null && request.status == REQUEST_STATUS_PENDING}">
+                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
+                        data-bs-target="#request-interaction">
+                  <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
+                </button>
+              </c:if>
+              <c:if
+                test="${request != null && (request.status == REQUEST_STATUS_PENDING || request.status == REQUEST_STATUS_ACCEPTED) }">
+                <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"
+                        data-bs-target="#request-deletion">
+                  <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
+                </button>
+              </c:if>
+              <c:if test="${request == null}">
+                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
+                        data-bs-target="#request-interaction">
+                  <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+                </button>
+              </c:if>
+            </div>
+          </c:if>
+        </div>
       </div>
     </div>
     <div class="col-5 text-center">

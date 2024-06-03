@@ -51,6 +51,15 @@ body {
     transform: translateY(-5px);
 }
 
+.company-pill {
+    transition: filter 0.1s ease-in-out, transform 0.1s ease-in-out;
+}
+
+.company-pill:hover {
+    filter: drop-shadow(0 3px 5px #ccc);
+    transform: translateY(-3px);
+}
+
 .aesthetic-text {
     font-size: 16px;
     color: #333;
