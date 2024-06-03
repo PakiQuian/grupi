@@ -55,8 +55,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> filter(final QueryArguments conditions, final int page) {
-        return poolDao.filter(conditions, Math.max(page, 0));
+    public Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
+        return poolDao.filter(conditions, Math.max(page, 0), orderBy, desc != null && desc);
     }
 
 }

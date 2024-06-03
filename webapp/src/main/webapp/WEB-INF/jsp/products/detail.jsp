@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -165,10 +166,11 @@
             </c:if>
           </h5>
 
-          <p class="card-title">
-            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>
-            <spring:message code="reviews.total" arguments="${reviews.totalItems}, ${rating}"/>
-          </p>
+<%--          TODO: encontrar solución a número decimal con coma para locale de es_AR --%>
+<%--          <p class="card-title">--%>
+<%--            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>--%>
+<%--            <spring:message code="reviews.total" arguments="${reviews.totalItems}, ${rating}"/>--%>
+<%--          </p>--%>
 
           <hr class="my-2">
 
@@ -237,41 +239,42 @@
         </div>
       </div>
 
-      <div class="card shadow mb-3">
-        <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
-        <div class="card-body">
-          <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post"
-                     acceptCharset="UTF-8">
-            <fieldset>
-              <form:input path="rating" id="rating" type="hidden" required="required"/>
-              <div class="text-center">
-                <div id="star_rating" style="cursor: default">
-                  <i class="far fa-xl fa-star" onmouseover="hoverStars(1)" onclick="clickStar(1)"></i>
-                  <i class="far fa-xl fa-star" onmouseover="hoverStars(2)" onclick="clickStar(2)"></i>
-                  <i class="far fa-xl fa-star" onmouseover="hoverStars(3)" onclick="clickStar(3)"></i>
-                  <i class="far fa-xl fa-star" onmouseover="hoverStars(4)" onclick="clickStar(4)"></i>
-                  <i class="far fa-xl fa-star" onmouseover="hoverStars(5)" onclick="clickStar(5)"></i>
+      <c:if test="${auth_user != null && auth_user.company == null}">
+        <div class="card shadow mb-3">
+          <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
+          <div class="card-body">
+            <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post" acceptCharset="UTF-8">
+              <fieldset>
+                <form:input path="rating" id="rating" type="hidden" required="required"/>
+                <div class="text-center">
+                  <div id="star_rating" style="cursor: default">
+                    <i class="far fa-xl fa-star" onmouseover="hoverStars(1)" onclick="clickStar(1)"></i>
+                    <i class="far fa-xl fa-star" onmouseover="hoverStars(2)" onclick="clickStar(2)"></i>
+                    <i class="far fa-xl fa-star" onmouseover="hoverStars(3)" onclick="clickStar(3)"></i>
+                    <i class="far fa-xl fa-star" onmouseover="hoverStars(4)" onclick="clickStar(4)"></i>
+                    <i class="far fa-xl fa-star" onmouseover="hoverStars(5)" onclick="clickStar(5)"></i>
+                  </div>
                 </div>
-              </div>
 
-              <div class="mt-3">
-                <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
-                  <form:textarea path="description" cssClass="form-control" required="required"/>
+                <div class="mt-3">
+                  <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
+                    <form:textarea path="description" cssClass="form-control" required="required" />
+                  </div>
+                  <form:errors path="description" cssClass="text-danger" element="p"/>
                 </div>
-                <form:errors path="description" cssClass="text-danger" element="p"/>
-              </div>
 
-              <div class="mt-4 d-grid">
-                <button class="btn btn-success">
-                  <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
-                </button>
-              </div>
-            </fieldset>
-          </form:form>
+                <div class="mt-4 d-grid">
+                  <button class="btn btn-success">
+                    <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
+                  </button>
+                </div>
+              </fieldset>
+            </form:form>
+          </div>
         </div>
-      </div>
+      </c:if>
     </div>
 
     <div class="col-lg-8 col-md-7">
@@ -294,34 +297,34 @@
 </div>
 
 <script>
-    const starContainer = document.querySelector('#star_rating');
-    const stars = document.querySelectorAll('#star_rating .fa-star');
-    const ratingValueInput = document.getElementById('rating');
+  const starContainer = document.querySelector('#star_rating');
+  const stars = document.querySelectorAll('#star_rating .fa-star');
+  const ratingValueInput = document.getElementById('rating');
 
-    function hoverStars(starNumber) {
-        stars.forEach((star, index) => {
-            star.classList.toggle('hovered-rating', index < starNumber);
-        });
-    }
+  function hoverStars(starNumber) {
+      stars.forEach((star, index) => {
+          star.classList.toggle('hovered-rating', index < starNumber);
+      });
+  }
 
-    function clickStar(starNumber) {
-        ratingValueInput.value = starNumber;
-        stars.forEach((star, index) => {
-            if (index < starNumber)
-                star.classList.replace('far', 'fas');
-            else
-                star.classList.replace('fas', 'far');
-        });
-    }
-
-    starContainer.addEventListener('mouseleave', () => {
-        stars.forEach((star, index) => {
-            if (index >= ratingValueInput.value)
-                star.classList.remove('hovered-rating');
-            else
-                star.classList.add('hovered-rating');
-        });
+  function clickStar(starNumber) {
+    ratingValueInput.value = starNumber;
+    stars.forEach((star, index) => {
+        if (index < starNumber)
+            star.classList.replace('far', 'fas');
+        else
+            star.classList.replace('fas', 'far');
     });
+  }
+
+  starContainer.addEventListener('mouseleave', () => {
+      stars.forEach((star, index) => {
+          if (index >= ratingValueInput.value)
+              star.classList.remove('hovered-rating');
+          else
+              star.classList.add('hovered-rating');
+      });
+  });
 </script>
 </body>
 </html>

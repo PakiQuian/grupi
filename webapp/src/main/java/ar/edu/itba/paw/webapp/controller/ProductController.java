@@ -100,7 +100,7 @@ public class ProductController extends BaseController {
         reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
-        mav.addObject("pools", poolService.filter(poolsConditions, 0));
+        mav.addObject("pools", poolService.filter(poolsConditions, 0, "acceptedRequestsSum", true));
         mav.addObject("reviews", reviewService.filter(reviewsConditions, page));
 
         return mav;

@@ -1,13 +1,8 @@
 package ar.edu.itba.paw.webapp.auth;
 
-import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -22,18 +17,21 @@ public class AccessValidator {
     private final ProductService productService;
     private final PoolService poolService;
     private final RequestService requestService;
+    private final ReviewService reviewService;
 
     @Autowired
     public AccessValidator(
             final UserService userService,
             final ProductService productService,
             final PoolService poolService,
-            final RequestService requestService
+            final RequestService requestService,
+            final ReviewService reviewService
     ) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
         this.requestService = requestService;
+        this.reviewService = reviewService;
     }
 
     public boolean isProductOwner(final AuthUser authUser, final String id) {
@@ -63,6 +61,15 @@ public class AccessValidator {
         return request.isPresent() && isPoolOwner(authUser, String.valueOf(request.get().getPool().getId()));
     }
 
+    public boolean isReviewOwner(final AuthUser authUser, final String id) {
+        final Optional<Review> review = reviewService.findById(Integer.parseInt(id));
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        return review.isPresent() && user.isPresent() && (
+                review.get().getReviewer().getId() == authUser.getUserId() ||
+                        review.get().getProduct().getCompany().getId() == user.get().getCompany().getId()
+        );
+    }
+
     public boolean canEditPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
         return pool.isPresent() && Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
@@ -89,7 +96,6 @@ public class AccessValidator {
 
     public boolean canDeliverPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-
         return pool.isPresent() &&
                 Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus()) &&
                 pool.get().getAcceptedRequestsSum() >= pool.get().getMinQuantity();
@@ -107,12 +113,15 @@ public class AccessValidator {
 
     public boolean canEditRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getStatus() == Request.Status.PENDING;
+        return request.isPresent() &&
+                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == request.get().getPool().getStatus()) &&
+                request.get().getStatus() == Request.Status.PENDING;
     }
 
 public boolean canDeleteRequest(final AuthUser authUser, final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() && request.get().getUser().getId() == authUser.getUserId() &&
+                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == request.get().getPool().getStatus()) &&
                 Stream.of(Request.Status.PENDING, Request.Status.ACCEPTED).anyMatch(status -> status == request.get().getStatus());
     }
 
@@ -123,7 +132,9 @@ public boolean canDeleteRequest(final AuthUser authUser, final String id) {
 
     public boolean canAcceptRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.WAITING && request.get().getStatus() == Request.Status.PENDING;
+        return request.isPresent() &&
+                Stream.of(Pool.Status.WAITING, Pool.Status.DELIVERING).anyMatch(status -> status == request.get().getPool().getStatus()) &&
+                Stream.of(Request.Status.PENDING, Request.Status.DELIVERED).anyMatch(status -> status == request.get().getStatus());
     }
 
     public boolean canRejectRequest(final String id) {
@@ -134,6 +145,11 @@ public boolean canDeleteRequest(final AuthUser authUser, final String id) {
     public boolean canDeliverRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING && request.get().getStatus() == Request.Status.ACCEPTED;
+    }
+
+    // TODO: pensar este chequeo
+    public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {
+        return true;
     }
 
 }

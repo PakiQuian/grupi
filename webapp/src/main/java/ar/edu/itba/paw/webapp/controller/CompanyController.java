@@ -74,7 +74,7 @@ public class CompanyController extends BaseController {
         mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
         mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
-        mav.addObject("pools", poolService.filter(conditions, page));
+        mav.addObject("pools", poolService.filter(conditions, page, "p.status", false));
 
         return mav;
     }

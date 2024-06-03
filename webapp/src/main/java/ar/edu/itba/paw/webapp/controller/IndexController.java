@@ -72,7 +72,7 @@ public class IndexController extends BaseController {
         QueryArguments conditions = new QueryArguments();
         conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
-        mav.addObject("pools", poolService.filter(conditions, 0));
+        mav.addObject("pools", poolService.filter(conditions, 0, "product.rating", true));
         mav.addObject("categories", categoryService.getAll());
 
         return mav;

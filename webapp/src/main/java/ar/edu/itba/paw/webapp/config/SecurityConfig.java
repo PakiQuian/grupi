@@ -99,6 +99,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/requests/{id}/reject").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canRejectRequest(#id)"))
                 .requestMatchers("/requests/{id}/deliver").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canDeliverRequest(#id)"))
 
+                // Managing reviews
+                .requestMatchers("/products/{id}/reviews/create").access(getAuthManager("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #id)"))
+                .requestMatchers("/reviews/{id}/edit").access(getAuthManager("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #id)"))
+                .requestMatchers("/reviews/{id}/delete").access(getAuthManager("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #id)"))
+
                 // Item owner views
                 .requestMatchers("/my_products").hasRole("COMPANY_PRODUCT_VIEW")
                 .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")

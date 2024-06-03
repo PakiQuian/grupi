@@ -63,7 +63,9 @@ public class PoolController extends BaseController {
             @RequestParam(value = "price_max", required = false) final Double priceMax,
             @RequestParam(value = "location_id", required = false) final Integer locationId,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final int page
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false) final String orderBy,
+            @RequestParam(value = "desc", required = false) final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
@@ -83,7 +85,7 @@ public class PoolController extends BaseController {
         QueryArguments locationsConditions = new QueryArguments();
         locationsConditions.put("poolsCount", 0, QueryCondition.GREATER, false);
 
-        mav.addObject("pools", poolService.filter(poolsConditions, page));
+        mav.addObject("pools", poolService.filter(poolsConditions, page, orderBy, desc));
         mav.addObject("categories", categoryService.filter(categoriesConditions));
         mav.addObject("locations", locationService.filter(locationsConditions));
         mav.addObject("companies", companyService.getAll());

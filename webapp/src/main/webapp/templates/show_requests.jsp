@@ -27,7 +27,7 @@
         </tr>
         </thead>
         <tbody class="table-group-divider">
-        <c:set var="counter" value="${0}"/>
+        <c:set var="counter" value="${1}"/>
         <c:forEach items="${requestList}" var="request">
           <tr>
             <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
@@ -42,13 +42,11 @@
                 <div class="d-flex gap-2">
                   <form action="${baseURL}requests/${request.id}/accept" method="post">
                     <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                    <button type="submit" class="btn btn-warning"><i
-                      class="fa fa-clipboard-check"></i></button>
+                    <button type="submit" class="btn btn-warning"><i class="fa fa-clipboard-check"></i></button>
                   </form>
                   <form action="${baseURL}requests/${request.id}/reject" method="post">
                     <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                    <button type="submit" class="btn btn-danger"><i
-                      class="fa fa-ban"></i></button>
+                    <button type="submit" class="btn btn-danger"><i class="fa fa-ban"></i></button>
                   </form>
                 </div>
               </c:if>
@@ -58,8 +56,7 @@
                   <div class="d-flex gap-2">
                     <form action="${baseURL}requests/${request.id}/await" method="post">
                       <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-danger"><i
-                        class="fa fa-rotate-left"></i></button>
+                      <button type="submit" class="btn btn-danger"><i class="fa fa-rotate-left"></i></button>
                     </form>
                   </div>
                 </c:if>
@@ -68,8 +65,7 @@
                   <div class="d-flex gap-2">
                     <form action="${baseURL}requests/${request.id}/deliver" method="post">
                       <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-success"><i
-                        class="fa fa-truck-ramp-box"></i></button>
+                      <button type="submit" class="btn btn-success"><i class="fa fa-truck-ramp-box"></i></button>
                     </form>
                   </div>
                 </c:if>
@@ -86,8 +82,7 @@
                   <div class="d-flex gap-2">
                     <form action="${baseURL}requests/${request.id}/accept" method="post">
                       <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-danger"><i
-                        class="fa fa-rotate-left"></i></button>
+                      <button type="submit" class="btn btn-danger"><i class="fa fa-rotate-left"></i></button>
                     </form>
                   </div>
                 </c:if>

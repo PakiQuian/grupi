@@ -20,6 +20,6 @@ public interface PoolDao {
 
     Paginator<Pool> getAll(final int page);
 
-    Paginator<Pool> filter(final QueryArguments conditions, final int page);
+    Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc);
 
 }

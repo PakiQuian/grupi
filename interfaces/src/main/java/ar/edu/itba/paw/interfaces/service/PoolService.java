@@ -20,6 +20,6 @@ public interface PoolService {
 
     Paginator<Pool> getAll(final int page);
 
-    Paginator<Pool> filter(final QueryArguments conditions, final int page);
+    Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc);
 
 }

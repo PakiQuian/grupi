@@ -54,29 +54,31 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+        return getPoolPaginator(page, paginatorQuery, (int) countResult, "id", true);
     }
 
     @Override
-    public Paginator<Pool> filter(QueryArguments conditions, int page) {
-        String query = "SELECT p.id FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                QueryBuilder.buildWhereQuery(conditions, false);
+    public Paginator<Pool> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        String query = "SELECT p.id FROM pools p JOIN products pr ON p.product_id = pr.id" +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+        return getPoolPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult) {
+    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
         paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        TypedQuery<Pool> query = entityManager.createQuery("from Pool where id in :ids_list", Pool.class);
+        String orderedQuery = "from Pool p where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
+        TypedQuery<Pool> query = entityManager.createQuery(orderedQuery, Pool.class);
         query.setParameter("ids_list", paginatedIdsList);
 
         return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
