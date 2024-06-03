@@ -110,9 +110,10 @@ public class AccessValidator {
         return request.isPresent() && request.get().getStatus() == Request.Status.PENDING;
     }
 
-    public boolean canDeleteRequest(final String id) {
+public boolean canDeleteRequest(final AuthUser authUser, final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && Stream.of(Request.Status.PENDING, Request.Status.ACCEPTED).anyMatch(status -> status == request.get().getStatus());
+        return request.isPresent() && request.get().getUser().getId() == authUser.getUserId() &&
+                Stream.of(Request.Status.PENDING, Request.Status.ACCEPTED).anyMatch(status -> status == request.get().getStatus());
     }
 
     public boolean canAwaitRequest(final String id) {

@@ -61,14 +61,18 @@
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <c:if test="${request != null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
+                      <form:input path="quantity" min="1"
+                                  max="${pool.minQuantity - pool.productsRequestedCount + request.quantity}"
+                                  type="number" cssClass="form-control" value="${request.quantity}"
+                                  required="required"/>
                       <span class="input-group-text">
                         <spring:message code="total"/>: <span id="total"><fmt:formatNumber
                         value="${request.quantity * pool.product.price}" type="currency"/></span>
                       </span>
                     </c:if>
                     <c:if test="${request == null}">
-                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}" type="number" cssClass="form-control" required="required"/>
+                      <form:input path="quantity" min="1" max="${pool.minQuantity - pool.productsRequestedCount}"
+                                  type="number" cssClass="form-control" required="required"/>
                       <span class="input-group-text"><spring:message code="total"/>: $<span id="total">0</span></span>
                     </c:if>
                   </div>
@@ -179,178 +183,317 @@
     </div>
   </c:if>
 
-  <div class="mb-4">
-    <div class="card shadow p-0">
-      <div class="card-header">
-        <div class="row d-flex justify-content-between align-items-center">
-          <div class="col-4">
-            <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
-          </div>
-          <c:if
-            test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
-            <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
-              <div class="col-8 text-end">
-                <div class="row d-flex justify-content-end align-items-center">
-                  <c:if test="${pool.status == STATUS_WAITING}">
-                    <div class="col-auto">
-                      <form action="${baseURL}pools/${pool.id}/pause" method="post">
-                        <button type="submit" class="btn btn-info shadow">
-                          <i class="fa fa-pause me-2"></i><spring:message code="pause"/>
-                        </button>
-                      </form>
-                    </div>
-                  </c:if>
-                  <c:if test="${pool.status == STATUS_PAUSED}">
-                    <div class="col-auto">
-                      <form action="${baseURL}pools/${pool.id}/await" method="post">
-                        <button type="submit" class="btn btn-info shadow">
-                          <i class="fa fa-play me-2"></i><spring:message code="resume"/>
-                        </button>
-                      </form>
-                    </div>
-                  </c:if>
-                  <div class="col-auto">
-                    <form action="${baseURL}pools/${pool.id}/deliver" method="post">
-                      <button type="submit" class="btn btn-warning shadow">
-                        <i class="fa fa-truck me-2"></i><spring:message code="start_delivery"/>
-                      </button>
-                    </form>
-                  </div>
-                  <div class="col-auto">
-                    <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal" data-bs-target="#pool_deletion">
-                      <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </c:if>
-            <c:if test="${pool.status == STATUS_DELIVERING && acceptedRequests.size() == 0}">
-              <div class="col-8 text-end">
-                <form action="${baseURL}pools/${pool.id}/finish" method="post">
-                  <button type="submit" class="btn btn-primary button-color shadow">
-                    <i class="fa fa-flag-checkered me-2"></i><spring:message code="pool.finish"/>
-                  </button>
-                </form>
-              </div>
-            </c:if>
-          </c:if>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="row">
-          <div class="table-responsive col-md-8">
-            <table class="table table-striped table-borderless mb-0">
-              <tbody>
-              <tr>
-                <th style="width: 50%" scope="row"><spring:message code="company"/></th>
-                <td>
-                  <a href="${baseURL}companies/${pool.product.company.id}" class="text-decoration-none link-color">
-                    <c:out value="${pool.product.company.name}"/>
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="product"/></th>
-                <td>
-                  <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
-                    <c:out value="${pool.product.name}"/>
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="category"/></th>
-                <td><spring:message code="category.${pool.product.category.name}"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="location"/></th>
-                <td><c:out value="${pool.location.name}"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
-                <td><c:out value="${pool.minQuantity}"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="pool.products_requests_count"/></th>
-                <td><c:out value="${pool.productsRequestedCount}"/></td>
-              </tr>
-              <c:if test="${pool.status == STATUS_CANCELLED}">
-                <tr>
-                  <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message
-                    code="status.cancelled"/></span></td>
-                </tr>
-              </c:if>
-              <c:if test="${pool.status == STATUS_DELIVERING}">
-                <tr>
-                  <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message
-                    code="status.delivering"/></span></td>
-                </tr>
-              </c:if>
-              <c:if test="${pool.status == STATUS_FINISHED}">
-                <tr>
-                  <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message
-                    code="status.finished"/></span></td>
-                </tr>
-              </c:if>
-              <c:if test="${pool.status == STATUS_PAUSED}">
-                <tr>
-                  <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message
-                    code="status.paused"/></span></td>
-                </tr>
-              </c:if>
-              <c:if test="${pool.status == STATUS_WAITING}">
-                <tr>
-                  <th scope="row"><spring:message code="status"/></th>
-                  <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message
-                    code="status.waiting"/></span></td>
-                </tr>
-              </c:if>
+  <%--  BUTTONS--%>
 
-              </tbody>
-            </table>
-            <c:if test="${auth_user == null}">
-              <div class="d-grid mt-4">
-                <a href="${baseURL}login" class="btn btn-primary button-color">
-                  <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
-                </a>
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
+    <div class="row justify-content-evenly mb-3">
+      <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+        <c:if test="${pool.status == STATUS_WAITING}">
+          <div class="col">
+            <form action="${baseURL}pools/${pool.id}/pause" method="post">
+              <div class="d-grid">
+                <button type="submit" class="btn btn-info shadow">
+                  <i class="fa fa-pause me-2"></i><spring:message code="pause"/>
+                </button>
               </div>
+            </form>
+          </div>
+        </c:if>
+        <c:if test="${pool.status == STATUS_PAUSED}">
+          <div class="col">
+            <form action="${baseURL}pools/${pool.id}/await" method="post">
+              <div class="d-grid">
+                <button type="submit" class="btn btn-info shadow">
+                  <i class="fa fa-play me-2"></i><spring:message code="resume"/>
+                </button>
+              </div>
+            </form>
+          </div>
+        </c:if>
+        <c:if test="${pool.acceptedRequestsCount >= pool.minQuantity}">
+          <div class="col">
+            <form action="${baseURL}pools/${pool.id}/deliver" method="post">
+              <div class="d-grid">
+                <button type="submit" class="btn btn-warning shadow">
+                  <i class="fa fa-truck me-2"></i><spring:message code="start_delivery"/>
+                </button>
+              </div>
+            </form>
+          </div>
+        </c:if>
+        <div class="col">
+          <div class="d-grid">
+            <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal" data-bs-target="#pool_deletion">
+              <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
+            </button>
+          </div>
+        </div>
+      </c:if>
+      <c:if test="${pool.status == STATUS_DELIVERING && pool.acceptedRequestsCount == 0}">
+        <div class="col">
+          <form action="${baseURL}pools/${pool.id}/finish" method="post">
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary button-color shadow">
+                <i class="fa fa-flag-checkered me-2"></i><spring:message code="pool.finish"/>
+              </button>
+            </div>
+          </form>
+        </div>
+      </c:if>
+    </div>
+  </c:if>
+
+  <%--  CARD  --%>
+
+  <div class="row d-flex justify-content-evenly my-4">
+    <div class="col-7">
+      <div class="card shadow">
+        <div class="card-body">
+          <div class="row">
+            <h2 class="card-title">
+              <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
+                <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
+              </a>
+            </h2>
+            <h3><fmt:formatNumber value="${pool.product.price}" type="currency"/></h3>
+            <span class="mt-1"><spring:message code="category"/>: <a
+              href="${baseURL}pools?category_id=${pool.product.category.id}"
+              class="link-color text-decoration-none"><c:out
+              value="${pool.product.category.name}"/></a></span>
+            <span class="mt-1"><spring:message code="location"/>: <a
+              href="${baseURL}pools?location_id=${pool.location.id}"
+              class="link-color text-decoration-none"><c:out
+              value="${pool.location.name}"/></a></span>
+            <span class="mt-1"><spring:message code="created_at"/>: <c:out
+              value="${pool.createdAt.toLocaleString()}"/></span>
+            <span class="mt-3"><c:out value="${pool.product.description}"/></span>
+          </div>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <a href="${baseURL}companies/${pool.product.company.id}" class="text-decoration-none link-color">
+              <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
+            </a>
+          </li>
+        </ul>
+
+        <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
+        <c:set var="acceptedPercentage" scope="session"
+               value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
+        <div class="mt-4 mb-2 mx-2">
+          <div class="progress">
+            <div class="progress-bar
+                  <c:if test="${pendingPercentage < 15}">bg-danger</c:if>
+                  <c:if test="${pendingPercentage >= 15 && pendingPercentage < 50}">bg-warning</c:if>
+                  <c:if test="${pendingPercentage >= 50}">bg-success</c:if>" role="progressbar"
+                 style="width: ${pendingPercentage}%;">
+            </div>
+            <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
+          </div>
+          <p class="text-center text-muted mb-0" title="Pending products/Accepted products/Minimum products"><c:out
+            value="${pool.pendingRequestsSum}"/>/<c:out
+            value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/>/<c:out value="${pool.minQuantity}"/></p>
+        </div>
+
+        <c:if test="${auth_user == null}">
+          <div class="d-grid p-2">
+            <a href="${baseURL}login" class="btn btn-primary button-color">
+              <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+            </a>
+          </div>
+        </c:if>
+        <c:if
+          test="${auth_user != null && auth_user.company == null && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED) }">
+          <div class="d-grid p-2">
+            <c:if test="${request != null && request.status == REQUEST_STATUS_PENDING}">
+              <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
+                      data-bs-target="#request-interaction">
+                <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
+              </button>
             </c:if>
             <c:if
-              test="${auth_user != null && auth_user.company == null && pool.status == STATUS_WAITING}">
-              <div class="d-grid mt-4">
-                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal" data-bs-target="#request-interaction">
-                  <c:if test="${request != null}">
-                    <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>
-                  </c:if>
-                  <c:if test="${request == null}">
-                    <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
-                  </c:if>
-                </button>
-
-                <c:if test="${request != null}">
-                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal" data-bs-target="#request-deletion">
-                    <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
-                  </button>
-                </c:if>
-              </div>
+              test="${request != null && (request.status == REQUEST_STATUS_PENDING || request.status == REQUEST_STATUS_ACCEPTED) }">
+              <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"
+                      data-bs-target="#request-deletion">
+                <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>
+              </button>
+            </c:if>
+            <c:if test="${request == null}">
+              <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"
+                      data-bs-target="#request-interaction">
+                <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+              </button>
             </c:if>
           </div>
-
-          <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${pool.product.imageId != null}">
-              <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+        </c:if>
+      </div>
+    </div>
+    <div class="col-5 text-center">
+      <div class="card shadow">
+        <figure class="m-0">
+          <c:if test="${pool.product.imageId != null}">
+            <img src="${baseURL}images/${pool.product.imageId}" class="rounded-0 card-img-bottom rounded-top"
+                 style="height: 400px; object-fit: cover;" alt="Company Image">
+          </c:if>
+          <c:if test="${pool.product.imageId == null}">
+            <img src="${baseURL}media/business.svg" class="card-img-bottom"
+                 style="height: 400px; object-fit: cover;" alt="Company Image">
+          </c:if>
+          <figcaption style="text-transform: uppercase" class="fw-bold rounded-bottom py-3
+                  <c:if test="${pool.status == STATUS_WAITING}">status-waiting</c:if>
+                  <c:if test="${pool.status == STATUS_PAUSED}">status-paused</c:if>
+                  <c:if test="${pool.status == STATUS_DELIVERING}">status-delivering</c:if>
+                  <c:if test="${pool.status == STATUS_CANCELLED}">status-cancelled</c:if>
+                  <c:if test="${pool.status == STATUS_FINISHED}">status-finished</c:if>">
+            <c:if test="${pool.status == STATUS_CANCELLED}">
+              <spring:message code="status.cancelled"/>
             </c:if>
-            <c:if test="${pool.product.imageId == null}">
-              <img src="${baseURL}media/business.svg" class="card-img-bottom rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+            <c:if test="${pool.status == STATUS_DELIVERING}">
+              <spring:message code="status.delivering"/>
             </c:if>
-          </div>
-        </div>
+            <c:if test="${pool.status == STATUS_FINISHED}">
+              <spring:message code="status.finished"/>
+            </c:if>
+            <c:if test="${pool.status == STATUS_PAUSED}">
+              <spring:message code="status.paused"/>
+            </c:if>
+            <c:if test="${pool.status == STATUS_WAITING}">
+              <spring:message code="status.waiting"/>
+            </c:if>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </div>
+
+  <%--  <div class="mb-4">--%>
+  <%--    <div class="card shadow p-0">--%>
+  <%--      <div class="card-header">--%>
+  <%--        <div class="row d-flex justify-content-between align-items-center">--%>
+  <%--          <div class="col-4">--%>
+  <%--            <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>--%>
+  <%--          </div>--%>
+  <%--        </div>--%>
+  <%--      </div>--%>
+  <%--      <div class="card-body">--%>
+  <%--        <div class="row">--%>
+  <%--          <div class="table-responsive col-md-8">--%>
+  <%--            <table class="table table-striped table-borderless mb-0">--%>
+  <%--              <tbody>--%>
+  <%--              <tr>--%>
+  <%--                <th style="width: 50%" scope="row"><spring:message code="company"/></th>--%>
+  <%--                <td>--%>
+  <%--                  <a href="${baseURL}companies/${pool.product.company.id}" class="text-decoration-none link-color">--%>
+  <%--                    <c:out value="${pool.product.company.name}"/>--%>
+  <%--                  </a>--%>
+  <%--                </td>--%>
+  <%--              </tr>--%>
+  <%--              <tr>--%>
+  <%--                <th scope="row"><spring:message code="product"/></th>--%>
+  <%--                <td>--%>
+  <%--                  <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">--%>
+  <%--                    <c:out value="${pool.product.name}"/>--%>
+  <%--                  </a>--%>
+  <%--                </td>--%>
+  <%--              </tr>--%>
+  <%--              <tr>--%>
+  <%--                <th scope="row"><spring:message code="category"/></th>--%>
+  <%--                <td><spring:message code="category.${pool.product.category.name}"/></td>--%>
+  <%--              </tr>--%>
+  <%--              <tr>--%>
+  <%--                <th scope="row"><spring:message code="location"/></th>--%>
+  <%--                <td><c:out value="${pool.location.name}"/></td>--%>
+  <%--              </tr>--%>
+  <%--              <tr>--%>
+  <%--                <th scope="row"><spring:message code="pool.minimun_quantity"/></th>--%>
+  <%--                <td><c:out value="${pool.minQuantity}"/></td>--%>
+  <%--              </tr>--%>
+  <%--              <tr>--%>
+  <%--                <th scope="row"><spring:message code="pool.products_requests_count"/></th>--%>
+  <%--                <td><c:out value="${pool.productsRequestedCount}"/></td>--%>
+  <%--              </tr>--%>
+  <%--              <c:if test="${pool.status == STATUS_CANCELLED}">--%>
+  <%--                <tr>--%>
+  <%--                  <th scope="row"><spring:message code="status"/></th>--%>
+  <%--                  <td><span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message--%>
+  <%--                    code="status.cancelled"/></span></td>--%>
+  <%--                </tr>--%>
+  <%--              </c:if>--%>
+  <%--              <c:if test="${pool.status == STATUS_DELIVERING}">--%>
+  <%--                <tr>--%>
+  <%--                  <th scope="row"><spring:message code="status"/></th>--%>
+  <%--                  <td><span class="text-warning fw-bold" style="text-transform: uppercase"><spring:message--%>
+  <%--                    code="status.delivering"/></span></td>--%>
+  <%--                </tr>--%>
+  <%--              </c:if>--%>
+  <%--              <c:if test="${pool.status == STATUS_FINISHED}">--%>
+  <%--                <tr>--%>
+  <%--                  <th scope="row"><spring:message code="status"/></th>--%>
+  <%--                  <td><span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message--%>
+  <%--                    code="status.finished"/></span></td>--%>
+  <%--                </tr>--%>
+  <%--              </c:if>--%>
+  <%--              <c:if test="${pool.status == STATUS_PAUSED}">--%>
+  <%--                <tr>--%>
+  <%--                  <th scope="row"><spring:message code="status"/></th>--%>
+  <%--                  <td><span class="text-info fw-bold" style="text-transform: uppercase"><spring:message--%>
+  <%--                    code="status.paused"/></span></td>--%>
+  <%--                </tr>--%>
+  <%--              </c:if>--%>
+  <%--              <c:if test="${pool.status == STATUS_WAITING}">--%>
+  <%--                <tr>--%>
+  <%--                  <th scope="row"><spring:message code="status"/></th>--%>
+  <%--                  <td><span class="text-success fw-bold" style="text-transform: uppercase"><spring:message--%>
+  <%--                    code="status.waiting"/></span></td>--%>
+  <%--                </tr>--%>
+  <%--              </c:if>--%>
+
+  <%--              </tbody>--%>
+  <%--            </table>--%>
+  <%--            <c:if test="${auth_user == null}">--%>
+  <%--              <div class="d-grid mt-4">--%>
+  <%--                <a href="${baseURL}login" class="btn btn-primary button-color">--%>
+  <%--                  <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>--%>
+  <%--                </a>--%>
+  <%--              </div>--%>
+  <%--            </c:if>--%>
+  <%--            <c:if--%>
+  <%--              test="${auth_user != null && auth_user.company == null && pool.status == STATUS_WAITING}">--%>
+  <%--              <div class="d-grid mt-4">--%>
+  <%--                <button type="button" class="btn btn-primary button-color" data-bs-toggle="modal"--%>
+  <%--                        data-bs-target="#request-interaction">--%>
+  <%--                  <c:if test="${request != null}">--%>
+  <%--                    <i class="fa fa-edit me-2"></i><spring:message code="edit_your_request"/>--%>
+  <%--                  </c:if>--%>
+  <%--                  <c:if test="${request == null}">--%>
+  <%--                    <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>--%>
+  <%--                  </c:if>--%>
+  <%--                </button>--%>
+
+  <%--                <c:if test="${request != null}">--%>
+  <%--                  <button type="button" class="btn btn-danger mt-2" data-bs-toggle="modal"--%>
+  <%--                          data-bs-target="#request-deletion">--%>
+  <%--                    <i class="fa fa-trash me-2"></i><spring:message code="delete_request"/>--%>
+  <%--                  </button>--%>
+  <%--                </c:if>--%>
+  <%--              </div>--%>
+  <%--            </c:if>--%>
+  <%--          </div>--%>
+
+  <%--          <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">--%>
+  <%--            <c:if test="${pool.product.imageId != null}">--%>
+  <%--              <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded"--%>
+  <%--                   style="height: 200px; object-fit: cover" alt="Company Image">--%>
+  <%--            </c:if>--%>
+  <%--            <c:if test="${pool.product.imageId == null}">--%>
+  <%--              <img src="${baseURL}media/business.svg" class="card-img-bottom rounded"--%>
+  <%--                   style="height: 200px; object-fit: cover" alt="Company Image">--%>
+  <%--            </c:if>--%>
+  <%--          </div>--%>
+  <%--        </div>--%>
+  <%--      </div>--%>
+  <%--    </div>--%>
+  <%--  </div>--%>
 
   <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
@@ -372,20 +515,23 @@
         </c:if>
         <c:if test="${pool.status == STATUS_DELIVERING}">
           <li class="nav-item active" role="presentation">
-            <button class="nav-link <c:if test="${pool.status == STATUS_DELIVERING}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane"
+            <button class="nav-link <c:if test="${pool.status == STATUS_DELIVERING}"> active </c:if>"
+                    id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane"
                     type="button" role="tab">Undelivered
             </button>
           </li>
         </c:if>
         <c:if test="${pool.status == STATUS_DELIVERING || pool.status == STATUS_FINISHED}">
           <li class="nav-item" role="presentation">
-            <button class="nav-link <c:if test="${pool.status == STATUS_FINISHED}"> active </c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane"
+            <button class="nav-link <c:if test="${pool.status == STATUS_FINISHED}"> active </c:if>" id="delivered-tab"
+                    data-bs-toggle="tab" data-bs-target="#delivered-tab-pane"
                     type="button" role="tab">Delivered
             </button>
           </li>
         </c:if>
         <li class="nav-item" role="presentation">
-          <button class="nav-link <c:if test="${pool.status == STATUS_CANCELLED}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane"
+          <button class="nav-link <c:if test="${pool.status == STATUS_CANCELLED}"> active </c:if>" id="rejected-tab"
+                  data-bs-toggle="tab" data-bs-target="#rejected-tab-pane"
                   type="button" role="tab">Rejected
           </button>
         </li>
@@ -427,7 +573,8 @@
             <%@ include file="/templates/show_requests.jsp" %>
           </div>
         </c:if>
-        <div class="tab-pane fade py-2 px-4 <c:if test="${pool.status == STATUS_CANCELLED}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
+        <div class="tab-pane fade py-2 px-4 <c:if test="${pool.status == STATUS_CANCELLED}">show active</c:if>"
+             id="rejected-tab-pane" role="tabpanel" tabindex="0">
           <c:set var="requestStatus" value="${2}"/>
           <c:set var="requestList" value="${rejectedRequests}"/>
           <%@ include file="/templates/show_requests.jsp" %>

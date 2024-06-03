@@ -43,6 +43,9 @@ public class Pool {
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
     private int pendingRequestsCount;
 
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    private int pendingRequestsSum;
+
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
     private int acceptedRequestsCount;
 
@@ -54,6 +57,9 @@ public class Pool {
 
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
     private int deliveredRequestsCount;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    private int deliveredRequestsSum;
 
     /* default */ protected Pool() {
     }
@@ -105,8 +111,16 @@ public class Pool {
         return pendingRequestsCount;
     }
 
+    public int getPendingRequestsSum() {
+        return pendingRequestsSum;
+    }
+
     public int getAcceptedRequestsCount() {
         return acceptedRequestsCount;
+    }
+
+    public int getAcceptedRequestsSum() {
+        return acceptedRequestsSum;
     }
 
     public int getRejectedRequestsCount() {
@@ -117,7 +131,8 @@ public class Pool {
         return deliveredRequestsCount;
     }
 
-    public int getAcceptedRequestsSum() {
-        return acceptedRequestsSum;
+    public int getDeliveredRequestsSum() {
+        return deliveredRequestsSum;
     }
+    
 }

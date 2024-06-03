@@ -1,8 +1,6 @@
 <%@page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
-<c:set var="percentage" scope="session" value="${pool.productsRequestedCount * 100 / pool.minQuantity}"/>
-
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
     <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
@@ -92,16 +90,23 @@
       </div>
     </div>
 
-    <div class="mt-2">
+    <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
+    <c:set var="acceptedPercentage" scope="session"
+           value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
+    <div class="mt-4 mb-2">
       <div class="progress">
         <div class="progress-bar
-                  <c:if test="${percentage < 15}">bg-danger</c:if>
-                  <c:if test="${percentage >= 15 && percentage < 50}">bg-warning</c:if>
-                  <c:if test="${percentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${percentage}%;">
+                  <c:if test="${pendingPercentage < 15}">bg-danger</c:if>
+                  <c:if test="${pendingPercentage >= 15 && pendingPercentage < 50}">bg-warning</c:if>
+                  <c:if test="${pendingPercentage >= 50}">bg-success</c:if>" role="progressbar"
+             style="width: ${pendingPercentage}%;">
         </div>
+        <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
       </div>
-      <p class="text-center text-muted mb-0"><c:out value="${pool.productsRequestedCount}"/>/<c:out
-        value="${pool.minQuantity}"/></p>
+      <p class="text-center text-muted mb-0" title="Pending products/Accepted products/Minimum products"><c:out
+        value="${pool.pendingRequestsSum}"/>/<c:out
+        value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/>/<c:out value="${pool.minQuantity}"/></p>
     </div>
+
   </div>
 </div>

@@ -109,6 +109,11 @@ public class PoolController extends BaseController {
         mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
         mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
+        mav.addObject("REQUEST_STATUS_ACCEPTED", Request.Status.ACCEPTED);
+        mav.addObject("REQUEST_STATUS_REJECTED", Request.Status.REJECTED);
+        mav.addObject("REQUEST_STATUS_PENDING", Request.Status.PENDING);
+        mav.addObject("REQUEST_STATUS_DELIVERED", Request.Status.DELIVERED);
+
         final User user = getAuthUser();
 
         if (user != null) {

@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
@@ -56,7 +56,8 @@
                   </a>
                 </div>
                 <div class="col-auto">
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                          data-bs-target="#product_deletion">
                     <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
                   </button>
                 </div>
@@ -85,7 +86,8 @@
               <tr>
                 <th scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}" class="text-decoration-none link-color">
+                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}"
+                     class="text-decoration-none link-color">
                     <c:out value="${product.company.name}"/>
                   </a>
                 </td>
@@ -100,7 +102,8 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${product.imageId != null}">
-              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover"
+                   alt="Company Image">
             </c:if>
             <c:if test="${product.imageId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
@@ -113,18 +116,15 @@
 
   <c:set var="pool_nexturl" value="product/${product.id}" scope="request"/>
 
-  <div class="mb-4 mt-5">
-    <h2>
-      <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
-        <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
-      </a>
-    </h2>
-    <hr class="mt-2">
-  </div>
-  <c:if test="${empty pools.list}">
-    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-  </c:if>
-  <c:if test="${!empty pools.list}">
+  <c:if test="${not empty pools.list}">
+    <div class="mb-4 mt-5">
+      <h2>
+        <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+          <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
+        </a>
+      </h2>
+      <hr class="mt-2">
+    </div>
     <div class="row" id="list">
       <c:forEach items="${pools.list}" var="pool">
         <div class="col-sm-6 col-md-4 mb-3">
@@ -178,8 +178,9 @@
               <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
               <div class="col-8 px-0">
                 <div class="progress">
-                  <c:set var="fiveStars" value="${product.fiveStars / reviews.totalItems * 100}" />
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fiveStars}%" aria-valuenow="${fiveStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <c:set var="fiveStars" value="${product.fiveStars / reviews.totalItems * 100}"/>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fiveStars}%"
+                       aria-valuenow="${fiveStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.fiveStars}"/></div>
@@ -189,8 +190,9 @@
               <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
               <div class="col-8 px-0">
                 <div class="progress">
-                  <c:set var="fourStars" value="${product.fourStars / reviews.totalItems * 100}" />
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fourStars}%" aria-valuenow="${fourStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <c:set var="fourStars" value="${product.fourStars / reviews.totalItems * 100}"/>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fourStars}%"
+                       aria-valuenow="${fourStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.fourStars}"/></div>
@@ -200,8 +202,9 @@
               <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
               <div class="col-8 px-0">
                 <div class="progress">
-                  <c:set var="threeStars" value="${product.threeStars / reviews.totalItems * 100}" />
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${threeStars}%" aria-valuenow="${threeStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <c:set var="threeStars" value="${product.threeStars / reviews.totalItems * 100}"/>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${threeStars}%"
+                       aria-valuenow="${threeStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.threeStars}"/></div>
@@ -211,8 +214,9 @@
               <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
               <div class="col-8 px-0">
                 <div class="progress">
-                  <c:set var="twoStars" value="${product.twoStars / reviews.totalItems * 100}" />
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${twoStars}%" aria-valuenow="${twoStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <c:set var="twoStars" value="${product.twoStars / reviews.totalItems * 100}"/>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${twoStars}%"
+                       aria-valuenow="${twoStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.twoStars}"/></div>
@@ -222,8 +226,9 @@
               <div class="col-1 px-0 text-start"><i class="fa fa-star hovered-rating ms-1"></i></div>
               <div class="col-8 px-0">
                 <div class="progress">
-                  <c:set var="oneStar" value="${product.oneStar / reviews.totalItems * 100}" />
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${oneStar}%" aria-valuenow="${oneStar}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <c:set var="oneStar" value="${product.oneStar / reviews.totalItems * 100}"/>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${oneStar}%"
+                       aria-valuenow="${oneStar}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.oneStar}"/></div>
@@ -235,7 +240,8 @@
       <div class="card shadow mb-3">
         <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
         <div class="card-body">
-          <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post" acceptCharset="UTF-8">
+          <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post"
+                     acceptCharset="UTF-8">
             <fieldset>
               <form:input path="rating" id="rating" type="hidden" required="required"/>
               <div class="text-center">
@@ -252,7 +258,7 @@
                 <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
-                  <form:textarea path="description" cssClass="form-control" required="required" />
+                  <form:textarea path="description" cssClass="form-control" required="required"/>
                 </div>
                 <form:errors path="description" cssClass="text-danger" element="p"/>
               </div>
@@ -270,7 +276,8 @@
 
     <div class="col-lg-8 col-md-7">
       <c:if test="${empty reviews.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+             alt="Empty list">
       </c:if>
       <c:if test="${not empty reviews.list}">
         <c:forEach items="${reviews.list}" var="review">
@@ -280,41 +287,41 @@
         </c:forEach>
       </c:if>
 
-      <c:set var="paginator" value="${reviews}" scope="request" />
+      <c:set var="paginator" value="${reviews}" scope="request"/>
       <%@ include file="/templates/page_navigator.jsp" %>
     </div>
   </div>
 </div>
 
 <script>
-  const starContainer = document.querySelector('#star_rating');
-  const stars = document.querySelectorAll('#star_rating .fa-star');
-  const ratingValueInput = document.getElementById('rating');
+    const starContainer = document.querySelector('#star_rating');
+    const stars = document.querySelectorAll('#star_rating .fa-star');
+    const ratingValueInput = document.getElementById('rating');
 
-  function hoverStars(starNumber) {
-      stars.forEach((star, index) => {
-          star.classList.toggle('hovered-rating', index < starNumber);
-      });
-  }
+    function hoverStars(starNumber) {
+        stars.forEach((star, index) => {
+            star.classList.toggle('hovered-rating', index < starNumber);
+        });
+    }
 
-  function clickStar(starNumber) {
-    ratingValueInput.value = starNumber;
-    stars.forEach((star, index) => {
-        if (index < starNumber)
-            star.classList.replace('far', 'fas');
-        else
-            star.classList.replace('fas', 'far');
+    function clickStar(starNumber) {
+        ratingValueInput.value = starNumber;
+        stars.forEach((star, index) => {
+            if (index < starNumber)
+                star.classList.replace('far', 'fas');
+            else
+                star.classList.replace('fas', 'far');
+        });
+    }
+
+    starContainer.addEventListener('mouseleave', () => {
+        stars.forEach((star, index) => {
+            if (index >= ratingValueInput.value)
+                star.classList.remove('hovered-rating');
+            else
+                star.classList.add('hovered-rating');
+        });
     });
-  }
-
-  starContainer.addEventListener('mouseleave', () => {
-      stars.forEach((star, index) => {
-          if (index >= ratingValueInput.value)
-              star.classList.remove('hovered-rating');
-          else
-              star.classList.add('hovered-rating');
-      });
-  });
 </script>
 </body>
 </html>
