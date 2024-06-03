@@ -125,8 +125,6 @@
                     <form:input path="companyPhone" type="text" cssClass="form-control"
                                 required="required"/>
                   </div>
-
-
                   <form:errors path="companyPhone" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="mb-3">

@@ -102,11 +102,11 @@
           </div>
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${product.imageId != null}">
-              <img src="${baseURL}images/${product.imageId}" class="rounded" style="height: 200px; object-fit: cover"
+            <c:if test="${product.documentId != null}">
+              <img src="${baseURL}images/${product.documentId}" class="rounded" style="height: 200px; object-fit: cover"
                    alt="Company Image">
             </c:if>
-            <c:if test="${product.imageId == null}">
+            <c:if test="${product.documentId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
           </div>

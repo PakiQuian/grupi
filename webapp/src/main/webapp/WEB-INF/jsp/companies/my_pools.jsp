@@ -121,7 +121,7 @@
                       </div>
                       <div class="row d-flex justify-content-center align-items-center">
                         <div class="col d-none d-md-block text-center">
-                          <img src="${baseURL}images/${pool.product.imageId}"
+                          <img src="${baseURL}images/${pool.product.documentId}"
                                class="img-fluid rounded"
                                style="max-height: 120px;" alt="Product Image"/>
                         </div>

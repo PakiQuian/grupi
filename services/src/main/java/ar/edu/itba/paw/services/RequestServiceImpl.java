@@ -31,8 +31,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void edit(final int id, final int quantity) {
-        requestDao.edit(id, quantity);
+    public void edit(final int id, final int quantity, final int documentId) {
+        requestDao.edit(id, quantity, documentId);
     }
 
     @Transactional

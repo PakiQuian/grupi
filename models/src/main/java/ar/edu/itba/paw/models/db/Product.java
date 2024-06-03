@@ -26,8 +26,8 @@ public class Product {
     @Column(nullable = false)
     private boolean active;
 
-    @Column(nullable = false, name = "image_id")
-    private int imageId;
+    @Column(nullable = false, name = "document_id")
+    private int documentId;
 
     @ManyToOne(optional = false)
     private Company company;
@@ -64,14 +64,14 @@ public class Product {
             final String name,
             final String description,
             final double price,
-            final int imageId,
+            final int documentId,
             final Company company,
             final Category category
     ) {
         this.name = name;
         this.description = description;
         this.price = price;
-        this.imageId = imageId;
+        this.documentId = documentId;
         this.company = company;
         this.category = category;
         this.active = true;
@@ -113,12 +113,12 @@ public class Product {
         this.active = active;
     }
 
-    public int getImageId() {
-        return imageId;
+    public int getDocumentId() {
+        return documentId;
     }
 
-    public void setImageId(int imageId) {
-        this.imageId = imageId;
+    public void setDocumentId(int imageId) {
+        this.documentId = imageId;
     }
 
     public Company getCompany() {

@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.Image;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.User;
@@ -28,7 +28,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -41,7 +40,7 @@ public class IndexController extends BaseController {
     private final CategoryService categoryService;
     private final LocationService locationService;
     private final EmailService emailService;
-    private final ImageService imageService;
+    private final DocumentService documentService;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
@@ -52,7 +51,7 @@ public class IndexController extends BaseController {
             final CategoryService categoryService,
             final LocationService locationService,
             final EmailService emailService,
-            final ImageService imageService,
+            final DocumentService documentService,
             final AuthenticationManager authenticationManager
     ) {
         super(userService);
@@ -61,7 +60,7 @@ public class IndexController extends BaseController {
         this.categoryService = categoryService;
         this.locationService = locationService;
         this.emailService = emailService;
-        this.imageService = imageService;
+        this.documentService = documentService;
         this.authenticationManager = authenticationManager;
     }
 
@@ -153,7 +152,7 @@ public class IndexController extends BaseController {
             return registerCompanyForm(form);
         }
 
-        final Image companyImage = imageService.create(form.getCompanyImageBytes());
+        final Document companyDocument = documentService.create(form.getCompanyImage().getOriginalFilename(), form.getCompanyImage().getContentType(), form.getCompanyImageBytes());
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
         final User owner = userService.create(
@@ -169,7 +168,7 @@ public class IndexController extends BaseController {
                 form.getCompanyAddress(),
                 form.getCompanyEmail(),
                 form.getCompanyPhone(),
-                companyImage.getId(),
+                companyDocument.getId(),
                 owner
         );
 

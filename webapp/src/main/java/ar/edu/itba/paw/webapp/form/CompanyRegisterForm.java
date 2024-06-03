@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.OnlyPictures;
+import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Email;
@@ -26,7 +26,7 @@ public class CompanyRegisterForm extends UserRegisterForm {
     private String companyPhone;
 
     @NotNull
-    @OnlyPictures
+    @AllowedFiletypes
     private MultipartFile image;
 
     public String getCompanyName() {

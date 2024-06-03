@@ -38,7 +38,7 @@
     </div>
 
     <div class="col-md-4">
-      <img src="${baseURL}images/${product.imageId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
+      <img src="${baseURL}images/${product.documentId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
     </div>
   </div>
 

@@ -26,7 +26,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
 
-          <form:form modelAttribute="request_form" action="${baseURL}pools/${pool.id}/requests/create" method="post">
+          <form:form modelAttribute="request_form" action="${baseURL}pools/${pool.id}/requests/create" method="post" enctype="multipart/form-data">
             <div class="modal-body">
               <div class="table-responsive">
                 <table class="table table-striped table-borderless">
@@ -66,8 +66,7 @@
                                   type="number" cssClass="form-control" value="${request.quantity}"
                                   required="required"/>
                       <span class="input-group-text">
-                        <spring:message code="total"/>: <span id="total"><fmt:formatNumber
-                        value="${request.quantity * pool.product.price}" type="currency"/></span>
+                        <spring:message code="total"/>: <span id="total"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></span>
                       </span>
                     </c:if>
                     <c:if test="${request == null}">
@@ -77,6 +76,12 @@
                     </c:if>
                   </div>
                   <form:errors path="quantity" cssClass="text-danger" element="p"/>
+                </div>
+
+                <div class="mb-3">
+                  <form:label path="document" cssClass="form-label"><spring:message code="image"/></form:label>
+                  <form:input path="document" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg,.pdf" required="required"/>
+                  <form:errors path="document" cssClass="text-danger" element="p"/>
                 </div>
 
                 <form:input type="hidden" path="nextURL" value="pools/${pool.id}"/>
@@ -330,11 +335,11 @@
     <div class="col-5 text-center">
       <div class="card shadow">
         <figure class="m-0">
-          <c:if test="${pool.product.imageId != null}">
-            <img src="${baseURL}images/${pool.product.imageId}" class="rounded-0 card-img-bottom rounded-top"
+          <c:if test="${pool.product.documentId != null}">
+            <img src="${baseURL}images/${pool.product.documentId}" class="rounded-0 card-img-bottom rounded-top"
                  style="height: 400px; object-fit: cover;" alt="Company Image">
           </c:if>
-          <c:if test="${pool.product.imageId == null}">
+          <c:if test="${pool.product.documentId == null}">
             <img src="${baseURL}media/business.svg" class="card-img-bottom"
                  style="height: 400px; object-fit: cover;" alt="Company Image">
           </c:if>

@@ -27,7 +27,7 @@ public class ProductController extends BaseController {
     private final ProductService productService;
     private final PoolService poolService;
     private final CompanyService companyService;
-    private final ImageService imageService;
+    private final DocumentService documentService;
     private final CategoryService categoryService;
     private final LocationService locationService;
     private final ReviewService reviewService;
@@ -38,7 +38,7 @@ public class ProductController extends BaseController {
             final ProductService productService,
             final PoolService poolService,
             final CompanyService companyService,
-            final ImageService imageService,
+            final DocumentService documentService,
             final CategoryService categoryService,
             final ReviewService reviewService,
             final LocationService locationService
@@ -47,7 +47,7 @@ public class ProductController extends BaseController {
         this.productService = productService;
         this.poolService = poolService;
         this.companyService = companyService;
-        this.imageService = imageService;
+        this.documentService = documentService;
         this.categoryService = categoryService;
         this.reviewService = reviewService;
         this.locationService = locationService;
@@ -124,14 +124,14 @@ public class ProductController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Image image = imageService.create(form.getImageBytes());
+        final Document document = documentService.create(form.getImage().getOriginalFilename(), form.getImage().getContentType(), form.getImageBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
                 form.getName(),
                 form.getDescription(),
                 form.getPrice(),
-                image.getId(),
+                document.getId(),
                 user.getCompany(),
                 category
         );
@@ -165,9 +165,9 @@ public class ProductController extends BaseController {
             return editProductForm(id, form);
         }
 
-        int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getImageId();
+        int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getDocumentId();
         if (!form.getImage().isEmpty())
-            imageId = imageService.create(form.getImageBytes()).getId();
+            imageId = documentService.create(form.getImage().getOriginalFilename(), form.getImage().getContentType(), form.getImageBytes()).getId();
 
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), imageId, category);

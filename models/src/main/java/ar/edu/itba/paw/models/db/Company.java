@@ -27,8 +27,8 @@ public class Company {
     @Column(nullable = false)
     private boolean active;
 
-    @Column(name = "image_id")
-    private Integer imageId;
+    @Column(name = "document_id")
+    private Integer documentId;
 
     @ManyToOne(optional = false)
     private User owner;
@@ -45,7 +45,7 @@ public class Company {
             final String email,
             final String phone,
             final boolean active,
-            final Integer imageId,
+            final Integer documentId,
             final User owner
     ) {
         this.name = name;
@@ -53,7 +53,7 @@ public class Company {
         this.email = email;
         this.phone = phone;
         this.active = active;
-        this.imageId = imageId;
+        this.documentId = documentId;
         this.owner = owner;
     }
 
@@ -81,8 +81,8 @@ public class Company {
         return active;
     }
 
-    public Integer getImageId() {
-        return imageId;
+    public Integer getDocumentId() {
+        return documentId;
     }
 
     public User getOwner() {

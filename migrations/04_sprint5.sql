@@ -8,6 +8,29 @@ CREATE TABLE IF NOT EXISTS reviews (
 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS active boolean DEFAULT TRUE NOT NULL;
 
+CREATE TABLE IF NOT EXISTS documents(
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(256) NOT NULL,
+    filetype VARCHAR(100) NOT NULL,
+    bytes BYTEA NOT NULL
+);
+
+INSERT INTO documents (id, name, filetype, bytes)
+SELECT id, 'image', 'image/png', bytes FROM images;
+
+ALTER TABLE products DROP CONSTRAINT IF EXISTS product_image_id_fkey;
+ALTER TABLE products RENAME COLUMN image_id TO document_id;
+ALTER TABLE products ADD CONSTRAINT product_document_id_fkey FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE;
+
+ALTER TABLE companies DROP CONSTRAINT IF EXISTS company_image_id_fkey;
+ALTER TABLE companies RENAME COLUMN image_id TO document_id;
+ALTER TABLE companies ADD CONSTRAINT company_document_id_fkey FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE;
+
+DROP TABLE images;
+
+-- add document_id to request
+ALTER TABLE requests ADD COLUMN IF NOT EXISTS document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE;
+
 ALTER TABLE pools ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
 
 -- Insert migration 4 applied on migrations table

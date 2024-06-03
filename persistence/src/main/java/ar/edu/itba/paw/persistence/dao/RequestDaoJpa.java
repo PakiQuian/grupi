@@ -28,9 +28,10 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public void edit(int id, int quantity) {
+    public void edit(int id, int quantity, int documentId) {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
+        request.setDocumentId(documentId);
         entityManager.merge(request);
     }
 

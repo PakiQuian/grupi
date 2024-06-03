@@ -42,10 +42,10 @@
             </table>
           </div>
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${company.imageId != null}">
-              <img src="${baseURL}images/${company.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+            <c:if test="${company.documentId != null}">
+              <img src="${baseURL}images/${company.documentId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
-            <c:if test="${company.imageId == null}">
+            <c:if test="${company.documentId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
           </div>

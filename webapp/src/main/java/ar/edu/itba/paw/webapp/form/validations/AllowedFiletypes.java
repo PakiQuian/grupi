@@ -5,12 +5,14 @@ import javax.validation.Payload;
 import java.lang.annotation.*;
 
 @Documented
-@Constraint(validatedBy = OnlyPicturesValidator.class)
+@Constraint(validatedBy = AllowedFiletypesValidator.class)
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-public @interface OnlyPictures {
+public @interface AllowedFiletypes {
 
     String message() default "File must be an image (jpeg, jpg, png)";
+
+    String[] filetypes() default {"image/jpeg", "image/jpg", "image/png"};
 
     boolean optional() default false;
 

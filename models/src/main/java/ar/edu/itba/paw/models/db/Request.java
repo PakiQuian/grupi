@@ -19,6 +19,9 @@ public class Request {
     @Column(nullable = false)
     private int quantity;
 
+    @Column(name = "document_id")
+    private Integer documentId;
+
     @ManyToOne(optional = false)
     private User user;
 
@@ -53,6 +56,14 @@ public class Request {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public Integer getDocumentId() {
+        return documentId;
+    }
+
+    public void setDocumentId(int documentId) {
+        this.documentId = documentId;
     }
 
     public Pool getPool() {

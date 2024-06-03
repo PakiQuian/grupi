@@ -35,7 +35,7 @@ public class ProductDaoJpa implements ProductDao {
         product.setName(name);
         product.setDescription(description);
         product.setPrice(price);
-        product.setImageId(imageId);
+        product.setDocumentId(imageId);
         product.setCategory(category);
         entityManager.merge(product);
     }

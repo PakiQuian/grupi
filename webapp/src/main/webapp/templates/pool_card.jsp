@@ -85,7 +85,7 @@
       </div>
 
       <div class="col-md-4 d-flex align-items-center">
-        <img src="${baseURL}images/${pool.product.imageId}" class="card-img-bottom rounded"
+        <img src="${baseURL}images/${pool.product.documentId}" class="card-img-bottom rounded"
              style="height: 150px; object-fit: cover" alt="Product Image">
       </div>
     </div>

@@ -12,7 +12,7 @@ public interface RequestDao {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity);
+    void edit(final int id, final int quantity, final int documentId);
 
     void delete(final int id);
 

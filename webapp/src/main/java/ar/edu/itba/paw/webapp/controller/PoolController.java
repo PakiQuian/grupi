@@ -31,6 +31,7 @@ public class PoolController extends BaseController {
     private final CompanyService companyService;
     private final LocationService locationService;
     private final CategoryService categoryService;
+    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
@@ -42,6 +43,7 @@ public class PoolController extends BaseController {
             final CompanyService companyService,
             final LocationService locationService,
             final CategoryService categoryService,
+            final DocumentService documentService,
             final EmailService emailService
     ) {
         super(userService);
@@ -51,6 +53,7 @@ public class PoolController extends BaseController {
         this.companyService = companyService;
         this.locationService = locationService;
         this.categoryService = categoryService;
+        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -304,7 +307,14 @@ public class PoolController extends BaseController {
                 return detailPool(id, form, new Error(true));
             }
 
-            requestService.edit(id, form.getQuantity());
+            // TODO: revisar creacion dinamica
+            Document document;
+            if (request.getDocumentId() == null)
+                document = documentService.create(form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
+            else
+                document = documentService.findById(request.getDocumentId()).orElseThrow(NoSuchElementException::new);
+
+            requestService.edit(id, form.getQuantity(), document.getId());
             request.setQuantity(form.getQuantity());
 
             params.put("edited", true);
@@ -314,6 +324,9 @@ public class PoolController extends BaseController {
                 errors.rejectValue("quantity", "requestQuantityExceeded");
                 return detailPool(id, form, new Error(true));
             }
+
+//            if (form.getDocument() != null)
+//                documentService.create(form.getDocumentName(), form.getDocumentBytes());
 
             final User user = getAuthUser();
             request = requestService.findById(requestService.create(form.getQuantity(), user, pool).getId()).orElse(null);
