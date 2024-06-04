@@ -23,8 +23,8 @@ public class PoolDaoJpa implements PoolDao {
     private EntityManager entityManager;
 
     @Override
-    public Pool create(int minQuantity, Product product, Location location) {
-        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, product, location);
+    public Pool create(int minQuantity, int downPayment, Product product, Location location) {
+        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, downPayment, product, location);
         entityManager.persist(pool);
         return pool;
     }

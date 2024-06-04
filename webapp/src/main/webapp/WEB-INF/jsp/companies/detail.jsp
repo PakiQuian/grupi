@@ -35,6 +35,10 @@
                 <td><c:out value="${company.phone}"/></td>
               </tr>
               <tr>
+                <th scope="row"><spring:message code="cbu"/></th>
+                <td><c:out value="${company.cbu}"/></td>
+              </tr>
+              <tr>
                 <th scope="row"><spring:message code="total_products"/></th>
                 <td><c:out value="${products.totalItems}"/></td>
               </tr>

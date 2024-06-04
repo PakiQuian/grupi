@@ -213,7 +213,7 @@ public class ProductController extends BaseController {
         final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
-        final Pool pool = poolService.create(form.getMinQuantity(), product, location);
+        final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
         final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();

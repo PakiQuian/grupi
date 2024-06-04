@@ -164,6 +164,17 @@
           <div class="mt-1 text-muted">
             <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
           </div>
+          <c:if test="${pool.downPayment == 0}">
+            <div class="mt-1 text-muted">
+              <spring:message code="no_down_payment_needed"/>
+            </div>
+          </c:if>
+          <c:if test="${pool.downPayment != 0}">
+            <div class="mt-1 text-muted">
+              <spring:message code="down_payment"/>: <c:out value="${pool.downPayment}"/>%
+            </div>
+          </c:if>
+
           <div class="mt-3"><c:out value="${pool.product.description}"/></div>
 
           <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>

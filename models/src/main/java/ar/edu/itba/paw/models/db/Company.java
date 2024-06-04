@@ -27,6 +27,9 @@ public class Company {
     @Column(nullable = false)
     private boolean active;
 
+    @Column(nullable = false)
+    private String cbu;
+
     @Column(name = "document_id")
     private Integer documentId;
 
@@ -45,6 +48,7 @@ public class Company {
             final String email,
             final String phone,
             final boolean active,
+            final String cbu,
             final Integer documentId,
             final User owner
     ) {
@@ -53,6 +57,7 @@ public class Company {
         this.email = email;
         this.phone = phone;
         this.active = active;
+        this.cbu = cbu;
         this.documentId = documentId;
         this.owner = owner;
     }
@@ -69,16 +74,36 @@ public class Company {
         return address;
     }
 
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
     public String getEmail() {
         return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPhone() {
         return phone;
     }
 
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
     public boolean getActive() {
         return active;
+    }
+
+    public String getCbu() {
+        return cbu;
+    }
+
+    public void setCbu(String cbu) {
+        this.cbu = cbu;
     }
 
     public Integer getDocumentId() {

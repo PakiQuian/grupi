@@ -62,13 +62,25 @@
                 </div>
               </div>
 
-              <div class="mb-3">
-                <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
-                <div class="input-group">
-                  <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
-                  <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
+              <div class="row mb-3">
+                <div class="col-md-6 mb-3">
+                  <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
+                    <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
+                  </div>
+                  <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
                 </div>
-                <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
+
+                <div class="col-md-6 mb-3">
+                  <form:label path="downPayment" cssClass="form-label"><spring:message code="pool.down_payment"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-money-check-dollar"></i></span>
+                    <form:input path="downPayment" type="number" min="0" max="100" cssClass="form-control" required="required"/>
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <form:errors path="downPayment" cssClass="text-danger" element="p"/>
+                </div>
               </div>
 
               <c:if test="${param.nexturl != null}">

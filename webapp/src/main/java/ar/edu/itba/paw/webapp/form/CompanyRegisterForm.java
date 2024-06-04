@@ -25,6 +25,10 @@ public class CompanyRegisterForm extends UserRegisterForm {
     @Size(min = 1, max = 15)
     private String companyPhone;
 
+    @Pattern(regexp = "\\d{22}")
+    @Size(min = 1, max = 22)
+    private String cbu;
+
     @NotNull
     @AllowedFiletypes
     private MultipartFile image;
@@ -59,6 +63,14 @@ public class CompanyRegisterForm extends UserRegisterForm {
 
     public void setCompanyPhone(final String companyPhone) {
         this.companyPhone = companyPhone;
+    }
+
+    public String getCbu() {
+        return cbu;
+    }
+
+    public void setCbu(final String cbu) {
+        this.cbu = cbu;
     }
 
     public MultipartFile getCompanyImage() {

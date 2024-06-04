@@ -84,6 +84,10 @@
                 <th scope="row"><spring:message code="phone"/></th>
                 <td><c:out value="${company.phone}"/></td>
               </tr>
+              <tr>
+                <th scope="row"><spring:message code="cbu"/></th>
+                <td><c:out value="${company.cbu}"/></td>
+              </tr>
               </tbody>
             </table>
           </div>
@@ -96,6 +100,11 @@
             </c:if>
           </div>
         </div>
+      </div>
+      <div class="d-grid m-3">
+        <a href="${baseURL}profile/edit/company" class="btn btn-primary button-color">
+          <i class="fa fa-edit me-2"></i><spring:message code="edit_company"/>
+        </a>
       </div>
     </div>
   </c:if>

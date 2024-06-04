@@ -21,12 +21,14 @@ public class Pool {
     @Column(nullable = false, name = "min_quantity")
     private int minQuantity;
 
-
     @Enumerated(EnumType.ORDINAL)
     private Status status;
 
     @Column(nullable = false, name = "created_at")
     private Date createdAt;
+
+    @Column(nullable = false, name = "down_payment")
+    private int downPayment;
 
     @ManyToOne(optional = false)
     private Product product;
@@ -64,9 +66,10 @@ public class Pool {
     /* default */ protected Pool() {
     }
 
-    public Pool(final int minQuantity, final Status status, final Product product, final Location location) {
+    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location) {
         this.minQuantity = minQuantity;
         this.status = status;
+        this.downPayment = downPayment;
         this.product = product;
         this.location = location;
     }
@@ -93,6 +96,10 @@ public class Pool {
 
     public Date getCreatedAt() {
         return createdAt;
+    }
+
+    public int getDownPayment() {
+        return downPayment;
     }
 
     public Product getProduct() {

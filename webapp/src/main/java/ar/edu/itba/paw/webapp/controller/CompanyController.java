@@ -16,19 +16,16 @@ public class CompanyController extends BaseController {
 
     private final CompanyService companyService;
     private final ProductService productService;
-    private final PoolService poolService;
 
     @Autowired
     public CompanyController(
             final CompanyService companyService,
             final UserService userService,
-            final ProductService productService,
-            final PoolService poolService
+            final ProductService productService
     ) {
         super(userService);
         this.companyService = companyService;
         this.productService = productService;
-        this.poolService = poolService;
     }
 
     @RequestMapping(path = "/companies/{id}", method = RequestMethod.GET)
@@ -42,39 +39,6 @@ public class CompanyController extends BaseController {
 
         mav.addObject("products", productService.filter(conditions, 0, "rating", true));
         mav.addObject("company", company);
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/my_products", method = RequestMethod.GET)
-    public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
-        final ModelAndView mav = new ModelAndView("companies/my_products");
-
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
-        conditions.put("active", true, QueryCondition.EQUALS, false);
-
-        // TODO: order by y filters
-        mav.addObject("products", productService.filter(conditions, page, "id", false));
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/my_pools", method = RequestMethod.GET)
-    public ModelAndView myPools(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
-        final ModelAndView mav = new ModelAndView("companies/my_pools");
-
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("product.company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
-
-        // TODO:Revisar este codigo
-        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
-        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
-        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
-        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
-        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
-
-        mav.addObject("pools", poolService.filter(conditions, page, "p.status", false));
 
         return mav;
     }

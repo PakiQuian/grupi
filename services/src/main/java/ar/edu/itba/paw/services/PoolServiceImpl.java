@@ -25,8 +25,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public Pool create(final int minQuantity, final Product product, final Location location) {
-        return poolDao.create(minQuantity, product, location);
+    public Pool create(final int minQuantity, final int downPayment, final Product product, final Location location) {
+        return poolDao.create(minQuantity, downPayment, product, location);
     }
 
     @Transactional

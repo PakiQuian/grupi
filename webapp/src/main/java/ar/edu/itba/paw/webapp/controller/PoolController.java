@@ -194,7 +194,7 @@ public class PoolController extends BaseController {
         final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(NoSuchElementException::new);
 
-        poolService.create(form.getMinQuantity(), product, location);
+        poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
 
         final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
@@ -249,7 +249,7 @@ public class PoolController extends BaseController {
             @RequestParam(value = "nexturl", required = false) final String nextUrl
     ) {
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        final Pool copyPool = poolService.create(pool.getMinQuantity(), pool.getProduct(), pool.getLocation());
+        final Pool copyPool = poolService.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getProduct(), pool.getLocation());
         final String next = nextUrl == null ? ("pools/" + copyPool.getId()) : nextUrl;
         return new ModelAndView("redirect:/" + next);
     }

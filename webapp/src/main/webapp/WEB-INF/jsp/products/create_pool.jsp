@@ -26,20 +26,20 @@
           <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.create"/></legend>
           <form:form modelAttribute="pool_form" method="post">
             <fieldset>
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
-                  <div class="input-group">
-                    <span class="input-group-text"><i class="fa fa-location-dot"></i></span>
-                    <form:select path="locationId" cssClass="form-select form-control" required="required">
-                      <form:option value="-1" label="---------"/>
-                      <c:forEach items="${locations}" var="location">
-                        <form:option value="${location.id}" label="${location.name}"/>
-                      </c:forEach>
-                    </form:select>
-                  </div>
-                  <form:errors path="locationId" cssClass="text-danger" element="p"/>
+              <div>
+                <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-location-dot"></i></span>
+                  <form:select path="locationId" cssClass="form-select form-control" required="required">
+                    <form:option value="-1" label="---------"/>
+                    <c:forEach items="${locations}" var="location">
+                      <form:option value="${location.id}" label="${location.name}"/>
+                    </c:forEach>
+                  </form:select>
                 </div>
+                <form:errors path="locationId" cssClass="text-danger" element="p"/>
+              </div>
+              <div class="row mb-3">
                 <div class="col-md-6 mb-3">
                   <form:label path="minQuantity" cssClass="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
                   <div class="input-group">
@@ -47,6 +47,16 @@
                     <form:input path="minQuantity" type="number" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <form:label path="downPayment" cssClass="form-label"><spring:message code="pool.down_payment"/></form:label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="fa fa-money-check-dollar"></i></span>
+                    <form:input path="downPayment" type="number" min="0" max="100" cssClass="form-control" required="required"/>
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <form:errors path="downPayment" cssClass="text-danger" element="p"/>
                 </div>
               </div>
 

@@ -23,7 +23,7 @@
           <th scope="col" class="col-2"><spring:message code="name"/></th>
           <th scope="col" class="col-2"><spring:message code="quantity"/></th>
           <th scope="col" class="col-3"><spring:message code="price"/></th>
-          <th scope="col" class="col-1"><spring:message code="receipt"/></th>
+          <th scope="col" class="col-1"><spring:message code="down_payment"/></th>
           <th scope="col" class="col-1"><spring:message code="actions"/></th>
         </tr>
         </thead>

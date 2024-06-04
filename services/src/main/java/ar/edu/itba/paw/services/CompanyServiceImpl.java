@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,8 +24,14 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional
     @Override
-    public Company create(final String name, final String address, final String email, final String phone, final int imageId, final User owner) {
-        return companyDao.create(name, address, email, phone, imageId, owner);
+    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final int imageId, final User owner) {
+        return companyDao.create(name, address, email, phone, cbu, imageId, owner);
+    }
+
+    @Transactional
+    @Override
+    public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
+        companyDao.edit(id, address, email, phone, cbu);
     }
 
     @Transactional(readOnly = true)

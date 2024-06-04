@@ -9,10 +9,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
-import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
-import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
-import ar.edu.itba.paw.webapp.form.UserEditForm;
-import ar.edu.itba.paw.webapp.form.UserRegisterForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -168,6 +165,7 @@ public class IndexController extends BaseController {
                 form.getCompanyAddress(),
                 form.getCompanyEmail(),
                 form.getCompanyPhone(),
+                form.getCbu(),
                 companyDocument.getId(),
                 owner
         );
@@ -188,57 +186,6 @@ public class IndexController extends BaseController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");
-    }
-
-    @RequestMapping(path = "/profile", method = RequestMethod.GET)
-    public ModelAndView profile() {
-        return new ModelAndView("index/profile");
-    }
-
-    @RequestMapping(path = "/profile/edit", method = RequestMethod.GET)
-    public ModelAndView editProfileForm(@ModelAttribute("edit_profile_form") final UserEditForm form) {
-        final User user = getAuthUser();
-        final ModelAndView mav = new ModelAndView("index/edit_profile");
-        mav.addObject("user", user);
-        mav.addObject("locations", locationService.getAll());
-        return mav;
-    }
-
-    @RequestMapping(path = "/profile/edit", method = RequestMethod.POST)
-    public ModelAndView editProfile(
-            @Valid @ModelAttribute("edit_profile_form") final UserEditForm form,
-            final BindingResult errors
-    ) {
-        if (errors.hasErrors()) {
-            return editProfileForm(form);
-        }
-
-        User user = getAuthUser();
-        Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
-        return new ModelAndView("redirect:/profile");
-    }
-
-    @RequestMapping(path = "/change_password", method = RequestMethod.GET)
-    public ModelAndView changePasswordForm(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
-        return new ModelAndView("index/change_password");
-    }
-
-    @RequestMapping(path = "/change_password", method = RequestMethod.POST)
-    public ModelAndView changePassword(
-            @Valid @ModelAttribute("change_password_form") final ChangePasswordForm form,
-            final BindingResult errors
-    ) {
-        if (errors.hasErrors()) {
-            return changePasswordForm(form);
-        }
-
-        final User user = getAuthUser();
-        if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
-            errors.rejectValue("oldPassword", "wrong_password");
-            return changePasswordForm(form);
-        }
-        return new ModelAndView("redirect:/profile");
     }
 
 }
