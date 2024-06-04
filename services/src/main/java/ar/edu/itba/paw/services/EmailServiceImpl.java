@@ -124,7 +124,7 @@ public class EmailServiceImpl implements EmailService {
         Pool pool = request.getPool();
         User user = request.getUser();
         setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
-        if (request.getPool().getMinQuantity() <= request.getPool().getProductsRequestedCount() + request.getQuantity()) {
+        if (request.getPool().getMinQuantity() <= request.getPool().getAcceptedOrDeliveredRequestsSum() + request.getQuantity()) {
             setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
             sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), baseUrl);
         }

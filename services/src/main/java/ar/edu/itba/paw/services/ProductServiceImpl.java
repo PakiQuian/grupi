@@ -58,4 +58,5 @@ public class ProductServiceImpl implements ProductService {
     public Paginator<Product> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
         return productDao.filter(conditions, Math.max(page, 0), orderBy, desc);
     }
+
 }

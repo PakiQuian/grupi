@@ -152,7 +152,7 @@
                         </tr>
                         <tr>
                           <th scope="row"><spring:message code="pool.products_requests_count"/></th>
-                          <td><c:out value="${pool.productsRequestedCount}"/></td>
+                          <td><c:out value="${pool.acceptedOrDeliveredRequestsSum}"/></td>
                         </tr>
                         <c:if test="${pool.status == STATUS_CANCELLED}">
                           <tr>

@@ -92,20 +92,22 @@
       </c:if>
     </c:if>
 
-    <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
-    <c:set var="acceptedPercentage" scope="session" value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
+    <c:set var="total" scope="session" value="${pool.pendingRequestsSum + pool.acceptedRequestsCount + pool.deliveredRequestsSum > pool.minQuantity ? pool.pendingRequestsSum + pool.acceptedRequestsCount + pool.deliveredRequestsSum : pool.minQuantity}"/>
+    <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / total}"/>
+    <c:set var="acceptedPercentage" scope="session" value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / total}"/>
+
     <div class="mt-4 mb-2">
-      <div class="progress">
+      <div class="progress" title="<spring:message code="pool_bar_description"/>">
         <div class="progress-bar
-                  <c:if test="${pendingPercentage < 15}">bg-danger</c:if>
-                  <c:if test="${pendingPercentage >= 15 && pendingPercentage < 50}">bg-warning</c:if>
-                  <c:if test="${pendingPercentage >= 50}">bg-success</c:if>" role="progressbar"
-             style="width: ${pendingPercentage}%;">
+                  <c:if test="${acceptedPercentage < 15}">bg-danger</c:if>
+                  <c:if test="${acceptedPercentage >= 15 && acceptedPercentage < 50}">bg-warning</c:if>
+                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar"
+             style="width: ${acceptedPercentage}%;">
         </div>
-        <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
+        <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
       </div>
-      <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>">
-        <c:out value="${pool.pendingRequestsSum}"/> / <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
+      <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none; cursor: pointer">
+        <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
       </p>
     </div>
 

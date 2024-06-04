@@ -4,7 +4,6 @@ import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -40,6 +39,9 @@ public class Pool {
     private Set<Request> requests;
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
+    private int acceptedOrDeliveredRequestsSum;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 0 OR r.status = 1 OR r.status = 3))")
     private int productsRequestedCount;
 
     @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
@@ -108,6 +110,10 @@ public class Pool {
 
     public Location getLocation() {
         return location;
+    }
+
+    public int getAcceptedOrDeliveredRequestsSum() {
+        return acceptedOrDeliveredRequestsSum;
     }
 
     public int getProductsRequestedCount() {

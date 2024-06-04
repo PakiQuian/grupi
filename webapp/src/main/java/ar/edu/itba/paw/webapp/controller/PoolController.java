@@ -10,7 +10,6 @@ import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
-import ar.edu.itba.paw.webapp.form.utils.Error;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -67,7 +66,7 @@ public class PoolController extends BaseController {
             @RequestParam(value = "location_id", required = false) final Integer locationId,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
-            @RequestParam(value = "order_by", required = false, defaultValue = "p.pendingRequestsSum") final String orderBy,
+            @RequestParam(value = "order_by", required = false, defaultValue = "p.productsRequestedCount") final String orderBy,
             @RequestParam(value = "desc", required = false, defaultValue = "true") final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
@@ -250,13 +249,7 @@ public class PoolController extends BaseController {
             final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
-        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-
         if (errors.hasErrors()) {
-            return editPoolForm(id, form);
-        }
-        if (pool.getProductsRequestedCount() > form.getMinQuantity()) {
-            errors.rejectValue("minQuantity", "minQuantityExceeded");
             return editPoolForm(id, form);
         }
 
