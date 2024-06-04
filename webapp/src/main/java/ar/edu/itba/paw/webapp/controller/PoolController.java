@@ -74,12 +74,12 @@ public class PoolController extends BaseController {
 
         QueryArguments poolsConditions = new QueryArguments();
         poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
-        poolsConditions.put("pr.name", search, QueryCondition.ILIKE, false);
-        poolsConditions.put("pr.company_id", companyId, QueryCondition.EQUALS, false);
-        poolsConditions.put("pr.price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        poolsConditions.put("pr.price", priceMax, QueryCondition.LESS_EQUALS, false);
+        poolsConditions.put("product.name", search, QueryCondition.ILIKE, false);
+        poolsConditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
+        poolsConditions.put("product.price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        poolsConditions.put("product.price", priceMax, QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
-        poolsConditions.put("pr.category_id", categoryId, QueryCondition.EQUALS, false);
+        poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
         poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
         QueryArguments categoriesConditions = new QueryArguments();

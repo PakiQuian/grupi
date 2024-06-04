@@ -93,14 +93,14 @@ public class ProductController extends BaseController {
         final ModelAndView mav = new ModelAndView("products/detail");
 
         QueryArguments poolsConditions = new QueryArguments();
-        poolsConditions.put("pr.id", id, QueryCondition.EQUALS, false);
+        poolsConditions.put("product.id", id, QueryCondition.EQUALS, false);
         poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
 
         QueryArguments reviewsConditions = new QueryArguments();
         reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
-        mav.addObject("pools", poolService.filter(poolsConditions, 0, "acceptedRequestsSum", true));
+        mav.addObject("pools", poolService.filter(poolsConditions, 0, "p.id", true));
         mav.addObject("reviews", reviewService.filter(reviewsConditions, page));
 
         return mav;

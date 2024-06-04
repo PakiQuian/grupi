@@ -67,8 +67,7 @@
         <c:if test="${my_request == 0}">
           <hr>
           <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
-          <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber
-            value="${pool.product.price * request.quantity}" type="currency"/></p>
+          <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
           <c:if test="${request.status == REQUEST_STATUS_PENDING}">
             <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
           </c:if>

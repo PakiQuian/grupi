@@ -205,8 +205,7 @@
               <div class="col-8 px-0">
                 <div class="progress">
                   <c:set var="threeStars" value="${product.threeStars / reviews.totalItems * 100}"/>
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${threeStars}%"
-                       aria-valuenow="${threeStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${threeStars}%" aria-valuenow="${threeStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.threeStars}"/></div>
@@ -217,8 +216,7 @@
               <div class="col-8 px-0">
                 <div class="progress">
                   <c:set var="twoStars" value="${product.twoStars / reviews.totalItems * 100}"/>
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${twoStars}%"
-                       aria-valuenow="${twoStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${twoStars}%" aria-valuenow="${twoStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.twoStars}"/></div>
@@ -229,8 +227,7 @@
               <div class="col-8 px-0">
                 <div class="progress">
                   <c:set var="oneStar" value="${product.oneStar / reviews.totalItems * 100}"/>
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${oneStar}%"
-                       aria-valuenow="${oneStar}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${oneStar}%" aria-valuenow="${oneStar}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.oneStar}"/></div>
@@ -266,7 +263,7 @@
                 </div>
 
                 <div class="mt-4 d-grid">
-                  <button class="btn btn-success">
+                  <button class="btn btn-primary button-color">
                     <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
                   </button>
                 </div>
@@ -279,8 +276,7 @@
 
     <div class="col-lg-8 col-md-7">
       <c:if test="${empty reviews.list}">
-        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-             alt="Empty list">
+        <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
       </c:if>
       <c:if test="${not empty reviews.list}">
         <c:forEach items="${reviews.list}" var="review">
