@@ -61,18 +61,18 @@ public class ProductController extends BaseController {
             @RequestParam(value = "price_min", required = false) final Double priceMin,
             @RequestParam(value = "price_max", required = false) final Double priceMax,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
-            @RequestParam(value = "order_by", required = false) final String orderBy,
-            @RequestParam(value = "desc", required = false) final Boolean desc
+            @RequestParam(value = "order_by", required = false, defaultValue = "price") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "false") final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("products/list");
 
         QueryArguments productsConditions = new QueryArguments();
-        productsConditions.put("p.name", search, QueryCondition.ILIKE, false);
-        productsConditions.put("p.category_id", categoryId, QueryCondition.EQUALS, false);
-        productsConditions.put("p.company_id", companyId, QueryCondition.EQUALS, false);
-        productsConditions.put("p.price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        productsConditions.put("p.price", priceMax, QueryCondition.LESS_EQUALS, false);
-        productsConditions.put("p.active", true, QueryCondition.EQUALS, false);
+        productsConditions.put("name", search, QueryCondition.ILIKE, false);
+        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
+        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
+        productsConditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
+        productsConditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
+        productsConditions.put("active", true, QueryCondition.EQUALS, false);
 
         QueryArguments categoriesConditions = new QueryArguments();
         categoriesConditions.put("productsCount", 0, QueryCondition.GREATER, false);

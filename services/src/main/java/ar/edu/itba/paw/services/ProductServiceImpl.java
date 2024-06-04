@@ -56,6 +56,6 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     @Override
     public Paginator<Product> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
-        return productDao.filter(conditions, Math.max(page, 0), orderBy, desc != null && desc);
+        return productDao.filter(conditions, Math.max(page, 0), orderBy, desc);
     }
 }

@@ -115,7 +115,7 @@ body {
     border: 1px solid #86c381;
 }
 
-.status-cancelled{
+.status-cancelled {
     background-color: #ff6d67;
     border: 1px solid #df4d47;
 }
@@ -153,4 +153,16 @@ body {
 
 .hovered-rating {
     color: orange;
+}
+
+.filter-toggle {
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.filter-toggle:hover {
+    background-color: #a0a0a055;
 }

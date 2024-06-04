@@ -141,5 +141,5 @@ public class Pool {
     public int getDeliveredRequestsSum() {
         return deliveredRequestsSum;
     }
-    
+
 }

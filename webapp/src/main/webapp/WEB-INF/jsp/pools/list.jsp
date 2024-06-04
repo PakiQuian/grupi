@@ -16,7 +16,7 @@
         <div class="text-center">
           <div class="input-group shadow-sm">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
-            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null || param.order_by == null || param.desc == null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
@@ -96,6 +96,80 @@
       </div>
 
       <div class="col-lg-9">
+        <div class="d-flex justify-content-end mb-3">
+          <div class="dropdown">
+            <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message code="order_by"/>:</span>
+              <c:if test="${param.order_by == 'product.name' && param.desc == false}">
+                <i class="fa fa-arrow-down-a-z me-1"></i><spring:message code="name"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'product.name' && (param.desc == null || param.desc == true)}">
+                <i class="fa fa-arrow-down-z-a me-1"></i><spring:message code="name"/> (<spring:message code="desc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'product.price' && param.desc == false}">
+                <i class="fa fa-arrow-down-1-9 me-1"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == true)}">
+                <i class="fa fa-arrow-down-9-1 me-1"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'product.rating' && param.desc == false}">
+                <i class="fa fa-arrow-down-short-wide me-1"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'product.rating' && (param.desc == null || param.desc == true)}">
+                <i class="fa fa-arrow-down-wide-short me-1"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'p.pendingRequestsSum' && param.desc == false}">
+                <i class="fa fa-arrow-down-short-wide me-1"></i><spring:message code="requests_made"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${(param.order_by == null || param.order_by == 'p.pendingRequestsSum') && (param.desc == null || param.desc == true)}">
+                <i class="fa fa-arrow-down-wide-short me-1"></i><spring:message code="requests_made"/> (<spring:message code="desc"/>)
+              </c:if>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=product.name&desc=false">
+                  <i class="fa fa-arrow-down-a-z me-2"></i><spring:message code="name"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.name">
+                  <i class="fa fa-arrow-down-z-a me-2"></i><spring:message code="name"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == false)}">active</c:if>" href="${url_without_order_param}order_by=product.price&desc=false">
+                  <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.price">
+                  <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=product.rating&desc=false">
+                  <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.rating">
+                  <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'p.pendingRequestsSum' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=p.pendingRequestsSum&desc=false">
+                  <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="requests_made"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'p.pendingRequestsSum') && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=p.pendingRequestsSum">
+                  <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="requests_made"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
         <c:if test="${empty pools.list}">
           <div class="text-center">
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">

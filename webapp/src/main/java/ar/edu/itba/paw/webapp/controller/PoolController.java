@@ -67,8 +67,8 @@ public class PoolController extends BaseController {
             @RequestParam(value = "location_id", required = false) final Integer locationId,
             @RequestParam(value = "category_id", required = false) final Integer categoryId,
             @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
-            @RequestParam(value = "order_by", required = false) final String orderBy,
-            @RequestParam(value = "desc", required = false) final Boolean desc
+            @RequestParam(value = "order_by", required = false, defaultValue = "p.pendingRequestsSum") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "true") final Boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("pools/list");
 
@@ -92,6 +92,8 @@ public class PoolController extends BaseController {
         mav.addObject("categories", categoryService.filter(categoriesConditions));
         mav.addObject("locations", locationService.filter(locationsConditions));
         mav.addObject("companies", companyService.getAll());
+
+        System.out.println("ORDER BY: " + orderBy);
 
         return mav;
     }

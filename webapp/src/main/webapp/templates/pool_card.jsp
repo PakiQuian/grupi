@@ -93,8 +93,7 @@
     </c:if>
 
     <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
-    <c:set var="acceptedPercentage" scope="session"
-           value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
+    <c:set var="acceptedPercentage" scope="session" value="${(pool.acceptedRequestsSum + pool.deliveredRequestsSum) * 100 / pool.minQuantity}"/>
     <div class="mt-4 mb-2">
       <div class="progress">
         <div class="progress-bar
@@ -105,9 +104,9 @@
         </div>
         <div class="progress-bar bg-violet" style="width: ${acceptedPercentage}%;"></div>
       </div>
-      <p class="text-center text-muted mb-0" title="Pending products/Accepted products/Minimum products"><c:out
-        value="${pool.pendingRequestsSum}"/>/<c:out
-        value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/>/<c:out value="${pool.minQuantity}"/></p>
+      <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>">
+        <c:out value="${pool.pendingRequestsSum}"/> / <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
+      </p>
     </div>
 
   </div>
