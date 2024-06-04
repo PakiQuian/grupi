@@ -106,7 +106,7 @@ public class RequestController extends BaseController {
 
         // TODO: enviar un mail al subir comprobante
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_uploaded")});
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("down_payment_uploaded")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
     }
 

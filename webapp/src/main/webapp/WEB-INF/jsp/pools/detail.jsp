@@ -201,6 +201,16 @@
               <h3 class="card-title logo-color">
                 <spring:message code="make_your_request"/>
               </h3>
+
+              <c:if test="${pool.downPayment != 0}">
+                <div class="alert alert-warning">
+                  <div class="text-center">
+                    <i class="fa fa-exclamation-triangle me-2"></i><span class="fw-bold"><spring:message code="warning"/></span>
+                  </div>
+                  <spring:message code="down_payment_warning" arguments="${pool.downPayment}"/>
+                </div>
+              </c:if>
+
               <form:form modelAttribute="request_form" method="post">
                 <fieldset>
                   <div class="mb-3">
@@ -215,9 +225,15 @@
                     <form:errors path="quantity" cssClass="text-danger" element="p"/>
                   </div>
 
+                  <c:if test="${pool.downPayment != 0}">
+                    <div class="mb-3">
+                      <span class="fw-bold"><spring:message code="down_payment_to_pay"/>:</span> $<span id="down-payment"><fmt:formatNumber minFractionDigits="0" value="${(pool.product.price * pool.downPayment / 100)}"/></span>
+                    </div>
+                  </c:if>
+
                   <div class="d-grid">
                     <button class="btn btn-primary button-color">
-                      <i class="fa fa-check me-2"></i><spring:message code="make_your_request"/>
+                      <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
                     </button>
                   </div>
                 </fieldset>
@@ -226,14 +242,23 @@
               <script>
                   const quantityInput = document.querySelector('input[name="quantity"]');
                   const total = document.querySelector('#total');
+                  <c:if test="${pool.downPayment != 0}">
+                      const downPayment = document.querySelector('#down-payment');
+                  </c:if>
 
                   quantityInput.addEventListener('input', () => {
                       const quantity = quantityInput.value;
                       if (quantity === '') {
                           total.textContent = '0';
+                          <c:if test="${pool.downPayment != 0}">
+                              downPayment.textContent = '0';
+                          </c:if>
                           return;
                       }
                       total.textContent = `\${(quantity * ${pool.product.price}).toLocaleString()}`;
+                      <c:if test="${pool.downPayment != 0}">
+                          downPayment.textContent = `\${((quantity * ${pool.product.price}) * (${pool.downPayment} / 100)).toLocaleString()}`;
+                      </c:if>
                   });
               </script>
             </c:if>
@@ -241,10 +266,15 @@
             <c:if test="${request != null}">
               <div class="mb-3">
                 <h3 class="card-title logo-color">
-                  <spring:message code="you_requested" arguments="${request.quantity}"/>
+                <spring:message code="you_requested" arguments="${request.quantity}"/>
                 </h3>
                 <h5 class="pt-2">
                   <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
+                  <c:if test="${pool.downPayment != 0}">
+                    <span class="text-muted ms-2">
+                      (<spring:message code="down_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}"/>)
+                    </span>
+                  </c:if>
                 </h5>
               </div>
               <div class="mb-1">

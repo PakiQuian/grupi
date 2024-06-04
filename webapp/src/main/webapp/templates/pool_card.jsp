@@ -47,7 +47,6 @@
           </c:if>
         </div>
 
-
         <c:if test="${pool.status == STATUS_CANCELLED}">
           <p class="text-danger fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
         </c:if>
@@ -63,31 +62,35 @@
         <c:if test="${pool.status == STATUS_WAITING}">
             <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
         </c:if>
-
-        <c:if test="${my_request == 0}">
-          <hr>
-          <p class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></p>
-          <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
-          <c:if test="${request.status == REQUEST_STATUS_PENDING}">
-            <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
-          </c:if>
-          <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
-            <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
-          </c:if>
-          <c:if test="${request.status == REQUEST_STATUS_DELIVERED}">
-            <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
-          </c:if>
-          <c:if test="${request.status == REQUEST_STATUS_REJECTED}">
-            <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></p>
-          </c:if>
-        </c:if>
       </div>
 
       <div class="col-md-4 d-flex align-items-center">
-        <img src="${baseURL}images/${pool.product.documentId}" class="card-img-bottom rounded"
-             style="height: 150px; object-fit: cover" alt="Product Image">
+        <img src="${baseURL}images/${pool.product.documentId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
       </div>
     </div>
+
+    <c:if test="${my_request == 0}">
+      <hr>
+      <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
+      <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
+      <c:if test="${request.status == REQUEST_STATUS_PENDING}">
+        <c:if test="${request.documentId == null}">
+          <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
+        </c:if>
+        <c:if test="${request.documentId != null}">
+          <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></p>
+        </c:if>
+      </c:if>
+      <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
+        <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
+      </c:if>
+      <c:if test="${request.status == REQUEST_STATUS_DELIVERED}">
+        <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
+      </c:if>
+      <c:if test="${request.status == REQUEST_STATUS_REJECTED}">
+        <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></p>
+      </c:if>
+    </c:if>
 
     <c:set var="pendingPercentage" scope="session" value="${pool.pendingRequestsSum * 100 / pool.minQuantity}"/>
     <c:set var="acceptedPercentage" scope="session"
