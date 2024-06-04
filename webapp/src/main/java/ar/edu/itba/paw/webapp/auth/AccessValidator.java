@@ -115,7 +115,8 @@ public class AccessValidator {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() &&
                 Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == request.get().getPool().getStatus()) &&
-                request.get().getStatus() == Request.Status.PENDING;
+                request.get().getStatus() == Request.Status.PENDING &&
+                request.get().getDocumentId() == null;
     }
 
 public boolean canDeleteRequest(final AuthUser authUser, final String id) {

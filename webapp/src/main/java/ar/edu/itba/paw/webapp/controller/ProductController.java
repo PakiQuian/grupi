@@ -124,7 +124,7 @@ public class ProductController extends BaseController {
         }
 
         final User user = getAuthUser();
-        final Document document = documentService.create(form.getImage().getOriginalFilename(), form.getImage().getContentType(), form.getImageBytes());
+        final Document document = documentService.create(form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
@@ -166,8 +166,8 @@ public class ProductController extends BaseController {
         }
 
         int imageId = productService.findById(id).orElseThrow(ProductNotFoundException::new).getDocumentId();
-        if (!form.getImage().isEmpty())
-            imageId = documentService.create(form.getImage().getOriginalFilename(), form.getImage().getContentType(), form.getImageBytes()).getId();
+        if (!form.getDocument().isEmpty())
+            imageId = documentService.create(form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes()).getId();
 
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         productService.edit(id, form.getName(), form.getDescription(), form.getPrice(), imageId, category);

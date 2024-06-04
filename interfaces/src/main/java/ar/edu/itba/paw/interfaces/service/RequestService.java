@@ -12,7 +12,7 @@ public interface RequestService {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity, final int documentId);
+    void edit(final int id, final int quantity, final Integer documentId);
 
     void delete(final int id);
 

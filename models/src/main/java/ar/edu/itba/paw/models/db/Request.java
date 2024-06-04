@@ -62,7 +62,7 @@ public class Request {
         return documentId;
     }
 
-    public void setDocumentId(int documentId) {
+    public void setDocumentId(Integer documentId) {
         this.documentId = documentId;
     }
 

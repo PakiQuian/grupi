@@ -99,8 +99,7 @@ public class PoolController extends BaseController {
     @RequestMapping(path = "/pools/{id}", method = RequestMethod.GET)
     public ModelAndView detailPool(
             @PathVariable("id") final int id,
-            @ModelAttribute("request_form") final RequestForm form,
-            final Error error
+            @ModelAttribute("request_form") final RequestForm form
     ) {
         final ModelAndView mav = new ModelAndView("pools/detail");
 
@@ -163,9 +162,32 @@ public class PoolController extends BaseController {
             }
         }
 
-        mav.addObject("error", error.getError());
-
         return mav;
+    }
+
+    @RequestMapping(path = "/pools/{id}", method = RequestMethod.POST)
+    public ModelAndView createRequestForPool(
+            @PathVariable("id") final int id,
+            @Valid @ModelAttribute("request_form") final RequestForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes,
+            HttpServletRequest req
+    ) {
+        if (errors.hasErrors()) {
+            return detailPool(id, form);
+        }
+
+        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
+        final User user = getAuthUser();
+        final Request request = requestService.create(form.getQuantity(), user, pool);
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
+
+        final Map<String, Object> params = new HashMap<>();
+        final Locale locale = req.getLocale();
+        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
+
+        return new ModelAndView("redirect:/pools/" + id);
     }
 
     @RequestMapping(path = "/pools/create", method = RequestMethod.GET)
@@ -282,62 +304,6 @@ public class PoolController extends BaseController {
     public ModelAndView finishPool(@PathVariable("id") final int id) {
         poolService.setStatus(id, Pool.Status.FINISHED);
         return new ModelAndView("redirect:/pools/" + id);
-    }
-
-    @RequestMapping(path = "/pools/{id}/requests/create", method = RequestMethod.POST)
-    public ModelAndView createRequestForPool(
-            @PathVariable("id") final int id,
-            @Valid @ModelAttribute("request_form") final RequestForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
-    ) {
-        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        Request request = requestService.findByUserAndPool(getAuthUser().getId(), id).orElse(null);
-
-        if (errors.hasErrors()) {
-            return detailPool(id, form, new Error(true));
-        }
-
-        final Map<String, Object> params = new HashMap<>();
-
-        if (request != null) {
-            if (form.getQuantity() > (request.getPool().getMinQuantity() - request.getPool().getProductsRequestedCount() + request.getQuantity())) {
-                errors.rejectValue("quantity", "requestQuantityExceeded");
-                return detailPool(id, form, new Error(true));
-            }
-
-            // TODO: revisar creacion dinamica
-            Document document;
-            if (request.getDocumentId() == null)
-                document = documentService.create(form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
-            else
-                document = documentService.findById(request.getDocumentId()).orElseThrow(NoSuchElementException::new);
-
-            requestService.edit(request.getId(), form.getQuantity(), document.getId());
-            request.setQuantity(form.getQuantity());
-
-            params.put("edited", true);
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_updated")});
-        } else {
-            if (form.getQuantity() > (pool.getMinQuantity() - pool.getProductsRequestedCount())) {
-                errors.rejectValue("quantity", "requestQuantityExceeded");
-                return detailPool(id, form, new Error(true));
-            }
-
-//            if (form.getDocument() != null)
-//                documentService.create(form.getDocumentName(), form.getDocumentBytes());
-
-            final User user = getAuthUser();
-            request = requestService.findById(requestService.create(form.getQuantity(), user, pool).getId()).orElse(null);
-
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-        }
-        final Locale locale = req.getLocale();
-        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
-
-        final String next = form.getNextURL() == null ? "pools" : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
     }
 
 }

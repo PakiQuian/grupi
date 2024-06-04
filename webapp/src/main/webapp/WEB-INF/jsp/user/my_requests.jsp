@@ -1,4 +1,4 @@
-t<%@page contentType="text/html;charset=UTF-8" %>
+<%@page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -14,14 +14,11 @@ t<%@page contentType="text/html;charset=UTF-8" %>
     <div class="row justify-content-center mb-4">
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
-          <div class="input-group shadow-sm">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search"
-                   class="form-control" aria-label="search" value="${param.search}">
+          <div class="input-group shadow-sm rounded-2">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if
-              test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i
-                class="fa fa-broom"></i></a>
+            <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>

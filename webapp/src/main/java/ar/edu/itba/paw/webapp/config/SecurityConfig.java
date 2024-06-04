@@ -90,7 +90,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 // Managing requests
                 .requestMatchers("/pools/{id}/requests/create").access(getAuthManager("hasRole('USER_REQUEST_CREATE') and @accessValidator.canCreateRequest(#id)"))
-                .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(principal, #id)"))
+                .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(#id)"))
                 .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canDeleteRequest(principal, #id)"))
 
                 // Request status logic

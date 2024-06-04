@@ -26,7 +26,7 @@ public class ProductForm {
 
     @NotNull
     @AllowedFiletypes
-    private MultipartFile image;
+    private MultipartFile document;
 
     @Nullable
     private String nextURL;
@@ -63,20 +63,20 @@ public class ProductForm {
         this.categoryId = categoryId;
     }
 
-    public MultipartFile getImage() {
-        return image;
+    public MultipartFile getDocument() {
+        return document;
     }
 
-    public byte[] getImageBytes() {
+    public byte[] getDocumentBytes() {
         try {
-            return image.getBytes();
+            return document.getBytes();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void setImage(final MultipartFile image) {
-        this.image = image;
+    public void setDocument(final MultipartFile document) {
+        this.document = document;
     }
 
     @Nullable

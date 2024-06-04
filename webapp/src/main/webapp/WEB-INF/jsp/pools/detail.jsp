@@ -247,10 +247,15 @@
                   <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
                 </h5>
               </div>
-              <div>
+              <div class="mb-1">
                 <span class="text-muted"><spring:message code="status"/>:</span>
                 <c:if test="${request.status == REQUEST_STATUS_PENDING}">
-                  <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span>
+                  <c:if test="${pool.downPayment != 0 && request.documentId == null}">
+                    <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></span>
+                  </c:if>
+                  <c:if test="${pool.downPayment == 0 || request.documentId != null}">
+                    <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span>
+                  </c:if>
                 </c:if>
                 <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
                   <span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></span>
@@ -260,6 +265,33 @@
                 </c:if>
                 <c:if test="${request.status == REQUEST_STATUS_REJECTED}">
                   <span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></span>
+                </c:if>
+              </div>
+              <c:if test="${request.documentId != null}">
+                <div class="mb-3">
+                  <span class="text-muted"><spring:message code="down_payment"/>:</span>
+                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="text-decoration-none"><spring:message code="show"/></a>
+                </div>
+              </c:if>
+
+              <div class="row mt-3">
+                <c:if test="${pool.downPayment != 0 && request.documentId == null}">
+                  <div class="col">
+                    <div class="d-grid">
+                      <a href="${baseURL}requests/${request.id}/upload" class="btn btn-warning">
+                        <i class="fa fa-upload me-2"></i><spring:message code="upload_down_payment_receipt"/>
+                      </a>
+                    </div>
+                  </div>
+                </c:if>
+                <c:if test="${request.status == REQUEST_STATUS_PENDING && request.documentId == null}">
+                  <div class="col">
+                    <div class="d-grid">
+                      <a href="${baseURL}requests/${request.id}/edit" class="btn btn-primary button-color">
+                        <i class="fa fa-edit me-2"></i><spring:message code="edit_request"/>
+                      </a>
+                    </div>
+                  </div>
                 </c:if>
               </div>
             </c:if>

@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 
 public class EditProductForm {
 
@@ -25,7 +26,7 @@ public class EditProductForm {
 
     @NotNull
     @AllowedFiletypes(optional = true)
-    private MultipartFile image;
+    private MultipartFile document;
 
     @Nullable
     private String nextURL;
@@ -62,20 +63,20 @@ public class EditProductForm {
         this.categoryId = categoryId;
     }
 
-    public MultipartFile getImage() {
-        return image;
+    public MultipartFile getDocument() {
+        return document;
     }
 
-    public byte[] getImageBytes() {
+    public byte[] getDocumentBytes() {
         try {
-            return image.getBytes();
-        } catch (Exception e) {
+            return document.getBytes();
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void setImage(final MultipartFile image) {
-        this.image = image;
+    public void setDocument(final MultipartFile document) {
+        this.document = document;
     }
 
     @Nullable
