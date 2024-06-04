@@ -257,7 +257,7 @@
                 </a>
               </h2>
 
-              <a href="${baseURL}companies/${pool.product.company.id}" class="btn btn-light rounded-pill company-pill shadow-sm">
+              <a href="${baseURL}companies/${pool.product.company.id}" class="btn btn-light rounded-pill company-pill">
                 <c:if test="${pool.product.company.documentId == null}">
                   <img src="${baseURL}media/business.svg" width="30" height="30" class="d-inline-block align-text-top" alt="Company Image">
                 </c:if>

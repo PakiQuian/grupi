@@ -30,6 +30,35 @@
         <tbody class="table-group-divider">
         <c:set var="counter" value="${1}"/>
         <c:forEach items="${requestList}" var="request">
+
+          <%--  MODAL--%>
+          <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h1 class="modal-title fs-5"><spring:message code="reject_request"/></h1>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="${baseURL}requests/${request.id}/reject" method="post">
+                  <div class="modal-body">
+                    <div class="alert alert-warning">
+                      <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="reject_request_confirmation"/>
+                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                    </button>
+                    <button class="btn btn-danger">
+                      <i class="fa fa-ban me-2"></i><spring:message code="reject"/>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
           <tr>
             <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
             <td class="align-middle"><c:out value="${request.user.email}"/></td>
@@ -51,10 +80,9 @@
                     <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
                     <button type="submit" class="btn btn-warning"><i class="fa fa-clipboard-check"></i></button>
                   </form>
-                  <form action="${baseURL}requests/${request.id}/reject" method="post">
-                    <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                    <button type="submit" class="btn btn-danger"><i class="fa fa-ban"></i></button>
-                  </form>
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_cancel">
+                    <i class="fa fa-ban"></i>
+                  </button>
                 </div>
               </c:if>
               <c:if test="${requestStatus == 1}">
