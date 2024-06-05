@@ -201,20 +201,10 @@
 </body>
 
 <script>
-  document.querySelectorAll('select').forEach(select => {
-    select.addEventListener('change', function() {
-      this.form.submit();
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
     });
-  });
-
-  document.addEventListener("DOMContentLoaded", function() {
-    var priceMinInput = document.getElementById("price_min");
-    var priceMaxInput = document.getElementById("price_max");
-
-    priceMinInput.addEventListener("input", function() {
-      priceMaxInput.min = this.value;
-    });
-  });
-
 </script>
 </html>

@@ -16,4 +16,6 @@ public interface CompanyDao {
 
     List<Company> getAll();
 
+    List<Company> getAllFromRequest(final Integer userId);
+
 }

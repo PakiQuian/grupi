@@ -17,7 +17,7 @@
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
+            <c:if test="${param.search != null || param.company_id != null || param.product_id != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
@@ -37,7 +37,7 @@
           <h5><spring:message code="filters.company"/></h5>
           <div class="mt-2 input-group shadow-sm">
             <span class="input-group-text"><i class="fa fa-building"></i></span>
-            <select id="companySelect" name="company_id" class="form-control form-select" aria-label="company">
+            <select name="company_id" class="form-control form-select" aria-label="company">
               <option value="" <c:if test="${param.company_id == null}">selected</c:if>>---------</option>
               <c:forEach items="${companies}" var="company">
                 <option value="${company.id}" <c:if test="${param.company_id == company.id}">selected</c:if>>
@@ -48,39 +48,49 @@
           </div>
         </div>
 
-        <c:if test="${not empty locations}">
-          <div class="mb-3">
-            <h5><spring:message code="filters.location"/></h5>
-            <ul class="m-0 p-0">
-              <c:forEach items="${locations}" var="location">
-                <c:if test="${location.id != 1}">
-                  <li style="list-style: none" class="mx-0 my-1">
-                    <a href="<c:out value="${url_without_location_param}"/>location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
-                      <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/>
-                    </a>
-                  </li>
-                </c:if>
+        <div class="mb-3">
+          <h5><spring:message code="filters.product"/></h5>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-box"></i></span>
+            <select name="product_id" class="form-control form-select" aria-label="product">
+              <option value="" <c:if test="${param.product_id == null}">selected</c:if>>---------</option>
+              <c:forEach items="${products}" var="product">
+                <option value="${product.id}" <c:if test="${param.product_id == product.id}">selected</c:if>>
+                  <c:out value="${product.name}"/>
+                </option>
               </c:forEach>
-            </ul>
-            <input type="hidden" value="${param.location_id}" name="location_id"/>
+            </select>
           </div>
-        </c:if>
+        </div>
 
-        <c:if test="${not empty categories}">
-          <div class="mb-3">
-            <h5><spring:message code="filters.category"/></h5>
-            <ul class="m-0 p-0">
-              <c:forEach items="${categories}" var="category">
-                <li style="list-style: none" class="mx-0 my-1">
-                  <a href="<c:out value="${url_without_category_param}"/>category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
-                    <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/>
-                  </a>
-                </li>
-              </c:forEach>
-            </ul>
-            <input type="hidden" value="${param.category_id}" name="category_id"/>
+        <div class="mb-3">
+          <h5><spring:message code="pool_status"/></h5>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
+            <select name="pool_status" class="form-control form-select" aria-label="pool_status">
+              <option value="" <c:if test="${param.pool_status == ''}">selected</c:if>>---------</option>
+              <option value="0" <c:if test="${param.pool_status == '0'}">selected</c:if>><spring:message code="status.waiting"/></option>
+              <option value="1" <c:if test="${param.pool_status == '1'}">selected</c:if>><spring:message code="status.delivering"/></option>
+              <option value="2" <c:if test="${param.pool_status == '2'}">selected</c:if>><spring:message code="status.paused"/></option>
+              <option value="3" <c:if test="${param.pool_status == '3'}">selected</c:if>><spring:message code="status.cancelled"/></option>
+              <option value="4" <c:if test="${param.pool_status == '4'}">selected</c:if>><spring:message code="status.finished"/></option>
+            </select>
           </div>
-        </c:if>
+        </div>
+
+        <div class="mb-3">
+          <h5><spring:message code="request_status"/></h5>
+          <div class="mt-2 input-group shadow-sm">
+            <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
+            <select name="request_status" class="form-control form-select" aria-label="request_status">
+              <option value="" <c:if test="${param.request_status == ''}">selected</c:if>>---------</option>
+              <option value="0" <c:if test="${param.request_status == '0'}">selected</c:if>><spring:message code="status.pending"/></option>
+              <option value="1" <c:if test="${param.request_status == '1'}">selected</c:if>><spring:message code="status.accepted"/></option>
+              <option value="2" <c:if test="${param.request_status == '2'}">selected</c:if>><spring:message code="status.rejected"/></option>
+              <option value="3" <c:if test="${param.request_status == '3'}">selected</c:if>><spring:message code="status.delivered"/></option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div class="col-lg-9">
@@ -109,9 +119,12 @@
   </form>
 </div>
 </body>
+
 <script>
-  document.getElementById('companySelect').addEventListener('change', function() {
-    this.form.submit();
-  });
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
 </script>
 </html>

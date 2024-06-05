@@ -17,12 +17,12 @@
         <div class="input-group shadow-sm">
           <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
           <select name="status" class="form-control form-select" aria-label="status">
-            <option value="" <c:if test="${param.status == null}">selected</c:if>><spring:message code="all_status"/></option>
-            <option value="0" <c:if test="${param.status == 0}">selected</c:if>><spring:message code="status.waiting"/></option>
-            <option value="1" <c:if test="${param.status == 1}">selected</c:if>><spring:message code="status.delivering"/></option>
-            <option value="2" <c:if test="${param.status == 2}">selected</c:if>><spring:message code="status.paused"/></option>
-            <option value="3" <c:if test="${param.status == 3}">selected</c:if>><spring:message code="status.cancelled"/></option>
-            <option value="4" <c:if test="${param.status == 4}">selected</c:if>><spring:message code="status.finished"/></option>
+            <option value="" <c:if test="${param.status == ''}">selected</c:if>><spring:message code="all_status"/></option>
+            <option value="0" <c:if test="${param.status == '0'}">selected</c:if>><spring:message code="status.waiting"/></option>
+            <option value="1" <c:if test="${param.status == '1'}">selected</c:if>><spring:message code="status.delivering"/></option>
+            <option value="2" <c:if test="${param.status == '2'}">selected</c:if>><spring:message code="status.paused"/></option>
+            <option value="3" <c:if test="${param.status == '3'}">selected</c:if>><spring:message code="status.cancelled"/></option>
+            <option value="4" <c:if test="${param.status == '4'}">selected</c:if>><spring:message code="status.finished"/></option>
           </select>
         </div>
       </div>

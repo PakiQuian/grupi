@@ -4,10 +4,13 @@ import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,6 +45,18 @@ public class CompanyDaoJpa implements CompanyDao {
     @Override
     public List<Company> getAll() {
         return entityManager.createQuery("from Company", Company.class).getResultList();
+    }
+
+    @Override
+    public List<Company> getAllFromRequest(final Integer userId) {
+        String queryString = "from Company c where exists (from Request r where r.pool.product.company.id = c.id" +
+                (userId != null ? " and r.user.id = :userId" : "") + ") " +
+                "order by name";
+        TypedQuery<Company> query = entityManager.createQuery(queryString, Company.class);
+        if (userId != null) {
+            query.setParameter("userId", userId);
+        }
+        return query.getResultList();
     }
 
 }

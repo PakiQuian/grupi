@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,6 +43,12 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public List<Company> getAll() {
         return companyDao.getAll();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Company> getAllFromRequest(final Integer userId) {
+        return companyDao.getAllFromRequest(userId);
     }
 
 }

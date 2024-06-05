@@ -61,6 +61,18 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
+    public List<Product> getAllFromRequest(final Integer userId) {
+        String queryString = "from Product p where exists (from Request r where r.pool.product.id = p.id" +
+                (userId != null ? " and r.user.id = :userId" : "") + ") " +
+                "order by name";
+        TypedQuery<Product> query = entityManager.createQuery(queryString, Product.class);
+        if (userId != null) {
+            query.setParameter("userId", userId);
+        }
+        return query.getResultList();
+    }
+
+    @Override
     public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
         String query = "SELECT id FROM (" +
                 "   SELECT *, (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) " +

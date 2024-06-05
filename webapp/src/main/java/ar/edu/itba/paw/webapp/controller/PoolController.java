@@ -92,8 +92,6 @@ public class PoolController extends BaseController {
         mav.addObject("locations", locationService.filter(locationsConditions));
         mav.addObject("companies", companyService.getAll());
 
-        System.out.println("ORDER BY: " + orderBy);
-
         return mav;
     }
 

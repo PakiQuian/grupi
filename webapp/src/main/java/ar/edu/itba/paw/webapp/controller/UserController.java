@@ -162,8 +162,9 @@ public class UserController extends BaseController{
     public ModelAndView myRequests(
             @RequestParam(value = "search", required = false) final String search,
             @RequestParam(value = "company_id", required = false) final Integer companyId,
-            @RequestParam(value = "location_id", required = false) final Integer locationId,
-            @RequestParam(value = "category_id", required = false) final Integer categoryId
+            @RequestParam(value = "product_id", required = false) final Integer productId,
+            @RequestParam(value = "pool_status", required = false) final Integer poolStatus,
+            @RequestParam(value = "request_status", required = false) final Integer requestStatus
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
         final User user = getAuthUser();
@@ -184,13 +185,13 @@ public class UserController extends BaseController{
         conditions.put("user.id", user.getId(), QueryCondition.EQUALS, false);
         conditions.put("pool.product.name", search, QueryCondition.ILIKE, false);
         conditions.put("pool.product.company.id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("pool.location.id", locationId, QueryCondition.EQUALS, false);
-        conditions.put("pool.product.category.id", categoryId, QueryCondition.EQUALS, false);
+        conditions.put("pool.product.id", productId, QueryCondition.EQUALS, false);
+        conditions.put("pool.status", poolStatus == null ? null : Pool.Status.values()[poolStatus], QueryCondition.EQUALS, false);
+        conditions.put("status", requestStatus == null ? null : Request.Status.values()[requestStatus], QueryCondition.EQUALS, false);
 
-        mav.addObject("categories", categoryService.getAll());
-        mav.addObject("locations", locationService.getAll());
         mav.addObject("requests", requestService.filter(conditions));
-        mav.addObject("companies", companyService.getAll());
+        mav.addObject("companies", companyService.getAllFromRequest(user.getId()));
+        mav.addObject("products", productService.getAllFromRequest(user.getId()));
 
         return mav;
     }

@@ -16,4 +16,6 @@ public interface CompanyService {
 
     List<Company> getAll();
 
+    List<Company> getAllFromRequest(final Integer userId);
+
 }
