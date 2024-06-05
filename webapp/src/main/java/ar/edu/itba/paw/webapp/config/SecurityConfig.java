@@ -67,9 +67,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 // Authentication
                 .requestMatchers("/login", "/register/**").anonymous()
 
-                // Public access
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**").permitAll()
-
                 // Managing products
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))
@@ -89,8 +86,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/pools/{id}/finish").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canFinishPool(#id)"))
 
                 // Managing requests
-                .requestMatchers("/pools/{id}/requests/create").access(getAuthManager("hasRole('USER_REQUEST_CREATE') and @accessValidator.canCreateRequest(#id)"))
+                .requestMatchers("/pools/{id}").access(getAuthManager("@accessValidator.canCreateRequest(principal, #id, request)"))
                 .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(#id)"))
+                .requestMatchers("/requests/{id}/upload").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(#id)"))
                 .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canDeleteRequest(principal, #id)"))
 
                 // Request status logic
@@ -104,10 +102,16 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/reviews/{id}/edit").access(getAuthManager("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #id)"))
                 .requestMatchers("/reviews/{id}/delete").access(getAuthManager("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #id)"))
 
+                // Checking for images
+                .requestMatchers("/images/{id}").access(getAuthManager("@accessValidator.isNotReceipt(authentication, #id)"))
+
                 // Item owner views
                 .requestMatchers("/my_products").hasRole("COMPANY_PRODUCT_VIEW")
                 .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")
                 .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
+
+                // Public access
+                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools").permitAll()
 
                 // Authentication required
                 .requestMatchers("/**").authenticated()

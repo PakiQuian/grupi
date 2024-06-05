@@ -3,9 +3,13 @@ package ar.edu.itba.paw.webapp.auth;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -106,9 +110,12 @@ public class AccessValidator {
         return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
     }
 
-    public boolean canCreateRequest(final String id) {
+    public boolean canCreateRequest(final AuthUser authUser, final String id, final HttpServletRequest req) {
+        if (req.getMethod().equals("GET"))
+            return true;
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.WAITING;
+        return authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE")) &&
+                pool.isPresent() && pool.get().getStatus() == Pool.Status.WAITING;
     }
 
     public boolean canEditRequest(final String id) {
@@ -118,7 +125,6 @@ public class AccessValidator {
                 request.get().getStatus() == Request.Status.PENDING &&
                 request.get().getDocumentId() == null;
     }
-
     public boolean canDeleteRequest(final AuthUser authUser, final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() && request.get().getUser().getId() == authUser.getUserId() &&
@@ -151,6 +157,22 @@ public class AccessValidator {
     // TODO: pensar este chequeo
     public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {
         return true;
+    }
+
+    public boolean isNotReceipt(final Authentication auth, final String id) {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("documentId", Integer.valueOf(id), QueryCondition.EQUALS, false);
+
+        Optional<Request> request = requestService.filter(conditions).stream().findFirst();
+        if (request.isEmpty())
+            return true;
+
+        if (!(auth.getPrincipal() instanceof AuthUser u))
+            return false;
+
+        final Optional<User> user = userService.findById(u.getUserId());
+        return user.isPresent() && (request.get().getUser().getId() == user.get().getId() ||
+                request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());
     }
 
 }
