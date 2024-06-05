@@ -43,7 +43,7 @@
   </c:if>
 
   <!-- MODAL: Cancel Pool -->
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id && (pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED)}">
+  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id && (pool.status == pool_status[0] || pool.status == pool_status[2])}">
     <div class="modal fade" id="pool_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -75,8 +75,8 @@
   <%--  BUTTONS--%>
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
     <div class="row justify-content-evenly mb-3">
-      <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
-        <c:if test="${pool.status == STATUS_WAITING}">
+      <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
+        <c:if test="${pool.status == pool_status[0]}">
           <div class="col">
             <form action="${baseURL}pools/${pool.id}/pause" method="post">
               <div class="d-grid">
@@ -87,7 +87,7 @@
             </form>
           </div>
         </c:if>
-        <c:if test="${pool.status == STATUS_PAUSED}">
+        <c:if test="${pool.status == pool_status[2]}">
           <div class="col">
             <form action="${baseURL}pools/${pool.id}/await" method="post">
               <div class="d-grid">
@@ -117,7 +117,7 @@
           </div>
         </div>
       </c:if>
-      <c:if test="${pool.status == STATUS_DELIVERING && pool.acceptedRequestsCount == 0}">
+      <c:if test="${pool.status == pool_status[1] && pool.acceptedRequestsCount == 0}">
         <div class="col">
           <form action="${baseURL}pools/${pool.id}/finish" method="post">
             <div class="d-grid">
@@ -163,7 +163,7 @@
             <spring:message code="location"/>: <a href="${baseURL}pools?location_id=${pool.location.id}" class="link-color text-decoration-none"><c:out value="${pool.location.name}"/></a>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()} POSTA: ${pool.createdAt}"/>
+            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
           </div>
           <c:if test="${pool.downPayment == 0}">
             <div class="mt-1 text-muted">
@@ -199,7 +199,7 @@
         </div>
       </div>
 
-      <c:if test="${auth_user != null && auth_user.company == null && (request != null || pool.status == STATUS_WAITING)}">
+      <c:if test="${auth_user != null && auth_user.company == null && (request != null || pool.status == pool_status[0])}">
         <div class="card shadow mt-3">
           <div class="card-body">
             <c:if test="${request == null}">
@@ -274,7 +274,7 @@
                   <h3 class="card-title logo-color">
                     <spring:message code="you_requested" arguments="${request.quantity}"/>
                   </h3>
-                  <c:if test="${request.status == REQUEST_STATUS_PENDING}">
+                  <c:if test="${request.status == request_status[0]}">
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_deletion">
                       <i class="fa fa-trash"></i>
                     </button>
@@ -291,7 +291,7 @@
               </div>
               <div class="mb-1">
                 <span class="text-muted"><spring:message code="status"/>:</span>
-                <c:if test="${request.status == REQUEST_STATUS_PENDING}">
+                <c:if test="${request.status == request_status[0]}">
                   <c:if test="${pool.downPayment != 0 && request.documentId == null}">
                     <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></span>
                   </c:if>
@@ -299,13 +299,13 @@
                     <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span>
                   </c:if>
                 </c:if>
-                <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
+                <c:if test="${request.status == request_status[1]}">
                   <span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></span>
                 </c:if>
-                <c:if test="${request.status == REQUEST_STATUS_DELIVERED}">
+                <c:if test="${request.status == request_status[3]}">
                   <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></span>
                 </c:if>
-                <c:if test="${request.status == REQUEST_STATUS_REJECTED}">
+                <c:if test="${request.status == request_status[2]}">
                   <span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></span>
                 </c:if>
               </div>
@@ -326,7 +326,7 @@
                     </div>
                   </div>
                 </c:if>
-                <c:if test="${request.status == REQUEST_STATUS_PENDING && request.documentId == null}">
+                <c:if test="${request.status == request_status[0] && request.documentId == null}">
                   <div class="col">
                     <div class="d-grid">
                       <a href="${baseURL}requests/${request.id}/edit" class="btn btn-primary button-color">
@@ -352,24 +352,24 @@
             <img src="${baseURL}media/business.svg" class="card-img-bottom" style="height: 450px; object-fit: cover;" alt="Company Image">
           </c:if>
           <figcaption style="text-transform: uppercase" class="fw-bold rounded-bottom py-3
-                  <c:if test="${pool.status == STATUS_WAITING}">status-waiting</c:if>
-                  <c:if test="${pool.status == STATUS_PAUSED}">status-paused</c:if>
-                  <c:if test="${pool.status == STATUS_DELIVERING}">status-delivering</c:if>
-                  <c:if test="${pool.status == STATUS_CANCELLED}">status-cancelled</c:if>
-                  <c:if test="${pool.status == STATUS_FINISHED}">status-finished</c:if>">
-            <c:if test="${pool.status == STATUS_CANCELLED}">
+                  <c:if test="${pool.status == pool_status[0]}">status-waiting</c:if>
+                  <c:if test="${pool.status == pool_status[2]}">status-paused</c:if>
+                  <c:if test="${pool.status == pool_status[1]}">status-delivering</c:if>
+                  <c:if test="${pool.status == pool_status[3]}">status-cancelled</c:if>
+                  <c:if test="${pool.status == pool_status[4]}">status-finished</c:if>">
+            <c:if test="${pool.status == pool_status[3]}">
               <spring:message code="status.cancelled"/>
             </c:if>
-            <c:if test="${pool.status == STATUS_DELIVERING}">
+            <c:if test="${pool.status == pool_status[1]}">
               <spring:message code="status.delivering"/>
             </c:if>
-            <c:if test="${pool.status == STATUS_FINISHED}">
+            <c:if test="${pool.status == pool_status[4]}">
               <spring:message code="status.finished"/>
             </c:if>
-            <c:if test="${pool.status == STATUS_PAUSED}">
+            <c:if test="${pool.status == pool_status[2]}">
               <spring:message code="status.paused"/>
             </c:if>
-            <c:if test="${pool.status == STATUS_WAITING}">
+            <c:if test="${pool.status == pool_status[0]}">
               <spring:message code="status.waiting"/>
             </c:if>
           </figcaption>
@@ -385,7 +385,7 @@
     <div class="card shadow">
       <div class="card-header">
         <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
-          <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+          <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <li class="nav-item" role="presentation">
               <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
                 <spring:message code="status.pending"/>
@@ -397,22 +397,22 @@
               </button>
             </li>
           </c:if>
-          <c:if test="${pool.status == STATUS_DELIVERING}">
+          <c:if test="${pool.status == pool_status[1]}">
             <li class="nav-item active" role="presentation">
-              <button class="nav-link <c:if test="${pool.status == STATUS_DELIVERING}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${pool.status == pool_status[1]}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.not_delivered"/>
               </button>
             </li>
           </c:if>
-          <c:if test="${pool.status == STATUS_DELIVERING || pool.status == STATUS_FINISHED}">
+          <c:if test="${pool.status == pool_status[1] || pool.status == pool_status[4]}">
             <li class="nav-item" role="presentation">
-              <button class="nav-link <c:if test="${pool.status == STATUS_FINISHED}"> active </c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${pool.status == pool_status[4]}"> active </c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.delivered"/>
               </button>
             </li>
           </c:if>
           <li class="nav-item" role="presentation">
-            <button class="nav-link <c:if test="${pool.status == STATUS_CANCELLED}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
+            <button class="nav-link <c:if test="${pool.status == pool_status[3]}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
               <spring:message code="status.rejected"/>
             </button>
           </li>
@@ -420,7 +420,7 @@
       </div>
       <div class="card-body p-0">
         <div class="tab-content px-4 pt-4" id="myTabContent">
-          <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+          <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <c:set var="poolStatus" value="${0}"/>
             <div class="tab-pane fade show active" id="pending-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${0}"/>
@@ -434,7 +434,7 @@
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
-          <c:if test="${pool.status == STATUS_DELIVERING}">
+          <c:if test="${pool.status == pool_status[1]}">
             <div class="tab-pane fade show active" id="undelivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="poolStatus" value="${1}"/>
               <c:set var="requestStatus" value="${1}"/>
@@ -448,7 +448,7 @@
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
-          <c:if test="${pool.status == STATUS_FINISHED}">
+          <c:if test="${pool.status == pool_status[4]}F">
             <div class="tab-pane fade show active" id="delivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="poolStatus" value="${4}"/>
               <c:set var="requestStatus" value="${3}"/>
@@ -456,7 +456,7 @@
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
-          <div class="tab-pane fade <c:if test="${pool.status == STATUS_CANCELLED}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
+          <div class="tab-pane fade <c:if test="${pool.status == pool_status[3]}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
             <c:set var="requestStatus" value="${2}"/>
             <c:set var="requestList" value="${rejectedRequests}"/>
             <%@ include file="/templates/show_requests.jsp" %>

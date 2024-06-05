@@ -146,12 +146,7 @@ public class UserController extends BaseController{
         conditions.put("p.status", status, QueryCondition.EQUALS, false);
         conditions.put("product.company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
-        // TODO:Revisar este codigo
-        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
-        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
-        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
-        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
-        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
+        mav.addObject("pool_status", Pool.Status.values());
 
         mav.addObject("pools", poolService.filter(conditions, page, orderBy, desc));
 
@@ -169,17 +164,8 @@ public class UserController extends BaseController{
         final ModelAndView mav = new ModelAndView("user/my_requests");
         final User user = getAuthUser();
 
-        // TODO:Revisar este codigo
-        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
-        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
-        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
-        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
-        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
-
-        mav.addObject("REQUEST_STATUS_ACCEPTED", Request.Status.ACCEPTED);
-        mav.addObject("REQUEST_STATUS_REJECTED", Request.Status.REJECTED);
-        mav.addObject("REQUEST_STATUS_PENDING", Request.Status.PENDING);
-        mav.addObject("REQUEST_STATUS_DELIVERED", Request.Status.DELIVERED);
+        mav.addObject("pool_status", Pool.Status.values());
+        mav.addObject("request_status", Request.Status.values());
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("user.id", user.getId(), QueryCondition.EQUALS, false);

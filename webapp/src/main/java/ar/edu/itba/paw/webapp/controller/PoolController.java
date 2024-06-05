@@ -105,17 +105,8 @@ public class PoolController extends BaseController {
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         mav.addObject("pool", pool);
 
-        // TODO:Revisar este codigo
-        mav.addObject("STATUS_CANCELLED", Pool.Status.CANCELLED);
-        mav.addObject("STATUS_WAITING", Pool.Status.WAITING);
-        mav.addObject("STATUS_DELIVERING", Pool.Status.DELIVERING);
-        mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
-        mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
-
-        mav.addObject("REQUEST_STATUS_ACCEPTED", Request.Status.ACCEPTED);
-        mav.addObject("REQUEST_STATUS_REJECTED", Request.Status.REJECTED);
-        mav.addObject("REQUEST_STATUS_PENDING", Request.Status.PENDING);
-        mav.addObject("REQUEST_STATUS_DELIVERED", Request.Status.DELIVERED);
+        mav.addObject("pool_status", Pool.Status.values());
+        mav.addObject("request_status", Request.Status.values());
 
         final User user = getAuthUser();
 

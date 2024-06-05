@@ -154,19 +154,19 @@
             <div class="accordion-item">
               <h2 class="accordion-header" id="panelsStayOpen-heading${pool.id}">
                 <button class="accordion-button collapsed p-2
-                  <c:if test="${pool.status == STATUS_WAITING}">status-waiting</c:if>
-                  <c:if test="${pool.status == STATUS_PAUSED}">status-paused</c:if>
-                  <c:if test="${pool.status == STATUS_DELIVERING}">status-delivering</c:if>
-                  <c:if test="${pool.status == STATUS_CANCELLED}">status-cancelled</c:if>
-                  <c:if test="${pool.status == STATUS_FINISHED}">status-finished</c:if>
+                  <c:if test="${pool.status == pool_status[0]}">status-waiting</c:if>
+                  <c:if test="${pool.status == pool_status[2]}">status-paused</c:if>
+                  <c:if test="${pool.status == pool_status[1]}">status-delivering</c:if>
+                  <c:if test="${pool.status == pool_status[3]}">status-cancelled</c:if>
+                  <c:if test="${pool.status == pool_status[4]}">status-finished</c:if>
                   m-0 d-flex align-items-center w-100" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse${pool.id}" aria-expanded="false" aria-controls="panelsStayOpen-collapse${pool.id}">
                   <span class="d-flex align-items-center col-3">
                     <i class="fa status-icon
-                      <c:if test="${pool.status == STATUS_WAITING}">fa-hourglass-half</c:if>
-                      <c:if test="${pool.status == STATUS_PAUSED}">fa-pause</c:if>
-                      <c:if test="${pool.status == STATUS_DELIVERING}">fa-truck</c:if>
-                      <c:if test="${pool.status == STATUS_CANCELLED}">fa-ban</c:if>
-                      <c:if test="${pool.status == STATUS_FINISHED}">fa-flag-checkered</c:if>
+                      <c:if test="${pool.status == pool_status[0]}">fa-hourglass-half</c:if>
+                      <c:if test="${pool.status == pool_status[2]}">fa-pause</c:if>
+                      <c:if test="${pool.status == pool_status[1]}">fa-truck</c:if>
+                      <c:if test="${pool.status == pool_status[3]}">fa-ban</c:if>
+                      <c:if test="${pool.status == pool_status[4]}">fa-flag-checkered</c:if>
                     "></i>
                     <span class="ms-2 text-truncate">
                       <spring:message code="pool_in_location" arguments="${pool.product.name}, ${pool.location.name}"/>
@@ -175,7 +175,7 @@
                   <span class="d-flex col-3">
                     <spring:message code="min_qty"/> <fmt:formatNumber value="${pool.minQuantity}"/>
                   </span>
-                  <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+                  <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
                     <span class="d-flex col-2">
                       <span><spring:message code="requests_pending" arguments="${pool.pendingRequestsCount}"/></span>
                     </span>
@@ -183,7 +183,7 @@
                       <span><spring:message code="requests_accepted" arguments="${pool.acceptedRequestsCount}"/></span>
                     </span>
                   </c:if>
-                  <c:if test="${pool.status == STATUS_DELIVERING}">
+                  <c:if test="${pool.status == pool_status[1]}">
                     <span class="d-flex col-2">
                       <span><spring:message code="requests_not_delivered" arguments="${pool.acceptedRequestsCount}"/></span>
                     </span>
@@ -191,7 +191,7 @@
                       <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount}"/></span>
                     </span>
                   </c:if>
-                  <c:if test="${pool.status == STATUS_FINISHED}">
+                  <c:if test="${pool.status == pool_status[4]}">
                       <%--                      TODO: arreglar esto--%>
                     <span class="d-flex col-2">
                     </span>
@@ -214,14 +214,14 @@
                           </a>
                         </div>
                         <div class="col-6">
-                          <c:if test="${pool.status == STATUS_WAITING || pool.status == STATUS_PAUSED}">
+                          <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
                           <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
                              class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
                             class="fa fa-pencil me-2"></i><spring:message
                             code="edit"/>
                             </c:if>
                           </a>
-                          <c:if test="${pool.status == STATUS_CANCELLED || pool.status == STATUS_FINISHED}">
+                          <c:if test="${pool.status == pool_status[3] || pool.status == pool_status[4]}">
                             <a href="${baseURL}pools/${pool.id}/copy"
                                class="btn btn-success d-block mb-2 w-100 shadow">
                               <i class="fa fa-arrows-rotate me-2"></i><spring:message code="restart_pool"/>
@@ -264,7 +264,7 @@
                           <th scope="row"><spring:message code="pool.products_requests_count"/></th>
                           <td><c:out value="${pool.acceptedOrDeliveredRequestsSum}"/></td>
                         </tr>
-                        <c:if test="${pool.status == STATUS_CANCELLED}">
+                        <c:if test="${pool.status == pool_status[3]}">
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>
@@ -272,7 +272,7 @@
                             </td>
                           </tr>
                         </c:if>
-                        <c:if test="${pool.status == STATUS_DELIVERING}">
+                        <c:if test="${pool.status == pool_status[1]}">
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>
@@ -280,7 +280,7 @@
                             </td>
                           </tr>
                         </c:if>
-                        <c:if test="${pool.status == STATUS_FINISHED}">
+                        <c:if test="${pool.status == pool_status[4]}">
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>
@@ -288,7 +288,7 @@
                             </td>
                           </tr>
                         </c:if>
-                        <c:if test="${pool.status == STATUS_PAUSED}">
+                        <c:if test="${pool.status == pool_status[2]}">
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>
@@ -296,7 +296,7 @@
                             </td>
                           </tr>
                         </c:if>
-                        <c:if test="${pool.status == STATUS_WAITING}">
+                        <c:if test="${pool.status == pool_status[0]}">
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>

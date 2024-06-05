@@ -47,19 +47,19 @@
           </c:if>
         </div>
 
-        <c:if test="${pool.status == STATUS_CANCELLED}">
+        <c:if test="${pool.status == pool_status[3]}">
           <p class="text-danger fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
         </c:if>
-        <c:if test="${pool.status == STATUS_DELIVERING}">
+        <c:if test="${pool.status == pool_status[1]}">
           <p class="text-warning fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>
         </c:if>
-        <c:if test="${pool.status == STATUS_FINISHED}">
+        <c:if test="${pool.status == pool_status[4]}">
           <p class="text-secondary fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
         </c:if>
-        <c:if test="${pool.status == STATUS_PAUSED}">
+        <c:if test="${pool.status == pool_status[2]}">
             <p class="text-info fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.paused"/></p>
         </c:if>
-        <c:if test="${pool.status == STATUS_WAITING}">
+        <c:if test="${pool.status == pool_status[0]}">
             <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
         </c:if>
       </div>
@@ -73,7 +73,7 @@
       <hr>
       <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
       <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
-      <c:if test="${request.status == REQUEST_STATUS_PENDING}">
+      <c:if test="${request.status == request_status[0]}">
         <c:if test="${request.documentId == null && pool.downPayment != 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></p>
         </c:if>
@@ -81,13 +81,13 @@
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
         </c:if>
       </c:if>
-      <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
+      <c:if test="${request.status == request_status[1]}">
         <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
       </c:if>
-      <c:if test="${request.status == REQUEST_STATUS_DELIVERED}">
+      <c:if test="${request.status == request_status[3]}">
         <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
       </c:if>
-      <c:if test="${request.status == REQUEST_STATUS_REJECTED}">
+      <c:if test="${request.status == request_status[2]}">
         <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></p>
       </c:if>
     </c:if>
