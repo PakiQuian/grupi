@@ -166,3 +166,10 @@ body {
 .filter-toggle:hover {
     background-color: #a0a0a055;
 }
+
+div.scroll-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+}

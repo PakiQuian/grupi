@@ -14,12 +14,12 @@
     <div class="row justify-content-center mb-4">
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
-          <div class="input-group shadow-sm">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
-            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null || param.order_by != null || param.desc != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
-            </c:if>
+          <div class="input-group shadow-sm rounded-2">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
+            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null || param.order_by != null || param.desc != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+            </c:if>
           </div>
         </div>
       </div>
@@ -67,7 +67,7 @@
               <c:forEach items="${locations}" var="location">
                 <c:if test="${location.id != 1}">
                   <li style="list-style: none" class="mx-0 my-1">
-                    <a href="${url_without_location_param}<c:if test="${param.location_id != location.id}">location_id=${location.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
+                    <a href="<c:out value="${url_without_location_param}"/><c:if test="${param.location_id != location.id}">location_id=${location.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
                       <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/> (<c:out value="${location.poolsCount}"/>)
                     </a>
                   </li>
@@ -84,7 +84,7 @@
             <ul class="m-0 p-0">
               <c:forEach items="${categories}" var="category">
                 <li style="list-style: none" class="mx-0 my-1">
-                  <a href="${url_without_category_param}<c:if test="${param.category_id != category.id}">category_id=${category.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
+                  <a href="<c:out value="${url_without_category_param}"/><c:if test="${param.category_id != category.id}">category_id=${category.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
                     <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/> (<c:out value="${category.productsCount}"/>)
                   </a>
                 </li>
@@ -127,42 +127,42 @@
             </div>
             <ul class="dropdown-menu dropdown-menu-end shadow">
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=product.name&desc=false">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && param.desc == false}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.name&desc=false">
                   <i class="fa fa-arrow-down-a-z me-2"></i><spring:message code="name"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.name">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.name' && (param.desc == null || param.desc == true)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.name">
                   <i class="fa fa-arrow-down-z-a me-2"></i><spring:message code="name"/> (<spring:message code="desc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == false)}">active</c:if>" href="${url_without_order_param}order_by=product.price&desc=false">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && param.desc == false}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.price&desc=false">
                   <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.price">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == true)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.price">
                   <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=product.rating&desc=false">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && param.desc == false}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.rating&desc=false">
                   <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=product.rating">
+                <a class="dropdown-item <c:if test="${param.order_by == 'product.rating' && (param.desc == null || param.desc == true)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.rating">
                   <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'p.productsRequestedCount' && param.desc == false}">active</c:if>" href="${url_without_order_param}order_by=p.productsRequestedCount&desc=false">
+                <a class="dropdown-item <c:if test="${param.order_by == 'p.productsRequestedCount' && param.desc == false}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=p.productsRequestedCount&desc=false">
                   <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="requests_made"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'p.productsRequestedCount') && (param.desc == null || param.desc == true)}">active</c:if>" href="${url_without_order_param}order_by=p.productsRequestedCount">
+                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'p.productsRequestedCount') && (param.desc == null || param.desc == true)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=p.productsRequestedCount">
                   <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="requests_made"/> (<spring:message code="desc"/>)
                 </a>
               </li>

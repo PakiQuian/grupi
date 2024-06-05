@@ -103,8 +103,7 @@
 
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
             <c:if test="${product.documentId != null}">
-              <img src="${baseURL}images/${product.documentId}" class="rounded" style="height: 200px; object-fit: cover"
-                   alt="Company Image">
+              <img src="${baseURL}images/${product.documentId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
             <c:if test="${product.documentId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
@@ -126,9 +125,9 @@
       </h2>
       <hr class="mt-2">
     </div>
-    <div class="row" id="list">
+    <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
-        <div class="col-sm-6 col-md-4 mb-3">
+        <div class="col-lg-4 col-md-6 pb-3 pt-2">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
@@ -181,8 +180,7 @@
               <div class="col-8 px-0">
                 <div class="progress">
                   <c:set var="fiveStars" value="${product.fiveStars / reviews.totalItems * 100}"/>
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fiveStars}%"
-                       aria-valuenow="${fiveStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fiveStars}%" aria-valuenow="${fiveStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.fiveStars}"/></div>
@@ -193,8 +191,7 @@
               <div class="col-8 px-0">
                 <div class="progress">
                   <c:set var="fourStars" value="${product.fourStars / reviews.totalItems * 100}"/>
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fourStars}%"
-                       aria-valuenow="${fourStars}" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: ${fourStars}%" aria-valuenow="${fourStars}" aria-valuemin="0" aria-valuemax="100"></div>
                 </div>
               </div>
               <div class="col-2 ps-0 text-center"><c:out value="${product.fourStars}"/></div>

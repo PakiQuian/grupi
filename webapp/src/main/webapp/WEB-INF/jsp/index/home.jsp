@@ -8,14 +8,16 @@
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
-  <div class="row mb-4">
+  <div class="scroll-container row mx-2">
     <c:forEach items="${categories}" var="category">
       <c:if test="${category.name != 'Otros'}">
-        <div class="col-2 d-flex flex-column align-items-center">
+        <div class="col-md-2 col-3 d-flex flex-column align-items-center pt-2 pb-3">
           <a href="${baseURL}pools?category_id=${category.id}" class="btn">
-            <div class="card shadow rounded-4 text-center pt-3" style="width: 120px; cursor: pointer">
-              <i class="fa-solid fa-${category.iconName} fa-3x"></i>
-              <p class="mt-2"><spring:message code="category.${category.name}"/></p>
+            <div class="card shadow-sm shadow-card rounded-5 text-center pt-4" style="width: 120px; height: 120px; cursor: pointer">
+              <div class="d-flex flex-column align-items-center">
+                <i class="fa-solid fa-${category.iconName} fa-3x"></i>
+                <p class="mt-2"><spring:message code="category.${category.name}"/></p>
+              </div>
             </div>
           </a>
         </div>

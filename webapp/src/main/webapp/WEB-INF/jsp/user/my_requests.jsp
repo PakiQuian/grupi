@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -18,7 +18,7 @@
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
             <c:if test="${param.search != null || param.company_id != null || param.location_id != null || param.category_id != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>
@@ -55,7 +55,7 @@
               <c:forEach items="${locations}" var="location">
                 <c:if test="${location.id != 1}">
                   <li style="list-style: none" class="mx-0 my-1">
-                    <a href="${url_without_location_param}location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
+                    <a href="<c:out value="${url_without_location_param}"/>location_id=${location.id}" class="text-decoration-none text-muted <c:if test="${param.location_id == location.id}">fw-bold</c:if>">
                       <c:if test="${param.location_id == location.id}"><i class="fa fa-angle-right me-2"></i></c:if><c:out value="${location.name}"/>
                     </a>
                   </li>
@@ -72,7 +72,7 @@
             <ul class="m-0 p-0">
               <c:forEach items="${categories}" var="category">
                 <li style="list-style: none" class="mx-0 my-1">
-                  <a href="${url_without_category_param}category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
+                  <a href="<c:out value="${url_without_category_param}"/>category_id=${category.id}" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
                     <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/>
                   </a>
                 </li>

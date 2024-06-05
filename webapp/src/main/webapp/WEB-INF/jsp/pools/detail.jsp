@@ -191,7 +191,7 @@
               </div>
               <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
             </div>
-            <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none; cursor: pointer">
+            <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none; cursor: default">
               <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
             </p>
           </div>

@@ -118,7 +118,7 @@ public class UserController extends BaseController{
     }
 
     @RequestMapping(path = "/my_products", method = RequestMethod.GET)
-    public ModelAndView myProducts(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
+    public ModelAndView myProducts(@RequestParam(value = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("user/my_products");
 
         QueryArguments conditions = new QueryArguments();
@@ -132,10 +132,18 @@ public class UserController extends BaseController{
     }
 
     @RequestMapping(path = "/my_pools", method = RequestMethod.GET)
-    public ModelAndView myPools(@RequestParam(name = "page", required = false, defaultValue = "0") final int page) {
+    public ModelAndView myPools(
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "status", required = false) final Integer status,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false, defaultValue = "p.status") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
+    ) {
         final ModelAndView mav = new ModelAndView("user/my_pools");
 
         QueryArguments conditions = new QueryArguments();
+        conditions.put("product.name", search, QueryCondition.ILIKE, false);
+        conditions.put("p.status", status, QueryCondition.EQUALS, false);
         conditions.put("product.company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         // TODO:Revisar este codigo
@@ -145,7 +153,7 @@ public class UserController extends BaseController{
         mav.addObject("STATUS_FINISHED", Pool.Status.FINISHED);
         mav.addObject("STATUS_PAUSED", Pool.Status.PAUSED);
 
-        mav.addObject("pools", poolService.filter(conditions, page, "p.status", false));
+        mav.addObject("pools", poolService.filter(conditions, page, orderBy, desc));
 
         return mav;
     }

@@ -87,7 +87,7 @@ public class ProductController extends BaseController {
     @RequestMapping(path = "/products/{id}", method = RequestMethod.GET)
     public ModelAndView detailProduct(
             @PathVariable("id") final int id,
-            @RequestParam(name = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
             @ModelAttribute("review_form") final ReviewForm form
     ) {
         final ModelAndView mav = new ModelAndView("products/detail");

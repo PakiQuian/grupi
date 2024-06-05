@@ -15,11 +15,11 @@
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
           <div class="input-group shadow-sm rounded-2">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
+            <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
             <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.category_id != null || param.order_by != null || param.desc != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
-            <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
           </div>
         </div>
       </div>
@@ -68,7 +68,7 @@
             <ul class="m-0 p-0">
               <c:forEach items="${categories}" var="category">
                 <li style="list-style: none" class="mx-0 my-1">
-                  <a href="${url_without_category_param}<c:if test="${param.category_id != category.id}">category_id=${category.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
+                  <a href="<c:out value="${url_without_category_param}"/><c:if test="${param.category_id != category.id}">category_id=${category.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
                     <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/> (<c:out value="${category.productsCount}"/>)
                   </a>
                 </li>
@@ -105,32 +105,32 @@
             </div>
             <ul class="dropdown-menu dropdown-menu-end shadow">
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'name' && (param.desc == null || param.desc == false)}">active</c:if>" href="${url_without_order_param}order_by=name">
+                <a class="dropdown-item <c:if test="${param.order_by == 'name' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=name">
                   <i class="fa fa-arrow-down-a-z me-2"></i><spring:message code="name"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'name' && param.desc == true}">active</c:if>" href="${url_without_order_param}order_by=name&desc=true">
+                <a class="dropdown-item <c:if test="${param.order_by == 'name' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=name&desc=true">
                   <i class="fa fa-arrow-down-z-a me-2"></i><spring:message code="name"/> (<spring:message code="desc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'price') && (param.desc == null || param.desc == false)}">active</c:if>" href="${url_without_order_param}order_by=price">
+                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'price') && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=price">
                   <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'price' && param.desc == true}">active</c:if>" href="${url_without_order_param}order_by=price&desc=true">
+                <a class="dropdown-item <c:if test="${param.order_by == 'price' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=price&desc=true">
                   <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'rating' && (param.desc == null || param.desc == false)}">active</c:if>" href="${url_without_order_param}order_by=rating">
+                <a class="dropdown-item <c:if test="${param.order_by == 'rating' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=rating">
                   <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
                 </a>
               </li>
               <li>
-                <a class="dropdown-item <c:if test="${param.order_by == 'rating' && param.desc == true}">active</c:if>" href="${url_without_order_param}order_by=rating&desc=true">
+                <a class="dropdown-item <c:if test="${param.order_by == 'rating' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=rating&desc=true">
                   <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
                 </a>
               </li>
@@ -166,10 +166,10 @@
 </div>
 </body>
 <script>
-  document.querySelectorAll('select').forEach(select => {
-    select.addEventListener('change', function() {
-      this.form.submit();
+    document.querySelectorAll('select').forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
     });
-  });
 </script>
 </html>
