@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.Set;
 
@@ -74,6 +75,7 @@ public class Pool {
         this.downPayment = downPayment;
         this.product = product;
         this.location = location;
+        this.createdAt = new Timestamp(System.currentTimeMillis());
     }
 
     public int getId() {

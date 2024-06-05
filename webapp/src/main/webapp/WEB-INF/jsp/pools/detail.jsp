@@ -12,8 +12,9 @@
 <div class="container">
   <%@ include file="/templates/messages.jsp" %>
 
+<%--  MODAL: Delete Request--%>
   <c:if test="${request != null}">
-    <div class="modal fade" id="request-deletion" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="request_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
@@ -97,7 +98,7 @@
             </form>
           </div>
         </c:if>
-        <c:if test="${pool.acceptedRequestsCount >= pool.minQuantity}">
+        <c:if test="${pool.acceptedRequestsSum >= pool.minQuantity}">
           <div class="col">
             <form action="${baseURL}pools/${pool.id}/deliver" method="post">
               <div class="d-grid">
@@ -162,7 +163,7 @@
             <spring:message code="location"/>: <a href="${baseURL}pools?location_id=${pool.location.id}" class="link-color text-decoration-none"><c:out value="${pool.location.name}"/></a>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
+            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()} POSTA: ${pool.createdAt}"/>
           </div>
           <c:if test="${pool.downPayment == 0}">
             <div class="mt-1 text-muted">
@@ -198,7 +199,7 @@
         </div>
       </div>
 
-      <c:if test="${auth_user != null && auth_user.company == null}">
+      <c:if test="${auth_user != null && auth_user.company == null && (request != null || pool.status == STATUS_WAITING)}">
         <div class="card shadow mt-3">
           <div class="card-body">
             <c:if test="${request == null}">
@@ -269,9 +270,16 @@
 
             <c:if test="${request != null}">
               <div class="mb-3">
-                <h3 class="card-title logo-color">
-                <spring:message code="you_requested" arguments="${request.quantity}"/>
-                </h3>
+                <div class="d-flex justify-content-between mt-1 me-1">
+                  <h3 class="card-title logo-color">
+                    <spring:message code="you_requested" arguments="${request.quantity}"/>
+                  </h3>
+                  <c:if test="${request.status == REQUEST_STATUS_PENDING}">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_deletion">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </c:if>
+                </div>
                 <h5 class="pt-2">
                   <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
                   <c:if test="${pool.downPayment != 0}">
@@ -304,7 +312,7 @@
               <c:if test="${request.documentId != null}">
                 <div class="mb-3">
                   <span class="text-muted"><spring:message code="down_payment"/>:</span>
-                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="text-decoration-none"><spring:message code="show"/></a>
+                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="text-decoration-none link-color"><spring:message code="show"/></a>
                 </div>
               </c:if>
 
@@ -392,7 +400,7 @@
           <c:if test="${pool.status == STATUS_DELIVERING}">
             <li class="nav-item active" role="presentation">
               <button class="nav-link <c:if test="${pool.status == STATUS_DELIVERING}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
-                <spring:message code="status.pending"/>
+                <spring:message code="status.not_delivered"/>
               </button>
             </li>
           </c:if>

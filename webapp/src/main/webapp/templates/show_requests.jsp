@@ -18,12 +18,15 @@
       <table class="table">
         <thead>
         <tr>
-          <th scope="col" class="col">#</th>
-          <th scope="col" class="col-3"><spring:message code="email"/></th>
-          <th scope="col" class="col-2"><spring:message code="name"/></th>
-          <th scope="col" class="col-2"><spring:message code="quantity"/></th>
-          <th scope="col" class="col-3"><spring:message code="price"/></th>
-          <th scope="col" class="col-1"><spring:message code="down_payment"/></th>
+          <th scope="col">#</th>
+          <th scope="col"><spring:message code="email"/></th>
+          <th scope="col"><spring:message code="name"/></th>
+          <th scope="col"><spring:message code="quantity"/></th>
+          <th scope="col"><spring:message code="price"/></th>
+          <c:if test="${pool.downPayment != 0}">
+            <th scope="col"><spring:message code="down_payment"/></th>
+            <th scope="col"><spring:message code="receipt"/></th>
+          </c:if>
           <th scope="col" class="col-1"><spring:message code="actions"/></th>
         </tr>
         </thead>
@@ -31,7 +34,7 @@
         <c:set var="counter" value="${1}"/>
         <c:forEach items="${requestList}" var="request">
 
-          <%--  MODAL--%>
+          <%--  MODAL  --%>
           <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
               <div class="modal-content">
@@ -65,13 +68,19 @@
             <td class="align-middle"><c:out value="${request.user.firstName} ${request.user.lastName}"/></td>
             <td class="align-middle"><c:out value="${request.quantity}"/></td>
             <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></td>
-            <td class="align-middle">
-              <c:if test="${request.documentId != null}">
-                <a href="${baseURL}images/${request.documentId}" target="_blank" class="link-color text-decoration-none">
-                  <spring:message code="show"/>
-                </a>
-              </c:if>
-            </td>
+            <c:if test="${pool.downPayment != 0}">
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}" type="currency"/></td>
+              <td class="align-middle">
+                <c:if test="${request.documentId != null}">
+                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="link-color text-decoration-none">
+                    <spring:message code="show"/>
+                  </a>
+                </c:if>
+                <c:if test="${request.documentId == null}">
+                  <spring:message code="not_uploaded"/>
+                </c:if>
+              </td>
+            </c:if>
             <td class="align-middle">
               <c:if test="${requestStatus == 0}">
                 <!-- Aceptar/Rechazar -->

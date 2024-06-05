@@ -74,11 +74,11 @@
       <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
       <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
       <c:if test="${request.status == REQUEST_STATUS_PENDING}">
-        <c:if test="${request.documentId == null}">
-          <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
-        </c:if>
-        <c:if test="${request.documentId != null}">
+        <c:if test="${request.documentId == null && pool.downPayment != 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></p>
+        </c:if>
+        <c:if test="${request.documentId != null || pool.downPayment == 0}">
+          <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
         </c:if>
       </c:if>
       <c:if test="${request.status == REQUEST_STATUS_ACCEPTED}">
