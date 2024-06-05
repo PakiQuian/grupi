@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Controller
 public class PoolController extends BaseController {
@@ -97,10 +98,8 @@ public class PoolController extends BaseController {
     public ModelAndView detailPool(
             @PathVariable("id") final int id,
             @ModelAttribute("request_form") final RequestForm form,
-            @RequestParam(value = "rejected_page", required = false, defaultValue = "0") final int rejectedPage,
-            @RequestParam(value = "accepted_page", required = false, defaultValue = "0") final int acceptedPage,
-            @RequestParam(value = "pending_page", required = false, defaultValue = "0") final int pendingPage,
-            @RequestParam(value = "delivered_page", required = false, defaultValue = "0") final int deliveredPage
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "focus", required = false) final String focus
     ) {
         final ModelAndView mav = new ModelAndView("pools/detail");
 
@@ -118,6 +117,11 @@ public class PoolController extends BaseController {
             QueryArguments conditions = new QueryArguments();
             conditions.put("r.pool_id", id, QueryCondition.EQUALS, false);
             conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
+
+            final int acceptedPage = ((pool.getStatus() == Pool.Status.DELIVERING && focus == null) || "accepted".equals(focus)) ? page : 0;
+            final int pendingPage = ((Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status.equals(pool.getStatus())) && focus == null) || "pending".equals(focus)) ? page : 0;
+            final int deliveredPage = ((pool.getStatus() == Pool.Status.FINISHED && focus == null) || "delivered".equals(focus)) ? page : 0;
+            final int rejectedPage = ((pool.getStatus() == Pool.Status.CANCELLED && focus == null) || "rejected".equals(focus)) ? page : 0;
 
             mav.addObject("rejectedRequests", requestService.filter(conditions, Math.max(rejectedPage, 0), "r.id", false));
 
@@ -166,7 +170,7 @@ public class PoolController extends BaseController {
             HttpServletRequest req
     ) {
         if (errors.hasErrors()) {
-            return detailPool(id, form, 0, 0, 0, 0);
+            return detailPool(id, form, 0, null);
         }
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);

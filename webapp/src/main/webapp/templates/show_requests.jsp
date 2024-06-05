@@ -3,7 +3,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <div class="row mb-4">
-  <c:if test="${empty requestList}">
+  <c:if test="${empty requestList.list}">
     <div class="col-12 text-center">
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
            alt="Empty list">
@@ -13,7 +13,7 @@
   <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
-  <c:if test="${not empty requestList}">
+  <c:if test="${not empty requestList.list}">
     <div class="table-responsive">
       <table class="table">
         <thead>
@@ -32,7 +32,7 @@
         </thead>
         <tbody class="table-group-divider">
         <c:set var="counter" value="${1}"/>
-        <c:forEach items="${requestList}" var="request">
+        <c:forEach items="${requestList.list}" var="request">
 
           <%--  MODAL  --%>
           <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
@@ -144,5 +144,8 @@
         </tbody>
       </table>
     </div>
+
+    <c:set var="paginator" value="${requestList}" scope="request"/>
+    <%@ include file="/templates/page_navigator.jsp" %>
   </c:if>
 </div>

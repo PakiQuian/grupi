@@ -382,37 +382,37 @@
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
-    <div class="card shadow">
+    <div class="card shadow" id="requests">
       <div class="card-header">
         <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <li class="nav-item" role="presentation">
-              <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${param.focus == null || param.focus == 'pending'}">active</c:if>" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
                 <spring:message code="status.pending"/>
               </button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${param.focus == 'accepted'}">active</c:if>" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane" type="button" role="tab">
                 <spring:message code="status.accepted"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1]}">
             <li class="nav-item active" role="presentation">
-              <button class="nav-link <c:if test="${pool.status == pool_status[1]}"> active </c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${param.focus == null || param.focus == 'accepted'}">active</c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.not_delivered"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1] || pool.status == pool_status[4]}">
             <li class="nav-item" role="presentation">
-              <button class="nav-link <c:if test="${pool.status == pool_status[4]}"> active </c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
+              <button class="nav-link <c:if test="${(pool.status == pool_status[4] && param.focus == null) || param.focus == 'delivered'}">active</c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.delivered"/>
               </button>
             </li>
           </c:if>
           <li class="nav-item" role="presentation">
-            <button class="nav-link <c:if test="${pool.status == pool_status[3]}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
+            <button class="nav-link <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
               <spring:message code="status.rejected"/>
             </button>
           </li>
@@ -420,45 +420,52 @@
       </div>
       <div class="card-body p-0">
         <div class="tab-content px-4 pt-4" id="myTabContent">
+          <c:set var="focus" value="requests"/>
           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <c:set var="poolStatus" value="${0}"/>
-            <div class="tab-pane fade show active" id="pending-tab-pane" role="tabpanel" tabindex="0">
+            <div class="tab-pane fade <c:if test="${param.focus == null || param.focus == 'pending'}">show active</c:if>" id="pending-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${0}"/>
               <c:set var="requestList" value="${pendingRequests}"/>
+              <c:set var="tab_focus" value="pending"/>
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
-            <div class="tab-pane fade" id="accepted-tab-pane" role="tabpanel" tabindex="0">
-              <c:set var="poolStatus" value="${0}"/>
+
+            <div class="tab-pane fade <c:if test="${param.focus == 'accepted'}">show active</c:if>" id="accepted-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${1}"/>
               <c:set var="requestList" value="${acceptedRequests}"/>
+              <c:set var="tab_focus" value="accepted"/>
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
           <c:if test="${pool.status == pool_status[1]}">
-            <div class="tab-pane fade show active" id="undelivered-tab-pane" role="tabpanel" tabindex="0">
-              <c:set var="poolStatus" value="${1}"/>
+            <c:set var="poolStatus" value="${1}"/>
+            <div class="tab-pane fade <c:if test="${param.focus == null || param.focus == 'accepted'}">show active</c:if>" id="undelivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${1}"/>
               <c:set var="requestList" value="${acceptedRequests}"/>
+              <c:set var="tab_focus" value="accepted"/>
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
-            <div class="tab-pane fade" id="delivered-tab-pane" role="tabpanel" tabindex="0">
-              <c:set var="poolStatus" value="${1}"/>
+
+            <div class="tab-pane fade <c:if test="${param.focus == 'delivered'}">show active</c:if>" id="delivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${3}"/>
               <c:set var="requestList" value="${deliveredRequests}"/>
+              <c:set var="tab_focus" value="delivered"/>
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
-          <c:if test="${pool.status == pool_status[4]}F">
-            <div class="tab-pane fade show active" id="delivered-tab-pane" role="tabpanel" tabindex="0">
-              <c:set var="poolStatus" value="${4}"/>
+          <c:if test="${pool.status == pool_status[4]}">
+            <c:set var="poolStatus" value="${4}"/>
+            <div class="tab-pane fade <c:if test="${param.focus == null || param.focus == 'delivered'}">show active</c:if>" id="delivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${3}"/>
               <c:set var="requestList" value="${deliveredRequests}"/>
+              <c:set var="tab_focus" value="delivered"/>
               <%@ include file="/templates/show_requests.jsp" %>
             </div>
           </c:if>
-          <div class="tab-pane fade <c:if test="${pool.status == pool_status[3]}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
+          <div class="tab-pane fade <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
             <c:set var="requestStatus" value="${2}"/>
             <c:set var="requestList" value="${rejectedRequests}"/>
+            <c:set var="tab_focus" value="rejected"/>
             <%@ include file="/templates/show_requests.jsp" %>
           </div>
         </div>
@@ -466,6 +473,5 @@
     </div>
   </c:if>
 </div>
-<%--TODO: PAGINTOR FOR REQUESTS--%>
 </body>
 </html>

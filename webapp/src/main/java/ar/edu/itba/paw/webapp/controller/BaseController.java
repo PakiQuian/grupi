@@ -33,7 +33,7 @@ public abstract class BaseController {
 
     @ModelAttribute("url_without_page_param")
     public String getUrlWithParams(HttpServletRequest req) {
-        return excludeParam(req, "page");
+        return excludeParam(req, new String[]{"page", "focus"});
     }
 
     @ModelAttribute("url_without_location_param")
