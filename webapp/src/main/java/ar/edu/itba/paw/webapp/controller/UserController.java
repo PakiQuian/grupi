@@ -159,7 +159,10 @@ public class UserController extends BaseController{
             @RequestParam(value = "company_id", required = false) final Integer companyId,
             @RequestParam(value = "product_id", required = false) final Integer productId,
             @RequestParam(value = "pool_status", required = false) final Integer poolStatus,
-            @RequestParam(value = "request_status", required = false) final Integer requestStatus
+            @RequestParam(value = "request_status", required = false) final Integer requestStatus,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false, defaultValue = "r.status") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
         final User user = getAuthUser();
@@ -168,14 +171,14 @@ public class UserController extends BaseController{
         mav.addObject("request_status", Request.Status.values());
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("user.id", user.getId(), QueryCondition.EQUALS, false);
-        conditions.put("pool.product.name", search, QueryCondition.ILIKE, false);
-        conditions.put("pool.product.company.id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("pool.product.id", productId, QueryCondition.EQUALS, false);
-        conditions.put("pool.status", poolStatus == null ? null : Pool.Status.values()[poolStatus], QueryCondition.EQUALS, false);
-        conditions.put("status", requestStatus == null ? null : Request.Status.values()[requestStatus], QueryCondition.EQUALS, false);
+        conditions.put("r.user_id", user.getId(), QueryCondition.EQUALS, false);
+        conditions.put("product.name", search, QueryCondition.ILIKE, false);
+        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("pool.product_id", productId, QueryCondition.EQUALS, false);
+        conditions.put("pool.status", poolStatus, QueryCondition.EQUALS, false);
+        conditions.put("r.status", requestStatus, QueryCondition.EQUALS, false);
 
-        mav.addObject("requests", requestService.filter(conditions));
+        mav.addObject("requests", requestService.filter(conditions, Math.max(page, 0), orderBy, desc));
         mav.addObject("companies", companyService.getAllFromRequest(user.getId()));
         mav.addObject("products", productService.getAllFromRequest(user.getId()));
 

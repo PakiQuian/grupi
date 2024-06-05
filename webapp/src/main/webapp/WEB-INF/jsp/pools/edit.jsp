@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -26,12 +26,10 @@
           <form:form method="post" modelAttribute="pool_form">
             <fieldset>
               <div class="mb-3">
-                <form:label path="minQuantity" class="form-label"><spring:message
-                  code="pool.minimun_quantity"/></form:label>
+                <form:label path="minQuantity" class="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
-                  <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}"
-                              required="required"/>
+                  <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}" required="required"/>
                 </div>
                 <form:errors path="minQuantity" cssClass="text-danger" element="p"/>
               </div>

@@ -162,9 +162,9 @@ public class AccessValidator {
 
     public boolean isNotReceipt(final Authentication auth, final String id) {
         final QueryArguments conditions = new QueryArguments();
-        conditions.put("documentId", Integer.valueOf(id), QueryCondition.EQUALS, false);
+        conditions.put("r.document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
 
-        Optional<Request> request = requestService.filter(conditions).stream().findFirst();
+        Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
         if (request.isEmpty())
             return true;
 

@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 
 @Entity
@@ -27,6 +29,9 @@ public class Request {
 
     @ManyToOne(optional = false)
     private Pool pool;
+
+    @Formula("(SELECT (quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE pool_id = p.id)")
+    private Double total;
 
     /* default */ protected Request() {
     }
@@ -72,6 +77,10 @@ public class Request {
 
     public User getUser() {
         return user;
+    }
+
+    public Double getTotal() {
+        return total;
     }
 
 }

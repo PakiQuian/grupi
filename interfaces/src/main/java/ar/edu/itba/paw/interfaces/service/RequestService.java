@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces.service;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.List;
@@ -24,6 +25,6 @@ public interface RequestService {
 
     List<Request> getAll();
 
-    List<Request> filter(final QueryArguments conditions);
+    Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc);
 
 }

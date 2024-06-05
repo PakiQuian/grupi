@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.paginator;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Paginator<T> {
@@ -8,6 +9,14 @@ public class Paginator<T> {
 
     private final List<T> list;
     private final Integer page, pageSize, lastPage, totalItems;
+
+    public Paginator() {
+        this.list = new ArrayList<>();
+        this.page = 0;
+        this.pageSize = 0;
+        this.lastPage = 0;
+        this.totalItems = 0;
+    }
 
     public Paginator(final List<T> list, final Integer page, final Integer pageSize, final Integer totalItems) {
         this.list = list;

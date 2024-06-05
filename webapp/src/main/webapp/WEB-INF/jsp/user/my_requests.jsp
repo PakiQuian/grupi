@@ -17,7 +17,7 @@
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="${param.search}">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.product_id != null}">
+            <c:if test="${param.search != null || param.company_id != null || param.product_id != null || param.pool_status != null || param.request_status != null || param.order_by != null || param.desc != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
@@ -29,7 +29,7 @@
       <div class="col-lg-3 pe-lg-5 pb-3">
         <div class="mb-3">
           <h5>
-            <spring:message code="total"/>: <span class="text-muted"><spring:message code="request.total" arguments="${requests.size()}"/></span>
+            <spring:message code="total"/>: <span class="text-muted"><spring:message code="request.total" arguments="${requests.list.size()}"/></span>
           </h5>
         </div>
 
@@ -94,18 +94,76 @@
       </div>
 
       <div class="col-lg-9">
-        <c:if test="${empty requests}">
+        <div class="d-flex justify-content-end mb-3">
+          <div class="dropdown">
+            <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message code="order_by"/>:</span>
+              <c:if test="${param.order_by == 'r.total' && (param.desc == null || param.desc == false)}">
+                <i class="fa fa-arrow-down-1-9 me-1"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'r.total' && param.desc == true}">
+                <i class="fa fa-arrow-down-9-1 me-1"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'pool.status' && (param.desc == null || param.desc == false)}">
+                <i class="fa fa-arrow-down-short-wide me-1"></i><spring:message code="pool_status"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'pool.status' && param.desc == true}">
+                <i class="fa fa-arrow-down-wide-short me-1"></i><spring:message code="pool_status"/> (<spring:message code="desc"/>)
+              </c:if>
+              <c:if test="${(param.order_by == null || param.order_by == 'r.status') && (param.desc == null || param.desc == false)}">
+                <i class="fa fa-arrow-down-short-wide me-1"></i><spring:message code="request_status"/> (<spring:message code="asc"/>)
+              </c:if>
+              <c:if test="${param.order_by == 'r.status' && param.desc == true}">
+                <i class="fa fa-arrow-down-wide-short me-1"></i><spring:message code="request_status"/> (<spring:message code="desc"/>)
+              </c:if>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'r.total' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=r.total">
+                  <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'r.total' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=r.total&desc=true">
+                  <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'pool.status' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=pool.status">
+                  <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="pool_status"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'pool.status' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=pool.status&desc=true">
+                  <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="pool_status"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'r.status') && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=r.status">
+                  <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="requests_made"/> (<spring:message code="asc"/>)
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item <c:if test="${param.order_by == 'r.status' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=r.status&desc=true">
+                  <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="requests_made"/> (<spring:message code="desc"/>)
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <c:if test="${empty requests.list}">
           <div class="text-center">
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>
 
-        <c:if test="${not empty requests}">
+        <c:if test="${not empty requests.list}">
           <c:set var="pool_nexturl" value="my_requests"/>
           <div class="row">
             <c:set var="my_request" value="${0}"/>
-            <c:forEach items="${requests}" var="request">
+            <c:forEach items="${requests.list}" var="request">
               <c:set value="${request.pool}" var="pool"/>
               <div class="col-md-6 mb-3">
                 <%@ include file="/templates/pool_card.jsp" %>
@@ -114,6 +172,8 @@
           </div>
         </c:if>
 
+        <c:set var="paginator" value="${requests}" scope="request"/>
+        <%@ include file="/templates/page_navigator.jsp" %>
       </div>
     </div>
   </form>

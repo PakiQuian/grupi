@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
@@ -30,7 +31,6 @@ public class PoolController extends BaseController {
     private final CompanyService companyService;
     private final LocationService locationService;
     private final CategoryService categoryService;
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
@@ -42,7 +42,6 @@ public class PoolController extends BaseController {
             final CompanyService companyService,
             final LocationService locationService,
             final CategoryService categoryService,
-            final DocumentService documentService,
             final EmailService emailService
     ) {
         super(userService);
@@ -52,7 +51,6 @@ public class PoolController extends BaseController {
         this.companyService = companyService;
         this.locationService = locationService;
         this.categoryService = categoryService;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -98,7 +96,11 @@ public class PoolController extends BaseController {
     @RequestMapping(path = "/pools/{id}", method = RequestMethod.GET)
     public ModelAndView detailPool(
             @PathVariable("id") final int id,
-            @ModelAttribute("request_form") final RequestForm form
+            @ModelAttribute("request_form") final RequestForm form,
+            @RequestParam(value = "rejected_page", required = false, defaultValue = "0") final int rejectedPage,
+            @RequestParam(value = "accepted_page", required = false, defaultValue = "0") final int acceptedPage,
+            @RequestParam(value = "pending_page", required = false, defaultValue = "0") final int pendingPage,
+            @RequestParam(value = "delivered_page", required = false, defaultValue = "0") final int deliveredPage
     ) {
         final ModelAndView mav = new ModelAndView("pools/detail");
 
@@ -114,31 +116,31 @@ public class PoolController extends BaseController {
             // POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
             // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
             QueryArguments conditions = new QueryArguments();
-            conditions.put("pool.id", id, QueryCondition.EQUALS, false);
-            conditions.put("status", Request.Status.REJECTED, QueryCondition.EQUALS, false);
+            conditions.put("r.pool_id", id, QueryCondition.EQUALS, false);
+            conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
 
-            mav.addObject("rejectedRequests", requestService.filter(conditions));
+            mav.addObject("rejectedRequests", requestService.filter(conditions, Math.max(rejectedPage, 0), "r.id", false));
 
-            List<Request> acceptedRequests = new ArrayList<>();
-            List<Request> pendingRequests = new ArrayList<>();
-            List<Request> deliveredRequests = new ArrayList<>();
+            Paginator<Request> acceptedRequests = new Paginator<>();
+            Paginator<Request> pendingRequests = new Paginator<>();
+            Paginator<Request> deliveredRequests = new Paginator<>();
 
             switch (pool.getStatus()) {
                 case WAITING, PAUSED -> {
-                    conditions.replace("status", Request.Status.PENDING, QueryCondition.EQUALS, false);
-                    pendingRequests = requestService.filter(conditions);
-                    conditions.replace("status", Request.Status.ACCEPTED, QueryCondition.EQUALS, false);
-                    acceptedRequests = requestService.filter(conditions);
+                    conditions.replace("r.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
+                    pendingRequests = requestService.filter(conditions, Math.max(pendingPage, 0), "r.id", false);
+                    conditions.replace("r.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
+                    acceptedRequests = requestService.filter(conditions, Math.max(acceptedPage, 0), "r.id", false);
                 }
                 case DELIVERING -> {
-                    conditions.replace("status", Request.Status.ACCEPTED, QueryCondition.EQUALS, false);
-                    acceptedRequests = requestService.filter(conditions);
-                    conditions.replace("status", Request.Status.DELIVERED, QueryCondition.EQUALS, false);
-                    deliveredRequests = requestService.filter(conditions);
+                    conditions.replace("r.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
+                    acceptedRequests = requestService.filter(conditions, Math.max(acceptedPage, 0), "r.id", false);
+                    conditions.replace("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+                    deliveredRequests = requestService.filter(conditions, Math.max(deliveredPage, 0), "r.id", false);
                 }
                 case FINISHED -> {
-                    conditions.replace("status", Request.Status.DELIVERED, QueryCondition.EQUALS, false);
-                    deliveredRequests = requestService.filter(conditions);
+                    conditions.replace("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+                    deliveredRequests = requestService.filter(conditions, Math.max(deliveredPage, 0), "r.id", false);
                 }
             }
 
@@ -164,7 +166,7 @@ public class PoolController extends BaseController {
             HttpServletRequest req
     ) {
         if (errors.hasErrors()) {
-            return detailPool(id, form);
+            return detailPool(id, form, 0, 0, 0, 0);
         }
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
@@ -219,15 +221,7 @@ public class PoolController extends BaseController {
             @ModelAttribute("pool_form") final EditPoolForm form
     ) {
         final ModelAndView mav = new ModelAndView("pools/edit");
-
-        Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("pool_id", id, QueryCondition.EQUALS, false);
-
-        mav.addObject("requests", requestService.filter(conditions));
-        mav.addObject("pool", pool);
-
+        mav.addObject("pool", poolService.findById(id).orElseThrow(PoolNotFoundException::new));
         return mav;
     }
 

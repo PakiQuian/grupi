@@ -168,9 +168,9 @@ public class EmailServiceImpl implements EmailService {
         Set<String> uniqueEmails = new HashSet<>();
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("pool_id", pool.getId(), QueryCondition.EQUALS, false);
+        conditions.put("r.pool_id", pool.getId(), QueryCondition.EQUALS, false);
 
-        for (Request request : requestService.filter(conditions)) {
+        for (Request request : requestService.filter(conditions, -1, null, false).getList()) {
             User user = userService.findById(request.getUser().getId()).orElseThrow(NoSuchElementException::new);
             uniqueEmails.add(user.getEmail());
         }
