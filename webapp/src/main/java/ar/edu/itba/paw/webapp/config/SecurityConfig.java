@@ -65,10 +65,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .invalidSessionUrl("/login")
             .and().authorizeHttpRequests()
                 // Authentication
-                .requestMatchers("/login", "/register/**", "/registrationConfirm").anonymous()
+                .requestMatchers("/login", "/register/**").anonymous()
 
                 // Public access
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**").permitAll()
+                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**", "/registrationConfirm").permitAll()
 
                 // Managing products
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")

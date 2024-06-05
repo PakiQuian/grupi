@@ -124,22 +124,11 @@ public class IndexController extends BaseController {
                     location
             );
 
-            // Publish the registration completion event
-            String appUrl = getBaseUrl(req);
-            //TODO : SACAR ESTO DE ACA es de testing nomas
-            // FIXME:
-            String recipientAddress = registered.getEmail();
-            String subject = "Registration Confirmation";
-            String confirmationUrl = appUrl + "/registrationConfirm?token=" + registered.getToken();
-            String message = "Please click on the below link to activate your account: ";
-
-            emailService.sendHtmlMessage(recipientAddress, subject, message + "<a href=\"" + confirmationUrl + "\">Activate</a>");
-
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
             Authentication authentication = authenticationManager.authenticate(token);
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req));
+            emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), registered.getToken());
 
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
             return new ModelAndView("redirect:/");
@@ -209,7 +198,7 @@ public class IndexController extends BaseController {
         params.put("address", form.getCompanyAddress());
 
         emailService.sendCompanyEmail(locale, params);
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req), owner.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");
@@ -237,7 +226,13 @@ public class IndexController extends BaseController {
         }
 
         if(userService.verifyAccount(token)){
-            modelAndView = new ModelAndView("redirect:/login");
+            if(getAuthUser() != null && getAuthUser().getId() == user.getId()){
+                modelAndView = new ModelAndView("redirect:/");
+            }
+            else{
+                modelAndView = new ModelAndView("redirect:/login");
+            }
+
             redirectAttributes.addFlashAttribute("message", "Account verified successfully.");
             return modelAndView;
         }

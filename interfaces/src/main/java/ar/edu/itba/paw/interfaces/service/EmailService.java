@@ -15,7 +15,7 @@ public interface EmailService {
 
     void sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl);
 
-    void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl);
+    void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl, String token);
 
     void sendHtmlMessage(String recipientAddress, String subject, String message);
 
