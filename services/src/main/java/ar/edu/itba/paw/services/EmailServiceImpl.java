@@ -201,7 +201,7 @@ public class EmailServiceImpl implements EmailService {
         CompletableFuture.completedFuture(null);
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) {
+    public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
             final MimeMessage message = emailSender.createMimeMessage();
             final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");

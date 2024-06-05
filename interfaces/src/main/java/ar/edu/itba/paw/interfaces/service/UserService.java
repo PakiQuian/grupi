@@ -19,4 +19,9 @@ public interface UserService {
 
     Optional<User> findByEmail(final String email);
 
+
+
+    Optional<User> findByToken(String token);
+
+    boolean verifyAccount(String token);
 }

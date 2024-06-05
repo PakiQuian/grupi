@@ -17,4 +17,6 @@ public interface EmailService {
 
     void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl);
 
+    void sendHtmlMessage(String recipientAddress, String subject, String message);
+
 }
