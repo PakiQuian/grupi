@@ -22,6 +22,9 @@ public class Category {
     @Formula("(SELECT COUNT(*) FROM products p WHERE p.category_id = id AND p.active = true)")
     private int productsCount;
 
+    @Formula("(SELECT COUNT(*) FROM pools po JOIN products p ON po.product_id = p.id WHERE p.category_id = id AND p.active = true AND po.status = 0)")
+    private int poolsCount;
+
     /* default */ protected Category() {
     }
 
@@ -44,6 +47,10 @@ public class Category {
 
     public int getProductsCount() {
         return productsCount;
+    }
+
+    public int getPoolsCount() {
+        return poolsCount;
     }
 
     @Override

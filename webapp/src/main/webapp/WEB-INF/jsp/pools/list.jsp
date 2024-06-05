@@ -85,7 +85,7 @@
               <c:forEach items="${categories}" var="category">
                 <li style="list-style: none" class="mx-0 my-1">
                   <a href="<c:out value="${url_without_category_param}"/><c:if test="${param.category_id != category.id}">category_id=${category.id}</c:if>" class="text-decoration-none text-muted <c:if test="${param.category_id == category.id}">fw-bold</c:if>">
-                    <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/> (<c:out value="${category.productsCount}"/>)
+                    <c:if test="${param.category_id == category.id}"><i class="fa fa-angle-right me-2"></i></c:if><spring:message code="category.${category.name}"/> (<c:out value="${category.poolsCount}"/>)
                   </a>
                 </li>
               </c:forEach>

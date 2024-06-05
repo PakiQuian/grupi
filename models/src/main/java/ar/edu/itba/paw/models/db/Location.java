@@ -23,7 +23,7 @@ public class Location {
     @OneToMany(mappedBy = "location")
     private Set<Pool> pools;
 
-    @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id)")
+    @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 0)")
     private int poolsCount;
 
     /* default */ protected Location() {

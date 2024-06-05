@@ -127,7 +127,7 @@
     </div>
     <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
-        <div class="col-lg-4 col-md-6 pb-3 pt-2">
+        <div class="col-lg-4 col-md-6 pb-3 pt-1">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
@@ -139,7 +139,7 @@
     <hr class="mt-2">
   </div>
 
-  <div class="row">
+  <div class="row" id="#reviews">
     <div class="col-lg-4 col-md-5">
       <div class="card shadow mb-3">
         <div class="card-header">

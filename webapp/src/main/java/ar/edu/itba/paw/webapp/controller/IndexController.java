@@ -6,10 +6,12 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
-import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
+import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -67,8 +69,16 @@ public class IndexController extends BaseController {
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        Paginator<Pool> pools = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
+        mav.addObject("pools", pools);
 
-        mav.addObject("pools", poolService.filter(conditions, 0, "product.rating", true));
+        final User user = getAuthUser();
+        if (user.getCompany() == null) {
+            conditions.put("p.location_id", user.getLocation().getId(), QueryCondition.EQUALS, false);
+            Paginator<Pool> poolsNear = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
+            mav.addObject("poolsNear", poolsNear);
+        }
+
         mav.addObject("categories", categoryService.getAll());
 
         return mav;

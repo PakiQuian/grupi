@@ -54,11 +54,16 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult, "id", true);
+        return getPoolPaginator(page, Paginator.DEFAULT_PAGE_SIZE, paginatorQuery, (int) countResult, "id", true);
     }
 
     @Override
     public Paginator<Pool> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        return filter(conditions, page, Paginator.DEFAULT_PAGE_SIZE, orderBy, desc);
+    }
+
+    @Override
+    public Paginator<Pool> filter(QueryArguments conditions, int page, int pageSize, String orderBy, boolean desc) {
         String query = "SELECT p.id FROM (SELECT *, (SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = p.id AND (r.status = 0 OR r.status = 1 OR r.status = 3)) AS productsRequestedCount FROM pools p) p " +
                 "JOIN (SELECT *, (SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.product_id = p.id) rating FROM products p) product " +
                 "ON p.product_id = product.id" +
@@ -69,12 +74,12 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
+        return getPoolPaginator(page, pageSize, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+    private Paginator<Pool> getPoolPaginator(int page, int pageSize, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
+        paginatorQuery.setFirstResult(page * pageSize);
+        paginatorQuery.setMaxResults(pageSize);
 
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();

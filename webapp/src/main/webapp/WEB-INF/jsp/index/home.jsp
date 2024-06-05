@@ -8,6 +8,19 @@
 <%@ include file="/templates/head.jsp" %>
 <body>
 <div class="container">
+  <form action="${baseURL}pools">
+    <div class="row justify-content-center mb-4">
+      <div class="col-xl-4 col-lg-6 col-12">
+        <div class="text-center">
+          <div class="input-group shadow-sm rounded-2">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
+            <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
   <div class="scroll-container row mx-2">
     <c:forEach items="${categories}" var="category">
       <c:if test="${category.name != 'Otros'}">
@@ -26,26 +39,44 @@
   </div>
 
   <c:set var="pool_nexturl" value="" scope="request"/>
-  <div class="mb-4 mt-5">
+  <div class="my-3">
     <h2>
       <a href="${baseURL}pools" class="text-decoration-none link-color">
-        <spring:message code="most_recent_pools"/><i class="fa fa-angle-right ms-2"></i>
+        <spring:message code="hottest_pools"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
     <hr class="mt-2">
   </div>
-  <div class="row mt-4">
-    <c:if test="${empty pools.list}">
-      <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-    </c:if>
-    <c:if test="${not empty pools.list}">
+  <c:if test="${empty pools.list}">
+    <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+  </c:if>
+  <c:if test="${not empty pools.list}">
+    <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
-        <div class="col-lg-4 col-sm-6 mb-3">
+        <div class="col-lg-4 col-md-6 pb-3 pt-2">
           <%@ include file="/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
-    </c:if>
-  </div>
+    </div>
+  </c:if>
+
+  <c:if test="${not empty poolsNear.list}">
+    <div class="mt-4">
+      <h2>
+        <a href="${baseURL}pools?location_id=${auth_user.location.id}" class="text-decoration-none link-color">
+          <spring:message code="pools_near_you"/><i class="fa fa-angle-right ms-2"></i>
+        </a>
+      </h2>
+      <hr class="mt-2">
+    </div>
+    <div class="scroll-container row">
+      <c:forEach items="${poolsNear.list}" var="pool">
+        <div class="col-lg-4 col-md-6 pb-3 pt-2">
+          <%@ include file="/templates/pool_card.jsp" %>
+        </div>
+      </c:forEach>
+    </div>
+  </c:if>
 </div>
 </body>
 </html>

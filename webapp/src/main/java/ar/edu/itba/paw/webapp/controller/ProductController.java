@@ -70,8 +70,8 @@ public class ProductController extends BaseController {
         productsConditions.put("name", search, QueryCondition.ILIKE, false);
         productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
         productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        productsConditions.put("price", priceMin, QueryCondition.GREATER_EQUALS, false);
-        productsConditions.put("price", priceMax, QueryCondition.LESS_EQUALS, false);
+        productsConditions.put("price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
+        productsConditions.put("price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         productsConditions.put("active", true, QueryCondition.EQUALS, false);
 
         QueryArguments categoriesConditions = new QueryArguments();
@@ -100,7 +100,7 @@ public class ProductController extends BaseController {
         reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
-        mav.addObject("pools", poolService.filter(poolsConditions, 0, "p.id", true));
+        mav.addObject("pools", poolService.filter(poolsConditions, 0, "p.productsRequestedCount", true));
         mav.addObject("reviews", reviewService.filter(reviewsConditions, page));
 
         return mav;
