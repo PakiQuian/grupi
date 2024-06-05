@@ -93,6 +93,10 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String FOOTER = "footer";
 
+    private static final String VERIFY = "verify";
+
+    private static final String VERIFY_LINK = "/registrationConfirm?token=";
+
 
     @Autowired
     public EmailServiceImpl(final UserService userService, final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment) {
@@ -191,17 +195,20 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
+    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl, String token) {
         Map<String, Object> params = new HashMap<>();
         params.put("baseURL", baseUrl);
+        String confirmationUrl = baseUrl + VERIFY_LINK + token;
         params.put(WELCOME, messageSource.getMessage(EMAIL + DOT + WELCOME, null, locale));
         params.put(WELCOME_MESSAGE, messageSource.getMessage(EMAIL + DOT + WELCOME_MESSAGE, null, locale));
         params.put(HELP, messageSource.getMessage(EMAIL + DOT + HELP, new Object[]{OUR_MAIL}, locale));
+        params.put("confirmationUrl", confirmationUrl);
+        params.put(VERIFY, messageSource.getMessage(EMAIL + DOT + VERIFY, null, locale));
         sendMessageUsingThymeleafTemplate(WELCOME_TEMPLATE, email, messageSource.getMessage(EMAIL + DOT + WELCOME_TITLE, null, locale), locale, params);
         CompletableFuture.completedFuture(null);
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) {
+    public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
             final MimeMessage message = emailSender.createMimeMessage();
             final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");

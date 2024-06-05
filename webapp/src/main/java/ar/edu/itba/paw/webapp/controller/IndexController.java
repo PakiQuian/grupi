@@ -12,7 +12,10 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
+import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
+import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,6 +25,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -30,6 +34,7 @@ import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
 public class IndexController extends BaseController {
@@ -118,24 +123,33 @@ public class IndexController extends BaseController {
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
-        userService.create(
-                form.getEmail(),
-                form.getPassword(),
-                form.getFirstName(),
-                form.getLastName(),
-                location
-        );
+        try {
+            User registered = userService.create(
+                    form.getEmail(),
+                    form.getPassword(),
+                    form.getFirstName(),
+                    form.getLastName(),
+                    location
+            );
 
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
-        Authentication authentication = authenticationManager.authenticate(token);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+            Authentication authentication = authenticationManager.authenticate(token);
+            SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        final Locale locale = req.getLocale();
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+            emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), registered.getToken());
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
-        return new ModelAndView("redirect:/");
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
+            return new ModelAndView("redirect:/");
+
+        } catch (UserAlreadyExistException uaeEx) {
+            ModelAndView mav = registerUserForm(form);
+            mav.addObject("message", "An account for that username/email already exists.");
+            return mav;
+        } catch (RuntimeException ex) {
+            return new ModelAndView("emailError", "register_form", form);
+        }
     }
+
 
     @RequestMapping(path = "/register/company", method = RequestMethod.GET)
     public ModelAndView registerCompanyForm(@ModelAttribute("register_form") final CompanyRegisterForm form) {
@@ -192,10 +206,47 @@ public class IndexController extends BaseController {
         params.put("address", form.getCompanyAddress());
 
         emailService.sendCompanyEmail(locale, params);
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req));
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req), owner.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");
     }
 
+
+    @RequestMapping(value = "/registrationConfirm", method = RequestMethod.GET)
+    public ModelAndView confirmRegistration(
+            @RequestParam("token") String token, RedirectAttributes redirectAttributes) {
+        ModelAndView modelAndView;
+        Optional<User> optionalUser = userService.findByToken(token);
+
+        if (optionalUser.isEmpty()) {
+            modelAndView = new ModelAndView("redirect:/error");
+            redirectAttributes.addFlashAttribute("message", "Invalid token.");
+            return modelAndView;
+        }
+
+        User user = optionalUser.get();
+
+        if (user.getToken() == null || !user.getToken().equals(token)) {
+            modelAndView = new ModelAndView("redirect:/error");
+            redirectAttributes.addFlashAttribute("message", "Invalid token.");
+            return modelAndView;
+        }
+
+        if(userService.verifyAccount(token)){
+            if(getAuthUser() != null && getAuthUser().getId() == user.getId()){
+                modelAndView = new ModelAndView("redirect:/");
+            }
+            else{
+                modelAndView = new ModelAndView("redirect:/login");
+            }
+
+            redirectAttributes.addFlashAttribute("message", "Account verified successfully.");
+            return modelAndView;
+        }
+
+        modelAndView = new ModelAndView("redirect:/login");
+        redirectAttributes.addFlashAttribute("message", "Invalid Token");
+        return modelAndView;
+    }
 }
