@@ -274,7 +274,7 @@
                   <h3 class="card-title logo-color">
                     <spring:message code="you_requested" arguments="${request.quantity}"/>
                   </h3>
-                  <c:if test="${request.status == request_status[0]}">
+                  <c:if test="${(pool.status == pool_status[0] || pool.status == pool_status[2]) && request.status == request_status[0]}">
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_deletion">
                       <i class="fa fa-trash"></i>
                     </button>

@@ -36,7 +36,14 @@
               </tr>
               <tr>
                 <th scope="row"><spring:message code="cbu"/></th>
-                <td><c:out value="${company.cbu}"/></td>
+                <td>
+                  <c:if test="${company.cbu == ''}">
+                    <span class="text-danger"><spring:message code="not_set"/></span>
+                  </c:if>
+                  <c:if test="${company.cbu != ''}">
+                    <c:out value="${company.cbu}"/>
+                  </c:if>
+                </td>
               </tr>
               <tr>
                 <th scope="row"><spring:message code="total_products"/></th>

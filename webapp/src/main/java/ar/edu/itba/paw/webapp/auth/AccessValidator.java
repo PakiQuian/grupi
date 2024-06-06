@@ -110,11 +110,13 @@ public class AccessValidator {
         return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
     }
 
-    public boolean canCreateRequest(final AuthUser authUser, final String id, final HttpServletRequest req) {
+    public boolean canCreateRequest(final Authentication auth, final String id, final HttpServletRequest req) {
         if (req.getMethod().equals("GET"))
             return true;
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE")) &&
+        if (!(auth.getPrincipal() instanceof AuthUser u))
+            return false;
+        return u.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE")) &&
                 pool.isPresent() && pool.get().getStatus() == Pool.Status.WAITING;
     }
 

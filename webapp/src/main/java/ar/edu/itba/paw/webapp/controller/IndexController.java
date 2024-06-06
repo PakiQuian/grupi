@@ -78,7 +78,7 @@ public class IndexController extends BaseController {
         mav.addObject("pools", pools);
 
         final User user = getAuthUser();
-        if (user.getCompany() == null) {
+        if (user != null && user.getCompany() == null) {
             conditions.put("p.location_id", user.getLocation().getId(), QueryCondition.EQUALS, false);
             Paginator<Pool> poolsNear = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
             mav.addObject("poolsNear", poolsNear);

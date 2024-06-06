@@ -52,6 +52,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
             authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_VIEW"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_CREATE"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_EDIT"));
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_DELETE"));
         }
 
         return new AuthUser(user.getId(), email, user.getPassword(), authorities);
