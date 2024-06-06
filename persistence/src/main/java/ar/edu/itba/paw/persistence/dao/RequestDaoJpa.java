@@ -4,12 +4,14 @@ import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
@@ -28,9 +30,10 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public void edit(int id, int quantity) {
+    public void edit(int id, int quantity, Integer documentId) {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
+        request.setDocumentId(documentId);
         entityManager.merge(request);
     }
 
@@ -66,10 +69,33 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public List<Request> filter(QueryArguments conditions) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request " + QueryBuilder.buildWhereQuery(conditions, false), Request.class);
-        QueryBuilder.setParameters(query, conditions);
-        return query.getResultList();
+    public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        String query = "SELECT r.id FROM (SELECT *, (SELECT (r.quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE r.pool_id = p.id) AS total FROM requests r) r " +
+                "JOIN pools pool ON r.pool_id = pool.id JOIN products product ON pool.product_id = product.id " +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                QueryBuilder.buildOrderByQuery(orderBy, desc);
+        Query paginatorQuery = entityManager.createNativeQuery(query);
+        QueryBuilder.setParameters(paginatorQuery, conditions);
+
+        long countResult = paginatorQuery.getResultList().size();
+
+        return getRequestPaginator(page, Paginator.DEFAULT_PAGE_SIZE, paginatorQuery, (int) countResult, orderBy, desc);
+    }
+
+    private Paginator<Request> getRequestPaginator(int page, int pageSize, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
+        if (page >= 0) {
+            paginatorQuery.setFirstResult(page * pageSize);
+            paginatorQuery.setMaxResults(pageSize);
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Integer> paginatedIdsList = paginatorQuery.getResultList();
+
+        String orderedQuery = "from Request r where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
+        TypedQuery<Request> query = entityManager.createQuery(orderedQuery, Request.class);
+        query.setParameter("ids_list", paginatedIdsList);
+
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
     }
 
 }

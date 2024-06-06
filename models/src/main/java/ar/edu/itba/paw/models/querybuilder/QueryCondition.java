@@ -16,7 +16,7 @@ public enum QueryCondition {
     }
 
     public String build(String column) {
-        return String.format(condition, column, ":" + column.replaceAll("\\.", "_"));
+        return String.format(condition, column, ":" + column.replaceAll("\\.", "_") + name());
     }
 
 }

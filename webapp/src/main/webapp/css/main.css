@@ -39,7 +39,7 @@ body {
 }
 
 .shadow-card {
-    transition: filter 0.3s ease-in-out, transform 0.3s ease-in-out;
+    transition: filter 0.1s ease-in-out, transform 0.1s ease-in-out;
 }
 
 .shadow-card .card-body {
@@ -47,8 +47,19 @@ body {
 }
 
 .shadow-card:hover {
-    filter: drop-shadow(0 0 10px #a0a0a0);
-    transform: scale(1.02);
+    filter: drop-shadow(0 8px 10px #ccc);
+    transform: translateY(-5px);
+}
+
+.company-pill {
+    background-color: #EEEEEE;
+    border-color: #CCCCCC;
+    transition: filter 0.1s ease-in-out, transform 0.1s ease-in-out;
+}
+
+.company-pill:hover {
+    filter: drop-shadow(0 3px 5px #ccc);
+    transform: translateY(-3px);
 }
 
 .aesthetic-text {
@@ -60,12 +71,12 @@ body {
     display: block;
 }
 
-.status-waiting {
+.status-finished {
     background-color: #c2c3c5;
     border: 1px solid #a2a3a5;
 }
 
-.status-waiting.accordion-button:not(.collapsed) {
+.status-finished.accordion-button:not(.collapsed) {
     color: black;
     background-color: #c2c3c5;
     border: 1px solid #a2a3a5;
@@ -93,18 +104,18 @@ body {
     border: 1px solid #dfce54;
 }
 
-.status-finished {
+.status-waiting {
     background-color: #a6e3a1;
     border: 1px solid #86c381;
 }
 
-.status-finished.accordion-button:not(.collapsed) {
+.status-waiting.accordion-button:not(.collapsed) {
     color: black;
     background-color: #a6e3a1;
     border: 1px solid #86c381;
 }
 
-.status-cancelled{
+.status-cancelled {
     background-color: #ff6d67;
     border: 1px solid #df4d47;
 }
@@ -121,4 +132,44 @@ body {
 
 .accordion .accordion-body {
     background-color: #fafafa;
+}
+
+.navbar-nav a.nav-link {
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link:hover {
+    background-color: #908CFF;
+    color: #000000;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link.active {
+    background-color: #f8f9fa;
+    color: #212529;
+    border-radius: 20px;
+}
+
+.hovered-rating {
+    color: orange;
+}
+
+.filter-toggle {
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.filter-toggle:hover {
+    background-color: #a0a0a055;
+}
+
+div.scroll-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
 }

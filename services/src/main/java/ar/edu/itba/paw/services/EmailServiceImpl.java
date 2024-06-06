@@ -93,6 +93,10 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String FOOTER = "footer";
 
+    private static final String VERIFY = "verify";
+
+    private static final String VERIFY_LINK = "/registrationConfirm?token=";
+
 
     @Autowired
     public EmailServiceImpl(final UserService userService, final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment) {
@@ -124,7 +128,7 @@ public class EmailServiceImpl implements EmailService {
         Pool pool = request.getPool();
         User user = request.getUser();
         setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
-        if (request.getPool().getMinQuantity() <= request.getPool().getProductsRequestedCount() + request.getQuantity()) {
+        if (request.getPool().getMinQuantity() <= request.getPool().getAcceptedOrDeliveredRequestsSum() + request.getQuantity()) {
             setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
             sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), baseUrl);
         }
@@ -168,9 +172,9 @@ public class EmailServiceImpl implements EmailService {
         Set<String> uniqueEmails = new HashSet<>();
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("pool_id", pool.getId(), QueryCondition.EQUALS, false);
+        conditions.put("r.pool_id", pool.getId(), QueryCondition.EQUALS, false);
 
-        for (Request request : requestService.filter(conditions)) {
+        for (Request request : requestService.filter(conditions, -1, null, false).getList()) {
             User user = userService.findById(request.getUser().getId()).orElseThrow(NoSuchElementException::new);
             uniqueEmails.add(user.getEmail());
         }
@@ -191,17 +195,20 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl) {
+    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl, String token) {
         Map<String, Object> params = new HashMap<>();
         params.put("baseURL", baseUrl);
+        String confirmationUrl = baseUrl + VERIFY_LINK + token;
         params.put(WELCOME, messageSource.getMessage(EMAIL + DOT + WELCOME, null, locale));
         params.put(WELCOME_MESSAGE, messageSource.getMessage(EMAIL + DOT + WELCOME_MESSAGE, null, locale));
         params.put(HELP, messageSource.getMessage(EMAIL + DOT + HELP, new Object[]{OUR_MAIL}, locale));
+        params.put("confirmationUrl", confirmationUrl);
+        params.put(VERIFY, messageSource.getMessage(EMAIL + DOT + VERIFY, null, locale));
         sendMessageUsingThymeleafTemplate(WELCOME_TEMPLATE, email, messageSource.getMessage(EMAIL + DOT + WELCOME_TITLE, null, locale), locale, params);
         CompletableFuture.completedFuture(null);
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) {
+    public void sendHtmlMessage(String to, String subject, String htmlBody) {
         try {
             final MimeMessage message = emailSender.createMimeMessage();
             final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");

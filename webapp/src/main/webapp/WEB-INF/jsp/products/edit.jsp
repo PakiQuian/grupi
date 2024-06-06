@@ -77,9 +77,9 @@
               </div>
 
               <div class="mb-3">
-                <form:label path="image" cssClass="form-label"><spring:message code="image"/></form:label>
-                <form:input path="image" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg"/>
-                <form:errors path="image" cssClass="text-danger" element="p"/>
+                <form:label path="document" cssClass="form-label"><spring:message code="image"/></form:label>
+                <form:input path="document" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg"/>
+                <form:errors path="document" cssClass="text-danger" element="p"/>
               </div>
 
               <c:if test="${param.nexturl != null}">

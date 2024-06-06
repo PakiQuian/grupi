@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Arrays;
 import java.util.Enumeration;
 
 @Controller
@@ -32,17 +33,22 @@ public abstract class BaseController {
 
     @ModelAttribute("url_without_page_param")
     public String getUrlWithParams(HttpServletRequest req) {
-        return excludePageParam(req, "page");
+        return excludeParam(req, new String[]{"page", "focus"});
     }
 
     @ModelAttribute("url_without_location_param")
     public String getUrlWithoutLocationParam(HttpServletRequest req) {
-        return excludePageParam(req, "location_id");
+        return excludeParam(req, "location_id");
     }
 
     @ModelAttribute("url_without_category_param")
     public String getUrlWithoutCategoryParam(HttpServletRequest req) {
-        return excludePageParam(req, "category_id");
+        return excludeParam(req, "category_id");
+    }
+
+    @ModelAttribute("url_without_order_param")
+    public String getUrlWithoutOrderParam(HttpServletRequest req) {
+        return excludeParam(req, new String[]{"order_by", "desc"});
     }
 
     public String getBaseUrl(HttpServletRequest req) {
@@ -52,13 +58,17 @@ public abstract class BaseController {
                 req.getContextPath();
     }
 
-    private String excludePageParam(HttpServletRequest req, String param) {
+    private String excludeParam(HttpServletRequest req, String param) {
+        return excludeParam(req, new String[]{param});
+    }
+
+    private String excludeParam(HttpServletRequest req, String[] params) {
         StringBuilder ret = new StringBuilder(req.getRequestURI()).append("?");
         final Enumeration<String> paramNames = req.getParameterNames();
 
         while (paramNames.hasMoreElements()) {
             String paramName = paramNames.nextElement();
-            if (paramName.equals(param) || paramName.equals("page"))
+            if (Arrays.asList(params).contains(paramName))
                 continue;
             String paramValue = req.getParameter(paramName);
             ret.append(paramName).append("=").append(paramValue);

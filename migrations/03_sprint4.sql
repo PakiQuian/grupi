@@ -56,3 +56,14 @@ ALTER TABLE products ALTER COLUMN description TYPE VARCHAR(1024);
 
 -- Insert migration 3 applied on migrations table
 INSERT INTO migrations (id) VALUES (3);
+
+
+CREATE TABLE IF NOT EXISTS users (
+                                     id SERIAL PRIMARY KEY,
+                                     email VARCHAR(30) UNIQUE NOT NULL,
+                                     password VARCHAR(100) NOT NULL,
+                                     first_name VARCHAR(30) NOT NULL DEFAULT '',
+                                     last_name VARCHAR(30) NOT NULL DEFAULT '',
+                                     company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
+                                     location_id INTEGER DEFAULT 1 REFERENCES locations(id) ON DELETE SET DEFAULT
+);

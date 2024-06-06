@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface UserDao {
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location);
+    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final String token);
 
     void edit(final int id, final String firstName, final String lastName, final Location location);
 
@@ -18,4 +18,7 @@ public interface UserDao {
 
     Optional<User> findByEmail(final String email);
 
+    void saveToken(String email, String token);
+
+    Optional<User> findByToken(String token);
 }

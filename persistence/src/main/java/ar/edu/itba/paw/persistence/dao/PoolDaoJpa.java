@@ -23,8 +23,8 @@ public class PoolDaoJpa implements PoolDao {
     private EntityManager entityManager;
 
     @Override
-    public Pool create(int minQuantity, Product product, Location location) {
-        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, product, location);
+    public Pool create(int minQuantity, int downPayment, Product product, Location location) {
+        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, downPayment, product, location);
         entityManager.persist(pool);
         return pool;
     }
@@ -54,29 +54,38 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+        return getPoolPaginator(page, Paginator.DEFAULT_PAGE_SIZE, paginatorQuery, (int) countResult, "id", true);
     }
 
     @Override
-    public Paginator<Pool> filter(QueryArguments conditions, int page) {
-        String query = "SELECT p.id FROM pools p JOIN products pr ON p.product_id = pr.id " +
-                QueryBuilder.buildWhereQuery(conditions, false);
+    public Paginator<Pool> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        return filter(conditions, page, Paginator.DEFAULT_PAGE_SIZE, orderBy, desc);
+    }
+
+    @Override
+    public Paginator<Pool> filter(QueryArguments conditions, int page, int pageSize, String orderBy, boolean desc) {
+        String query = "SELECT p.id FROM (SELECT *, (SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = p.id AND (r.status = 0 OR r.status = 1 OR r.status = 3)) AS productsRequestedCount FROM pools p) p " +
+                "JOIN (SELECT *, (SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.product_id = p.id) rating FROM products p) product " +
+                "ON p.product_id = product.id" +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, paginatorQuery, (int) countResult);
+        return getPoolPaginator(page, pageSize, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+    private Paginator<Pool> getPoolPaginator(int page, int pageSize, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
+        paginatorQuery.setFirstResult(page * pageSize);
+        paginatorQuery.setMaxResults(pageSize);
 
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        TypedQuery<Pool> query = entityManager.createQuery("from Pool where id in :ids_list", Pool.class);
+        String orderedQuery = "from Pool p where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
+        TypedQuery<Pool> query = entityManager.createQuery(orderedQuery, Pool.class);
         query.setParameter("ids_list", paginatedIdsList);
 
         return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);

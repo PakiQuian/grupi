@@ -1,24 +1,21 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
-<jsp:useBean id="paginator" scope="request" type="ar.edu.itba.paw.models.paginator.Paginator"/>
-<jsp:useBean id="url_without_page_param" scope="request" type="java.lang.String"/>
-
 <c:if test="${paginator.lastPage > 0}">
   <div class="mt-4">
     <ul class="pagination justify-content-center">
       <li class="page-item shadow-sm <c:if test="${paginator.page == 0}">disabled</c:if>">
-        <a class="page-link" href="${url_without_page_param}">
+        <a class="page-link" href="<c:out value="${url_without_page_param}"/><c:if test="${tab_focus != null}">focus=<c:out value="${tab_focus}"/></c:if><c:if test="${focus != null}">#<c:out value="${focus}"/></c:if>">
           <span aria-hidden="true">&laquo;</span>
         </a>
       </li>
       <c:forEach begin="${paginator.page - 3 > 0 ? paginator.page - 3 : 0}" end="${paginator.page + 3 < paginator.lastPage ? paginator.page + 3 : paginator.lastPage}" var="i">
         <li class="page-item shadow-sm <c:if test="${paginator.page == i}">active</c:if>">
-          <a class="page-link" href="${url_without_page_param}page=${i}"><c:out value="${i + 1}"/></a>
+          <a class="page-link" href="<c:out value="${url_without_page_param}"/>page=${i}<c:if test="${tab_focus != null}">&focus=<c:out value="${tab_focus}"/></c:if><c:if test="${focus != null}">#<c:out value="${focus}"/></c:if>"><c:out value="${i + 1}"/></a>
         </li>
       </c:forEach>
       <li class="page-item shadow-sm <c:if test="${paginator.page == paginator.lastPage}">disabled</c:if>">
-        <a class="page-link" href="${url_without_page_param}page=${paginator.lastPage}">
+        <a class="page-link" href="<c:out value="${url_without_page_param}"/>page=${paginator.lastPage}<c:if test="${tab_focus != null}">&focus=<c:out value="${tab_focus}"/></c:if><c:if test="${focus != null}">#<c:out value="${focus}"/></c:if>">
           <span aria-hidden="true">&raquo;</span>
         </a>
       </li>

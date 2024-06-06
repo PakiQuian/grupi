@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces.dao;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.List;
@@ -12,7 +13,7 @@ public interface RequestDao {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity);
+    void edit(final int id, final int quantity, final Integer documentId);
 
     void delete(final int id);
 
@@ -24,6 +25,6 @@ public interface RequestDao {
 
     List<Request> getAll();
 
-    List<Request> filter(final QueryArguments conditions);
+    Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc);
 
 }

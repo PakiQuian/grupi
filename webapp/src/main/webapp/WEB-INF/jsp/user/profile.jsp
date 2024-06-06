@@ -84,18 +84,34 @@
                 <th scope="row"><spring:message code="phone"/></th>
                 <td><c:out value="${company.phone}"/></td>
               </tr>
+              <tr>
+                <th scope="row"><spring:message code="cbu"/></th>
+                <td>
+                  <c:if test="${company.cbu == ''}">
+                    <span class="text-danger"><spring:message code="not_set"/></span>
+                  </c:if>
+                  <c:if test="${company.cbu != ''}">
+                    <c:out value="${company.cbu}"/>
+                  </c:if>
+                </td>
+              </tr>
               </tbody>
             </table>
           </div>
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${company.imageId != null}">
-              <img src="${baseURL}images/${company.imageId}" class="rounded card-img-bottom" style="height: 200px; object-fit: cover" alt="Company Image">
+            <c:if test="${company.documentId != null}">
+              <img src="${baseURL}images/${company.documentId}" class="rounded card-img-bottom" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
-            <c:if test="${company.imageId == null}">
+            <c:if test="${company.documentId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
           </div>
         </div>
+      </div>
+      <div class="d-grid m-3">
+        <a href="${baseURL}profile/edit/company" class="btn btn-primary button-color">
+          <i class="fa fa-edit me-2"></i><spring:message code="edit_company"/>
+        </a>
       </div>
     </div>
   </c:if>

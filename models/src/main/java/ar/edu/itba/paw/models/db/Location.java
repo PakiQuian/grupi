@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 import java.util.Set;
 
@@ -21,6 +23,9 @@ public class Location {
     @OneToMany(mappedBy = "location")
     private Set<Pool> pools;
 
+    @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 0)")
+    private int poolsCount;
+
     /* default */ protected Location() {
     }
 
@@ -34,6 +39,10 @@ public class Location {
 
     public String getName() {
         return name;
+    }
+
+    public int getPoolsCount() {
+        return poolsCount;
     }
 
     @Override

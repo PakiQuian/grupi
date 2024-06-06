@@ -3,6 +3,8 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Set;
 
 @Entity
@@ -22,6 +24,12 @@ public class Pool {
     @Enumerated(EnumType.ORDINAL)
     private Status status;
 
+    @Column(nullable = false, name = "created_at")
+    private Date createdAt;
+
+    @Column(nullable = false, name = "down_payment")
+    private int downPayment;
+
     @ManyToOne(optional = false)
     private Product product;
 
@@ -32,16 +40,42 @@ public class Pool {
     private Set<Request> requests;
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
+    private int acceptedOrDeliveredRequestsSum;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 0 OR r.status = 1 OR r.status = 3))")
     private int productsRequestedCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    private int pendingRequestsCount;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    private int pendingRequestsSum;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    private int acceptedRequestsCount;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    private int acceptedRequestsSum;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 2)")
+    private int rejectedRequestsCount;
+
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    private int deliveredRequestsCount;
+
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    private int deliveredRequestsSum;
 
     /* default */ protected Pool() {
     }
 
-    public Pool(final int minQuantity, final Status status, final Product product, final Location location) {
+    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location) {
         this.minQuantity = minQuantity;
         this.status = status;
+        this.downPayment = downPayment;
         this.product = product;
         this.location = location;
+        this.createdAt = new Timestamp(System.currentTimeMillis());
     }
 
     public int getId() {
@@ -64,6 +98,14 @@ public class Pool {
         this.status = status;
     }
 
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public int getDownPayment() {
+        return downPayment;
+    }
+
     public Product getProduct() {
         return product;
     }
@@ -72,8 +114,40 @@ public class Pool {
         return location;
     }
 
+    public int getAcceptedOrDeliveredRequestsSum() {
+        return acceptedOrDeliveredRequestsSum;
+    }
+
     public int getProductsRequestedCount() {
         return productsRequestedCount;
+    }
+
+    public int getPendingRequestsCount() {
+        return pendingRequestsCount;
+    }
+
+    public int getPendingRequestsSum() {
+        return pendingRequestsSum;
+    }
+
+    public int getAcceptedRequestsCount() {
+        return acceptedRequestsCount;
+    }
+
+    public int getAcceptedRequestsSum() {
+        return acceptedRequestsSum;
+    }
+
+    public int getRejectedRequestsCount() {
+        return rejectedRequestsCount;
+    }
+
+    public int getDeliveredRequestsCount() {
+        return deliveredRequestsCount;
+    }
+
+    public int getDeliveredRequestsSum() {
+        return deliveredRequestsSum;
     }
 
 }

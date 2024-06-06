@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
@@ -34,6 +35,17 @@
                 <td><c:out value="${company.phone}"/></td>
               </tr>
               <tr>
+                <th scope="row"><spring:message code="cbu"/></th>
+                <td>
+                  <c:if test="${company.cbu == ''}">
+                    <span class="text-danger"><spring:message code="not_set"/></span>
+                  </c:if>
+                  <c:if test="${company.cbu != ''}">
+                    <c:out value="${company.cbu}"/>
+                  </c:if>
+                </td>
+              </tr>
+              <tr>
                 <th scope="row"><spring:message code="total_products"/></th>
                 <td><c:out value="${products.totalItems}"/></td>
               </tr>
@@ -41,10 +53,10 @@
             </table>
           </div>
           <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${company.imageId != null}">
-              <img src="${baseURL}images/${company.imageId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+            <c:if test="${company.documentId != null}">
+              <img src="${baseURL}images/${company.documentId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
-            <c:if test="${company.imageId == null}">
+            <c:if test="${company.documentId == null}">
               <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
             </c:if>
           </div>

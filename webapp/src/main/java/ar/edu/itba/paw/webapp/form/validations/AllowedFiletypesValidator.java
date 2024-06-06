@@ -6,20 +6,22 @@ import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 import java.util.Arrays;
 
-public class OnlyPicturesValidator implements ConstraintValidator<OnlyPictures, MultipartFile> {
+public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFiletypes, MultipartFile> {
 
     private boolean optional;
+    private String[] filetypes;
 
     @Override
-    public void initialize(OnlyPictures constraintAnnotation) {
+    public void initialize(AllowedFiletypes constraintAnnotation) {
          this.optional = constraintAnnotation.optional();
+        this.filetypes = constraintAnnotation.filetypes();
     }
 
     @Override
     public boolean isValid(MultipartFile file, ConstraintValidatorContext constraintValidatorContext) {
         if (optional && file.isEmpty())
             return true;
-        return Arrays.asList("image/jpeg", "image/jpg", "image/png").contains(file.getContentType());
+        return Arrays.stream(filetypes).anyMatch(filetype -> filetype.equals(file.getContentType()));
     }
 
 }

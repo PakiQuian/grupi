@@ -33,6 +33,12 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
 
+    @Column(name = "enabled")
+    private boolean enabled;
+
+    @Column(name = "token")
+    private String token;
+
     /* default */ protected User() {
     }
 
@@ -48,6 +54,8 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.location = location;
+        this.enabled = false;
+        this.token = null;
     }
 
     public int getId() {
@@ -100,6 +108,20 @@ public class User {
 
     public Set<Request> getRequests() {
         return requests;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+    public String getToken() {
+        return token;
     }
 
 }

@@ -14,24 +14,24 @@ public class AuthUser extends User {
     private final int userId;
 
     public AuthUser(
-            int userId,
-            String username,
-            String password,
-            Collection<? extends GrantedAuthority> authorities
+            final int userId,
+            final String username,
+            final String password,
+            final Collection<? extends GrantedAuthority> authorities
     ) {
         super(username, password, authorities);
         this.userId = userId;
     }
 
     public AuthUser(
-            int userId,
-            String username,
-            String password,
-            boolean enabled,
-            boolean accountNonExpired,
-            boolean credentialsNonExpired,
-            boolean accountNonLocked,
-            Collection<? extends GrantedAuthority> authorities
+            final int userId,
+            final String username,
+            final String password,
+            final boolean enabled,
+            final boolean accountNonExpired,
+            final boolean credentialsNonExpired,
+            final boolean accountNonLocked,
+            final Collection<? extends GrantedAuthority> authorities
     ) {
         super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
         this.userId = userId;

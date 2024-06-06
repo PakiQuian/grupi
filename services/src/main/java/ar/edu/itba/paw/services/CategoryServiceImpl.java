@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CategoryDao;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.models.db.Category;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,12 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<Category> getAll() {
         return categoryDao.getAll();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<Category> filter(QueryArguments conditions) {
+        return categoryDao.filter(conditions);
     }
 
 }

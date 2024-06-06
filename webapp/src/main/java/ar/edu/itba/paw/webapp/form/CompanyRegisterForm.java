@@ -1,12 +1,13 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.OnlyPictures;
+import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 
 public class CompanyRegisterForm extends UserRegisterForm {
 
@@ -20,12 +21,16 @@ public class CompanyRegisterForm extends UserRegisterForm {
     @Size(min = 1, max = 30)
     private String companyEmail;
 
-    @Pattern(regexp = "(?:(?:00)?549?)?0?(?:11|[2368]\\d)(?:(?=\\d{0,2}15)\\d{2})??\\d{8}")
+    @Pattern(regexp = "\\d{10}")
     @Size(min = 1, max = 15)
     private String companyPhone;
 
+    @Pattern(regexp = "\\d{22}")
+    @Size(min = 1, max = 22)
+    private String cbu;
+
     @NotNull
-    @OnlyPictures
+    @AllowedFiletypes
     private MultipartFile image;
 
     public String getCompanyName() {
@@ -60,8 +65,24 @@ public class CompanyRegisterForm extends UserRegisterForm {
         this.companyPhone = companyPhone;
     }
 
+    public String getCbu() {
+        return cbu;
+    }
+
+    public void setCbu(final String cbu) {
+        this.cbu = cbu;
+    }
+
     public MultipartFile getCompanyImage() {
         return image;
+    }
+
+    public byte[] getCompanyImageBytes() {
+        try {
+            return image.getBytes();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void setCompanyImage(final MultipartFile image) {

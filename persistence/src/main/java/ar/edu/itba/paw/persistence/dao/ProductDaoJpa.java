@@ -35,7 +35,7 @@ public class ProductDaoJpa implements ProductDao {
         product.setName(name);
         product.setDescription(description);
         product.setPrice(price);
-        product.setImageId(imageId);
+        product.setDocumentId(imageId);
         product.setCategory(category);
         entityManager.merge(product);
     }
@@ -61,9 +61,25 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
+    public List<Product> getAllFromRequest(final Integer userId) {
+        String queryString = "from Product p where exists (from Request r where r.pool.product.id = p.id" +
+                (userId != null ? " and r.user.id = :userId" : "") + ") " +
+                "order by name";
+        TypedQuery<Product> query = entityManager.createQuery(queryString, Product.class);
+        if (userId != null) {
+            query.setParameter("userId", userId);
+        }
+        return query.getResultList();
+    }
+
+    @Override
     public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        String query = "SELECT p.id FROM products p " +
-                QueryBuilder.buildWhereQuery(conditions, false);
+        String query = "SELECT id FROM (" +
+                "   SELECT *, (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) " +
+                "   FROM products p" +
+                ") products " +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
@@ -79,8 +95,7 @@ public class ProductDaoJpa implements ProductDao {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from Product where id in :ids_list" +
-                QueryBuilder.buildOrderByQuery(orderBy, desc);
+        String orderedQuery = "from Product where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
         TypedQuery<Product> query = entityManager.createQuery(orderedQuery, Product.class);
         query.setParameter("ids_list", paginatedIdsList);
 

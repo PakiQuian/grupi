@@ -1,0 +1,32 @@
+package ar.edu.itba.paw.webapp.form;
+
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Size;
+
+public class ReviewForm {
+
+    @Min(value = 1)
+    @Max(value = 5)
+    private double rating;
+
+    @Size(min = 1, max = 1024)
+    private String description;
+
+    public double getRating() {
+        return rating;
+    }
+
+    public void setRating(final double rating) {
+        this.rating = rating;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(final String description) {
+        this.description = description;
+    }
+
+}

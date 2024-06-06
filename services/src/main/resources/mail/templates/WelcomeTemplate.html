@@ -23,9 +23,16 @@
             <td style="font-size: 14px;">
               <p style="margin-bottom: 15px;" th:text="${welcomeMessage}"></p>
             </td>
-          </tr>
-        </table>
 
+
+          </tr>
+
+        </table>
+          <div style="text-align: center; margin-top: 10px;">
+            <a th:href="@{${confirmationUrl}}" style="display: inline-block; background-color: #565ac6; color: #ffffff; text-decoration: none; font-weight: bold; padding: 10px 20px; border-radius: 5px;">
+              <span th:text="${verify}"></span>
+            </a>
+          </div>
         <p th:text="${help}"></p>
 
         <div class="footer" style="text-align: center; margin-top: 10px;">

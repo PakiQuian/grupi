@@ -25,8 +25,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public Pool create(final int minQuantity, final Product product, final Location location) {
-        return poolDao.create(minQuantity, product, location);
+    public Pool create(final int minQuantity, final int downPayment, final Product product, final Location location) {
+        return poolDao.create(minQuantity, downPayment, product, location);
     }
 
     @Transactional
@@ -55,8 +55,14 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> filter(final QueryArguments conditions, final int page) {
-        return poolDao.filter(conditions, page);
+    public Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
+        return poolDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final Boolean desc) {
+        return poolDao.filter(conditions, Math.max(page, 0), pageSize, orderBy, desc);
     }
 
 }

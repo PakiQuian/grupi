@@ -125,15 +125,23 @@
                     <form:input path="companyPhone" type="text" cssClass="form-control"
                                 required="required"/>
                   </div>
-
-
                   <form:errors path="companyPhone" cssClass="text-danger" element="p"/>
                 </div>
-                <div class="mb-3">
-                  <form:label path="companyImage" cssClass="form-label"><spring:message code="image"/></form:label>
-                  <form:input path="companyImage" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg" required="required"/>
-                  <form:errors path="companyImage" cssClass="text-danger" element="p"/>
+              </div>
+
+              <div class="mb-3">
+                <form:label path="cbu" cssClass="form-label"><spring:message code="cbu"/></form:label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fa fa-building-columns"></i></span>
+                  <form:input path="cbu" type="text" cssClass="form-control" required="required"/>
                 </div>
+                <form:errors path="cbu" cssClass="text-danger" element="p"/>
+              </div>
+
+              <div class="mb-3">
+                <form:label path="companyImage" cssClass="form-label"><spring:message code="image"/></form:label>
+                <form:input path="companyImage" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg" required="required"/>
+                <form:errors path="companyImage" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="mt-2 d-grid">

@@ -59,47 +59,80 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         return handler;
     }
 
-    //TODO: Agregar que se rechazen todas las requests pending al marcar una pool como delivered
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.sessionManagement()
                 .invalidSessionUrl("/login")
-                .and().authorizeHttpRequests()
+            .and().authorizeHttpRequests()
+                // Authentication
                 .requestMatchers("/login", "/register/**").anonymous()
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**").permitAll()
+
+                // Public access
+                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**", "/registrationConfirm").permitAll()
+
+                // Managing products
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))
-                .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id)"))
+                .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id) and @accessValidator.canDeleteProduct(#id)"))
+
+                // Managing pools
+                .requestMatchers("/products/{id}/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.isProductOwner(principal, #id)"))
                 .requestMatchers("/pools/create").hasRole("COMPANY_POOL_CREATE")
                 .requestMatchers("/pools/{id}/edit").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canEditPool(#id)"))
-                .requestMatchers("/pools/{id}/cancel").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id)"))
-                .requestMatchers("/pools/{id}/copy").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id)"))
-                .requestMatchers("/pools/{id}/finish").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.isPoolDelivered(#id)"))
-                .requestMatchers("/pools/{id}/delete").access(getAuthManager("hasRole('COMPANY_POOL_DELETE') and @accessValidator.isPoolOwner(principal, #id)"))
-                .requestMatchers("/pools/{id}/requests/create").hasRole("USER_REQUEST_CREATE")
-                .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id)"))
-                .requestMatchers("/requests/{id}/toggle").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id)"))
-                .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id)"))
+                .requestMatchers("/pools/{id}/copy").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.isPoolOwner(principal, #id)"))
+
+                // Pool status logic
+                .requestMatchers("/pools/{id}/await").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canAwaitPool(#id)"))
+                .requestMatchers("/pools/{id}/pause").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canPausePool(#id)"))
+                .requestMatchers("/pools/{id}/cancel").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canCancelPool(#id)"))
+                .requestMatchers("/pools/{id}/deliver").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canDeliverPool(#id)"))
+                .requestMatchers("/pools/{id}/finish").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canFinishPool(#id)"))
+
+                // Managing requests
+                .requestMatchers("/pools/{id}").access(getAuthManager("@accessValidator.canCreateRequest(authentication, #id, request)"))
+                .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(#id)"))
+                .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canDeleteRequest(principal, #id)"))
+
+                // Request status logic
+                .requestMatchers("/requests/{id}/await").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canAwaitRequest(#id)"))
+                .requestMatchers("/requests/{id}/accept").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canAcceptRequest(#id)"))
+                .requestMatchers("/requests/{id}/reject").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canRejectRequest(#id)"))
+                .requestMatchers("/requests/{id}/deliver").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canDeliverRequest(#id)"))
+
+                // Managing reviews
+                .requestMatchers("/products/{id}/reviews/create").access(getAuthManager("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #id)"))
+                .requestMatchers("/reviews/{id}/edit").access(getAuthManager("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #id)"))
+                .requestMatchers("/reviews/{id}/delete").access(getAuthManager("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #id)"))
+
+                // Checking for images
+                .requestMatchers("/images/{id}").access(getAuthManager("@accessValidator.isNotReceipt(authentication, #id)"))
+
+                // Item owner views
                 .requestMatchers("/my_products").hasRole("COMPANY_PRODUCT_VIEW")
                 .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")
                 .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
+
+                // Public access
+                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools").permitAll()
+
+                // Authentication required
                 .requestMatchers("/**").authenticated()
-                .and().formLogin()
+            .and().formLogin()
                 .loginPage("/login")
                 .usernameParameter("email")
                 .passwordParameter("password")
                 .defaultSuccessUrl("/", false)
-                .and().rememberMe()
+            .and().rememberMe()
                 .rememberMeParameter("rememberme")
                 .userDetailsService(userDetailsService)
                 .key(getSecretKey())
                 .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-                .and().logout()
+            .and().logout()
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
-                .and().exceptionHandling()
+            .and().exceptionHandling()
                 .accessDeniedPage("/errors/403")
-                .and().csrf().disable();
+            .and().csrf().disable();
     }
 
     @Override
@@ -120,9 +153,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         } catch (Exception e) {
             LOGGER.error("Error while reading secret key", e);
         }
-        if (in == null) {
+        if (in == null)
             throw new IOException("Secret key not found");
-        }
         return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
 

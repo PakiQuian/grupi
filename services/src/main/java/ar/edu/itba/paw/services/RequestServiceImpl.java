@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,8 +32,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void edit(final int id, final int quantity) {
-        requestDao.edit(id, quantity);
+    public void edit(final int id, final int quantity, final Integer documentId) {
+        requestDao.edit(id, quantity, documentId);
     }
 
     @Transactional
@@ -68,8 +69,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Request> filter(final QueryArguments conditions) {
-        return requestDao.filter(conditions);
+    public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+        return requestDao.filter(conditions, page, orderBy, desc);
     }
 
 }

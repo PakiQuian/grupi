@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -55,7 +56,14 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, Boolean desc) {
-        return productDao.filter(conditions, Math.max(page, 0), orderBy, desc != null && desc);
+    public List<Product> getAllFromRequest(final Integer userId) {
+        return productDao.getAllFromRequest(userId);
     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Product> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
+        return productDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    }
+
 }

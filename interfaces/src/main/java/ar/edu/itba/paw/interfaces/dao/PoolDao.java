@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface PoolDao {
 
-    Pool create(final int minQuantity, final Product product, final Location location);
+    Pool create(final int minQuantity, final int downPayment, final Product product, final Location location);
 
     void edit(final int id, final int minQuantity);
 
@@ -20,6 +20,8 @@ public interface PoolDao {
 
     Paginator<Pool> getAll(final int page);
 
-    Paginator<Pool> filter(final QueryArguments conditions, final int page);
+    Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc);
+
+    Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final boolean desc);
 
 }

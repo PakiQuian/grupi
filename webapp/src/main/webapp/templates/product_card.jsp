@@ -1,7 +1,5 @@
 <%@page contentType="text/html;charset=UTF-8" %>
-
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
@@ -12,17 +10,35 @@
 
   <div class="row card-body align-items-center" onclick="location.href='${baseURL}products/${product.id}'">
     <div class="col-md-8">
-      <h5 class="card-title"><c:out value="${product.name}"/></h5>
+      <h5 class="card-title text-truncate" title="<c:out value="${product.name}"/>"><c:out value="${product.name}"/></h5>
       <p class="card-text">
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>
 
-      <p class="card-text">$<c:out value="${product.price}"/></p>
-      <p class="card-text text-truncate pb-2"><c:out value="${product.description}"/></p>
+      <p class="card-text"><fmt:formatNumber value="${product.price}" type="currency"/></p>
+      <p class="card-text text-truncate" title="<c:out value="${product.description}"/>"><c:out value="${product.description}"/></p>
+
+      <div class="pb-2" title="<fmt:formatNumber value="${product.rating}" maxFractionDigits="2"/>">
+        <fmt:formatNumber value="${product.rating - (product.rating % 1)}" type="number" var="rating"/>
+        <c:forEach var="i" begin="1" end="${rating}" step="1">
+          <i class="fas fa-star hovered-rating"></i>
+        </c:forEach>
+        <c:if test="${product.rating % 1 >= 0.5}">
+          <i class="far fa-star-half-alt hovered-rating"></i>
+          <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+            <i class="far fa-star hovered-rating"></i>
+          </c:forEach>
+        </c:if>
+        <c:if test="${product.rating % 1 < 0.5}">
+          <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+            <i class="far fa-star hovered-rating"></i>
+          </c:forEach>
+        </c:if>
+      </div>
     </div>
 
     <div class="col-md-4">
-      <img src="${baseURL}images/${product.imageId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
+      <img src="${baseURL}images/${product.documentId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
     </div>
   </div>
 

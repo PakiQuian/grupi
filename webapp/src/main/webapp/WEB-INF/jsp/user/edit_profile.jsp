@@ -24,7 +24,7 @@
                   <form:label path="firstName" cssClass="form-label"><spring:message code="first_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
-                    <form:input path="firstName" type="text" cssClass="form-control" value="${user.firstName}" required="required"/>
+                    <form:input path="firstName" type="text" cssClass="form-control" value="${auth_user.firstName}" required="required"/>
                   </div>
                   <form:errors path="firstName" cssClass="text-danger" element="p"/>
                 </div>
@@ -32,7 +32,7 @@
                   <form:label path="lastName" cssClass="form-label"><spring:message code="last_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
-                    <form:input path="lastName" type="text" cssClass="form-control" value="${user.lastName}" required="required"/>
+                    <form:input path="lastName" type="text" cssClass="form-control" value="${auth_user.lastName}" required="required"/>
                   </div>
                   <form:errors path="lastName" cssClass="text-danger" element="p"/>
                 </div>
@@ -49,10 +49,10 @@
                     </c:if>
                     <c:forEach items="${locations}" var="location">
                       <c:if test="${location.id != 1}">
-                        <c:if test="${location.id == user.location.id}">
+                        <c:if test="${location.id == auth_user.location.id}">
                           <form:option value="${location.id}" label="${location.name}" selected="selected"/>
                         </c:if>
-                        <c:if test="${location.id != user.location.id}">
+                        <c:if test="${location.id != auth_user.location.id}">
                           <form:option value="${location.id}" label="${location.name}"/>
                         </c:if>
                       </c:if>

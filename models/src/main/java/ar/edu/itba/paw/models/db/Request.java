@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 
 @Entity
@@ -19,11 +21,17 @@ public class Request {
     @Column(nullable = false)
     private int quantity;
 
+    @Column(name = "document_id")
+    private Integer documentId;
+
     @ManyToOne(optional = false)
     private User user;
 
     @ManyToOne(optional = false)
     private Pool pool;
+
+    @Formula("(SELECT (quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE pool_id = p.id)")
+    private Double total;
 
     /* default */ protected Request() {
     }
@@ -55,12 +63,24 @@ public class Request {
         this.status = status;
     }
 
+    public Integer getDocumentId() {
+        return documentId;
+    }
+
+    public void setDocumentId(Integer documentId) {
+        this.documentId = documentId;
+    }
+
     public Pool getPool() {
         return pool;
     }
 
     public User getUser() {
         return user;
+    }
+
+    public Double getTotal() {
+        return total;
     }
 
 }
