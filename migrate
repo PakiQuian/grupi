@@ -15,11 +15,11 @@ user=root
 password=root
 database=paw
 
- host=10.16.1.110
- port=5432
- user=paw-2024a-07
- password=REMOVED
- database=paw-2024a-07
+# host=10.16.1.110
+# port=5432
+# user=paw-2024a-07
+# password=REMOVED
+# database=paw-2024a-07
 
 log_file=migrations/migrations-$(date +%Y-%m-%d-%H-%M).log
 log_file_tmp=migrations/migrations-tmp.log
@@ -30,22 +30,22 @@ migrations_query="SELECT * FROM migrations WHERE id="
 export PGPASSWORD=$password
 
 function check_migrations() {
-  lines="$(psql -h "$host" -p "$port" -U "$user" -d "$database" -c "${migrations_query}$1" 2>/dev/null | wc -l)"
-  [ $lines -gt 4 ] && return 0 || return 1
+    lines="$(psql -h "$host" -p "$port" -U "$user" -d "$database" -c "${migrations_query}$1" 2>/dev/null | wc -l)"
+    [ $lines -gt 4 ] && return 0 || return 1
 }
 
 for migration in $migrations; do
-  echo -n "Applying: $migration ... "
+    echo -n "Applying: $migration ... "
 
-  id=$(echo "$migration" | grep -oE '[0-9]{2,}')
-  check_migrations $id && echo -e "${YELLOW}SKIPPED${NC}" && continue
+    id=$(echo "$migration" | grep -oE '[0-9]{2,}')
+    check_migrations $id && echo -e "${YELLOW}SKIPPED${NC}" && continue
 
-  printf "\\n\\nMigration $migration\\n" >> $log_file
-  psql -h "$host" -p "$port" -U "$user" -d "$database" 2>&1 &>"$log_file_tmp" < "$migration"
+    printf "\\n\\nMigration $migration\\n" >> $log_file
+    psql -h "$host" -p "$port" -U "$user" -d "$database" 2>&1 &>"$log_file_tmp" < "$migration"
 
-  cat "$log_file_tmp" >> $log_file
-  cat "$log_file_tmp" | grep -q "ERROR" && echo -e "${YELLOW}WARNINGS${NC}" && continue
-  check_migrations $id && echo -e "${GREEN}OK${NC}" || echo -e "${RED}FAILED${NC}"
+    cat "$log_file_tmp" >> $log_file
+    cat "$log_file_tmp" | grep -q "ERROR" && echo -e "${YELLOW}WARNINGS${NC}" && continue
+    check_migrations $id && echo -e "${GREEN}OK${NC}" || echo -e "${RED}FAILED${NC}"
 done
 
 [ -f "$log_file_tmp" ] && rm "$log_file_tmp"
