@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
   <property name="defaultPattern" value="%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n" />
-  <appender name="root-appender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+  <appender name="error-appender" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
       <maxHistory>5</maxHistory>
-      <fileNamePattern>logs/warnings.group_by_sharing.%d{yyyy-MM-dd}.log</fileNamePattern>
+      <fileNamePattern>logs/paw-2024a-07.warnings.%d{yyyy-MM-dd}.log</fileNamePattern>
     </rollingPolicy>
     <encoder>
       <pattern>${defaultPattern:-}</pattern>
@@ -14,7 +15,7 @@
   <appender name="paw-appender" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
       <maxHistory>5</maxHistory>
-      <fileNamePattern>logs/paw.%d{yyyy-MM-dd}.log</fileNamePattern>
+      <fileNamePattern>logs/paw-2024a-07.paw.%d{yyyy-MM-dd}.log</fileNamePattern>
     </rollingPolicy>
     <encoder>
       <pattern>${defaultPattern:-}</pattern>
@@ -22,9 +23,10 @@
   </appender>
 
   <root level="WARN">
-    <appender-ref ref="root-appender" />
+    <appender-ref ref="error-appender" />
   </root>
-  <logger name="ar.edu.itba" level="DEBUG" additivity="false">
+
+  <logger name="ar.edu.itba.paw" level="INFO" additivity="false">
     <appender-ref ref="paw-appender" />
   </logger>
 </configuration>
