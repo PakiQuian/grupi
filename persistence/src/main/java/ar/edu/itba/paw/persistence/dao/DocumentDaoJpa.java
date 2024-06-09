@@ -22,6 +22,11 @@ public class DocumentDaoJpa implements DocumentDao {
     }
 
     @Override
+    public void delete(final int id) {
+        findById(id).ifPresent(document -> entityManager.remove(document));
+    }
+
+    @Override
     public Optional<Document> findById(int id) {
         return Optional.ofNullable(entityManager.find(Document.class, id));
     }

@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
@@ -26,19 +24,16 @@ import java.util.Map;
 public class RequestController extends BaseController {
 
     private final RequestService requestService;
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
     public RequestController(
             final UserService userService,
             final RequestService requestService,
-            final DocumentService documentService,
             final EmailService emailService
     ) {
         super(userService);
         this.requestService = requestService;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -65,8 +60,7 @@ public class RequestController extends BaseController {
             return editRequestForm(id, form);
         }
 
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.edit(id, form.getQuantity(), request.getDocumentId());
+        final Request request = requestService.edit(id, form.getQuantity());
 
         Map<String, Object> params = new HashMap<>();
         final Locale locale = req.getLocale();
@@ -100,11 +94,8 @@ public class RequestController extends BaseController {
             return uploadRequestForm(id, form);
         }
 
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Document document = documentService.create(form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
-        requestService.edit(id, request.getQuantity(), document.getId());
-
         // TODO: enviar un mail al subir comprobante
+        final Request request = requestService.uploadReceipt(id, form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("down_payment_uploaded")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
@@ -139,8 +130,7 @@ public class RequestController extends BaseController {
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
             RedirectAttributes redirectAttributes
     ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.PENDING);
+        requestService.setStatus(id, Request.Status.PENDING);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_pending")});
 
@@ -154,14 +144,11 @@ public class RequestController extends BaseController {
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
             RedirectAttributes redirectAttributes
     ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        Request.Status oldStatus = request.getStatus();
-
-        requestService.setStatus(request.getId(), Request.Status.ACCEPTED);
+        final Request.Status oldStatus = requestService.setStatus(id, Request.Status.ACCEPTED);
 
         if (oldStatus == Request.Status.PENDING) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_accepted")});
-        } else if ( oldStatus == Request.Status.DELIVERED) {
+        } else if (oldStatus == Request.Status.DELIVERED) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_undelivered")});
         }
 
@@ -175,8 +162,7 @@ public class RequestController extends BaseController {
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
             RedirectAttributes redirectAttributes
     ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.REJECTED);
+        requestService.setStatus(id, Request.Status.REJECTED);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_rejected")});
 
@@ -190,8 +176,7 @@ public class RequestController extends BaseController {
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
             RedirectAttributes redirectAttributes
     ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestService.setStatus(request.getId(), Request.Status.DELIVERED);
+        requestService.setStatus(id, Request.Status.DELIVERED);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_delivered")});
 

@@ -10,9 +10,13 @@ import java.util.Optional;
 
 public interface PoolService {
 
-    Pool create(final int minQuantity, final int downPayment, final Product product, final Location location);
+    Pool create(final int minQuantity, final int downPayment, final int productId, final int locationId);
+
+    Pool copy(final int id);
 
     void edit(final int id, final int minQuantity);
+
+    void delete(int id);
 
     void setStatus(final int id, final Pool.Status status);
 

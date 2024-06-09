@@ -8,6 +8,8 @@ public interface DocumentDao {
 
     Document create(final String name, final String fileType, final byte[] bytes);
 
+    void delete(int id);
+
     Optional<Document> findById(final int id);
 
 }

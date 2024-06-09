@@ -1,21 +1,14 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
-import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
-import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -25,7 +18,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -34,7 +26,6 @@ import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 @Controller
 public class IndexController extends BaseController {
@@ -44,7 +35,7 @@ public class IndexController extends BaseController {
     private final CategoryService categoryService;
     private final LocationService locationService;
     private final EmailService emailService;
-    private final DocumentService documentService;
+
     private final AuthenticationManager authenticationManager;
 
     @Autowired
@@ -55,7 +46,6 @@ public class IndexController extends BaseController {
             final CategoryService categoryService,
             final LocationService locationService,
             final EmailService emailService,
-            final DocumentService documentService,
             final AuthenticationManager authenticationManager
     ) {
         super(userService);
@@ -64,7 +54,6 @@ public class IndexController extends BaseController {
         this.categoryService = categoryService;
         this.locationService = locationService;
         this.emailService = emailService;
-        this.documentService = documentService;
         this.authenticationManager = authenticationManager;
     }
 
@@ -121,20 +110,19 @@ public class IndexController extends BaseController {
             return registerUserForm(form);
         }
 
-        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-
         final User user = userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                location
+                form.getLocationId()
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
+        // TODO: mover mail al service
         emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), user.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
@@ -164,31 +152,27 @@ public class IndexController extends BaseController {
             return registerCompanyForm(form);
         }
 
-        final Document companyDocument = documentService.create(form.getCompanyImage().getOriginalFilename(), form.getCompanyImage().getContentType(), form.getCompanyImageBytes());
-        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-
-        final User owner = userService.create(
+        final Company company = companyService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                location
-        );
-
-        companyService.create(
+                form.getLocationId(),
                 form.getCompanyName(),
                 form.getCompanyAddress(),
                 form.getCompanyEmail(),
                 form.getCompanyPhone(),
                 form.getCbu(),
-                companyDocument.getId(),
-                owner
+                form.getCompanyImage().getOriginalFilename(),
+                form.getCompanyImage().getContentType(),
+                form.getCompanyImageBytes()
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
+        // TODO: mover a company service
         final Locale locale = req.getLocale();
         final Map<String, Object> params = new HashMap<>();
         params.put("name", form.getCompanyName());
@@ -197,7 +181,7 @@ public class IndexController extends BaseController {
         params.put("address", form.getCompanyAddress());
 
         emailService.sendCompanyEmail(locale, params);
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req), owner.getToken());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req), company.getOwner().getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");

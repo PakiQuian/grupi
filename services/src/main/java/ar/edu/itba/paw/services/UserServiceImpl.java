@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
@@ -19,11 +20,15 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
+
+    private final LocationService locationService;
+
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao) {
+    public UserServiceImpl(final UserDao userDao, final LocationService locationService) {
         this.userDao = userDao;
+        this.locationService = locationService;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
@@ -34,14 +39,16 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final Location location
+            final int locationId
     ) {
+        final Location location = locationService.findById(locationId).orElseThrow();
         return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken());
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String firstName, final String lastName, final Location location) {
+    public void edit(final int id, final String firstName, final String lastName, final int locationId) {
+        final Location location = locationService.findById(locationId).orElseThrow();
         userDao.edit(id, firstName, lastName, location);
     }
 

@@ -119,7 +119,7 @@ public class PoolController extends BaseController {
             conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
 
             final int acceptedPage = ((pool.getStatus() == Pool.Status.DELIVERING && focus == null) || "accepted".equals(focus)) ? page : 0;
-            final int pendingPage = ((Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status.equals(pool.getStatus())) && focus == null) || "pending".equals(focus)) ? page : 0;
+            final int pendingPage = ((List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.getStatus()) && focus == null) || "pending".equals(focus)) ? page : 0;
             final int deliveredPage = ((pool.getStatus() == Pool.Status.FINISHED && focus == null) || "delivered".equals(focus)) ? page : 0;
             final int rejectedPage = ((pool.getStatus() == Pool.Status.CANCELLED && focus == null) || "rejected".equals(focus)) ? page : 0;
 
@@ -177,12 +177,11 @@ public class PoolController extends BaseController {
         final User user = getAuthUser();
         final Request request = requestService.create(form.getQuantity(), user, pool);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-
         final Map<String, Object> params = new HashMap<>();
         final Locale locale = req.getLocale();
         emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         return new ModelAndView("redirect:/pools/" + id);
     }
 
@@ -210,12 +209,9 @@ public class PoolController extends BaseController {
             return createPoolForm(form);
         }
 
-        final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
-        final Location location = locationService.findById(form.getLocationId()).orElseThrow(NoSuchElementException::new);
+        poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductId(), form.getLocationId());
 
-        poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
-
         final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
@@ -242,8 +238,8 @@ public class PoolController extends BaseController {
         }
 
         poolService.edit(id, form.getMinQuantity());
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
         final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
@@ -253,8 +249,7 @@ public class PoolController extends BaseController {
             @PathVariable("id") final int id,
             @RequestParam(value = "nexturl", required = false) final String nextUrl
     ) {
-        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        final Pool copyPool = poolService.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getProduct(), pool.getLocation());
+        final Pool copyPool = poolService.copy(id);
         final String next = nextUrl == null ? ("pools/" + copyPool.getId()) : nextUrl;
         return new ModelAndView("redirect:/" + next);
     }

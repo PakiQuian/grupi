@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
+import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
@@ -18,14 +19,18 @@ public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewDao reviewDao;
 
+    private final ProductService productService;
+
     @Autowired
-    public ReviewServiceImpl(final ReviewDao reviewDao) {
+    public ReviewServiceImpl(final ReviewDao reviewDao, final ProductService productService) {
         this.reviewDao = reviewDao;
+        this.productService = productService;
     }
 
     @Transactional
     @Override
-    public Review create(final User reviewer, final Product product, final String description, final double rating) {
+    public Review create(final User reviewer, final int productId, final String description, final double rating) {
+        final Product product = productService.findById(productId).orElseThrow();
         return reviewDao.create(reviewer, product, description, rating);
     }
 

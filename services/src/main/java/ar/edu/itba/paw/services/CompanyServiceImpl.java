@@ -2,7 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.LocationService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,15 +21,36 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
 
+    private final UserService userService;
+    private final DocumentService documentService;
+
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final UserService userService, final DocumentService documentService) {
         this.companyDao = companyDao;
+        this.userService = userService;
+        this.documentService = documentService;
     }
 
     @Transactional
     @Override
-    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final int imageId, final User owner) {
-        return companyDao.create(name, address, email, phone, cbu, imageId, owner);
+    public Company create(
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final int locationId,
+            final String name,
+            final String address,
+            final String contactEmail,
+            final String phone,
+            final String cbu,
+            final String documentName,
+            final String fileType,
+            final byte[] bytes
+    ) {
+        final User owner = userService.create(email, password, firstName, lastName, locationId);
+        final Document document = documentService.create(documentName, fileType, bytes);
+        return companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
     }
 
     @Transactional

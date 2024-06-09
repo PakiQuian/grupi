@@ -18,12 +18,6 @@ public class ErrorsController extends BaseController {
         super(userService);
     }
 
-    @RequestMapping(path = "/errors/403", method = RequestMethod.GET)
-    @ResponseStatus(code = HttpStatus.FORBIDDEN)
-    public ModelAndView error403() {
-        return new ModelAndView("errors/403");
-    }
-
     @ExceptionHandler({
             UserNotFoundException.class,
             CompanyNotFoundException.class,

@@ -69,9 +69,8 @@ public class UserController extends BaseController {
             return editProfileForm(form);
         }
 
-        User user = getAuthUser();
-        Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
+        userService.edit(getAuthUser().getId(), form.getFirstName(), form.getLastName(), form.getLocationId());
+
         return new ModelAndView("redirect:/profile");
     }
 
@@ -89,8 +88,8 @@ public class UserController extends BaseController {
             return editCompanyForm(form);
         }
 
-        User user = getAuthUser();
-        companyService.edit(user.getCompany().getId(), form.getCompanyAddress(), form.getCompanyEmail(), form.getCompanyPhone(), form.getCbu());
+        companyService.edit(getAuthUser().getCompany().getId(), form.getCompanyAddress(), form.getCompanyEmail(), form.getCompanyPhone(), form.getCbu());
+
         return new ModelAndView("redirect:/profile");
     }
 
@@ -113,6 +112,7 @@ public class UserController extends BaseController {
             errors.rejectValue("oldPassword", "wrong_password");
             return changePasswordForm(form);
         }
+
         return new ModelAndView("redirect:/profile");
     }
 

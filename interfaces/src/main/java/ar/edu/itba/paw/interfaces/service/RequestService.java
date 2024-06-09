@@ -13,11 +13,13 @@ public interface RequestService {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity, final Integer documentId);
+    Request edit(final int id, final int quantity);
+
+    Request uploadReceipt(final int id, final String documentName, final String fileType, final byte[] file);
 
     void delete(final int id);
 
-    void setStatus(final int id, final Request.Status status);
+    Request.Status setStatus(final int id, final Request.Status status);
 
     Optional<Request> findById(final int id);
 

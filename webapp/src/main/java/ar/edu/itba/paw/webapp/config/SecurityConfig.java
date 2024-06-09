@@ -127,8 +127,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .and().logout()
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
-            .and().exceptionHandling()
-                .accessDeniedPage("/errors/403")
             .and().csrf().disable();
     }
 

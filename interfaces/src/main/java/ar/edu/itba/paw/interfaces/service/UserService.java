@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 
 import java.util.Optional;
@@ -9,9 +8,9 @@ public interface UserService {
 
     enum ValidationType {VALIDATED, INVALID_TOKEN, EXPIRED_TOKEN};
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location);
+    User create(final String email, final String password, final String firstName, final String lastName, final int locationId);
 
-    void edit(final int id, final String firstName, final String lastName, final Location location);
+    void edit(final int id, final String firstName, final String lastName, final int locationId);
 
     boolean changePassword(final int id, final String oldPassword, final String newPassword);
 

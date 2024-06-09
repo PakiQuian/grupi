@@ -114,6 +114,10 @@ public class Pool {
         return location;
     }
 
+    public Set<Request> getRequests() {
+        return requests;
+    }
+
     public int getAcceptedOrDeliveredRequestsSum() {
         return acceptedOrDeliveredRequestsSum;
     }

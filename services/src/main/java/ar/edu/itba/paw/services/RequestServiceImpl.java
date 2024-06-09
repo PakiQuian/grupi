@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -19,9 +21,12 @@ public class RequestServiceImpl implements RequestService {
 
     private final RequestDao requestDao;
 
+    private final DocumentService documentService;
+
     @Autowired
-    public RequestServiceImpl(final RequestDao requestDao) {
+    public RequestServiceImpl(final RequestDao requestDao, final DocumentService documentService) {
         this.requestDao = requestDao;
+        this.documentService = documentService;
     }
 
     @Transactional
@@ -32,8 +37,19 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void edit(final int id, final int quantity, final Integer documentId) {
-        requestDao.edit(id, quantity, documentId);
+    public Request edit(final int id, final int quantity) {
+        final Request request = requestDao.findById(id).orElseThrow();
+        requestDao.edit(id, quantity, request.getDocumentId());
+        return request;
+    }
+
+    @Transactional
+    @Override
+    public Request uploadReceipt(final int id, final String documentName, final String fileType, final byte[] file) {
+        final Request request = requestDao.findById(id).orElseThrow();
+        final Document document = documentService.create(documentName, fileType, file);
+        requestDao.edit(id, request.getQuantity(), document.getId());
+        return request;
     }
 
     @Transactional
@@ -44,9 +60,10 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void setStatus(final int id, final Request.Status status) {
-        final Optional<Request> request = requestDao.findById(id);
-        request.ifPresent(value -> requestDao.setStatus(id, status));
+    public Request.Status setStatus(final int id, final Request.Status status) {
+        final Request.Status oldStatus = requestDao.findById(id).orElseThrow().getStatus();
+        requestDao.setStatus(id, status);
+        return oldStatus;
     }
 
     @Transactional(readOnly = true)

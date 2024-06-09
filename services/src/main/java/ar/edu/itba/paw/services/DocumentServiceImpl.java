@@ -25,6 +25,12 @@ public class DocumentServiceImpl implements DocumentService {
         return documentDao.create(name, fileType, bytes);
     }
 
+    @Transactional
+    @Override
+    public void delete(final int id) {
+        documentDao.delete(id);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<Document> findById(final int id) {

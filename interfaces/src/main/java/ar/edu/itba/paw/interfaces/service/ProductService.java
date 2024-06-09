@@ -1,9 +1,8 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.List;
@@ -11,9 +10,11 @@ import java.util.Optional;
 
 public interface ProductService {
 
-    Product create(final String name, final String description, final double price, final int imageId, final Company company, final Category category);
+    Product create(final String name, final String description, final double price, final String documentName, final String fileType, final byte[] file, final Company company, final int categoryId);
 
-    void edit(final int id, final String name, final String description, final double price, final int imageId, final Category category);
+    void edit(final int id, final String name, final String description, final double price, final int categoryId);
+
+    void uploadImage(final int id, final String documentName, final String fileType, final byte[] bytes);
 
     void delete(final int id);
 
