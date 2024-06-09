@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 @Controller
-public class CompanyController extends BaseController {
+public class CompanyController {
 
     private final CompanyService companyService;
     private final ProductService productService;
@@ -23,10 +23,8 @@ public class CompanyController extends BaseController {
     @Autowired
     public CompanyController(
             final CompanyService companyService,
-            final UserService userService,
             final ProductService productService
     ) {
-        super(userService);
         this.companyService = companyService;
         this.productService = productService;
     }

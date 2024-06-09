@@ -9,6 +9,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
 import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
 import ar.edu.itba.paw.webapp.form.CompanyEditForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
@@ -24,8 +25,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.validation.Valid;
 
 @Controller
-public class UserController extends BaseController {
+public class UserController {
 
+    private final UserService userService;
     private final RequestService requestService;
     private final CompanyService companyService;
     private final LocationService locationService;
@@ -33,14 +35,14 @@ public class UserController extends BaseController {
     private final PoolService poolService;
 
     public UserController(
+            final UserService userService,
             final RequestService requestService,
             final CompanyService companyService,
             final LocationService locationService,
-            final UserService userService,
             final ProductService productService,
             final PoolService poolService
     ) {
-        super(userService);
+        this.userService = userService;
         this.requestService = requestService;
         this.companyService = companyService;
         this.locationService = locationService;
@@ -69,8 +71,9 @@ public class UserController extends BaseController {
             return editProfileForm(form);
         }
 
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        userService.edit(getAuthUser().getId(), form.getFirstName(), form.getLastName(), location);
+        userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
 
         return new ModelAndView("redirect:/profile");
     }
@@ -89,7 +92,8 @@ public class UserController extends BaseController {
             return editCompanyForm(form);
         }
 
-        companyService.edit(getAuthUser().getCompany().getId(), form.getCompanyAddress(), form.getCompanyEmail(), form.getCompanyPhone(), form.getCbu());
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        companyService.edit(user.getCompany().getId(), form.getCompanyAddress(), form.getCompanyEmail(), form.getCompanyPhone(), form.getCbu());
 
         return new ModelAndView("redirect:/profile");
     }
@@ -108,7 +112,7 @@ public class UserController extends BaseController {
             return changePasswordForm(form);
         }
 
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
         if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
             errors.rejectValue("oldPassword", "wrong_password");
             return changePasswordForm(form);
@@ -119,7 +123,7 @@ public class UserController extends BaseController {
 
     @RequestMapping(path = "/profile/validate", method = RequestMethod.GET)
     public ModelAndView validateAccount(@RequestParam("token") final String token, final RedirectAttributes redirectAttributes) {
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
         if (user.isValidated()) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("account_already_validated")});
             return new ModelAndView("redirect:/profile");
@@ -149,7 +153,7 @@ public class UserController extends BaseController {
 
     @RequestMapping(path = "/profile/resend_token", method = RequestMethod.GET)
     public ModelAndView resendValidationEmail(final RedirectAttributes redirectAttributes) {
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
         userService.resendValidationEmail(user.getId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("token_sent")});
         return new ModelAndView("redirect:/profile");
@@ -158,9 +162,10 @@ public class UserController extends BaseController {
     @RequestMapping(path = "/my_products", method = RequestMethod.GET)
     public ModelAndView myProducts(@RequestParam(value = "page", required = false, defaultValue = "0") final int page) {
         final ModelAndView mav = new ModelAndView("user/my_products");
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
         // TODO: order by y filters
@@ -178,11 +183,12 @@ public class UserController extends BaseController {
             @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("user/my_pools");
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("product.name", search, QueryCondition.ILIKE, false);
         conditions.put("p.status", status, QueryCondition.EQUALS, false);
-        conditions.put("product.company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
+        conditions.put("product.company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("pool_status", Pool.Status.values());
         mav.addObject("pools", poolService.filter(conditions, page, orderBy, desc));
@@ -202,7 +208,7 @@ public class UserController extends BaseController {
             @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
 
         mav.addObject("pool_status", Pool.Status.values());
         mav.addObject("request_status", Request.Status.values());

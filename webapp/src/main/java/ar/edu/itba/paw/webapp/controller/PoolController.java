@@ -9,9 +9,11 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
+import ar.edu.itba.paw.webapp.utils.RequestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -25,11 +27,12 @@ import java.util.*;
 import java.util.stream.Stream;
 
 @Controller
-public class PoolController extends BaseController {
+public class PoolController {
 
     private final PoolService poolService;
     private final RequestService requestService;
     private final ProductService productService;
+    private final UserService userService;
     private final CompanyService companyService;
     private final LocationService locationService;
     private final CategoryService categoryService;
@@ -38,18 +41,18 @@ public class PoolController extends BaseController {
     @Autowired
     public PoolController(
             final PoolService poolService,
-            final UserService userService,
             final RequestService requestService,
             final ProductService productService,
+            final UserService userService,
             final CompanyService companyService,
             final LocationService locationService,
             final CategoryService categoryService,
             final EmailService emailService
     ) {
-        super(userService);
         this.poolService = poolService;
         this.requestService = requestService;
         this.productService = productService;
+        this.userService = userService;
         this.companyService = companyService;
         this.locationService = locationService;
         this.categoryService = categoryService;
@@ -110,9 +113,9 @@ public class PoolController extends BaseController {
         mav.addObject("pool_status", Pool.Status.values());
         mav.addObject("request_status", Request.Status.values());
 
-        final User user = getAuthUser();
+        final Optional<User> user = userService.getCurrentUser();
 
-        if (user != null) {
+        if (user.isPresent()) {
             // POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
             // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
             QueryArguments conditions = new QueryArguments();
@@ -153,8 +156,8 @@ public class PoolController extends BaseController {
             mav.addObject("pendingRequests", pendingRequests);
             mav.addObject("deliveredRequests", deliveredRequests);
 
-            if (user.getCompany() == null) {
-                final Request request = requestService.findByUserAndPool(user.getId(), id).orElse(null);
+            if (user.get().getCompany() == null) {
+                final Request request = requestService.findByUserAndPool(user.get().getId(), id).orElse(null);
                 mav.addObject("request", request);
             }
         }
@@ -175,12 +178,12 @@ public class PoolController extends BaseController {
         }
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Request request = requestService.create(form.getQuantity(), user, pool);
 
         final Map<String, Object> params = new HashMap<>();
         final Locale locale = req.getLocale();
-        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         return new ModelAndView("redirect:/pools/" + id);
@@ -189,9 +192,10 @@ public class PoolController extends BaseController {
     @RequestMapping(path = "/pools/create", method = RequestMethod.GET)
     public ModelAndView createPoolForm(@ModelAttribute("pool_form") final PoolForm form) {
         final ModelAndView mav = new ModelAndView("pools/create");
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
+        conditions.put("company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
 
         // TODO: revisar traer todos los products
         mav.addObject("products", productService.filter(conditions, -1, "id", false));

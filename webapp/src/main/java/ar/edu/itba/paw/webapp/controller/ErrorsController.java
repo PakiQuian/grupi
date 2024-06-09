@@ -11,12 +11,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 @Controller
 @ControllerAdvice
-public class ErrorsController extends BaseController {
-
-    @Autowired
-    public ErrorsController(UserService userService) {
-        super(userService);
-    }
+public class ErrorsController {
 
     @ExceptionHandler({
             UserNotFoundException.class,

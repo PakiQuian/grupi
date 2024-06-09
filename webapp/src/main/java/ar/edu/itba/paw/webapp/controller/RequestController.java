@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
+import ar.edu.itba.paw.webapp.utils.RequestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -66,7 +67,7 @@ public class RequestController extends BaseController {
         final Locale locale = req.getLocale();
         params.put("edited", true);
 
-        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_edited")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
@@ -117,7 +118,7 @@ public class RequestController extends BaseController {
         final Locale locale = req.getLocale();
         params.put("edited", false);
 
-        emailService.sendOrderEmailAsync(locale, params, request, getBaseUrl(req));
+        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         final String next = nextUrl != null ? nextUrl : "/pools";

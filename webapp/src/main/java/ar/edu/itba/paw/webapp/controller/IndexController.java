@@ -12,6 +12,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
+import ar.edu.itba.paw.webapp.utils.RequestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,10 +31,12 @@ import javax.validation.Valid;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
-public class IndexController extends BaseController {
+public class IndexController {
 
+    private final UserService userService;
     private final CompanyService companyService;
     private final PoolService poolService;
     private final CategoryService categoryService;
@@ -44,15 +47,15 @@ public class IndexController extends BaseController {
 
     @Autowired
     public IndexController(
+            final UserService userService,
             final CompanyService companyService,
             final PoolService poolService,
-            final UserService userService,
             final CategoryService categoryService,
             final LocationService locationService,
             final EmailService emailService,
             final AuthenticationManager authenticationManager
     ) {
-        super(userService);
+        this.userService = userService;
         this.companyService = companyService;
         this.poolService = poolService;
         this.categoryService = categoryService;
@@ -70,9 +73,9 @@ public class IndexController extends BaseController {
         Paginator<Pool> pools = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
         mav.addObject("pools", pools);
 
-        final User user = getAuthUser();
-        if (user != null && user.getCompany() == null) {
-            conditions.put("p.location_id", user.getLocation().getId(), QueryCondition.EQUALS, false);
+        final Optional<User> user = userService.getCurrentUser();
+        if (user.isPresent() && user.get().getCompany() == null) {
+            conditions.put("p.location_id", user.get().getLocation().getId(), QueryCondition.EQUALS, false);
             Paginator<Pool> poolsNear = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
             mav.addObject("poolsNear", poolsNear);
         }
@@ -128,7 +131,7 @@ public class IndexController extends BaseController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         // TODO: mover mail al service
-        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), user.getToken());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), RequestUtils.getBaseUrl(req), user.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
         return new ModelAndView("redirect:/");
@@ -187,7 +190,7 @@ public class IndexController extends BaseController {
         params.put("address", form.getCompanyAddress());
 
         emailService.sendCompanyEmail(locale, params);
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, getBaseUrl(req), company.getOwner().getToken());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, RequestUtils.getBaseUrl(req), company.getOwner().getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");

@@ -21,6 +21,8 @@ public interface UserService {
 
     void resendValidationEmail(final int id);
 
+    Optional<User> getCurrentUser();
+
     Optional<User> findById(final int id);
 
     Optional<User> findByEmail(final String email);

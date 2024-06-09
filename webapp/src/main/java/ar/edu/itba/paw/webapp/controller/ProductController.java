@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
+import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
 import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.PoolFromProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
@@ -22,10 +23,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.validation.Valid;
 
 @Controller
-public class ProductController extends BaseController {
+public class ProductController {
 
     private final ProductService productService;
     private final PoolService poolService;
+    private final UserService userService;
     private final CompanyService companyService;
     private final CategoryService categoryService;
     private final LocationService locationService;
@@ -41,9 +43,9 @@ public class ProductController extends BaseController {
             final ReviewService reviewService,
             final LocationService locationService
     ) {
-        super(userService);
         this.productService = productService;
         this.poolService = poolService;
+        this.userService = userService;
         this.companyService = companyService;
         this.categoryService = categoryService;
         this.reviewService = reviewService;
@@ -120,7 +122,7 @@ public class ProductController extends BaseController {
             return createProductForm(form);
         }
 
-        final User user = getAuthUser();
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
 
         final Product product = productService.create(
@@ -228,7 +230,8 @@ public class ProductController extends BaseController {
             return detailProduct(id, 0, form);
         }
 
-        reviewService.create(getAuthUser(), id, form.getDescription(), form.getRating());
+        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        reviewService.create(user, id, form.getDescription(), form.getRating());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("review_created")});
         return new ModelAndView("redirect:/products/" + id);

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
-import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
@@ -23,14 +22,11 @@ public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
 
-    private final LocationService locationService;
-
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final LocationService locationService) {
+    public UserServiceImpl(final UserDao userDao) {
         this.userDao = userDao;
-        this.locationService = locationService;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
@@ -102,6 +98,15 @@ public class UserServiceImpl implements UserService {
     public void resendValidationEmail(final int id) {
         // TODO: enviar mail
         userDao.updateToken(id, generateToken());
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> getCurrentUser() {
+        final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null)
+            return Optional.empty();
+        return userDao.findByEmail(auth.getName());
     }
 
     @Transactional(readOnly = true)
