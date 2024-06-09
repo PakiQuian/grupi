@@ -165,11 +165,10 @@
             </c:if>
           </h5>
 
-<%--          TODO: encontrar solución a número decimal con coma para locale de es_AR --%>
-<%--          <p class="card-title">--%>
-<%--            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>--%>
-<%--            <spring:message code="reviews.total" arguments="${reviews.totalItems}, ${rating}"/>--%>
-<%--          </p>--%>
+          <p class="card-title">
+            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>
+            <spring:message code="reviews.total" arguments="${reviews.totalItems} | ${rating}" argumentSeparator="|"/>
+          </p>
 
           <hr class="my-2">
 

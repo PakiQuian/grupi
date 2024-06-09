@@ -69,13 +69,13 @@ public class Pool {
     /* default */ protected Pool() {
     }
 
-    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location) {
+    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location, Date createdAt) {
         this.minQuantity = minQuantity;
         this.status = status;
         this.downPayment = downPayment;
         this.product = product;
         this.location = location;
-        this.createdAt = new Timestamp(System.currentTimeMillis());
+        this.createdAt = createdAt;
     }
 
     public int getId() {

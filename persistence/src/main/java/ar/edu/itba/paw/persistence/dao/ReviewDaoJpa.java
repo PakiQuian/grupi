@@ -13,6 +13,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Review create(final User reviewer, final Product product, final String description, final double rating) {
-        final Review review = new Review(reviewer, product, description, rating);
+        final Review review = new Review(reviewer, product, description, rating, new Timestamp(System.currentTimeMillis()));
         entityManager.persist(review);
         return review;
     }
@@ -50,7 +51,7 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Paginator<Review> filter(QueryArguments conditions, int page) {
-        String query = "SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false);
+        String query = "SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false) + " ORDER BY created_at DESC, id DESC";
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);
 
@@ -66,7 +67,7 @@ public class ReviewDaoJpa implements ReviewDao {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        TypedQuery<Review> query = entityManager.createQuery("from Review where id in :ids_list", Review.class);
+        TypedQuery<Review> query = entityManager.createQuery("from Review where id in :ids_list order by createdAt desc, id desc", Review.class);
         query.setParameter("ids_list", paginatedIdsList);
 
         return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);

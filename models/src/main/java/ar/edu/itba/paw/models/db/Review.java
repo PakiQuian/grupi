@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Table(name = "reviews")
@@ -23,6 +24,9 @@ public class Review {
     @Column(nullable = false, length = 1024)
     private String description;
 
+    @Column(name = "created_at", nullable = false)
+    private Date createdAt;
+
     /* default */
     protected Review() {
     }
@@ -31,12 +35,14 @@ public class Review {
             final User reviewer,
             final Product product,
             final String description,
-            final double rating
+            final double rating,
+            final Date createdAt
     ) {
         this.reviewer = reviewer;
         this.product = product;
         this.description = description;
         this.rating = rating;
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -65,6 +71,10 @@ public class Review {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Date getCreatedAt() {
+        return createdAt;
     }
 
 }
