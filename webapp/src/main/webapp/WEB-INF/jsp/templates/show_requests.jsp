@@ -146,6 +146,6 @@
     </div>
 
     <c:set var="paginator" value="${requestList}" scope="request"/>
-    <%@ include file="/templates/page_navigator.jsp" %>
+    <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
   </c:if>
 </div>

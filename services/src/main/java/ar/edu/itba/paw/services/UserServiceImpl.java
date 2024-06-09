@@ -6,6 +6,8 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,16 +41,14 @@ public class UserServiceImpl implements UserService {
             final String password,
             final String firstName,
             final String lastName,
-            final int locationId
+            final Location location
     ) {
-        final Location location = locationService.findById(locationId).orElseThrow();
         return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken());
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String firstName, final String lastName, final int locationId) {
-        final Location location = locationService.findById(locationId).orElseThrow();
+    public void edit(final int id, final String firstName, final String lastName, final Location location) {
         userDao.edit(id, firstName, lastName, location);
     }
 

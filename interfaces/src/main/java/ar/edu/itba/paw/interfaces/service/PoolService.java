@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface PoolService {
 
-    Pool create(final int minQuantity, final int downPayment, final int productId, final int locationId);
+    Pool create(final int minQuantity, final int downPayment, final Product product, final Location location);
 
     Pool copy(final int id);
 

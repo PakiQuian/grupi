@@ -6,13 +6,13 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
-<%--  MODAL: Delete Request--%>
+  <%--  MODAL: Delete Request--%>
   <c:if test="${request != null}">
     <div class="modal fade" id="request_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
@@ -435,14 +435,14 @@
               <c:set var="requestStatus" value="${0}"/>
               <c:set var="requestList" value="${pendingRequests}"/>
               <c:set var="tab_focus" value="pending"/>
-              <%@ include file="/templates/show_requests.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
             </div>
 
             <div class="tab-pane fade <c:if test="${param.focus == 'accepted'}">show active</c:if>" id="accepted-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${1}"/>
               <c:set var="requestList" value="${acceptedRequests}"/>
               <c:set var="tab_focus" value="accepted"/>
-              <%@ include file="/templates/show_requests.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
             </div>
           </c:if>
           <c:if test="${pool.status == pool_status[1]}">
@@ -451,14 +451,14 @@
               <c:set var="requestStatus" value="${1}"/>
               <c:set var="requestList" value="${acceptedRequests}"/>
               <c:set var="tab_focus" value="accepted"/>
-              <%@ include file="/templates/show_requests.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
             </div>
 
             <div class="tab-pane fade <c:if test="${param.focus == 'delivered'}">show active</c:if>" id="delivered-tab-pane" role="tabpanel" tabindex="0">
               <c:set var="requestStatus" value="${3}"/>
               <c:set var="requestList" value="${deliveredRequests}"/>
               <c:set var="tab_focus" value="delivered"/>
-              <%@ include file="/templates/show_requests.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
             </div>
           </c:if>
           <c:if test="${pool.status == pool_status[4]}">
@@ -467,14 +467,14 @@
               <c:set var="requestStatus" value="${3}"/>
               <c:set var="requestList" value="${deliveredRequests}"/>
               <c:set var="tab_focus" value="delivered"/>
-              <%@ include file="/templates/show_requests.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
             </div>
           </c:if>
           <div class="tab-pane fade <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}">show active</c:if>" id="rejected-tab-pane" role="tabpanel" tabindex="0">
             <c:set var="requestStatus" value="${2}"/>
             <c:set var="requestList" value="${rejectedRequests}"/>
             <c:set var="tab_focus" value="rejected"/>
-            <%@ include file="/templates/show_requests.jsp" %>
+            <%@ include file="/WEB-INF/jsp/templates/show_requests.jsp" %>
           </div>
         </div>
       </div>

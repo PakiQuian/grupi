@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <form action="${baseURL}pools">
@@ -54,7 +54,7 @@
     <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-2">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>
@@ -72,7 +72,7 @@
     <div class="scroll-container row">
       <c:forEach items="${poolsNear.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-2">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>

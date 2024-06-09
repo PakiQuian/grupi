@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
-import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
@@ -22,14 +21,12 @@ public class ProductServiceImpl implements ProductService {
 
     private final PoolService poolService;
     private final DocumentService documentService;
-    private final CategoryService categoryService;
 
     @Autowired
-    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService, final CategoryService categoryService) {
+    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService) {
         this.productDao = productDao;
         this.poolService = poolService;
         this.documentService = documentService;
-        this.categoryService = categoryService;
     }
 
     @Transactional
@@ -42,18 +39,16 @@ public class ProductServiceImpl implements ProductService {
             final String fileType,
             final byte[] file,
             final Company company,
-            final int categoryId
+            final Category category
     ) {
-        final Category category = categoryService.findById(categoryId).orElseThrow();
         final Document document = documentService.create(documentName, fileType, file);
         return productDao.create(name, description, price, document.getId(), company, category);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final int categoryId) {
+    public void edit(final int id, final String name, final String description, final double price, final Category category) {
         final Product product = productDao.findById(id).orElseThrow();
-        final Category category = categoryService.findById(categoryId).orElseThrow();
         productDao.edit(id, name, description, price, product.getDocumentId(), category);
     }
 
@@ -69,7 +64,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public void delete(final int id) {
-        Product product = productDao.findById(id).orElseThrow();
+        final Product product = productDao.findById(id).orElseThrow();
         product.getPools().forEach(pool -> poolService.delete(pool.getId()));
         productDao.delete(id);
     }

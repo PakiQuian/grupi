@@ -5,10 +5,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <div class="row d-flex justify-content-between">
     <div class="col-8">
@@ -99,7 +99,7 @@
     </c:if>
 
     <c:set var="paginator" value="${products}" scope="request"/>
-    <%@ include file="/templates/page_navigator.jsp" %>
+    <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
   </div>
 </div>
 </body>

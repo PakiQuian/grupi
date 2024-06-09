@@ -6,10 +6,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <form>
     <div class="row justify-content-between mb-4">
@@ -318,7 +318,7 @@
   </div>
 
   <c:set var="paginator" value="${pools}" scope="request"/>
-  <%@ include file="/templates/page_navigator.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
 </div>
 </body>
 </html>

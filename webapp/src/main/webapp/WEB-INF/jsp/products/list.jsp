@@ -5,10 +5,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <form>
     <div class="row justify-content-center mb-4">
@@ -153,13 +153,13 @@
         <div class="row">
           <c:forEach items="${products.list}" var="product">
             <div class="col-sm-6 mb-3">
-              <%@ include file="/templates/product_card.jsp" %>
+              <%@ include file="/WEB-INF/jsp/templates/product_card.jsp" %>
             </div>
           </c:forEach>
         </div>
 
         <c:set var="paginator" value="${products}" scope="request" />
-        <%@ include file="/templates/page_navigator.jsp" %>
+        <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
       </div>
     </div>
   </form>

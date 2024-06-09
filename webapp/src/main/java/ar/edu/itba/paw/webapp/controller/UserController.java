@@ -69,7 +69,8 @@ public class UserController extends BaseController {
             return editProfileForm(form);
         }
 
-        userService.edit(getAuthUser().getId(), form.getFirstName(), form.getLastName(), form.getLocationId());
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        userService.edit(getAuthUser().getId(), form.getFirstName(), form.getLastName(), location);
 
         return new ModelAndView("redirect:/profile");
     }

@@ -6,10 +6,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <!-- MODAL: Delete Product -->
   <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
@@ -128,7 +128,7 @@
     <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-1">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>
@@ -278,13 +278,13 @@
       <c:if test="${not empty reviews.list}">
         <c:forEach items="${reviews.list}" var="review">
           <div class="mb-3">
-            <%@ include file="/templates/review_card.jsp" %>
+            <%@ include file="/WEB-INF/jsp/templates/review_card.jsp" %>
           </div>
         </c:forEach>
       </c:if>
 
       <c:set var="paginator" value="${reviews}" scope="request"/>
-      <%@ include file="/templates/page_navigator.jsp" %>
+      <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
     </div>
   </div>
 </div>

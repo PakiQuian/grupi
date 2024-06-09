@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
 import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
@@ -209,7 +210,9 @@ public class PoolController extends BaseController {
             return createPoolForm(form);
         }
 
-        poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductId(), form.getLocationId());
+        final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
         final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();

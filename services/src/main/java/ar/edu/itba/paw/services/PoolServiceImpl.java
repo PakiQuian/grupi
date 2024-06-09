@@ -1,9 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
-import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
@@ -22,23 +20,17 @@ public class PoolServiceImpl implements PoolService {
 
     private final PoolDao poolDao;
 
-    private final ProductService productService;
-    private final LocationService locationService;
     private final RequestService requestService;
 
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, final RequestService requestService) {
+    public PoolServiceImpl(final PoolDao poolDao, final RequestService requestService) {
         this.poolDao = poolDao;
-        this.productService = productService;
-        this.locationService = locationService;
         this.requestService = requestService;
     }
 
     @Transactional
     @Override
-    public Pool create(final int minQuantity, final int downPayment, final int productId, final int locationId) {
-        final Product product = productService.findById(productId).orElseThrow();
-        final Location location = locationService.findById(locationId).orElseThrow();
+    public Pool create(final int minQuantity, final int downPayment, final Product product, final Location location) {
         return poolDao.create(minQuantity, downPayment, product, location);
     }
 

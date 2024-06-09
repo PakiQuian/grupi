@@ -1,11 +1,15 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -110,12 +114,13 @@ public class IndexController extends BaseController {
             return registerUserForm(form);
         }
 
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         final User user = userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                form.getLocationId()
+                location
         );
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
@@ -152,12 +157,13 @@ public class IndexController extends BaseController {
             return registerCompanyForm(form);
         }
 
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         final Company company = companyService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
                 form.getLastName(),
-                form.getLocationId(),
+                location,
                 form.getCompanyName(),
                 form.getCompanyAddress(),
                 form.getCompanyEmail(),

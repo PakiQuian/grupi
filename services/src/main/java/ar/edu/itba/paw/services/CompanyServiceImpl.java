@@ -38,7 +38,7 @@ public class CompanyServiceImpl implements CompanyService {
             final String password,
             final String firstName,
             final String lastName,
-            final int locationId,
+            final Location location,
             final String name,
             final String address,
             final String contactEmail,
@@ -48,7 +48,7 @@ public class CompanyServiceImpl implements CompanyService {
             final String fileType,
             final byte[] bytes
     ) {
-        final User owner = userService.create(email, password, firstName, lastName, locationId);
+        final User owner = userService.create(email, password, firstName, lastName, location);
         final Document document = documentService.create(documentName, fileType, bytes);
         return companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
     }
