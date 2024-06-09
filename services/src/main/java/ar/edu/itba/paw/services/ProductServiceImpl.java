@@ -35,13 +35,13 @@ public class ProductServiceImpl implements ProductService {
             final String name,
             final String description,
             final double price,
-            final String documentName,
-            final String fileType,
-            final byte[] file,
+            final String imageName,
+            final String imageFileType,
+            final byte[] imageBytes,
             final Company company,
             final Category category
     ) {
-        final Document document = documentService.create(documentName, fileType, file);
+        final Document document = documentService.create(imageName, imageFileType, imageBytes);
         return productDao.create(name, description, price, document.getId(), company, category);
     }
 
@@ -54,10 +54,10 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public void uploadImage(final int id, final String documentName, final String fileType, final byte[] bytes) {
+    public void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes) {
         final Product product = productDao.findById(id).orElseThrow();
         documentService.delete(product.getDocumentId());
-        final Document document = documentService.create(documentName, fileType, bytes);
+        final Document document = documentService.create(imageName, imageFileType, imageBytes);
         productDao.edit(id, product.getName(), product.getDescription(), product.getPrice(), document.getId(), product.getCategory());
     }
 

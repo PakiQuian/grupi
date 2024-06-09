@@ -96,7 +96,7 @@ public class RequestController extends BaseController {
         }
 
         // TODO: enviar un mail al subir comprobante
-        final Request request = requestService.uploadReceipt(id, form.getDocument().getOriginalFilename(), form.getDocument().getContentType(), form.getDocumentBytes());
+        final Request request = requestService.uploadReceipt(id, form.getReceipt().getOriginalFilename(), form.getReceipt().getContentType(), form.getReceiptBytes());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("down_payment_uploaded")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());

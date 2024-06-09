@@ -11,11 +11,11 @@ import java.util.Optional;
 
 public interface ProductService {
 
-    Product create(final String name, final String description, final double price, final String documentName, final String fileType, final byte[] file, final Company company, final Category category);
+    Product create(final String name, final String description, final double price, final String imageName, final String imageFileType, final byte[] imageBytes, final Company company, final Category category);
 
     void edit(final int id, final String name, final String description, final double price, final Category category);
 
-    void uploadImage(final int id, final String documentName, final String fileType, final byte[] bytes);
+    void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes);
 
     void delete(final int id);
 

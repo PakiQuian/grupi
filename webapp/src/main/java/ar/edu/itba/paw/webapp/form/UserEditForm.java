@@ -7,9 +7,6 @@ import javax.validation.constraints.Size;
 
 public class UserEditForm {
 
-    @LocationIdExists
-    private int locationId;
-
     @Size(min = 1, max = 30)
     @NotNull
     private String firstName;
@@ -18,13 +15,8 @@ public class UserEditForm {
     @NotNull
     private String lastName;
 
-    public int getLocationId() {
-        return locationId;
-    }
-
-    public void setLocationId(final int locationId) {
-        this.locationId = locationId;
-    }
+    @LocationIdExists
+    private int locationId;
 
     public String getFirstName() {
         return firstName;
@@ -40,6 +32,14 @@ public class UserEditForm {
 
     public void setLastName(final String lastName) {
         this.lastName = lastName;
+    }
+
+    public int getLocationId() {
+        return locationId;
+    }
+
+    public void setLocationId(final int locationId) {
+        this.locationId = locationId;
     }
 
 }

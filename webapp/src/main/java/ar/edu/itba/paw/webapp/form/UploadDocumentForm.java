@@ -5,27 +5,31 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.NotNull;
 import java.io.IOException;
+import java.util.logging.Logger;
 
 public class UploadDocumentForm {
 
+    private static final Logger LOGGER = Logger.getLogger(UploadDocumentForm.class.getName());
+
     @NotNull
     @AllowedFiletypes(filetypes = {"image/jpeg", "image/jpg", "image/png", "application/pdf"})
-    private MultipartFile document;
+    private MultipartFile receipt;
 
-    public void setDocument(MultipartFile document) {
-        this.document = document;
+    public MultipartFile getReceipt() {
+        return receipt;
     }
 
-    public MultipartFile getDocument() {
-        return document;
-    }
-
-    public byte[] getDocumentBytes() {
+    public byte[] getReceiptBytes() {
         try {
-            return document.getBytes();
+            return receipt.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOGGER.severe("Error getting receipt bytes");
+            return null;
         }
+    }
+
+    public void setReceipt(MultipartFile receipt) {
+        this.receipt = receipt;
     }
 
 }

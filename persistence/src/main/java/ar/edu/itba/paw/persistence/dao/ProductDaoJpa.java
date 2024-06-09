@@ -23,19 +23,19 @@ public class ProductDaoJpa implements ProductDao {
     private EntityManager entityManager;
 
     @Override
-    public Product create(String name, String description, double price, int imageId, Company company, Category category) {
-        final Product product = new Product(name, description, price, imageId, company, category);
+    public Product create(String name, String description, double price, int documentId, Company company, Category category) {
+        final Product product = new Product(name, description, price, documentId, company, category);
         entityManager.persist(product);
         return product;
     }
 
     @Override
-    public void edit(int id, String name, String description, double price, int imageId, Category category) {
+    public void edit(int id, String name, String description, double price, int documentId, Category category) {
         Product product = entityManager.find(Product.class, id);
         product.setName(name);
         product.setDescription(description);
         product.setPrice(price);
-        product.setDocumentId(imageId);
+        product.setDocumentId(documentId);
         product.setCategory(category);
         entityManager.merge(product);
     }

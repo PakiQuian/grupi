@@ -45,9 +45,9 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public Request uploadReceipt(final int id, final String documentName, final String fileType, final byte[] file) {
+    public Request uploadReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
         final Request request = requestDao.findById(id).orElseThrow();
-        final Document document = documentService.create(documentName, fileType, file);
+        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
         requestDao.edit(id, request.getQuantity(), document.getId());
         return request;
     }

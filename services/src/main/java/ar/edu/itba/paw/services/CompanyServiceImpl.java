@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
-import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
@@ -44,12 +43,12 @@ public class CompanyServiceImpl implements CompanyService {
             final String contactEmail,
             final String phone,
             final String cbu,
-            final String documentName,
-            final String fileType,
-            final byte[] bytes
+            final String imageName,
+            final String imageFileType,
+            final byte[] imageBytes
     ) {
         final User owner = userService.create(email, password, firstName, lastName, location);
-        final Document document = documentService.create(documentName, fileType, bytes);
+        final Document document = documentService.create(imageName, imageFileType, imageBytes);
         return companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
     }
 

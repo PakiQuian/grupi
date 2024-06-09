@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface CompanyService {
 
-    Company create(final String email, final String password, final String firstName, final String lastName, final Location location, final String name, final String address, final String contactEmail, final String phone, final String cbu, final String documentName, final String fileType, final byte[] bytes);
+    Company create(final String email, final String password, final String firstName, final String lastName, final Location location, final String name, final String address, final String contactEmail, final String phone, final String cbu, final String imageName, final String imageFileType, final byte[] imageBytes);
 
     void edit(final int id, final String address, final String email, final String phone, final String cbu);
 

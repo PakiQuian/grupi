@@ -129,9 +129,9 @@ public class ProductController {
                 form.getName(),
                 form.getDescription(),
                 form.getPrice(),
-                form.getDocument().getOriginalFilename(),
-                form.getDocument().getContentType(),
-                form.getDocumentBytes(),
+                form.getImage().getOriginalFilename(),
+                form.getImage().getContentType(),
+                form.getImageBytes(),
                 user.getCompany(),
                 category
         );

@@ -8,8 +8,11 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.IOException;
+import java.util.logging.Logger;
 
 public class CompanyRegisterForm extends UserRegisterForm {
+
+    private static final Logger LOGGER = Logger.getLogger(CompanyRegisterForm.class.getName());
 
     @Size(min = 1, max = 30)
     private String companyName;
@@ -31,7 +34,7 @@ public class CompanyRegisterForm extends UserRegisterForm {
 
     @NotNull
     @AllowedFiletypes
-    private MultipartFile image;
+    private MultipartFile companyImage;
 
     public String getCompanyName() {
         return companyName;
@@ -74,19 +77,20 @@ public class CompanyRegisterForm extends UserRegisterForm {
     }
 
     public MultipartFile getCompanyImage() {
-        return image;
+        return companyImage;
     }
 
     public byte[] getCompanyImageBytes() {
         try {
-            return image.getBytes();
+            return companyImage.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOGGER.severe("Error getting company image bytes");
+            return null;
         }
     }
 
     public void setCompanyImage(final MultipartFile image) {
-        this.image = image;
+        this.companyImage = image;
     }
 
 }

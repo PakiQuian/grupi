@@ -15,7 +15,7 @@ public interface RequestService {
 
     Request edit(final int id, final int quantity);
 
-    Request uploadReceipt(final int id, final String documentName, final String fileType, final byte[] file);
+    Request uploadReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes);
 
     void delete(final int id);
 

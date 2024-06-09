@@ -21,9 +21,9 @@
           <form:form modelAttribute="request_form" method="post" enctype="multipart/form-data">
             <fieldset>
               <div class="mb-3">
-                <form:label path="document" cssClass="form-label"><spring:message code="down_payment"/></form:label>
-                <form:input path="document" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg,.pdf" required="required"/>
-                <form:errors path="document" cssClass="text-danger" element="p"/>
+                <form:label path="receipt" cssClass="form-label"><spring:message code="down_payment"/></form:label>
+                <form:input path="receipt" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg,.pdf" required="required"/>
+                <form:errors path="receipt" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="d-grid">

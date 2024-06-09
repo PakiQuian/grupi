@@ -9,8 +9,11 @@ import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
+import java.util.logging.Logger;
 
 public class ProductForm {
+
+    private static final Logger LOGGER = Logger.getLogger(ProductForm.class.getName());
 
     @Size(min = 1, max = 30)
     private String name;
@@ -26,7 +29,7 @@ public class ProductForm {
 
     @NotNull
     @AllowedFiletypes
-    private MultipartFile document;
+    private MultipartFile image;
 
     @Nullable
     private String nextURL;
@@ -63,20 +66,21 @@ public class ProductForm {
         this.categoryId = categoryId;
     }
 
-    public MultipartFile getDocument() {
-        return document;
+    public MultipartFile getImage() {
+        return image;
     }
 
-    public byte[] getDocumentBytes() {
+    public byte[] getImageBytes() {
         try {
-            return document.getBytes();
+            return image.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOGGER.severe("Error getting product image bytes");
+            return null;
         }
     }
 
-    public void setDocument(final MultipartFile document) {
-        this.document = document;
+    public void setImage(final MultipartFile image) {
+        this.image = image;
     }
 
     @Nullable

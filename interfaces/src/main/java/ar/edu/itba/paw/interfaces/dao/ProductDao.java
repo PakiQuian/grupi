@@ -11,9 +11,9 @@ import java.util.Optional;
 
 public interface ProductDao {
 
-    Product create(final String name, final String description, final double price, final int imageId, final Company company, final Category category);
+    Product create(final String name, final String description, final double price, final int documentId, final Company company, final Category category);
 
-    void edit(final int id, final String name, final String description, final double price, final int imageId, final Category category);
+    void edit(final int id, final String name, final String description, final double price, final int documentId, final Category category);
 
     void delete(final int id);
 
