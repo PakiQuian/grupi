@@ -187,8 +187,7 @@
               <div class="progress-bar
                   <c:if test="${acceptedPercentage < 15}">bg-danger</c:if>
                   <c:if test="${acceptedPercentage >= 15 && acceptedPercentage < 50}">bg-warning</c:if>
-                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar"
-                   style="width: ${acceptedPercentage}%;">
+                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${acceptedPercentage}%;">
               </div>
               <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
             </div>
@@ -207,6 +206,15 @@
                 <spring:message code="make_your_request"/>
               </h3>
 
+              <c:if test="${!auth_user.validated}">
+                <div class="alert alert-warning mb-2">
+                  <div class="text-center">
+                    <i class="fa fa-exclamation-triangle me-2"></i><span class="fw-bold"><spring:message code="warning"/></span>
+                  </div>
+                  <spring:message code="validated_account_required"/>
+                </div>
+              </c:if>
+
               <c:if test="${pool.downPayment != 0}">
                 <div class="alert alert-warning">
                   <div class="text-center">
@@ -222,7 +230,7 @@
                     <form:label path="quantity" cssClass="form-label"><spring:message code="quantity"/></form:label>
                     <div class="input-group">
                       <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
-                      <form:input path="quantity" min="1" type="number" cssClass="form-control" value="1" required="required"/>
+                      <form:input path="quantity" min="1" type="number" cssClass="form-control" value="1" required="required" disabled="${!auth_user.validated}"/>
                       <div class="input-group-text">
                         <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${pool.product.price}"/></span>
                       </div>
@@ -237,7 +245,7 @@
                   </c:if>
 
                   <div class="d-grid">
-                    <button class="btn btn-primary button-color">
+                    <button class="btn btn-primary button-color <c:if test="${!auth_user.validated}">disabled</c:if>">
                       <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
                     </button>
                   </div>

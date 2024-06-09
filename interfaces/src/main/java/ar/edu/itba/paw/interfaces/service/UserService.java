@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface UserService {
 
+    enum ValidationType {VALIDATED, INVALID_TOKEN, EXPIRED_TOKEN};
+
     User create(final String email, final String password, final String firstName, final String lastName, final Location location);
 
     void edit(final int id, final String firstName, final String lastName, final Location location);
@@ -15,13 +17,12 @@ public interface UserService {
 
     void updatePassword(final String email, final String password);
 
+    ValidationType validateAccount(final int id, final String token);
+
+    void resendValidationEmail(final int id);
+
     Optional<User> findById(final int id);
 
     Optional<User> findByEmail(final String email);
 
-
-
-    Optional<User> findByToken(String token);
-
-    boolean verifyAccount(String token);
 }

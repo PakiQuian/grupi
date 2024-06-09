@@ -95,7 +95,7 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String VERIFY = "verify";
 
-    private static final String VERIFY_LINK = "/registrationConfirm?token=";
+    private static final String VERIFY_LINK = "/profile/validate?token=";
 
 
     @Autowired

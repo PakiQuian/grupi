@@ -27,19 +27,20 @@ public class User {
     @ManyToOne(optional = false)
     private Location location;
 
+    @Column(nullable = false)
+    private boolean validated;
+
+    @Column(unique = true, length = 70)
+    private String token;
+
     @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
     private Set<Company> companies;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
 
-    @Column(name = "enabled")
-    private boolean enabled;
-
-    @Column(name = "token")
-    private String token;
-
-    /* default */ protected User() {
+    /* default */
+    protected User() {
     }
 
     public User(
@@ -47,15 +48,17 @@ public class User {
             final String password,
             final String firstName,
             final String lastName,
-            final Location location
+            final Location location,
+            final boolean validated,
+            final String token
     ) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
         this.location = location;
-        this.enabled = false;
-        this.token = null;
+        this.validated = validated;
+        this.token = token;
     }
 
     public int getId() {
@@ -102,6 +105,22 @@ public class User {
         this.location = location;
     }
 
+    public boolean isValidated() {
+        return validated;
+    }
+
+    public void setValidated(boolean validated) {
+        this.validated = validated;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
     public Company getCompany() {
         return companies.stream().findFirst().orElse(null);
     }
@@ -110,18 +129,11 @@ public class User {
         return requests;
     }
 
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
-    public String getToken() {
-        return token;
+    public String getDisplayName() {
+        if (firstName == null) {
+            return email;
+        }
+        return firstName + " " + lastName;
     }
 
 }

@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
@@ -18,14 +19,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 
 @Controller
-public class UserController extends BaseController{
+public class UserController extends BaseController {
 
     private final RequestService requestService;
-    private final CategoryService categoryService;
     private final CompanyService companyService;
     private final LocationService locationService;
     private final ProductService productService;
@@ -33,7 +34,6 @@ public class UserController extends BaseController{
 
     public UserController(
             final RequestService requestService,
-            final CategoryService categoryService,
             final CompanyService companyService,
             final LocationService locationService,
             final UserService userService,
@@ -42,7 +42,6 @@ public class UserController extends BaseController{
     ) {
         super(userService);
         this.requestService = requestService;
-        this.categoryService = categoryService;
         this.companyService = companyService;
         this.locationService = locationService;
         this.productService = productService;
@@ -95,12 +94,12 @@ public class UserController extends BaseController{
         return new ModelAndView("redirect:/profile");
     }
 
-    @RequestMapping(path = "/change_password", method = RequestMethod.GET)
+    @RequestMapping(path = "/profile/change_password", method = RequestMethod.GET)
     public ModelAndView changePasswordForm(@ModelAttribute("change_password_form") final ChangePasswordForm form) {
         return new ModelAndView("user/change_password");
     }
 
-    @RequestMapping(path = "/change_password", method = RequestMethod.POST)
+    @RequestMapping(path = "/profile/change_password", method = RequestMethod.POST)
     public ModelAndView changePassword(
             @Valid @ModelAttribute("change_password_form") final ChangePasswordForm form,
             final BindingResult errors
@@ -114,6 +113,44 @@ public class UserController extends BaseController{
             errors.rejectValue("oldPassword", "wrong_password");
             return changePasswordForm(form);
         }
+        return new ModelAndView("redirect:/profile");
+    }
+
+    @RequestMapping(path = "/profile/validate", method = RequestMethod.GET)
+    public ModelAndView validateAccount(@RequestParam("token") final String token, final RedirectAttributes redirectAttributes) {
+        final User user = getAuthUser();
+        if (user.isValidated()) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("account_already_validated")});
+            return new ModelAndView("redirect:/profile");
+        }
+
+        if (token == null || !token.contains(":")) {
+            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
+            return new ModelAndView("redirect:/profile");
+        }
+
+        final ModelAndView mav = new ModelAndView("user/validate");
+
+        switch (userService.validateAccount(user.getId(), token)) {
+            case VALIDATED:
+                mav.addObject("validated", true);
+                break;
+            case INVALID_TOKEN:
+                redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
+                return new ModelAndView("redirect:/profile");
+            case EXPIRED_TOKEN:
+                mav.addObject("validated", false);
+                break;
+        }
+
+        return mav;
+    }
+
+    @RequestMapping(path = "/profile/resend_token", method = RequestMethod.GET)
+    public ModelAndView resendValidationEmail(final RedirectAttributes redirectAttributes) {
+        final User user = getAuthUser();
+        userService.resendValidationEmail(user.getId());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("token_sent")});
         return new ModelAndView("redirect:/profile");
     }
 
@@ -147,7 +184,6 @@ public class UserController extends BaseController{
         conditions.put("product.company_id", getAuthUser().getCompany().getId(), QueryCondition.EQUALS, false);
 
         mav.addObject("pool_status", Pool.Status.values());
-
         mav.addObject("pools", poolService.filter(conditions, page, orderBy, desc));
 
         return mav;
@@ -184,4 +220,5 @@ public class UserController extends BaseController{
 
         return mav;
     }
+
 }

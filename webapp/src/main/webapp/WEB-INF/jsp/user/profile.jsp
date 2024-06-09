@@ -39,20 +39,29 @@
       </div>
 
       <div class="row">
-        <div class="col-md-6">
+        <div class="col">
           <div class="d-grid mt-4">
             <a href="${baseURL}profile/edit" class="btn btn-primary button-color">
               <i class="fa fa-edit me-2"></i><spring:message code="edit_profile"/>
             </a>
           </div>
         </div>
-        <div class="col-md-6">
+        <div class="col">
           <div class="d-grid mt-4">
             <a href="${baseURL}change_password" class="btn btn-danger">
               <i class="fa fa-skull me-2"></i><spring:message code="change_password"/>
             </a>
           </div>
         </div>
+        <c:if test="${auth_user.validated == false}">
+          <div class="col">
+            <div class="d-grid mt-4">
+              <a href="${baseURL}profile/resend_token" class="btn btn-warning">
+                <i class="fa fa-envelope me-2"></i><spring:message code="resend_token_email"/>
+              </a>
+            </div>
+          </div>
+        </c:if>
       </div>
     </div>
   </div>

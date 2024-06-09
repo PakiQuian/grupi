@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 @Component
 public class AccessValidator {
@@ -76,7 +75,7 @@ public class AccessValidator {
 
     public boolean canEditPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
+        return pool.isPresent() && List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.get().getStatus());
     }
 
     public boolean canAwaitPool(final String id) {
@@ -85,7 +84,7 @@ public class AccessValidator {
             return false;
         if (pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getDeliveredRequestsCount() == 0)
             return true;
-        return Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
+        return List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.get().getStatus());
     }
 
     public boolean canPausePool(final String id) {
@@ -95,13 +94,13 @@ public class AccessValidator {
 
     public boolean canCancelPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus());
+        return pool.isPresent() && List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.get().getStatus());
     }
 
     public boolean canDeliverPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
         return pool.isPresent() &&
-                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == pool.get().getStatus()) &&
+                List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.get().getStatus()) &&
                 pool.get().getAcceptedRequestsSum() >= pool.get().getMinQuantity();
     }
 
@@ -123,7 +122,7 @@ public class AccessValidator {
     public boolean canEditRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() &&
-                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == request.get().getPool().getStatus()) &&
+                List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
                 request.get().getStatus() == Request.Status.PENDING &&
                 request.get().getDocumentId() == null;
     }
@@ -131,7 +130,7 @@ public class AccessValidator {
     public boolean canDeleteRequest(final AuthUser authUser, final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() && request.get().getUser().getId() == authUser.getUserId() &&
-                Stream.of(Pool.Status.WAITING, Pool.Status.PAUSED).anyMatch(status -> status == request.get().getPool().getStatus()) &&
+                List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
                 request.get().getStatus() == Request.Status.PENDING;
     }
 
@@ -143,8 +142,8 @@ public class AccessValidator {
     public boolean canAcceptRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() &&
-                Stream.of(Pool.Status.WAITING, Pool.Status.DELIVERING).anyMatch(status -> status == request.get().getPool().getStatus()) &&
-                Stream.of(Request.Status.PENDING, Request.Status.DELIVERED).anyMatch(status -> status == request.get().getStatus());
+                List.of(Pool.Status.WAITING, Pool.Status.DELIVERING).contains(request.get().getPool().getStatus()) &&
+                List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.get().getStatus());
     }
 
     public boolean canRejectRequest(final String id) {
@@ -165,14 +164,11 @@ public class AccessValidator {
     public boolean isNotReceipt(final Authentication auth, final String id) {
         final QueryArguments conditions = new QueryArguments();
         conditions.put("r.document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-
         Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
         if (request.isEmpty())
             return true;
-
         if (!(auth.getPrincipal() instanceof AuthUser u))
             return false;
-
         final Optional<User> user = userService.findById(u.getUserId());
         return user.isPresent() && (request.get().getUser().getId() == user.get().getId() ||
                 request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());

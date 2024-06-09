@@ -123,31 +123,22 @@ public class IndexController extends BaseController {
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
 
-        try {
-            User registered = userService.create(
-                    form.getEmail(),
-                    form.getPassword(),
-                    form.getFirstName(),
-                    form.getLastName(),
-                    location
-            );
+        final User user = userService.create(
+                form.getEmail(),
+                form.getPassword(),
+                form.getFirstName(),
+                form.getLastName(),
+                location
+        );
 
-            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
-            Authentication authentication = authenticationManager.authenticate(token);
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
+        Authentication authentication = authenticationManager.authenticate(token);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), registered.getToken());
+        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), getBaseUrl(req), user.getToken());
 
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
-            return new ModelAndView("redirect:/");
-
-        } catch (UserAlreadyExistException uaeEx) {
-            ModelAndView mav = registerUserForm(form);
-            mav.addObject("message", "An account for that username/email already exists.");
-            return mav;
-        } catch (RuntimeException ex) {
-            return new ModelAndView("emailError", "register_form", form);
-        }
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
+        return new ModelAndView("redirect:/");
     }
 
 
@@ -212,41 +203,4 @@ public class IndexController extends BaseController {
         return new ModelAndView("redirect:/");
     }
 
-
-    @RequestMapping(value = "/registrationConfirm", method = RequestMethod.GET)
-    public ModelAndView confirmRegistration(
-            @RequestParam("token") String token, RedirectAttributes redirectAttributes) {
-        ModelAndView modelAndView;
-        Optional<User> optionalUser = userService.findByToken(token);
-
-        if (optionalUser.isEmpty()) {
-            modelAndView = new ModelAndView("redirect:/error");
-            redirectAttributes.addFlashAttribute("message", "Invalid token.");
-            return modelAndView;
-        }
-
-        User user = optionalUser.get();
-
-        if (user.getToken() == null || !user.getToken().equals(token)) {
-            modelAndView = new ModelAndView("redirect:/error");
-            redirectAttributes.addFlashAttribute("message", "Invalid token.");
-            return modelAndView;
-        }
-
-        if(userService.verifyAccount(token)){
-            if(getAuthUser() != null && getAuthUser().getId() == user.getId()){
-                modelAndView = new ModelAndView("redirect:/");
-            }
-            else{
-                modelAndView = new ModelAndView("redirect:/login");
-            }
-
-            redirectAttributes.addFlashAttribute("message", "Account verified successfully.");
-            return modelAndView;
-        }
-
-        modelAndView = new ModelAndView("redirect:/login");
-        redirectAttributes.addFlashAttribute("message", "Invalid Token");
-        return modelAndView;
-    }
 }

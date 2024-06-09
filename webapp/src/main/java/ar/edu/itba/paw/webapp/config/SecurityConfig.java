@@ -67,9 +67,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 // Authentication
                 .requestMatchers("/login", "/register/**").anonymous()
 
-                // Public access
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/pools/{id}", "/images/**", "/registrationConfirm").permitAll()
-
                 // Managing products
                 .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
                 .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))

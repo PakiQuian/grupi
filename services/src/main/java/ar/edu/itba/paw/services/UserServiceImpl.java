@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,11 +36,7 @@ public class UserServiceImpl implements UserService {
             final String lastName,
             final Location location
     ) {
-        UUID uuid = UUID.randomUUID();
-        Instant expirationInstant = Instant.now().plus(24, ChronoUnit.HOURS);
-        long expirationTimeMillis = expirationInstant.toEpochMilli();
-        String token = uuid.toString() + ":" + expirationTimeMillis;
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, token);
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken());
     }
 
     @Transactional
@@ -54,10 +49,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean changePassword(int id, String oldPassword, String newPassword) {
         final Optional<User> user = userDao.findById(id);
+
         if (user.isPresent() && passwordEncoder.matches(oldPassword, user.get().getPassword())) {
             userDao.updatePassword(user.get().getEmail(), newPassword);
             return true;
         }
+
         return false;
     }
 
@@ -65,6 +62,39 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updatePassword(final String email, final String password) {
         userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+    @Transactional
+    @Override
+    public ValidationType validateAccount(final int id, final String token) {
+        final Optional<User> user = userDao.findById(id);
+        final String[] tokenSplit = token.split(":");
+
+        if (user.isEmpty()) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        final String[] userTokenSplit = user.get().getToken().split(":");
+
+        if (userTokenSplit.length != 2 || !userTokenSplit[0].equals(tokenSplit[0])) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        final Instant now = Instant.now();
+        final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(tokenSplit[1]));
+
+        if (now.isAfter(expirationTime)) {
+            return ValidationType.EXPIRED_TOKEN;
+        }
+
+        userDao.validateAccount(user.get().getId());
+        return ValidationType.VALIDATED;
+    }
+
+    @Transactional
+    public void resendValidationEmail(final int id) {
+        // TODO: enviar mail
+        userDao.updateToken(id, generateToken());
     }
 
     @Transactional(readOnly = true)
@@ -79,35 +109,10 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email);
     }
 
-
-    @Transactional(readOnly = true)
-    @Override
-    public Optional<User> findByToken(final String token) {
-        return userDao.findByToken(token);
-    }
-
-    @Transactional
-    @Override
-    public boolean verifyAccount(final String token) {
-        final Optional<User> user = userDao.findByToken(token);
-        if (user.isPresent()) {
-            String[] parts = token.split(":");
-            if (parts.length != 2) {
-                return false;
-            }
-            long expirationTime = Long.parseLong(parts[1]);
-
-            Instant now = Instant.now();
-            Instant expirationInstant = Instant.ofEpochMilli(expirationTime);
-
-            if(now.isBefore(expirationInstant)){
-                user.get().setEnabled(true);
-                user.get().setToken(null);
-                return true;
-            }
-
-        }
-        return false;
+    private String generateToken() {
+        final UUID uuid = UUID.randomUUID();
+        final long expirationTime = Instant.now().plus(24, ChronoUnit.HOURS).toEpochMilli();
+        return uuid + ":" + expirationTime;
     }
 
 }
