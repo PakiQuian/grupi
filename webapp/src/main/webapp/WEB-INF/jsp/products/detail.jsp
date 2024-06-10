@@ -12,7 +12,7 @@
   <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <!-- MODAL: Delete Product -->
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
     <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -48,7 +48,7 @@
           <div class="col-6">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
+          <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
             <div class="col-6 text-end">
               <div class="row d-flex justify-content-end align-items-center">
                 <div class="col-auto">
@@ -232,7 +232,7 @@
         </div>
       </div>
 
-      <c:if test="${auth_user != null && auth_user.company == null}">
+      <c:if test="${current_user != null && current_user.company == null}">
         <div class="card shadow mb-3">
           <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
           <div class="card-body">

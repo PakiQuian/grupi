@@ -4,9 +4,9 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="profile"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
-
 <div class="container">
   <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
@@ -20,19 +20,19 @@
           <tbody>
           <tr>
             <th scope="row" style="width: 50%"><spring:message code="email"/></th>
-            <td><c:out value="${auth_user.email}"/></td>
+            <td><c:out value="${current_user.email}"/></td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="first_name"/></th>
-            <td><c:out value="${auth_user.firstName}"/></td>
+            <td><c:out value="${current_user.firstName}"/></td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="last_name"/></th>
-            <td><c:out value="${auth_user.lastName}"/></td>
+            <td><c:out value="${current_user.lastName}"/></td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="preferred_location"/></th>
-            <td><c:out value="${auth_user.location.name}"/></td>
+            <td><c:out value="${current_user.location.name}"/></td>
           </tr>
           </tbody>
         </table>
@@ -53,7 +53,7 @@
             </a>
           </div>
         </div>
-        <c:if test="${auth_user.validated == false}">
+        <c:if test="${current_user.validated == false}">
           <div class="col">
             <div class="d-grid mt-4">
               <a href="${baseURL}profile/resend_token" class="btn btn-warning">
@@ -66,13 +66,13 @@
     </div>
   </div>
 
-  <c:if test="${auth_user.company != null}">
+  <c:if test="${current_user.company != null}">
     <div class="card shadow mt-4">
       <div class="card-header">
         <i class="fa fa-building me-2"></i><spring:message code="my_company"/>
       </div>
       <div class="card-body">
-        <c:set var="company" value="${auth_user.company}" scope="request"/>
+        <c:set var="company" value="${current_user.company}" scope="request"/>
         <div class="row">
           <div class="table-responsive col-md-8">
             <table class="table table-striped table-borderless mb-0">

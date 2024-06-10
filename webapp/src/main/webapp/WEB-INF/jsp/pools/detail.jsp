@@ -43,7 +43,7 @@
   </c:if>
 
   <!-- MODAL: Cancel Pool -->
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id && (pool.status == pool_status[0] || pool.status == pool_status[2])}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id && (pool.status == pool_status[0] || pool.status == pool_status[2])}">
     <div class="modal fade" id="pool_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -73,7 +73,7 @@
   </c:if>
 
   <%--  BUTTONS--%>
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id}">
     <div class="row justify-content-evenly mb-3">
       <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
         <c:if test="${pool.status == pool_status[0]}">
@@ -198,7 +198,7 @@
         </div>
       </div>
 
-      <c:if test="${auth_user != null && auth_user.company == null && (request != null || pool.status == pool_status[0])}">
+      <c:if test="${current_user != null && current_user.company == null && (request != null || pool.status == pool_status[0])}">
         <div class="card shadow mt-3">
           <div class="card-body">
             <c:if test="${request == null}">
@@ -206,7 +206,7 @@
                 <spring:message code="make_your_request"/>
               </h3>
 
-              <c:if test="${!auth_user.validated}">
+              <c:if test="${!current_user.validated}">
                 <div class="alert alert-warning mb-2">
                   <div class="text-center">
                     <i class="fa fa-exclamation-triangle me-2"></i><span class="fw-bold"><spring:message code="warning"/></span>
@@ -230,7 +230,7 @@
                     <form:label path="quantity" cssClass="form-label"><spring:message code="quantity"/></form:label>
                     <div class="input-group">
                       <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
-                      <form:input path="quantity" min="1" type="number" cssClass="form-control" value="1" required="required" disabled="${!auth_user.validated}"/>
+                      <form:input path="quantity" min="1" type="number" cssClass="form-control" value="1" required="required" disabled="${!current_user.validated}"/>
                       <div class="input-group-text">
                         <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${pool.product.price}"/></span>
                       </div>
@@ -245,7 +245,7 @@
                   </c:if>
 
                   <div class="d-grid">
-                    <button class="btn btn-primary button-color <c:if test="${!auth_user.validated}">disabled</c:if>">
+                    <button class="btn btn-primary button-color <c:if test="${!current_user.validated}">disabled</c:if>">
                       <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
                     </button>
                   </div>
@@ -389,7 +389,7 @@
   <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == pool.product.company.id}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id}">
     <div class="card shadow" id="requests">
       <div class="card-header">
         <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">

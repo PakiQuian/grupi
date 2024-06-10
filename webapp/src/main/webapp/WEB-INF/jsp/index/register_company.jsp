@@ -17,7 +17,7 @@
 
       <div class="card shadow rounded-4">
         <div class="card-body">
-          <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
+          <img src="${baseURL}media/logo.png" class="mx-auto d-block shake" style="width: 150px" alt="Logo">
           <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
           <form:form modelAttribute="register_form" method="post" enctype="multipart/form-data">
             <fieldset>

@@ -187,7 +187,7 @@ div.scroll-container {
 }
 
 .navbar-brand:hover img {
-    animation: animate-logo 0.75s infinite;
+    animation: animate-logo 1s;
 }
 
 @keyframes animate-logo {
@@ -195,15 +195,32 @@ div.scroll-container {
         transform: rotate(0deg);
     }
     25% {
-        transform: rotate(10deg);
+        transform: rotate(20deg);
     }
-    50% {
+    35% {
         transform: rotate(-10deg);
     }
-    75% {
+    45% {
         transform: rotate(10deg);
+    }
+    55% {
+        transform: rotate(-5deg);
+    }
+    65% {
+        transform: rotate(5deg);
+    }
+    75% {
+        transform: rotate(-2deg);
     }
     100% {
         transform: rotate(0deg);
     }
+}
+
+.shake {
+    cursor: pointer;
+}
+
+.shake:hover {
+    animation: animate-logo 1s;
 }

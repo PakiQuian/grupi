@@ -63,7 +63,7 @@
   <c:if test="${not empty poolsNear.list}">
     <div class="mt-4">
       <h2>
-        <a href="${baseURL}pools?location_id=${auth_user.location.id}" class="text-decoration-none link-color">
+        <a href="${baseURL}pools?location_id=${current_user.location.id}" class="text-decoration-none link-color">
           <spring:message code="pools_near_you"/><i class="fa fa-angle-right ms-2"></i>
         </a>
       </h2>

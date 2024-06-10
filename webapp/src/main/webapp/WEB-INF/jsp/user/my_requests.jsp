@@ -5,6 +5,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="my_requests"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

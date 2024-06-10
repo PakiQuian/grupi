@@ -19,8 +19,8 @@ public class BaseController {
         this.userService = userService;
     }
 
-    @ModelAttribute("auth_user")
-    public User getAuthUser() {
+    @ModelAttribute("current_user")
+    public User getCurrentUser() {
         return userService.getCurrentUser().orElse(null);
     }
 

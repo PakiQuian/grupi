@@ -13,7 +13,7 @@
     <div class="col-lg-6 col-md-8">
       <div class="card shadow rounded-4">
         <div class="card-body">
-          <img src="${baseURL}media/logo.png" class="mx-auto d-block" style="width: 150px" alt="Logo">
+          <img src="${baseURL}media/logo.png" class="mx-auto d-block shake" style="width: 150px" alt="Logo">
           <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
 
           <c:if test="${param.error != null}">
@@ -34,6 +34,11 @@
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-lock"></i></span>
                   <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+                <div class="text-end">
+                  <small>
+                    <a href="${baseURL}recover_password" class="text-decoration-none"><spring:message code="forgot_password"/></a>
+                  </small>
                 </div>
               </div>
               <div class="form-check mb-3">

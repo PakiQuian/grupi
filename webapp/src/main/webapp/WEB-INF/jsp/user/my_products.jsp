@@ -12,7 +12,7 @@
 
   <div class="row d-flex justify-content-between">
     <div class="col-8">
-      <h2><spring:message code="company_products" arguments="${auth_user.company.name}"/></h2>
+      <h2><spring:message code="company_products" arguments="${current_user.company.name}"/></h2>
     </div>
     <div class="col-4 d-flex justify-content-end align-items-center">
       <a class="btn btn-primary button-color" href="${baseURL}products/create"><i
