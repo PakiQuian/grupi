@@ -19,9 +19,9 @@
                 </c:if>
                 <c:if test="${param.nexturl == null}">
                   ${baseURL}profile
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-        class="fa fa-angle-left me-2"></i><spring:message
-        code="back"/></a>
+                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
 
       <div class="card shadow rounded-4">
         <div class="card-body">
@@ -40,8 +40,7 @@
                   <form:label path="newPassword" cssClass="form-label"><spring:message code="new_password"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-lock"></i></span>
-                    <form:input path="newPassword" type="password" cssClass="form-control"
-                                required="required"/>
+                    <form:input path="newPassword" type="password" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="newPassword" cssClass="text-danger" element="p"/>
                 </div>

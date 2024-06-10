@@ -36,7 +36,7 @@
 
       <c:if test="${auth_user != null}">
         <li class="nav-item dropdown mx-2">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle" href="${baseURL}profile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fa fa-user me-2"></i><c:out value="${auth_user.displayName}"/>
             <c:if test="${auth_user.validated == false}">
               <small class="bg-danger rounded-pill text-white px-2 py-1 fw-bold ms-2" style="font-size: small"><spring:message code="not_validated"/></small>

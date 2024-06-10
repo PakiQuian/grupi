@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
@@ -22,18 +21,13 @@ import java.util.Locale;
 import java.util.Map;
 
 @Controller
-public class RequestController extends BaseController {
+public class RequestController {
 
     private final RequestService requestService;
     private final EmailService emailService;
 
     @Autowired
-    public RequestController(
-            final UserService userService,
-            final RequestService requestService,
-            final EmailService emailService
-    ) {
-        super(userService);
+    public RequestController(final RequestService requestService, final EmailService emailService) {
         this.requestService = requestService;
         this.emailService = emailService;
     }

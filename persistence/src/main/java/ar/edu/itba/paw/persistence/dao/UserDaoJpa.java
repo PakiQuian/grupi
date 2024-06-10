@@ -19,7 +19,6 @@ public class UserDaoJpa implements UserDao {
     @Override
     public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token) {
         final User user = new User(email, password, firstName, lastName, location, validated, token);
-        user.setToken(token);
         entityManager.persist(user);
         return user;
     }
@@ -53,7 +52,6 @@ public class UserDaoJpa implements UserDao {
         user.setValidated(true);
         user.setToken(null);
         entityManager.merge(user);
-        entityManager.flush();
     }
 
     @Override
@@ -65,6 +63,13 @@ public class UserDaoJpa implements UserDao {
     public Optional<User> findByEmail(String email) {
         TypedQuery<User> query = entityManager.createQuery("from User where email = :email", User.class);
         query.setParameter("email", email);
+        return query.getResultList().stream().findFirst();
+    }
+
+    @Override
+    public Optional<User> findByToken(final String token) {
+        TypedQuery<User> query = entityManager.createQuery("from User where token = :token", User.class);
+        query.setParameter("token", token);
         return query.getResultList().stream().findFirst();
     }
 

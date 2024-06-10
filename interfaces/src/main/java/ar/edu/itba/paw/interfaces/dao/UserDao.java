@@ -21,4 +21,6 @@ public interface UserDao {
 
     Optional<User> findByEmail(final String email);
 
+    Optional<User> findByToken(final String token);
+
 }

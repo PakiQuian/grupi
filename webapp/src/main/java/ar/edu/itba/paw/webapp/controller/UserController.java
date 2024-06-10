@@ -10,9 +10,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
-import ar.edu.itba.paw.webapp.form.ChangePasswordForm;
-import ar.edu.itba.paw.webapp.form.CompanyEditForm;
-import ar.edu.itba.paw.webapp.form.UserEditForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -129,23 +127,23 @@ public class UserController {
             return new ModelAndView("redirect:/profile");
         }
 
-        if (token == null || !token.contains(":")) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
-            return new ModelAndView("redirect:/profile");
-        }
-
         final ModelAndView mav = new ModelAndView("user/validate");
 
         switch (userService.validateAccount(user.getId(), token)) {
-            case VALIDATED:
+            case VALIDATED: {
                 mav.addObject("validated", true);
-                break;
-            case INVALID_TOKEN:
+            }
+            break;
+
+            case INVALID_TOKEN: {
                 redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
                 return new ModelAndView("redirect:/profile");
-            case EXPIRED_TOKEN:
+            }
+
+            case EXPIRED_TOKEN: {
                 mav.addObject("validated", false);
-                break;
+            }
+            break;
         }
 
         return mav;
@@ -157,6 +155,68 @@ public class UserController {
         userService.resendValidationEmail(user.getId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("token_sent")});
         return new ModelAndView("redirect:/profile");
+    }
+
+    @RequestMapping(path = "/recover_password", method = RequestMethod.GET)
+    public ModelAndView recoverPasswordEmail(@ModelAttribute("recover_password_email_form") final RecoverPasswordEmailForm form) {
+        return new ModelAndView("user/recover_password_email");
+    }
+
+    @RequestMapping(path = "/recover_password", method = RequestMethod.POST)
+    public ModelAndView recoverPasswordEmail(
+            @Valid @ModelAttribute("recover_password_email_form") final RecoverPasswordEmailForm form,
+            final BindingResult errors,
+            final RedirectAttributes redirectAttributes
+    ) {
+        if (errors.hasErrors()) {
+            return recoverPasswordEmail(form);
+        }
+
+        userService.sendRecoverPasswordToken(form.getEmail());
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("recover_password_email_sent")});
+        return new ModelAndView("redirect:/recover_password");
+    }
+
+    @RequestMapping(path = "/recover_password/recover", method = RequestMethod.GET)
+    public ModelAndView recoverPassword(
+            @RequestParam("token") final String token,
+            @ModelAttribute("recover_password_form") final RecoverPasswordForm form
+    ) {
+        final ModelAndView mav = new ModelAndView("user/recover_password");
+        mav.addObject("recovery_token", token);
+        return mav;
+    }
+
+    @RequestMapping(path = "/recover_password/recover", method = RequestMethod.POST)
+    public ModelAndView recoverPassword(
+            @Valid @ModelAttribute("recover_password_form") final RecoverPasswordForm form,
+            final BindingResult errors,
+            final RedirectAttributes redirectAttributes
+    ) {
+        if (errors.hasErrors()) {
+            return recoverPassword(form.getRecoveryToken(), form);
+        }
+        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
+            errors.rejectValue("password", "passwords_dont_match");
+            return recoverPassword(form.getRecoveryToken(), form);
+        }
+
+        return switch (userService.recoverPassword(form.getRecoveryToken(), form.getPassword())) {
+            case VALIDATED -> {
+                redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("password_recovered")});
+                yield new ModelAndView("redirect:/login");
+            }
+
+            case INVALID_TOKEN -> {
+                redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
+                yield new ModelAndView("redirect:/recover_password");
+            }
+
+            case EXPIRED_TOKEN -> {
+                redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("token_expired")});
+                yield new ModelAndView("redirect:/recover_password_email");
+            }
+        };
     }
 
     @RequestMapping(path = "/my_products", method = RequestMethod.GET)

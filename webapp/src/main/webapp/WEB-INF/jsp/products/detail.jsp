@@ -238,7 +238,6 @@
           <div class="card-body">
             <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post" acceptCharset="UTF-8">
               <fieldset>
-                <form:input path="rating" id="rating" type="hidden" required="required"/>
                 <div class="text-center">
                   <div id="star_rating" style="cursor: default">
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(1)" onclick="clickStar(1)"></i>
@@ -247,6 +246,8 @@
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(4)" onclick="clickStar(4)"></i>
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(5)" onclick="clickStar(5)"></i>
                   </div>
+                  <form:input path="rating" id="rating" type="hidden" required="required"/>
+                  <form:errors path="rating" cssClass="text-danger" element="p"/>
                 </div>
 
                 <div class="mt-3">

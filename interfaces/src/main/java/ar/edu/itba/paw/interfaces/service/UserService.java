@@ -21,6 +21,10 @@ public interface UserService {
 
     void resendValidationEmail(final int id);
 
+    ValidationType recoverPassword(final String token, final String password);
+
+    void sendRecoverPasswordToken(final String email);
+
     Optional<User> getCurrentUser();
 
     Optional<User> findById(final int id);

@@ -104,7 +104,7 @@
                   <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar"
              style="width: ${acceptedPercentage}%;">
         </div>
-        <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
+        <div class="progress-bar bg-requests" style="width: ${pendingPercentage}%;"></div>
       </div>
       <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none">
         <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>

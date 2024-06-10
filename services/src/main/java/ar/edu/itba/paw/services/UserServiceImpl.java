@@ -32,14 +32,8 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User create(
-            final String email,
-            final String password,
-            final String firstName,
-            final String lastName,
-            final Location location
-    ) {
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken());
+    public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
+        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v");
     }
 
     @Transactional
@@ -70,16 +64,14 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public ValidationType validateAccount(final int id, final String token) {
-        final Optional<User> user = userDao.findById(id);
-        final String[] tokenSplit = token.split(":");
-
-        if (user.isEmpty()) {
+        if (token == null || token.isEmpty()) {
             return ValidationType.INVALID_TOKEN;
         }
 
-        final String[] userTokenSplit = user.get().getToken().split(":");
+        final Optional<User> user = userDao.findById(id);
+        final String[] tokenSplit = token.split(":");
 
-        if (userTokenSplit.length != 2 || !userTokenSplit[0].equals(tokenSplit[0])) {
+        if (!tokenSplit[2].equals("v") || user.isEmpty() || !user.get().getToken().equals(token)) {
             return ValidationType.INVALID_TOKEN;
         }
 
@@ -95,9 +87,47 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
+    @Override
     public void resendValidationEmail(final int id) {
         // TODO: enviar mail
-        userDao.updateToken(id, generateToken());
+        userDao.updateToken(id, generateToken(24));
+    }
+
+    @Transactional
+    @Override
+    public ValidationType recoverPassword(final String token, final String password) {
+        if (token == null || token.isEmpty()) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        final Optional<User> user = userDao.findByToken(token);
+        final String[] tokenSplit = token.split(":");
+
+        if (!tokenSplit[2].equals("r") || user.isEmpty()) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        final Instant now = Instant.now();
+        final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(tokenSplit[1]));
+
+        if (now.isAfter(expirationTime)) {
+            return ValidationType.EXPIRED_TOKEN;
+        }
+
+        userDao.updatePassword(user.get().getEmail(), passwordEncoder.encode(password));
+        userDao.validateAccount(user.get().getId());
+        return ValidationType.VALIDATED;
+    }
+
+    @Transactional
+    @Override
+    public void sendRecoverPasswordToken(final String email) {
+        final Optional<User> user = userDao.findByEmail(email);
+        if (user.isEmpty()) {
+            return;
+        }
+        // TODO: enviar mail
+        userDao.updateToken(user.get().getId(), generateToken(1) + ":r");
     }
 
     @Transactional(readOnly = true)
@@ -121,9 +151,9 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email);
     }
 
-    private String generateToken() {
+    private String generateToken(int hours) {
         final UUID uuid = UUID.randomUUID();
-        final long expirationTime = Instant.now().plus(24, ChronoUnit.HOURS).toEpochMilli();
+        final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return uuid + ":" + expirationTime;
     }
 

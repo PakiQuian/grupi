@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import javax.servlet.http.HttpServletRequest;
 
 @ControllerAdvice
-public abstract class BaseController {
+public class BaseController {
 
     private final UserService userService;
 
     @Autowired
-    public BaseController(UserService userService) {
+    public BaseController(final UserService userService) {
         this.userService = userService;
     }
 
