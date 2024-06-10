@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -9,11 +11,10 @@ import javax.validation.constraints.Digits;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
-import java.util.logging.Logger;
 
 public class ProductForm {
 
-    private static final Logger LOGGER = Logger.getLogger(ProductForm.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductForm.class);
 
     @Size(min = 1, max = 30)
     private String name;
@@ -74,7 +75,7 @@ public class ProductForm {
         try {
             return image.getBytes();
         } catch (IOException e) {
-            LOGGER.severe("Error getting product image bytes");
+            LOGGER.error("Error getting product image bytes");
             return null;
         }
     }

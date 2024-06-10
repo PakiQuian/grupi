@@ -108,8 +108,8 @@ public class WebConfig implements WebMvcConfigurer {
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL94Dialect");
 
         // TODO: sacar esto en producción
-       properties.setProperty("hibernate.show_sql", "true");
-       properties.setProperty("format_sql", "true");
+        properties.setProperty("hibernate.show_sql", "true");
+        properties.setProperty("format_sql", "true");
 
         factoryBean.setJpaProperties(properties);
 

@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
@@ -30,15 +29,6 @@ import java.util.concurrent.CompletableFuture;
 public class EmailServiceImpl implements EmailService {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
-
-    private final UserService userService;
-    private final RequestService requestService;
-    private final JavaMailSender emailSender;
-    private final TemplateEngine thymeleafTemplateEngine;
-    private final Environment environment;
-
-    @Autowired
-    private MessageSource messageSource;
 
     private static final String EMAIL = "email";
 
@@ -97,14 +87,19 @@ public class EmailServiceImpl implements EmailService {
 
     private static final String VERIFY_LINK = "/profile/validate?token=";
 
+    private final RequestService requestService;
+    private final JavaMailSender emailSender;
+    private final TemplateEngine thymeleafTemplateEngine;
+    private final Environment environment;
+    private final MessageSource messageSource;
 
     @Autowired
-    public EmailServiceImpl(final UserService userService, final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment) {
-        this.userService = userService;
+    public EmailServiceImpl(final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment, final MessageSource messageSource) {
         this.requestService = requestService;
         this.emailSender = emailSender;
         this.thymeleafTemplateEngine = thymeleafTemplateEngine;
         this.environment = environment;
+        this.messageSource = messageSource;
     }
 
     @Async
@@ -127,9 +122,9 @@ public class EmailServiceImpl implements EmailService {
     public void sendOrderEmailAsync(Locale locale, Map<String, Object> params, Request request, String baseUrl) {
         Pool pool = request.getPool();
         User user = request.getUser();
-        setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
+        setMailParams(params, pool.getProduct(), pool, request, baseUrl);
         if (request.getPool().getMinQuantity() <= request.getPool().getAcceptedOrDeliveredRequestsSum() + request.getQuantity()) {
-            setMailParams(params, pool.getProduct(), pool,  request, baseUrl);
+            setMailParams(params, pool.getProduct(), pool, request, baseUrl);
             sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), baseUrl);
         }
         String title = messageSource.getMessage(EMAIL + DOT + ORDER_CREATED, null, locale);
@@ -175,8 +170,7 @@ public class EmailServiceImpl implements EmailService {
         conditions.put("r.pool_id", pool.getId(), QueryCondition.EQUALS, false);
 
         for (Request request : requestService.filter(conditions, -1, null, false).getList()) {
-            User user = userService.findById(request.getUser().getId()).orElseThrow(NoSuchElementException::new);
-            uniqueEmails.add(user.getEmail());
+            uniqueEmails.add(request.getUser().getEmail());
         }
 
         for (String email : uniqueEmails) {

@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -110,7 +109,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
 
                 // Public access
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools").permitAll()
+                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/css/**", "/js/**", "/media/**").permitAll()
 
                 // Authentication required
                 .requestMatchers("/**").authenticated()
@@ -128,11 +127,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login")
             .and().csrf().disable();
-    }
-
-    @Override
-    public void configure(WebSecurity web) {
-        web.ignoring().requestMatchers("/css/**", "/js/**", "/media/**");
     }
 
     @Bean

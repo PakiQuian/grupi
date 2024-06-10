@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Email;
@@ -8,11 +10,10 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import java.io.IOException;
-import java.util.logging.Logger;
 
 public class CompanyRegisterForm extends UserRegisterForm {
 
-    private static final Logger LOGGER = Logger.getLogger(CompanyRegisterForm.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(CompanyRegisterForm.class);
 
     @Size(min = 1, max = 30)
     private String companyName;
@@ -84,7 +85,7 @@ public class CompanyRegisterForm extends UserRegisterForm {
         try {
             return companyImage.getBytes();
         } catch (IOException e) {
-            LOGGER.severe("Error getting company image bytes");
+            LOGGER.error("Error getting company image bytes");
             return null;
         }
     }
