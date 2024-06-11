@@ -179,7 +179,7 @@ public class ProductController {
         return new ModelAndView("redirect:/" + next);
     }
 
-    @RequestMapping(path = "/products/{id}/delete", method = RequestMethod.GET)
+    @RequestMapping(path = "/products/{id}/delete", method = RequestMethod.POST)
     public ModelAndView deleteProduct(@PathVariable("id") final int id) {
         productService.delete(id);
         return new ModelAndView("redirect:/my_products");

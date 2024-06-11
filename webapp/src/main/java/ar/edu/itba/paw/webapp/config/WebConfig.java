@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.webapp.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -35,8 +36,19 @@ import java.util.Properties;
         "ar.edu.itba.paw.persistence"
 })
 @Configuration
-@PropertySource("classpath:application.properties")
 public class WebConfig implements WebMvcConfigurer {
+
+    private final Environment environment;
+
+    @Autowired
+    public WebConfig(final Environment environment) {
+        this.environment = environment;
+    }
+
+    @Bean(name = "baseUrl")
+    public String baseUrl() {
+        return environment.getProperty("base_url");
+    }
 
     @Bean
     public ViewResolver viewResolver() {

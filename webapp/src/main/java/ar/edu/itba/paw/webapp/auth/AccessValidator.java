@@ -45,7 +45,7 @@ public class AccessValidator {
 
     public boolean canDeleteProduct(final String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));
-        return product.isPresent() && product.get().getPools().stream().allMatch(pool -> pool.getStatus() == Pool.Status.FINISHED);
+        return product.isPresent() && product.get().getPools().stream().allMatch(pool -> List.of(Pool.Status.CANCELLED, Pool.Status.FINISHED).contains(pool.getStatus()));
     }
 
     public boolean isPoolOwner(final AuthUser authUser, final String id) {

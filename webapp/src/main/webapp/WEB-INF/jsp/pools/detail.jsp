@@ -159,10 +159,18 @@
             <h4><fmt:formatNumber value="${pool.product.price}" type="currency"/></h4>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="category"/>: <a href="${baseURL}pools?category_id=${pool.product.category.id}" class="link-color text-decoration-none"><c:out value="${pool.product.category.name}"/></a>
+            <spring:message code="category"/>: <a href="${baseURL}pools?category_id=${pool.product.category.id}" class="link-color text-decoration-none"><spring:message code="category.${pool.product.category.name}"/></a>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="location"/>: <a href="${baseURL}pools?location_id=${pool.location.id}" class="link-color text-decoration-none"><c:out value="${pool.location.name}"/></a>
+            <spring:message code="location"/>:
+            <a href="${baseURL}pools?location_id=${pool.location.id}" class="link-color text-decoration-none">
+              <c:if test="${pool.location.id == 1}">
+                <spring:message code="location.Desconocido"/>
+              </c:if>
+              <c:if test="${pool.location.id != 1}">
+                <c:out value="${pool.location.name}"/>
+              </c:if>
+            </a>
           </div>
           <div class="mt-1 text-muted">
             <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
@@ -334,7 +342,7 @@
               </c:if>
 
               <div class="row mt-3">
-                <c:if test="${pool.downPayment != 0 && request.documentId == null}">
+                <c:if test="${pool.downPayment != 0 && request.status == request_status[0] && request.documentId == null}">
                   <div class="col">
                     <div class="d-grid">
                       <a href="${baseURL}requests/${request.id}/upload" class="btn btn-warning">

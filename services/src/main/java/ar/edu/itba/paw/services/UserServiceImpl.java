@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -22,18 +24,22 @@ public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
 
+    private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao) {
+    public UserServiceImpl(final UserDao userDao, final EmailService emailService) {
         this.userDao = userDao;
+        this.emailService = emailService;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
-        return userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v");
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v");
+        emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
+        return user;
     }
 
     @Transactional
@@ -126,8 +132,8 @@ public class UserServiceImpl implements UserService {
         if (user.isEmpty()) {
             return;
         }
-        // TODO: enviar mail
         userDao.updateToken(user.get().getId(), generateToken(1) + ":r");
+        emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
     }
 
     @Transactional(readOnly = true)

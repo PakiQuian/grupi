@@ -20,14 +20,11 @@ import org.thymeleaf.templateresolver.ITemplateResolver;
 import java.util.Objects;
 import java.util.Properties;
 
-@ComponentScan({
-        "ar.edu.itba.paw.webapp.controller",
-        "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence"
-})
+@ComponentScan({"ar.edu.itba.paw.services"})
 @EnableWebMvc
 @EnableAsync
-@PropertySource("classpath:application.properties")
+@PropertySource("classpath:/config/mail/development.properties")
+//@PropertySource("classpath:/config/mail/production.properties")
 @Configuration
 public class EmailConfig {
 
@@ -40,9 +37,8 @@ public class EmailConfig {
         this.messageSource = messageSource;
     }
 
-    // Retrieved from: https://howtodoinjava.com/spring-core/send-email-with-spring-javamailsenderimpl-example/
     @Bean
-    public JavaMailSender getJavaMailSender() {
+    public JavaMailSender javaMailSender() {
         final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost(environment.getProperty("mail.host"));
         mailSender.setPort(Integer.parseInt(Objects.requireNonNull(environment.getProperty("mail.port"))));
@@ -60,25 +56,26 @@ public class EmailConfig {
         return mailSender;
     }
 
-    // Retrieved from: https://www.baeldung.com/spring-email-templates
     @Bean
     public ITemplateResolver thymeleafTemplateResolver() {
         final ClassLoaderTemplateResolver templateResolver = new ClassLoaderTemplateResolver();
+
         templateResolver.setPrefix("/mail/templates/");
         templateResolver.setSuffix(".html");
         templateResolver.setTemplateMode(TemplateMode.HTML);
         templateResolver.setCharacterEncoding("UTF-8");
         templateResolver.setCacheable(false);
+
         return templateResolver;
     }
 
-    // Retrieved from: https://www.baeldung.com/spring-email-templates
     @Bean
-    public TemplateEngine thymeleafTemplateEngine(ITemplateResolver templateResolver) {
+    public SpringTemplateEngine springTemplateEngine(ITemplateResolver templateResolver) {
         final SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-        templateEngine.setTemplateResolver(templateResolver);
 
+        templateEngine.setTemplateResolver(templateResolver);
         templateEngine.setTemplateEngineMessageSource(messageSource);
+
         return templateEngine;
     }
 

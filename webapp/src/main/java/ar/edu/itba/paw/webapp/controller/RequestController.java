@@ -1,13 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
-import ar.edu.itba.paw.webapp.utils.RequestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -24,12 +22,10 @@ import java.util.Map;
 public class RequestController {
 
     private final RequestService requestService;
-    private final EmailService emailService;
 
     @Autowired
-    public RequestController(final RequestService requestService, final EmailService emailService) {
+    public RequestController(final RequestService requestService) {
         this.requestService = requestService;
-        this.emailService = emailService;
     }
 
     @RequestMapping(path = "/requests/{id}/edit", method = RequestMethod.GET)
@@ -61,7 +57,8 @@ public class RequestController {
         final Locale locale = req.getLocale();
         params.put("edited", true);
 
-        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
+        // TODO: arreglar esta shit
+//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_edited")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
@@ -112,7 +109,8 @@ public class RequestController {
         final Locale locale = req.getLocale();
         params.put("edited", false);
 
-        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
+        // TODO: arreglar esta shit
+//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         final String next = nextUrl != null ? nextUrl : "/pools";

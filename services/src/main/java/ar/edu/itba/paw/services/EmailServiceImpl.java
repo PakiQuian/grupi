@@ -1,251 +1,222 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.service.EmailService;
-import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.models.db.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
-import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+import org.thymeleaf.spring4.SpringTemplateEngine;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class EmailServiceImpl implements EmailService {
 
-    private final static Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
+    private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_RELATED;
+    private static final String ENCODING = StandardCharsets.UTF_8.name();
+    private static final String FROM = "groupbysharing@gmail.com";
 
-    private static final String EMAIL = "email";
-
-    private static final String DOT = ".";
-    private static final String COMPANY_DETAILS = "company_details";
-    private static final String COMPANY_NAME = "company_name";
-    private static final String CONTACT_EMAIL = "contact_email";
-    private static final String PHONE_NUMBER = "phone_number";
-    private static final String ADDRESS = "address";
-    private static final String HOME = "home";
-    private static final String PRODUCTS = "products";
-    private static final String POOLS = "pools";
-    private static final String COMPLETE_POOL_TITLE = "complete_pool_title";
-    private static final String POOL_COMPLETED_DETAILS = "pool_completed_details";
-    private static final String PRODUCT = "product";
-    private static final String DESCRIPTION = "description";
-    private static final String PRICE = "priceTag";
-    private static final String POOL_COMPLETED_MESSAGE = "pool_completed_message";
-    private static final String VIEW_DETAILS = "view_details";
-
-    private static final String COMPANY_TITLE = "company_title";
-
-    private static final String NAME = "name";
-
-    private static final String COMPANY_TEMPLATE = "CompanyTemplate";
-
-    private static final String ORDER_TEMPLATE = "OrderTemplate";
-
-    private static final String COMPLETE_POOL_TEMPLATE = "CompletePoolTemplate";
-    private static final String OUR_MAIL = "groupbysharing@gmail.com";
-
-    private static final String ORDER_UPDATED = "orderUpdated";
-    private static final String ORDER_CANCELLED = "orderCancelled";
-    private static final String COMMUNITY_THANKS = "communityThanks";
-    private static final String REQUEST_DETAILS = "requestDetails";
-    private static final String POOL_CONTACT_CONFIRMATION = "poolContactConfirmation";
-
-    private static final String QUANTITY = "quantityTag";
-    private static final String TOTAL = "totalTag";
-    private static final String POOL_STATUS_VIEW = "poolStatusView";
-    private static final String ORDER_MODIFY = "orderModify";
-
-    private static final String ORDER_CREATED = "orderCreated";
-    private static final String WELCOME_TEMPLATE = "WelcomeTemplate";
-    private static final String WELCOME = "welcome";
-
-    private static final String WELCOME_MESSAGE = "welcomeMessage";
-
-    private static final String HELP = "help";
-
-    private static final String WELCOME_TITLE = "welcome_title";
-
-    private static final String FOOTER = "footer";
-
-    private static final String VERIFY = "verify";
-
-    private static final String VERIFY_LINK = "/profile/validate?token=";
-
-    private final RequestService requestService;
-    private final JavaMailSender emailSender;
-    private final TemplateEngine thymeleafTemplateEngine;
-    private final Environment environment;
+    private final JavaMailSender javaMailSender;
+    private final SpringTemplateEngine templateEngine;
     private final MessageSource messageSource;
 
+    @Qualifier("baseUrl")
+    private final String baseUrl;
+
     @Autowired
-    public EmailServiceImpl(final RequestService requestService, final JavaMailSender emailSender, final TemplateEngine thymeleafTemplateEngine, final Environment environment, final MessageSource messageSource) {
-        this.requestService = requestService;
-        this.emailSender = emailSender;
-        this.thymeleafTemplateEngine = thymeleafTemplateEngine;
-        this.environment = environment;
+    public EmailServiceImpl(final JavaMailSender javaMailSender, final SpringTemplateEngine templateEngine, final MessageSource messageSource, final String baseUrl) {
+        this.javaMailSender = javaMailSender;
+        this.templateEngine = templateEngine;
         this.messageSource = messageSource;
+        this.baseUrl = baseUrl;
     }
 
     @Async
     @Override
-    public void sendCompanyEmail(Locale locale, Map<String, Object> params) {
-        params.put(COMPANY_DETAILS, messageSource.getMessage(EMAIL + DOT + COMPANY_DETAILS, null, locale));
-        params.put(COMPANY_NAME, messageSource.getMessage(EMAIL + DOT + COMPANY_NAME, null, locale));
-        params.put(CONTACT_EMAIL, messageSource.getMessage(EMAIL + DOT + CONTACT_EMAIL, null, locale));
-        params.put(PHONE_NUMBER, messageSource.getMessage(EMAIL + DOT + PHONE_NUMBER, null, locale));
-        params.put(ADDRESS, messageSource.getMessage(EMAIL + DOT + ADDRESS, null, locale));
-        params.put(PRODUCT, messageSource.getMessage(EMAIL + DOT + PRODUCT, null, locale));
-        params.put(POOL_COMPLETED_MESSAGE, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_MESSAGE, null, locale));
-        String tittle = messageSource.getMessage(EMAIL + DOT + COMPANY_TITLE, new Object[]{params.get(NAME)}, locale);
-        sendMessageUsingThymeleafTemplate(COMPANY_TEMPLATE, OUR_MAIL, tittle, locale, params);
-        CompletableFuture.completedFuture(null);
+    public void sendUserRegisterEmail(final User to, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("username", to.getFirstName());
+        mailVariables.put("token", to.getToken());
+        final String subject = messageSource.getMessage("email.register.subject", null, locale);
+        sendEmail(to.getEmail(), subject, "userRegister.html", mailVariables, locale);
     }
 
     @Async
     @Override
-    public void sendOrderEmailAsync(Locale locale, Map<String, Object> params, Request request, String baseUrl) {
-        Pool pool = request.getPool();
-        User user = request.getUser();
-        setMailParams(params, pool.getProduct(), pool, request, baseUrl);
-        if (request.getPool().getMinQuantity() <= request.getPool().getAcceptedOrDeliveredRequestsSum() + request.getQuantity()) {
-            setMailParams(params, pool.getProduct(), pool, request, baseUrl);
-            sendCompletePoolEmailAsync(locale, params, request.getPool().getProduct(), request.getPool(), baseUrl);
-        }
-        String title = messageSource.getMessage(EMAIL + DOT + ORDER_CREATED, null, locale);
-        if (params.get("edited") != null) {
-            if ((boolean) params.get("edited")) {
-                title = messageSource.getMessage(EMAIL + DOT + ORDER_UPDATED, null, locale);
-            } else {
-                title = messageSource.getMessage(EMAIL + DOT + ORDER_CANCELLED, null, locale);
-            }
-        }
-
-        params.put(ORDER_UPDATED, messageSource.getMessage(EMAIL + DOT + ORDER_UPDATED, null, locale));
-        params.put(ORDER_CANCELLED, messageSource.getMessage(EMAIL + DOT + ORDER_CANCELLED, null, locale));
-        params.put(COMMUNITY_THANKS, messageSource.getMessage(EMAIL + DOT + COMMUNITY_THANKS, null, locale));
-        params.put(REQUEST_DETAILS, messageSource.getMessage(EMAIL + DOT + REQUEST_DETAILS, null, locale));
-        params.put(POOL_CONTACT_CONFIRMATION, messageSource.getMessage(EMAIL + DOT + POOL_CONTACT_CONFIRMATION, null, locale));
-        params.put(PRODUCT, messageSource.getMessage(EMAIL + DOT + PRODUCT, null, locale));
-        params.put(QUANTITY, messageSource.getMessage(EMAIL + DOT + QUANTITY, null, locale));
-        params.put(TOTAL, messageSource.getMessage(EMAIL + DOT + TOTAL, null, locale));
-        params.put(POOL_STATUS_VIEW, messageSource.getMessage(EMAIL + DOT + POOL_STATUS_VIEW, null, locale));
-        params.put(ORDER_MODIFY, messageSource.getMessage(EMAIL + DOT + ORDER_MODIFY, null, locale));
-        params.put(PRICE, messageSource.getMessage(EMAIL + DOT + PRICE, null, locale));
-        sendMessageUsingThymeleafTemplate(ORDER_TEMPLATE, user.getEmail(), title, locale, params);
-        CompletableFuture.completedFuture(null);
+    public void sendUserPasswordResetEmail(final User to, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("token", to.getToken());
+        final String subject = messageSource.getMessage("email.password.reset.subject", null, locale);
+        sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, locale);
     }
 
     @Async
     @Override
-    public void sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl) {
-        String tittle = messageSource.getMessage(EMAIL + DOT + COMPLETE_POOL_TITLE, new Object[]{product.getName()}, locale);
-        params.put(COMPLETE_POOL_TITLE, tittle);
-        params.put(POOL_COMPLETED_DETAILS, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_DETAILS, null, locale));
-        params.put(PRODUCT, messageSource.getMessage(EMAIL + DOT + PRODUCT, null, locale));
-        params.put(DESCRIPTION, messageSource.getMessage(EMAIL + DOT + DESCRIPTION, null, locale));
-        params.put(PRICE, messageSource.getMessage(EMAIL + DOT + PRICE, null, locale));
-        params.put(POOL_COMPLETED_MESSAGE, messageSource.getMessage(EMAIL + DOT + POOL_COMPLETED_MESSAGE, null, locale));
-        params.put(VIEW_DETAILS, messageSource.getMessage(EMAIL + DOT + VIEW_DETAILS, null, locale));
-
-
-        Set<String> uniqueEmails = new HashSet<>();
-
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("r.pool_id", pool.getId(), QueryCondition.EQUALS, false);
-
-        for (Request request : requestService.filter(conditions, -1, null, false).getList()) {
-            uniqueEmails.add(request.getUser().getEmail());
-        }
-
-        for (String email : uniqueEmails) {
-            try {
-                sendMessageUsingThymeleafTemplate(COMPLETE_POOL_TEMPLATE, email, tittle, locale, params);
-            } catch (Exception e) {
-                LOGGER.error("Failed to send email to {} with subject {}", email, tittle, e);
-            }
-        }
-        params.put("companyEmail", true);
-        sendMessageUsingThymeleafTemplate(COMPLETE_POOL_TEMPLATE, product.getCompany().getEmail(), tittle, locale, params);
-
-        CompletableFuture.completedFuture(null);
+    public void sendCompanyRegisterEmail(final Company to, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("companyName", to.getName());
+        final String subject = messageSource.getMessage("email.register.company.subject", null, locale);
+        sendEmail(to.getOwner().getEmail(), subject, "companyRegister.html", mailVariables, locale);
     }
-
 
     @Async
     @Override
-    public void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl, String token) {
-        Map<String, Object> params = new HashMap<>();
-        params.put("baseURL", baseUrl);
-        String confirmationUrl = baseUrl + VERIFY_LINK + token;
-        params.put(WELCOME, messageSource.getMessage(EMAIL + DOT + WELCOME, null, locale));
-        params.put(WELCOME_MESSAGE, messageSource.getMessage(EMAIL + DOT + WELCOME_MESSAGE, null, locale));
-        params.put(HELP, messageSource.getMessage(EMAIL + DOT + HELP, new Object[]{OUR_MAIL}, locale));
-        params.put("confirmationUrl", confirmationUrl);
-        params.put(VERIFY, messageSource.getMessage(EMAIL + DOT + VERIFY, null, locale));
-        sendMessageUsingThymeleafTemplate(WELCOME_TEMPLATE, email, messageSource.getMessage(EMAIL + DOT + WELCOME_TITLE, null, locale), locale, params);
-        CompletableFuture.completedFuture(null);
+    public void sendRequestMadeEmail(final Request request, final Locale locale) {
+        final Map<String, Object> mailVariables = getRequestMailVariables(request);
+        final String subject = messageSource.getMessage("email.request.made.subject", null, locale);
+        sendEmail(request.getUser().getEmail(), subject, "requestMade.html", mailVariables, locale);
     }
 
-    public void sendHtmlMessage(String to, String subject, String htmlBody) {
+    @Async
+    @Override
+    public void sendRequestDeletedEmail(final Request request, final Locale locale) {
+        final Map<String, Object> mailVariables = getRequestMailVariables(request);
+        final String subject = messageSource.getMessage("email.request.deleted.subject", null, locale);
+        sendEmail(request.getUser().getEmail(), subject, "requestDeleted.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendRequestAcceptedEmail(final Request request, final Locale locale) {
+        final Map<String, Object> mailVariables = getRequestMailVariables(request);
+        final String subject = messageSource.getMessage("email.request.accepted.subject", null, locale);
+        sendEmail(request.getUser().getEmail(), subject, "requestAccepted.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendRequestRejectedEmail(final Request request, final Locale locale) {
+        final Map<String, Object> mailVariables = getRequestMailVariables(request);
+        final String subject = messageSource.getMessage("email.request.rejected.subject", null, locale);
+        sendEmail(request.getUser().getEmail(), subject, "requestRejected.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendRequestDeliveredEmail(final Request request, final Locale locale) {
+        final Map<String, Object> mailVariables = getRequestMailVariables(request);
+        final String subject = messageSource.getMessage("email.request.delivered.subject", null, locale);
+        sendEmail(request.getUser().getEmail(), subject, "requestDelivered.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendPoolFullEmail(final Pool pool, final Locale locale) {
+        final Map<String, Object> mailVariables = getPoolMailVariables(pool);
+        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
+        final String subject = messageSource.getMessage("email.pool.full.subject", null, locale);
+        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolFull.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendPoolStartsDeliveringEmail(final Pool pool, final Locale locale) {
+        final Map<String, Object> mailVariables = getPoolMailVariables(pool);
+        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
+        final String subject = messageSource.getMessage("email.pool.delivering.subject", null, locale);
+        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolStartsDelivering.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendPoolFinishedEmail(final Pool pool, final Locale locale) {
+        final Map<String, Object> mailVariables = getPoolMailVariables(pool);
+        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
+        final String subject = messageSource.getMessage("email.pool.finished.subject", null, locale);
+        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolFinished.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendPoolCancelledEmail(final Pool pool, final Locale locale) {
+        final Map<String, Object> mailVariables = getPoolMailVariables(pool);
+        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
+        final String subject = messageSource.getMessage("email.pool.cancelled.subject", null, locale);
+        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolCancelled.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendProductDeletedEmail(final Product product, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("productName", product.getName());
+        mailVariables.put("productCategory", product.getCategory().getName());
+        mailVariables.put("productPrice", product.getPrice());
+        final String subject = messageSource.getMessage("email.product.deleted.subject", null, locale);
+        sendEmail(product.getCompany().getOwner().getEmail(), subject, "productDeleted.html", mailVariables, locale);
+    }
+
+    private Map<String, Object> getRequestMailVariables(final Request request) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("poolId", request.getPool().getId());
+        mailVariables.put("productName", request.getPool().getProduct().getName());
+        mailVariables.put("productCategory", request.getPool().getProduct().getCategory().getName());
+        mailVariables.put("poolLocation", request.getPool().getLocation().getName());
+        mailVariables.put("quantity", request.getQuantity());
+        mailVariables.put("unitPrice", request.getPool().getProduct().getPrice());
+        mailVariables.put("totalPrice", request.getQuantity() * request.getPool().getProduct().getPrice());
+        mailVariables.put("downPaymentPercentage", request.getPool().getDownPayment());
+        mailVariables.put("downPaymentPrice", request.getQuantity() * request.getPool().getProduct().getPrice() / 100 * request.getPool().getDownPayment());
+        return mailVariables;
+    }
+
+    private Map<String, Object> getPoolMailVariables(final Pool pool) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("poolId", pool.getId());
+        mailVariables.put("productName", pool.getProduct().getName());
+        mailVariables.put("productCategory", pool.getProduct().getCategory().getName());
+        mailVariables.put("poolLocation", pool.getLocation().getName());
+        mailVariables.put("companyName", pool.getProduct().getCompany().getName());
+        return mailVariables;
+    }
+
+    private void sendEmail(final String to, final String subject, final String template, Map<String, Object> variables, Locale locale) {
+        sendEmail(to, null, subject, template, variables, locale);
+    }
+
+    private void sendEmail(final String to, final String[] bcc, final String subject, final String template, Map<String, Object> variables, Locale locale) {
+        final MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+
         try {
-            final MimeMessage message = emailSender.createMimeMessage();
-            final MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            final MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, MULTIPART_MODE, ENCODING);
 
-            helper.setTo(to);
-            helper.setFrom(Objects.requireNonNull(environment.getProperty("mail.username")));
-            helper.setSubject(subject);
-            helper.setText(htmlBody, true);
-            emailSender.send(message);
+            mimeMessageHelper.setTo(to);
+            mimeMessageHelper.setFrom(FROM);
+            mimeMessageHelper.setSubject(subject);
+            if (bcc != null) {
+                mimeMessageHelper.setBcc(bcc);
+            }
+            mimeMessageHelper.setText(getHtmlBody(template, variables, locale), true);
 
-            LOGGER.debug("Sent email to {} with body length {} and subject {}", to, htmlBody.length(), subject);
+            javaMailSender.send(mimeMessage);
         } catch (MessagingException e) {
-            LOGGER.error("Failed to send email to {} with subject {}", to, subject, e);
+            LOGGER.error("Sending email to {} with subject {} failed: ", to, subject, e);
         }
     }
 
-    private void sendMessageUsingThymeleafTemplate(String template, String to, String subject, Locale locale, Map<String, Object> params) {
+    private String getHtmlBody(final String template, Map<String, Object> variables, Locale locale) {
         final Context thymeleafContext = new Context(locale);
-        final String baseUrl = environment.getProperty("email.base_url");
 
-        if (params.containsKey("link")) {
-            params.put("link", baseUrl + params.get("link"));
+        if (variables == null) {
+            variables = Map.of();
         }
-        params.put(HOME, messageSource.getMessage(EMAIL + DOT + HOME, null, locale));
-        params.put(PRODUCTS, messageSource.getMessage(EMAIL + DOT + PRODUCTS, null, locale));
-        params.put(POOLS, messageSource.getMessage(EMAIL + DOT + POOLS, null, locale));
-        params.put(FOOTER, messageSource.getMessage(EMAIL + DOT + FOOTER, null, locale));
-        thymeleafContext.setVariables(params);
-        final String htmlBody = thymeleafTemplateEngine.process(template, thymeleafContext);
-        sendHtmlMessage(to, subject, htmlBody);
-    }
 
-    private void setMailParams(Map<String, Object> params, Product product, Pool pool, Request request, String baseUrl) {
-        if (request != null) {
-            params.put("quantity", request.getQuantity());
-            params.put("total", product.getPrice() * request.getQuantity());
-            params.put("requestId", request.getId());
-            params.put("poolId", request.getPool().getId());
-        }
-        params.put("name", product.getName());
-        params.put("price", product.getPrice());
-        params.put("productId", pool.getProduct().getId());
-        params.put("baseURL", baseUrl);
+        variables.put("baseUrl", baseUrl);
+        thymeleafContext.setVariables(variables);
+        return templateEngine.process(template, thymeleafContext);
     }
 
 }

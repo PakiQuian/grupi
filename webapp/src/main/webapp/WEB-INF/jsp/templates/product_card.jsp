@@ -34,6 +34,7 @@
             <i class="far fa-star hovered-rating"></i>
           </c:forEach>
         </c:if>
+        (${product.reviews.size()})
       </div>
     </div>
 

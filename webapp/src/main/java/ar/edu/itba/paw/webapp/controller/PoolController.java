@@ -183,7 +183,7 @@ public class PoolController {
 
         final Map<String, Object> params = new HashMap<>();
         final Locale locale = req.getLocale();
-        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
+//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         return new ModelAndView("redirect:/pools/" + id);

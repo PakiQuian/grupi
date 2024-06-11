@@ -3,12 +3,14 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,12 +24,14 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final UserService userService;
     private final DocumentService documentService;
+    private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final UserService userService, final DocumentService documentService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final UserService userService, final DocumentService documentService, final EmailService emailService) {
         this.companyDao = companyDao;
         this.userService = userService;
         this.documentService = documentService;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -49,7 +53,9 @@ public class CompanyServiceImpl implements CompanyService {
     ) {
         final User owner = userService.create(email, password, firstName, lastName, location);
         final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        return companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
+        final Company company = companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
+        emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
+        return company;
     }
 
     @Transactional

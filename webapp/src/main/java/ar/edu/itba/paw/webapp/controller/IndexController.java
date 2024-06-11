@@ -133,7 +133,7 @@ public class IndexController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         // TODO: mover mail al service
-        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), RequestUtils.getBaseUrl(req), user.getToken());
+//        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), RequestUtils.getBaseUrl(req), user.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
         return new ModelAndView("redirect:/");
@@ -191,8 +191,8 @@ public class IndexController {
         params.put("phone", form.getCompanyPhone());
         params.put("address", form.getCompanyAddress());
 
-        emailService.sendCompanyEmail(locale, params);
-        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, RequestUtils.getBaseUrl(req), company.getOwner().getToken());
+//        emailService.sendCompanyEmail(locale, params);
+//        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, RequestUtils.getBaseUrl(req), company.getOwner().getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");

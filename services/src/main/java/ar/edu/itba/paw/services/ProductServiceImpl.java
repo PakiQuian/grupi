@@ -2,12 +2,14 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +23,14 @@ public class ProductServiceImpl implements ProductService {
 
     private final PoolService poolService;
     private final DocumentService documentService;
+    private final EmailService emailService;
 
     @Autowired
-    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService) {
+    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
         this.productDao = productDao;
         this.poolService = poolService;
         this.documentService = documentService;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -67,6 +71,7 @@ public class ProductServiceImpl implements ProductService {
         final Product product = productDao.findById(id).orElseThrow();
         product.getPools().forEach(pool -> poolService.delete(pool.getId()));
         productDao.delete(id);
+        emailService.sendProductDeletedEmail(product, LocaleContextHolder.getLocale());
     }
 
     @Transactional(readOnly = true)
