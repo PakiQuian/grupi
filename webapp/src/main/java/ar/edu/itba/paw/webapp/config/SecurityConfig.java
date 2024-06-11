@@ -72,8 +72,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id) and @accessValidator.canDeleteProduct(#id)"))
 
                 // Managing pools
-                .requestMatchers("/products/{id}/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.isProductOwner(principal, #id)"))
-                .requestMatchers("/pools/create").hasRole("COMPANY_POOL_CREATE")
+                .requestMatchers("/products/{id}/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.canCreatePool(principal) and @accessValidator.isProductOwner(principal, #id)"))
+                .requestMatchers("/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.canCreatePool(principal)"))
                 .requestMatchers("/pools/{id}/edit").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canEditPool(#id)"))
                 .requestMatchers("/pools/{id}/copy").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.isPoolOwner(principal, #id)"))
 

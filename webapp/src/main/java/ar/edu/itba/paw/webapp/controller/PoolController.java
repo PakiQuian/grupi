@@ -82,7 +82,7 @@ public class PoolController {
         poolsConditions.put("product.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
-        poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
 
         QueryArguments categoriesConditions = new QueryArguments();
         categoriesConditions.put("poolsCount", 0, QueryCondition.GREATER, false);
@@ -116,14 +116,14 @@ public class PoolController {
         final Optional<User> user = userService.getCurrentUser();
 
         if (user.isPresent()) {
-            // POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
+            // POOL STATUS: 0 AVAILABLE, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
             // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
             QueryArguments conditions = new QueryArguments();
             conditions.put("r.pool_id", id, QueryCondition.EQUALS, false);
             conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
 
             final int acceptedPage = ((pool.getStatus() == Pool.Status.DELIVERING && focus == null) || "accepted".equals(focus)) ? page : 0;
-            final int pendingPage = ((List.of(Pool.Status.WAITING, Pool.Status.PAUSED).contains(pool.getStatus()) && focus == null) || "pending".equals(focus)) ? page : 0;
+            final int pendingPage = ((List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus()) && focus == null) || "pending".equals(focus)) ? page : 0;
             final int deliveredPage = ((pool.getStatus() == Pool.Status.FINISHED && focus == null) || "delivered".equals(focus)) ? page : 0;
             final int rejectedPage = ((pool.getStatus() == Pool.Status.CANCELLED && focus == null) || "rejected".equals(focus)) ? page : 0;
 
@@ -134,7 +134,7 @@ public class PoolController {
             Paginator<Request> deliveredRequests = new Paginator<>();
 
             switch (pool.getStatus()) {
-                case WAITING, PAUSED -> {
+                case AVAILABLE, PAUSED -> {
                     conditions.replace("r.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
                     pendingRequests = requestService.filter(conditions, Math.max(pendingPage, 0), "r.id", false);
                     conditions.replace("r.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
@@ -263,7 +263,7 @@ public class PoolController {
 
     @RequestMapping(path = "/pools/{id}/await", method = RequestMethod.POST)
     public ModelAndView awaitPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.WAITING);
+        poolService.setStatus(id, Pool.Status.AVAILABLE);
         return new ModelAndView("redirect:/pools/" + id);
     }
 

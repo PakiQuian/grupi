@@ -6,6 +6,7 @@ import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
@@ -18,6 +19,7 @@ public class EditProductForm {
     @Size(min = 1, max = 100)
     private String description;
 
+    @Min(value = 0)
     @Digits(integer = 8, fraction = 2)
     private double price;
 

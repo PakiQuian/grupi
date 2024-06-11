@@ -45,6 +45,7 @@
               <i class="far fa-star hovered-rating"></i>
             </c:forEach>
           </c:if>
+          (${pool.product.reviews.size()})
         </div>
 
         <c:if test="${pool.status == pool_status[3]}">
@@ -60,7 +61,7 @@
             <p class="text-info fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.paused"/></p>
         </c:if>
         <c:if test="${pool.status == pool_status[0]}">
-            <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
+            <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.available"/></p>
         </c:if>
       </div>
 
@@ -101,8 +102,7 @@
         <div class="progress-bar
                   <c:if test="${acceptedPercentage < 15}">bg-danger</c:if>
                   <c:if test="${acceptedPercentage >= 15 && acceptedPercentage < 50}">bg-warning</c:if>
-                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar"
-             style="width: ${acceptedPercentage}%;">
+                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${acceptedPercentage}%;">
         </div>
         <div class="progress-bar bg-requests" style="width: ${pendingPercentage}%;"></div>
       </div>

@@ -71,7 +71,7 @@ public class IndexController {
         final ModelAndView mav = new ModelAndView("index/home");
 
         QueryArguments conditions = new QueryArguments();
-        conditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        conditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
         Paginator<Pool> pools = poolService.filter(conditions, 0, 6, "p.productsRequestedCount", true);
         mav.addObject("pools", pools);
 

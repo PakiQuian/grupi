@@ -70,7 +70,7 @@
                 <form:label path="price" cssClass="form-label"><spring:message code="price"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text">$</span>
-                  <form:input path="price" type="number" cssClass="form-control" value="${product.price}"
+                  <form:input path="price" type="number" min="0" cssClass="form-control" value="${product.price}"
                               required="required"/>
                 </div>
                 <form:errors path="price" cssClass="text-danger" element="p"/>

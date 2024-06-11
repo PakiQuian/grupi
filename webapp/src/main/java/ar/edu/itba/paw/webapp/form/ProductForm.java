@@ -8,6 +8,7 @@ import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
@@ -19,9 +20,10 @@ public class ProductForm {
     @Size(min = 1, max = 30)
     private String name;
 
-    @Size(min = 1, max = 100)
+    @Size(min = 1, max = 1024)
     private String description;
 
+    @Min(value = 0)
     @Digits(integer = 8, fraction = 2)
     private double price;
 

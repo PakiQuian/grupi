@@ -10,7 +10,7 @@
     </div>
   </c:if>
 
-  <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
+  <!-- POOL STATUS: 0 AVAILABLE, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
   <c:if test="${not empty requestList.list}">
@@ -34,33 +34,92 @@
         <c:set var="counter" value="${1}"/>
         <c:forEach items="${requestList.list}" var="request">
 
-          <%--  MODAL  --%>
-          <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-              <div class="modal-content">
-                <div class="modal-header">
-                  <h1 class="modal-title fs-5"><spring:message code="reject_request"/></h1>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <form action="${baseURL}requests/${request.id}/reject" method="post">
-                  <div class="modal-body">
-                    <div class="alert alert-warning">
-                      <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="reject_request_confirmation"/>
-                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
+          <%--  MODAL: Cancel Request  --%>
+          <c:if test="${requestStatus == 0 && poolStatus == 0}">
+            <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h1 class="modal-title fs-5"><spring:message code="reject_request"/></h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <form action="${baseURL}requests/${request.id}/reject" method="post">
+                    <div class="modal-body">
+                      <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="reject_request_confirmation"/>
+                      </div>
                     </div>
-                  </div>
-                  <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                      <i class="fa fa-close me-2"></i><spring:message code="back"/>
-                    </button>
-                    <button class="btn btn-danger">
-                      <i class="fa fa-ban me-2"></i><spring:message code="reject"/>
-                    </button>
-                  </div>
-                </form>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                      </button>
+                      <button class="btn btn-danger">
+                        <i class="fa fa-ban me-2"></i><spring:message code="reject"/>
+                      </button>
+                    </div>
+                  </form>
+                </div>
               </div>
             </div>
-          </div>
+          </c:if>
+
+          <%--  MODAL: Unaccept Request  --%>
+          <c:if test="${requestStatus == 1 && poolStatus == 0}">
+            <div class="modal fade" id="request_unaccept" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h1 class="modal-title fs-5"><spring:message code="unaccept_request"/></h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <form action="${baseURL}requests/${request.id}/await" method="post">
+                    <div class="modal-body">
+                      <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="unaccept_request_confirmation"/>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                      </button>
+                      <button type="submit" class="btn btn-danger">
+                        <i class="fa fa-rotate-left me-2"></i><spring:message code="unaccept"/>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </c:if>
+
+          <%--  MODAL: Undeliver Request  --%>
+          <c:if test="${requestStatus == 3 && poolStatus == 1}">
+            <div class="modal fade" id="request_undeliver" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h1 class="modal-title fs-5"><spring:message code="undeliver_request"/></h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <form action="${baseURL}requests/${request.id}/accept" method="post">
+                    <div class="modal-body">
+                      <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="undeliver_request_confirmation"/>
+                      </div>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                      </button>
+                      <button type="submit" class="btn btn-danger">
+                        <i class="fa fa-rotate-left me-2"></i><spring:message code="undo_deliver"/>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </c:if>
 
           <tr>
             <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
@@ -86,10 +145,9 @@
                 <!-- Aceptar/Rechazar -->
                 <div class="d-flex gap-2">
                   <form action="${baseURL}requests/${request.id}/accept" method="post">
-                    <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                    <button type="submit" class="btn btn-warning"><i class="fa fa-clipboard-check"></i></button>
+                    <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
                   </form>
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_cancel">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_cancel" title="<spring:message code="reject"/>">
                     <i class="fa fa-ban"></i>
                   </button>
                 </div>
@@ -98,18 +156,16 @@
                 <c:if test="${poolStatus == 0}">
                   <!-- Desaceptar -->
                   <div class="d-flex gap-2">
-                    <form action="${baseURL}requests/${request.id}/await" method="post">
-                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-danger"><i class="fa fa-rotate-left"></i></button>
-                    </form>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_unaccept" title="<spring:message code="unaccept"/>">
+                      <i class="fa fa-rotate-left"></i>
+                    </button>
                   </div>
                 </c:if>
                 <c:if test="${poolStatus == 1}">
                   <!-- Entregar -->
                   <div class="d-flex gap-2">
                     <form action="${baseURL}requests/${request.id}/deliver" method="post">
-                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-success"><i class="fa fa-truck-ramp-box"></i></button>
+                      <button type="submit" class="btn btn-success" title="<spring:message code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
                     </form>
                   </div>
                 </c:if>
@@ -124,10 +180,9 @@
                 <c:if test="${poolStatus == 1}">
                   <!-- Desentregar -->
                   <div class="d-flex gap-2">
-                    <form action="${baseURL}requests/${request.id}/accept" method="post">
-                      <input type="hidden" name="nexturl" value="pools/${request.pool.id}"/>
-                      <button type="submit" class="btn btn-danger"><i class="fa fa-rotate-left"></i></button>
-                    </form>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_undeliver" title="<spring:message code="undo_deliver"/>">
+                      <i class="fa fa-rotate-left"></i>
+                    </button>
                   </div>
                 </c:if>
                 <c:if test="${poolStatus == 4}">

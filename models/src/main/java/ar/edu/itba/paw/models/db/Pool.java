@@ -11,7 +11,7 @@ import java.util.Set;
 @Table(name = "pools")
 public class Pool {
 
-    public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
+    public enum Status {AVAILABLE, DELIVERING, PAUSED, CANCELLED, FINISHED}
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pool_id_seq")

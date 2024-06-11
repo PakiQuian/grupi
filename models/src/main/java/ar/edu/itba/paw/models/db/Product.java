@@ -38,6 +38,9 @@ public class Product {
     @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
     private Set<Pool> pools;
 
+    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    private Set<Review> reviews;
+
     @Formula("(SELECT COALESCE(AVG(re.rating), 0) FROM reviews re WHERE re.product_id = id)")
     private double rating;
 
@@ -137,8 +140,8 @@ public class Product {
         return pools;
     }
 
-    public void setPools(Set<Pool> pools) {
-        this.pools = pools;
+    public Set<Review> getReviews() {
+        return reviews;
     }
 
     public double getRating() {

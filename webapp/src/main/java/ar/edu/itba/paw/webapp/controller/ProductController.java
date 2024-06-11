@@ -93,7 +93,7 @@ public class ProductController {
 
         QueryArguments poolsConditions = new QueryArguments();
         poolsConditions.put("product.id", id, QueryCondition.EQUALS, false);
-        poolsConditions.put("p.status", Pool.Status.WAITING.ordinal(), QueryCondition.EQUALS, false);
+        poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
 
         QueryArguments reviewsConditions = new QueryArguments();
         reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);

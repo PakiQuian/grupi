@@ -26,7 +26,7 @@
           <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.create"/></legend>
           <form:form modelAttribute="pool_form" method="post">
             <fieldset>
-              <div>
+              <div class="mb-3">
                 <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-location-dot"></i></span>

@@ -52,7 +52,12 @@
             <div class="col-6 text-end">
               <div class="row d-flex justify-content-end align-items-center">
                 <div class="col-auto">
-                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color">
+                  <a href="${baseURL}products/${product.id}/edit" class="btn btn-primary ">
+                    <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+                  </a>
+                </div>
+                <div class="col-auto" <c:if test="${empty product.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
+                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color <c:if test="${empty product.company.cbu}">disabled</c:if>">
                     <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
                   </a>
                 </div>

@@ -43,7 +43,7 @@
   </c:if>
 
   <!-- MODAL: Cancel Pool -->
-  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id && (pool.status == pool_status[0] || pool.status == pool_status[2])}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id && (pool.status == pool_status[0] || pool.status == pool_status[2]) && pool.acceptedRequestsCount == 0 && pool.deliveredRequestsCount == 0}">
     <div class="modal fade" id="pool_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -72,7 +72,7 @@
     </div>
   </c:if>
 
-  <%--  BUTTONS--%>
+  <%--  BUTTONS --%>
   <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id}">
     <div class="row justify-content-evenly mb-3">
       <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
@@ -109,13 +109,15 @@
             </form>
           </div>
         </c:if>
-        <div class="col">
-          <div class="d-grid">
-            <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal" data-bs-target="#pool_deletion">
-              <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
-            </button>
+        <c:if test="${pool.acceptedRequestsCount == 0 && pool.deliveredRequestsCount == 0}">
+          <div class="col">
+            <div class="d-grid">
+              <button type="button" class="btn btn-danger shadow" data-bs-toggle="modal" data-bs-target="#pool_deletion">
+                <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
+              </button>
+            </div>
           </div>
-        </div>
+        </c:if>
       </c:if>
       <c:if test="${pool.status == pool_status[1] && pool.acceptedRequestsCount == 0}">
         <div class="col">
@@ -189,12 +191,19 @@
                   <c:if test="${acceptedPercentage >= 15 && acceptedPercentage < 50}">bg-warning</c:if>
                   <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${acceptedPercentage}%;">
               </div>
-              <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
+              <div class="progress-bar bg-requests" style="width: ${pendingPercentage}%;"></div>
             </div>
             <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none; cursor: default">
               <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
             </p>
           </div>
+          <c:if test="${current_user == null}">
+            <div class="d-grid">
+              <a class="btn btn-primary button-color" href="${baseURL}login">
+                <i class="fa fa-right-to-bracket me-2"></i><spring:message code="make_your_request"/>
+              </a>
+            </div>
+          </c:if>
         </div>
       </div>
 
@@ -360,7 +369,7 @@
             <img src="${baseURL}media/business.svg" class="card-img-bottom" style="height: 450px; object-fit: cover;" alt="Company Image">
           </c:if>
           <figcaption style="text-transform: uppercase" class="fw-bold rounded-bottom py-3
-                  <c:if test="${pool.status == pool_status[0]}">status-waiting</c:if>
+                  <c:if test="${pool.status == pool_status[0]}">status-available</c:if>
                   <c:if test="${pool.status == pool_status[2]}">status-paused</c:if>
                   <c:if test="${pool.status == pool_status[1]}">status-delivering</c:if>
                   <c:if test="${pool.status == pool_status[3]}">status-cancelled</c:if>
@@ -378,7 +387,7 @@
               <spring:message code="status.paused"/>
             </c:if>
             <c:if test="${pool.status == pool_status[0]}">
-              <spring:message code="status.waiting"/>
+              <spring:message code="status.available"/>
             </c:if>
           </figcaption>
         </figure>
@@ -386,7 +395,7 @@
     </div>
   </div>
 
-  <!-- POOL STATUS: 0 WAITING, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
+  <!-- POOL STATUS: 0 AVAILABLE, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED -->
   <!-- REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED -->
 
   <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id}">
@@ -396,32 +405,32 @@
           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <li class="nav-item" role="presentation">
               <button class="nav-link <c:if test="${param.focus == null || param.focus == 'pending'}">active</c:if>" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
-                <spring:message code="status.pending"/>
+                <spring:message code="status.pending_total" arguments="${pool.pendingRequestsCount}"/>
               </button>
             </li>
             <li class="nav-item" role="presentation">
               <button class="nav-link <c:if test="${param.focus == 'accepted'}">active</c:if>" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane" type="button" role="tab">
-                <spring:message code="status.accepted"/>
+                <spring:message code="status.accepted_total" arguments="${pool.acceptedRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1]}">
             <li class="nav-item active" role="presentation">
               <button class="nav-link <c:if test="${param.focus == null || param.focus == 'accepted'}">active</c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
-                <spring:message code="status.not_delivered"/>
+                <spring:message code="status.not_delivered_total" arguments="${pool.acceptedRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1] || pool.status == pool_status[4]}">
             <li class="nav-item" role="presentation">
               <button class="nav-link <c:if test="${(pool.status == pool_status[4] && param.focus == null) || param.focus == 'delivered'}">active</c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
-                <spring:message code="status.delivered"/>
+                <spring:message code="status.delivered_total" arguments="${pool.deliveredRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <li class="nav-item" role="presentation">
             <button class="nav-link <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
-              <spring:message code="status.rejected"/>
+              <spring:message code="status.rejected_total" arguments="${pool.rejectedRequestsCount}"/>
             </button>
           </li>
         </ul>
