@@ -13,11 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-
 @Controller
 public class RequestController {
 
@@ -44,21 +39,13 @@ public class RequestController {
             @PathVariable("id") final int id,
             @ModelAttribute("request_form") final RequestForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
+            RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
             return editRequestForm(id, form);
         }
 
         final Request request = requestService.edit(id, form.getQuantity());
-
-        Map<String, Object> params = new HashMap<>();
-        final Locale locale = req.getLocale();
-        params.put("edited", true);
-
-        // TODO: arreglar esta shit
-//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_edited")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
@@ -86,7 +73,6 @@ public class RequestController {
             return uploadRequestForm(id, form);
         }
 
-        // TODO: enviar un mail al subir comprobante
         final Request request = requestService.uploadReceipt(id, form.getReceipt().getOriginalFilename(), form.getReceipt().getContentType(), form.getReceiptBytes());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("down_payment_uploaded")});
@@ -98,20 +84,9 @@ public class RequestController {
     public ModelAndView deleteRequest(
             @PathVariable("id") final int id,
             @RequestParam(value = "nexturl", required = false) final String nextUrl,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
+            RedirectAttributes redirectAttributes
     ) {
-        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
-
         requestService.delete(id);
-
-        Map<String, Object> params = new HashMap<>();
-        final Locale locale = req.getLocale();
-        params.put("edited", false);
-
-        // TODO: arreglar esta shit
-//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
-
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
         final String next = nextUrl != null ? nextUrl : "/pools";
         return new ModelAndView("redirect:/" + next);

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.User;
@@ -12,9 +11,6 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
-import ar.edu.itba.paw.webapp.utils.RequestUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,11 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -43,7 +35,6 @@ public class IndexController {
     private final PoolService poolService;
     private final CategoryService categoryService;
     private final LocationService locationService;
-    private final EmailService emailService;
 
     private final AuthenticationManager authenticationManager;
 
@@ -54,7 +45,6 @@ public class IndexController {
             final PoolService poolService,
             final CategoryService categoryService,
             final LocationService locationService,
-            final EmailService emailService,
             final AuthenticationManager authenticationManager
     ) {
         this.userService = userService;
@@ -62,7 +52,6 @@ public class IndexController {
         this.poolService = poolService;
         this.categoryService = categoryService;
         this.locationService = locationService;
-        this.emailService = emailService;
         this.authenticationManager = authenticationManager;
     }
 
@@ -108,8 +97,7 @@ public class IndexController {
     public ModelAndView registerUser(
             @Valid @ModelAttribute("register_form") final UserRegisterForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
+            RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
             return registerUserForm(form);
@@ -120,7 +108,7 @@ public class IndexController {
         }
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        final User user = userService.create(
+        userService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
@@ -131,9 +119,6 @@ public class IndexController {
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        // TODO: mover mail al service
-//        emailService.sendWelcomeEmailAsync(form.getEmail(), req.getLocale(), RequestUtils.getBaseUrl(req), user.getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("successfully_register")});
         return new ModelAndView("redirect:/");
@@ -151,8 +136,7 @@ public class IndexController {
     public ModelAndView registerCompany(
             @Valid @ModelAttribute("register_form") final CompanyRegisterForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
+            RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
             return registerCompanyForm(form);
@@ -163,7 +147,7 @@ public class IndexController {
         }
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        final Company company = companyService.create(
+        companyService.create(
                 form.getEmail(),
                 form.getPassword(),
                 form.getFirstName(),
@@ -182,17 +166,6 @@ public class IndexController {
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(form.getEmail(), form.getPassword());
         Authentication authentication = authenticationManager.authenticate(token);
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        // TODO: mover a company service
-        final Locale locale = req.getLocale();
-        final Map<String, Object> params = new HashMap<>();
-        params.put("name", form.getCompanyName());
-        params.put("email", form.getCompanyEmail());
-        params.put("phone", form.getCompanyPhone());
-        params.put("address", form.getCompanyAddress());
-
-//        emailService.sendCompanyEmail(locale, params);
-//        emailService.sendWelcomeEmailAsync(form.getEmail(), locale, RequestUtils.getBaseUrl(req), company.getOwner().getToken());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("company_created")});
         return new ModelAndView("redirect:/");

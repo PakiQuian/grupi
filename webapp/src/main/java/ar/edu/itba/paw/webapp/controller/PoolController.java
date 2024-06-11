@@ -13,7 +13,6 @@ import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
-import ar.edu.itba.paw.webapp.utils.RequestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -21,10 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.*;
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class PoolController {
@@ -36,7 +34,6 @@ public class PoolController {
     private final CompanyService companyService;
     private final LocationService locationService;
     private final CategoryService categoryService;
-    private final EmailService emailService;
 
     @Autowired
     public PoolController(
@@ -46,8 +43,7 @@ public class PoolController {
             final UserService userService,
             final CompanyService companyService,
             final LocationService locationService,
-            final CategoryService categoryService,
-            final EmailService emailService
+            final CategoryService categoryService
     ) {
         this.poolService = poolService;
         this.requestService = requestService;
@@ -56,7 +52,6 @@ public class PoolController {
         this.companyService = companyService;
         this.locationService = locationService;
         this.categoryService = categoryService;
-        this.emailService = emailService;
     }
 
     @RequestMapping(path = "/pools", method = RequestMethod.GET)
@@ -170,8 +165,7 @@ public class PoolController {
             @PathVariable("id") final int id,
             @Valid @ModelAttribute("request_form") final RequestForm form,
             final BindingResult errors,
-            RedirectAttributes redirectAttributes,
-            HttpServletRequest req
+            RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
             return detailPool(id, form, 0, null);
@@ -179,11 +173,7 @@ public class PoolController {
 
         final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        final Request request = requestService.create(form.getQuantity(), user, pool);
-
-        final Map<String, Object> params = new HashMap<>();
-        final Locale locale = req.getLocale();
-//        emailService.sendOrderEmailAsync(locale, params, request, RequestUtils.getBaseUrl(req));
+        requestService.create(form.getQuantity(), user, pool);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
         return new ModelAndView("redirect:/pools/" + id);

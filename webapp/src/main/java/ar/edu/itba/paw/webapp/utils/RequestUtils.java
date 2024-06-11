@@ -6,13 +6,6 @@ import java.util.Enumeration;
 
 public abstract class RequestUtils {
 
-    public static String getBaseUrl(HttpServletRequest req) {
-        return req.getScheme() + "://" +
-                req.getServerName() + ":" +
-                req.getServerPort() +
-                req.getContextPath();
-    }
-
     public static String excludeParam(HttpServletRequest req, String param) {
         return excludeParam(req, new String[]{param});
     }
