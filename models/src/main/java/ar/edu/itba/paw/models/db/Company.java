@@ -25,7 +25,7 @@ public class Company {
     private String phone;
 
     @Column(nullable = false)
-    private boolean active;
+    private boolean validated;
 
     @Column(nullable = false)
     private String cbu;
@@ -47,7 +47,7 @@ public class Company {
             final String address,
             final String email,
             final String phone,
-            final boolean active,
+            final boolean validated,
             final String cbu,
             final Integer documentId,
             final User owner
@@ -56,7 +56,7 @@ public class Company {
         this.address = address;
         this.email = email;
         this.phone = phone;
-        this.active = active;
+        this.validated = validated;
         this.cbu = cbu;
         this.documentId = documentId;
         this.owner = owner;
@@ -94,8 +94,8 @@ public class Company {
         this.phone = phone;
     }
 
-    public boolean getActive() {
-        return active;
+    public boolean getValidated() {
+        return validated;
     }
 
     public String getCbu() {

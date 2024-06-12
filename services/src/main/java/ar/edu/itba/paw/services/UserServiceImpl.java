@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.UserDao;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,7 +39,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
-        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v");
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v", false);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
         return user;
     }
@@ -161,6 +163,12 @@ public class UserServiceImpl implements UserService {
         final UUID uuid = UUID.randomUUID();
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return uuid + ":" + expirationTime;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<User> getAll() {
+        return userDao.getAll();
     }
 
 }

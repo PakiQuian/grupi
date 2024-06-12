@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import org.springframework.stereotype.Repository;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -17,8 +19,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token) {
-        final User user = new User(email, password, firstName, lastName, location, validated, token);
+    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token, boolean admin) {
+        final User user = new User(email, password, firstName, lastName, location, validated, token, admin);
         entityManager.persist(user);
         return user;
     }
@@ -68,5 +70,11 @@ public class UserDaoJpa implements UserDao {
         query.setParameter("token", token);
         return query.getResultList().stream().findFirst();
     }
+
+    @Override
+    public List<User> getAll() {
+        return entityManager.createQuery("from User", User.class).getResultList();
+    }
+
 
 }

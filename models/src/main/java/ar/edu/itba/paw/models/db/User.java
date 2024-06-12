@@ -27,11 +27,14 @@ public class User {
     @ManyToOne(optional = false)
     private Location location;
 
+    @Column(unique = true, length = 70)
+    private String token;
+
     @Column(nullable = false)
     private boolean validated;
 
-    @Column(unique = true, length = 70)
-    private String token;
+    @Column(nullable = false)
+    private boolean admin;
 
     @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
     private Set<Company> companies;
@@ -50,7 +53,8 @@ public class User {
             final String lastName,
             final Location location,
             final boolean validated,
-            final String token
+            final String token,
+            final boolean admin
     ) {
         this.email = email;
         this.password = password;
@@ -59,6 +63,7 @@ public class User {
         this.location = location;
         this.validated = validated;
         this.token = token;
+        this.admin = admin;
     }
 
     public int getId() {
@@ -105,6 +110,14 @@ public class User {
         this.location = location;
     }
 
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
     public boolean isValidated() {
         return validated;
     }
@@ -113,12 +126,8 @@ public class User {
         this.validated = validated;
     }
 
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
+    public boolean isAdmin() {
+        return admin;
     }
 
     public Company getCompany() {

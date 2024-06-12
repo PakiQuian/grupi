@@ -6,4 +6,7 @@ ALTER TABLE reviews ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURREN
 ALTER TABLE requests RENAME COLUMN document_id TO down_payment_document_id;
 ALTER TABLE requests ADD COLUMN IF NOT EXISTS final_payment_document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE;
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS admin BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE companies RENAME COLUMN active TO validated;
+
 INSERT INTO migrations (id) VALUES (5);
