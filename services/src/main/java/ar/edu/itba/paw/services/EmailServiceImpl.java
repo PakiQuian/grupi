@@ -67,9 +67,14 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendCompanyRegisterEmail(final Company to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("companyId", to.getId());
         mailVariables.put("companyName", to.getName());
+
         final String subject = messageSource.getMessage("email.register.company.subject", null, locale);
         sendEmail(to.getOwner().getEmail(), subject, "companyRegister.html", mailVariables, locale);
+
+        final String adminSubject = messageSource.getMessage("email.register.company.admin.subject", null, locale);
+        sendEmail(FROM, adminSubject, "companyRegisterAdmin.html", mailVariables, locale);
     }
 
     @Async
@@ -183,11 +188,11 @@ public class EmailServiceImpl implements EmailService {
         return mailVariables;
     }
 
-    private void sendEmail(final String to, final String subject, final String template, Map<String, Object> variables, Locale locale) {
+    private void sendEmail(final String to, final String subject, final String template, final Map<String, Object> variables, final Locale locale) {
         sendEmail(to, null, subject, template, variables, locale);
     }
 
-    private void sendEmail(final String to, final String[] bcc, final String subject, final String template, Map<String, Object> variables, Locale locale) {
+    private void sendEmail(final String to, final String[] bcc, final String subject, final String template, final Map<String, Object> variables, final Locale locale) {
         final MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 
         try {
@@ -207,7 +212,7 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
-    private String getHtmlBody(final String template, Map<String, Object> variables, Locale locale) {
+    private String getHtmlBody(final String template, Map<String, Object> variables, final Locale locale) {
         final Context thymeleafContext = new Context(locale);
 
         if (variables == null) {

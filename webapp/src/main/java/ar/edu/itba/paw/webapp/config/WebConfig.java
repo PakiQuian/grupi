@@ -5,6 +5,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
@@ -35,6 +36,8 @@ import java.util.Properties;
         "ar.edu.itba.paw.services",
         "ar.edu.itba.paw.persistence"
 })
+@PropertySource("classpath:/config/development.properties")
+//@PropertySource("classpath:/config/production.properties")
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
@@ -85,12 +88,9 @@ public class WebConfig implements WebMvcConfigurer {
     public DataSource dataSource() {
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
         ds.setDriverClass(org.postgresql.Driver.class);
-        ds.setUrl("jdbc:postgresql://localhost/paw");
-        ds.setUsername("root");
-        ds.setPassword("root");
-        // ds.setUrl("jdbc:postgresql://10.16.1.110/paw-2024a-07");
-        // ds.setUsername("paw-2024a-07");
-        // ds.setPassword("REMOVED");
+        ds.setUrl(environment.getProperty("db.url"));
+        ds.setUsername(environment.getProperty("db.username"));
+        ds.setPassword(environment.getProperty("db.password"));
         return ds;
     }
 
@@ -119,9 +119,8 @@ public class WebConfig implements WebMvcConfigurer {
         properties.setProperty("hibernate.hbm2ddl.auto", "update");
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL94Dialect");
 
-        // TODO: sacar esto en producción
-        properties.setProperty("hibernate.show_sql", "true");
-        properties.setProperty("format_sql", "true");
+        properties.setProperty("hibernate.show_sql", environment.getProperty("hibernate.show_sql"));
+        properties.setProperty("format_sql", environment.getProperty("hibernate.format_sql"));
 
         factoryBean.setJpaProperties(properties);
 

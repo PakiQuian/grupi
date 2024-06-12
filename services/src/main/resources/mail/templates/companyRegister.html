@@ -13,6 +13,9 @@
     <p th:text="#{email.register.welcome.company}"/>
     <p th:text="#{email.register.register_company_info}"/>
 
+    <br>
+    <a th:href="@{{baseUrl}/companies/{companyId}(baseUrl=${baseUrl}, companyId=${companyId})}" th:text="#{email.company_details}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
+
     <br><br>
     <p th:text="#{email.footer}"/>
 

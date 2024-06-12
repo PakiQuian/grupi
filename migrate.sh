@@ -4,6 +4,7 @@ NC='\033[0m'
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+DEBUG=${DEBUG:-true}
 
 [ ! -d migrations ] && echo "No migrations directory found" && exit 1
 migrations=$(find migrations -type f -name '*.sql' | sort -n)
@@ -15,11 +16,20 @@ user=root
 password=root
 database=paw
 
-# host=10.16.1.110
-# port=5432
-# user=paw-2024a-07
-# password=REMOVED
-# database=paw-2024a-07
+if [ "$DEBUG" = false ]; then
+  production=webapp/src/main/resources/config/production.properties
+  [ -f "$production" ] || { echo "No production properties file found" && exit 1; }
+
+  while IFS='=' read -r key value; do
+      case "$key" in
+          "db.host") host=$value ;;
+          "db.port") port=$value ;;
+          "db.username") user=$value ;;
+          "db.password") password=$value ;;
+          "db.database") database=$value ;;
+      esac
+  done < "$production"
+fi
 
 log_file=migrations/migrations-$(date +%Y-%m-%d-%H-%M).log
 log_file_tmp=migrations/migrations-tmp.log
