@@ -38,7 +38,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         final Collection<GrantedAuthority> authorities = new HashSet<>();
 
         if (user.isValidated()) {
-            if (user.getCompany() != null) {
+            if (user.isAdmin()) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+            } else if (user.getCompany() != null) {
                 authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
                 authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
                 authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
