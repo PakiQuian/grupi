@@ -9,6 +9,8 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -89,6 +91,12 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public List<Company> getAllFromRequest(final Integer userId) {
         return companyDao.getAllFromRequest(userId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
+        return companyDao.filter(conditions, page);
     }
 
 }

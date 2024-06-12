@@ -57,9 +57,19 @@ public class AdminController {
     }
 
     @RequestMapping(path = "/admin/companies", method = RequestMethod.GET)
-    public ModelAndView listCompanies() {
+    public ModelAndView listCompanies(
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "validated", required = false) final Boolean validated,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final Integer page
+    ) {
         final ModelAndView mav = new ModelAndView("admin/companies");
-        mav.addObject("companies", companyService.getAll());
+
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("validated", validated, QueryCondition.EQUALS, false);
+        conditions.put("name", search, QueryCondition.ILIKE, true);
+        conditions.put("email", search, QueryCondition.ILIKE, false);
+
+        mav.addObject("companies", companyService.filter(conditions, page));
         return mav;
     }
 

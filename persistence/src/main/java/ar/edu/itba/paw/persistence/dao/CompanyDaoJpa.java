@@ -3,10 +3,14 @@ package ar.edu.itba.paw.persistence.dao;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +58,33 @@ public class CompanyDaoJpa implements CompanyDao {
             query.setParameter("userId", userId);
         }
         return query.getResultList();
+    }
+
+    @Override
+    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
+        String query = "SELECT id FROM companies " +
+                QueryBuilder.buildWhereQuery(conditions, false) +
+                " ORDER BY name, email";
+        Query paginatorQuery = entityManager.createNativeQuery(query);
+        QueryBuilder.setParameters(paginatorQuery, conditions);
+
+        long countResults = paginatorQuery.getResultList().size();
+
+        return getCompanyPaginator(page, paginatorQuery, (int) countResults);
+    }
+
+    private Paginator<Company> getCompanyPaginator(final int page, final Query paginatorQuery, final int countResult) {
+        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        @SuppressWarnings("unchecked")
+        List<Integer> paginatedIdsList = paginatorQuery.getResultList();
+
+        String orderedQuery = "from Company where id in :ids_list order by name, email";
+        TypedQuery<Company> query = entityManager.createQuery(orderedQuery, Company.class);
+        query.setParameter("ids_list", paginatedIdsList);
+
+        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
     }
 
 }

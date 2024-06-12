@@ -83,6 +83,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/login", "/register/**", "/recover_password/**").anonymous()
 
                 // Admin access
+                .requestMatchers("/admin/users/{id}/block").access(getAuthManager("hasRole('ADMIN') and @accessValidator.canBlockUser(#id)"))
                 .requestMatchers("/admin/**").hasRole("ADMIN")
 
                 // Managing products
