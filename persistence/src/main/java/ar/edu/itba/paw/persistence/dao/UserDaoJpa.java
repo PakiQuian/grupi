@@ -29,21 +29,18 @@ public class UserDaoJpa implements UserDao {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setLocation(location);
-        entityManager.merge(user);
     }
 
     @Override
     public void updatePassword(String email, String password) {
         User user = findByEmail(email).orElseThrow();
         user.setPassword(password);
-        entityManager.merge(user);
     }
 
     @Override
     public void updateToken(int id, String token) {
         User user = entityManager.find(User.class, id);
         user.setToken(token);
-        entityManager.merge(user);
     }
 
     @Override
@@ -51,7 +48,6 @@ public class UserDaoJpa implements UserDao {
         User user = entityManager.find(User.class, id);
         user.setValidated(true);
         user.setToken(null);
-        entityManager.merge(user);
     }
 
     @Override

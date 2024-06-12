@@ -69,17 +69,13 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request.Status setStatus(final int id, final Request.Status status) {
-        Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow();
         final Request.Status oldStatus = request.getStatus();
         requestDao.setStatus(id, status);
 
         switch (status) {
             case ACCEPTED: {
                 emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
-                if (request.getPool().getAcceptedRequestsSum() < request.getPool().getMinQuantity() &&
-                        request.getPool().getAcceptedRequestsSum() + request.getQuantity() >= request.getPool().getMinQuantity()) {
-                    emailService.sendPoolFullEmail(request.getPool(), LocaleContextHolder.getLocale());
-                }
             } break;
 
             case REJECTED: {

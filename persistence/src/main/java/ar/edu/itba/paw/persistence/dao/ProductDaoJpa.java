@@ -37,7 +37,6 @@ public class ProductDaoJpa implements ProductDao {
         product.setPrice(price);
         product.setDocumentId(documentId);
         product.setCategory(category);
-        entityManager.merge(product);
     }
 
     @Override

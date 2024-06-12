@@ -35,7 +35,6 @@ public class ReviewDaoJpa implements ReviewDao {
         Review review = entityManager.find(Review.class, id);
         review.setDescription(description);
         review.setRating(rating);
-        entityManager.merge(review);
     }
 
     @Override

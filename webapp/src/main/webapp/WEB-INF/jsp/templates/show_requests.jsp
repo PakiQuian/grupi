@@ -36,7 +36,7 @@
 
           <%--  MODAL: Cancel Request  --%>
           <c:if test="${requestStatus == 0 && poolStatus == 0}">
-            <div class="modal fade" id="request_cancel" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="request<c:out value="${request.id}"/>_cancel" tabindex="-1" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
@@ -65,7 +65,7 @@
 
           <%--  MODAL: Unaccept Request  --%>
           <c:if test="${requestStatus == 1 && poolStatus == 0}">
-            <div class="modal fade" id="request_unaccept" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="request<c:out value="${request.id}"/>_unaccept" tabindex="-1" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
@@ -94,7 +94,7 @@
 
           <%--  MODAL: Undeliver Request  --%>
           <c:if test="${requestStatus == 3 && poolStatus == 1}">
-            <div class="modal fade" id="request_undeliver" tabindex="-1" aria-hidden="true">
+            <div class="modal fade" id="request<c:out value="${request.id}"/>_undeliver" tabindex="-1" aria-hidden="true">
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
@@ -147,7 +147,7 @@
                   <form action="${baseURL}requests/${request.id}/accept" method="post">
                     <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
                   </form>
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_cancel" title="<spring:message code="reject"/>">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_cancel" title="<spring:message code="reject"/>">
                     <i class="fa fa-ban"></i>
                   </button>
                 </div>
@@ -156,7 +156,7 @@
                 <c:if test="${poolStatus == 0}">
                   <!-- Desaceptar -->
                   <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_unaccept" title="<spring:message code="unaccept"/>">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message code="unaccept"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
                   </div>
@@ -180,7 +180,7 @@
                 <c:if test="${poolStatus == 1}">
                   <!-- Desentregar -->
                   <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_undeliver" title="<spring:message code="undo_deliver"/>">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message code="undo_deliver"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
                   </div>

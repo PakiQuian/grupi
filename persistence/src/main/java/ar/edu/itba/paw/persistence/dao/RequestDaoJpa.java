@@ -34,7 +34,6 @@ public class RequestDaoJpa implements RequestDao {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
         request.setDocumentId(documentId);
-        entityManager.merge(request);
     }
 
     @Override
@@ -47,7 +46,6 @@ public class RequestDaoJpa implements RequestDao {
     public void setStatus(int id, Request.Status status) {
         Request request = entityManager.find(Request.class, id);
         request.setStatus(status);
-        entityManager.merge(request);
     }
 
     @Override

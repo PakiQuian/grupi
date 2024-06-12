@@ -36,7 +36,7 @@ public class Pool {
     @ManyToOne(optional = false)
     private Location location;
 
-    @OneToMany(mappedBy = "pool")
+    @OneToMany(mappedBy = "pool", fetch = FetchType.EAGER)
     private Set<Request> requests;
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")

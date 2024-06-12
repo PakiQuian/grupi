@@ -111,8 +111,6 @@ public class PoolController {
         final Optional<User> user = userService.getCurrentUser();
 
         if (user.isPresent()) {
-            // POOL STATUS: 0 AVAILABLE, 1 DELIVERING, 2 PAUSED, 3 CANCELLED, 4 FINISHED
-            // REQUEST STATUS: 0 PENDING, 1 ACCEPTED, 2 REJECTED, 3 DELIVERED
             QueryArguments conditions = new QueryArguments();
             conditions.put("r.pool_id", id, QueryCondition.EQUALS, false);
             conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);

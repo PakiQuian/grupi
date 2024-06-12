@@ -162,15 +162,20 @@ public class AccessValidator {
         return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING && request.get().getStatus() == Request.Status.ACCEPTED;
     }
 
-    // TODO: pensar este chequeo
     public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {
-        return true;
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("pool.product_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
+        conditions.put("pool.status", Pool.Status.FINISHED.ordinal(), QueryCondition.EQUALS, false);
+        conditions.put("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+        conditions.put("r.user_id", authUser.getUserId(), QueryCondition.EQUALS, false);
+        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        return request.isPresent();
     }
 
     public boolean isNotReceipt(final Authentication auth, final String id) {
         final QueryArguments conditions = new QueryArguments();
         conditions.put("r.document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-        Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
         if (request.isEmpty())
             return true;
         if (!(auth.getPrincipal() instanceof AuthUser u))

@@ -99,6 +99,11 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = getRequestMailVariables(request);
         final String subject = messageSource.getMessage("email.request.accepted.subject", null, locale);
         sendEmail(request.getUser().getEmail(), subject, "requestAccepted.html", mailVariables, locale);
+
+        if (request.getPool().getAcceptedRequestsSum() < request.getPool().getMinQuantity() &&
+                request.getPool().getAcceptedRequestsSum() + request.getQuantity() >= request.getPool().getMinQuantity()) {
+            sendPoolFullEmail(request.getPool(), locale);
+        }
     }
 
     @Async

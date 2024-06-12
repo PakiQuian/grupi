@@ -34,14 +34,12 @@ public class PoolDaoJpa implements PoolDao {
     public void edit(int id, int minQuantity) {
         Pool pool = entityManager.find(Pool.class, id);
         pool.setMinQuantity(minQuantity);
-        entityManager.merge(pool);
     }
 
     @Override
     public void setStatus(int id, Pool.Status status) {
         Pool pool = entityManager.find(Pool.class, id);
         pool.setStatus(status);
-        entityManager.merge(pool);
     }
 
     @Override

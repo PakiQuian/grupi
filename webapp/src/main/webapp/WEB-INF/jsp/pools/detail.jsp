@@ -368,6 +368,14 @@
                   </div>
                 </c:if>
               </div>
+
+              <c:if test="${request.status == request_status[3] && pool.status == pool_status[4]}">
+                <div class="mt-3 d-grid">
+                  <a href="${baseURL}products/${pool.product.id}#reviews" class="btn btn-primary button-color">
+                    <i class="fa fa-star me-2"></i><spring:message code="your_opinion_is_important"/>
+                  </a>
+                </div>
+              </c:if>
             </c:if>
           </div>
         </div>

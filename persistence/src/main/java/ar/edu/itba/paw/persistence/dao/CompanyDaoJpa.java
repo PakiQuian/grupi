@@ -34,7 +34,6 @@ public class CompanyDaoJpa implements CompanyDao {
         company.setEmail(email);
         company.setPhone(phone);
         company.setCbu(cbu);
-        entityManager.merge(company);
     }
 
     @Override

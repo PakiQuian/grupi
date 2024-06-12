@@ -144,7 +144,7 @@
     <hr class="mt-2">
   </div>
 
-  <div class="row" id="#reviews">
+  <div class="row" id="reviews">
     <div class="col-lg-4 col-md-5">
       <div class="card shadow mb-3">
         <div class="card-header">
