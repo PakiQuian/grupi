@@ -74,20 +74,34 @@
       <hr>
       <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
       <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
+
       <c:if test="${request.status == request_status[0]}">
-        <c:if test="${request.documentId == null && pool.downPayment != 0}">
+        <c:if test="${request.downPaymentDocumentId == null && pool.downPayment != 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></p>
         </c:if>
-        <c:if test="${request.documentId != null || pool.downPayment == 0}">
+        <c:if test="${request.downPaymentDocumentId != null || pool.downPayment == 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
         </c:if>
       </c:if>
+
       <c:if test="${request.status == request_status[1]}">
-        <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
+        <c:if test="${pool.status == pool_status[0]}">
+          <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
+        </c:if>
+        <c:if test="${pool.status == pool_status[1]}">
+          <c:if test="${request.finalPaymentDocumentId == null}">
+            <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_final_payment"/></p>
+          </c:if>
+          <c:if test="${request.finalPaymentDocumentId != null}">
+            <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.not_delivered"/></p>
+          </c:if>
+        </c:if>
       </c:if>
+
       <c:if test="${request.status == request_status[3]}">
         <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
       </c:if>
+
       <c:if test="${request.status == request_status[2]}">
         <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></p>
       </c:if>

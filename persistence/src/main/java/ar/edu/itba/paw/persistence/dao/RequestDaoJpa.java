@@ -30,10 +30,11 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public void edit(int id, int quantity, Integer documentId) {
+    public void edit(int id, int quantity, Integer downPaymentDocumentId, Integer finalPaymentDocumentId) {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
-        request.setDocumentId(documentId);
+        request.setDownPaymentDocumentId(downPaymentDocumentId);
+        request.setFinalPaymentDocumentId(finalPaymentDocumentId);
     }
 
     @Override

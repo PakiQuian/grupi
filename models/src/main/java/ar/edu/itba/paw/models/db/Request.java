@@ -21,8 +21,11 @@ public class Request {
     @Column(nullable = false)
     private int quantity;
 
-    @Column(name = "document_id")
-    private Integer documentId;
+    @Column(name = "down_payment_document_id")
+    private Integer downPaymentDocumentId;
+
+    @Column(name = "final_payment_document_id")
+    private Integer finalPaymentDocumentId;
 
     @ManyToOne(optional = false)
     private User user;
@@ -63,12 +66,20 @@ public class Request {
         this.status = status;
     }
 
-    public Integer getDocumentId() {
-        return documentId;
+    public Integer getDownPaymentDocumentId() {
+        return downPaymentDocumentId;
     }
 
-    public void setDocumentId(Integer documentId) {
-        this.documentId = documentId;
+    public void setDownPaymentDocumentId(Integer documentId) {
+        this.downPaymentDocumentId = documentId;
+    }
+
+    public Integer getFinalPaymentDocumentId() {
+        return finalPaymentDocumentId;
+    }
+
+    public void setFinalPaymentDocumentId(Integer documentId) {
+        this.finalPaymentDocumentId = documentId;
     }
 
     public Pool getPool() {

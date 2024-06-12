@@ -302,6 +302,7 @@
 
             <c:if test="${request != null}">
               <div class="mb-3">
+
                 <div class="d-flex justify-content-between mt-1 me-1">
                   <h3 class="card-title logo-color">
                     <spring:message code="you_requested" arguments="${request.quantity}"/>
@@ -312,6 +313,7 @@
                     </button>
                   </c:if>
                 </div>
+
                 <h5 class="pt-2">
                   <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
                   <c:if test="${pool.downPayment != 0}">
@@ -320,45 +322,94 @@
                     </span>
                   </c:if>
                 </h5>
+
               </div>
+
               <div class="mb-1">
                 <span class="text-muted"><spring:message code="status"/>:</span>
                 <c:if test="${request.status == request_status[0]}">
-                  <c:if test="${pool.downPayment != 0 && request.documentId == null}">
-                    <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></span>
+                  <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
+                    <span class="text-secondary fw-bold" style="text-transform: uppercase">
+                      <spring:message code="status.pending_down_payment"/>
+                    </span>
                   </c:if>
-                  <c:if test="${pool.downPayment == 0 || request.documentId != null}">
-                    <span class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></span>
+                  <c:if test="${pool.downPayment == 0 || request.downPaymentDocumentId != null}">
+                    <span class="text-secondary fw-bold" style="text-transform: uppercase">
+                      <spring:message code="status.pending"/>
+                    </span>
                   </c:if>
                 </c:if>
+
                 <c:if test="${request.status == request_status[1]}">
-                  <span class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></span>
+                  <c:if test="${pool.status == pool_status[0]}">
+                    <span class="text-info fw-bold" style="text-transform: uppercase">
+                      <spring:message code="status.accepted"/>
+                    </span>
+                  </c:if>
+                  <c:if test="${pool.status == pool_status[1]}">
+                    <c:if test="${request.finalPaymentDocumentId == null}">
+                      <span class="text-info fw-bold" style="text-transform: uppercase">
+                        <spring:message code="status.pending_final_payment"/>
+                      </span>
+                    </c:if>
+                    <c:if test="${request.finalPaymentDocumentId != null}">
+                      <span class="text-info fw-bold" style="text-transform: uppercase">
+                        <spring:message code="status.not_delivered"/>
+                      </span>
+                    </c:if>
+                  </c:if>
                 </c:if>
+
                 <c:if test="${request.status == request_status[3]}">
-                  <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></span>
+                  <span class="text-success fw-bold" style="text-transform: uppercase">
+                    <spring:message code="status.delivered"/>
+                  </span>
                 </c:if>
                 <c:if test="${request.status == request_status[2]}">
-                  <span class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></span>
+                  <span class="text-danger fw-bold" style="text-transform: uppercase">
+                    <spring:message code="status.rejected"/>
+                  </span>
                 </c:if>
               </div>
-              <c:if test="${request.documentId != null}">
-                <div class="mb-3">
+
+              <c:if test="${request.downPaymentDocumentId != null}">
+                <div>
                   <span class="text-muted"><spring:message code="down_payment"/>:</span>
-                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="text-decoration-none link-color"><spring:message code="show"/></a>
+                  <a href="${baseURL}images/${request.downPaymentDocumentId}" target="_blank" class="text-decoration-none link-color">
+                    <spring:message code="show"/>
+                  </a>
                 </div>
               </c:if>
 
-              <div class="row mt-3">
-                <c:if test="${pool.downPayment != 0 && request.status == request_status[0] && request.documentId == null}">
+              <c:if test="${request.finalPaymentDocumentId != null}">
+                <div class="mt-1">
+                  <span class="text-muted"><spring:message code="final_payment"/>:</span>
+                  <a href="${baseURL}images/${request.finalPaymentDocumentId}" target="_blank" class="text-decoration-none link-color">
+                    <spring:message code="show"/>
+                  </a>
+                </div>
+              </c:if>
+
+              <div class="row justify-content-evenly mt-3">
+                <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
                   <div class="col">
                     <div class="d-grid">
-                      <a href="${baseURL}requests/${request.id}/upload" class="btn btn-warning">
+                      <a href="${baseURL}requests/${request.id}/upload_down_payment" class="btn btn-warning">
                         <i class="fa fa-upload me-2"></i><spring:message code="upload_down_payment_receipt"/>
                       </a>
                     </div>
                   </div>
                 </c:if>
-                <c:if test="${request.status == request_status[0] && request.documentId == null}">
+                <c:if test="${pool.status == pool_status[1] && request.finalPaymentDocumentId == null}">
+                  <div class="col">
+                    <div class="d-grid">
+                      <a href="${baseURL}requests/${request.id}/upload_final_payment" class="btn btn-warning">
+                        <i class="fa fa-upload me-2"></i><spring:message code="upload_final_payment_receipt"/>
+                      </a>
+                    </div>
+                  </div>
+                </c:if>
+                <c:if test="${request.status == request_status[0] && request.downPaymentDocumentId == null}">
                   <div class="col">
                     <div class="d-grid">
                       <a href="${baseURL}requests/${request.id}/edit" class="btn btn-primary button-color">
@@ -427,32 +478,32 @@
         <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
             <li class="nav-item" role="presentation">
-              <button class="nav-link <c:if test="${param.focus == null || param.focus == 'pending'}">active</c:if>" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
+              <button class="nav-link link-color <c:if test="${param.focus == null || param.focus == 'pending'}">active</c:if>" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending-tab-pane" type="button" role="tab">
                 <spring:message code="status.pending_total" arguments="${pool.pendingRequestsCount}"/>
               </button>
             </li>
             <li class="nav-item" role="presentation">
-              <button class="nav-link <c:if test="${param.focus == 'accepted'}">active</c:if>" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane" type="button" role="tab">
+              <button class="nav-link link-color <c:if test="${param.focus == 'accepted'}">active</c:if>" id="accepted-tab" data-bs-toggle="tab" data-bs-target="#accepted-tab-pane" type="button" role="tab">
                 <spring:message code="status.accepted_total" arguments="${pool.acceptedRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1]}">
             <li class="nav-item active" role="presentation">
-              <button class="nav-link <c:if test="${param.focus == null || param.focus == 'accepted'}">active</c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
+              <button class="nav-link link-color <c:if test="${param.focus == null || param.focus == 'accepted'}">active</c:if>" id="undelivered-tab" data-bs-toggle="tab" data-bs-target="#undelivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.not_delivered_total" arguments="${pool.acceptedRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <c:if test="${pool.status == pool_status[1] || pool.status == pool_status[4]}">
             <li class="nav-item" role="presentation">
-              <button class="nav-link <c:if test="${(pool.status == pool_status[4] && param.focus == null) || param.focus == 'delivered'}">active</c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
+              <button class="nav-link link-color <c:if test="${(pool.status == pool_status[4] && param.focus == null) || param.focus == 'delivered'}">active</c:if>" id="delivered-tab" data-bs-toggle="tab" data-bs-target="#delivered-tab-pane" type="button" role="tab">
                 <spring:message code="status.delivered_total" arguments="${pool.deliveredRequestsCount}"/>
               </button>
             </li>
           </c:if>
           <li class="nav-item" role="presentation">
-            <button class="nav-link <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
+            <button class="nav-link link-color <c:if test="${pool.status == pool_status[3] || param.focus == 'rejected'}"> active </c:if>" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-tab-pane" type="button" role="tab">
               <spring:message code="status.rejected_total" arguments="${pool.rejectedRequestsCount}"/>
             </button>
           </li>

@@ -51,31 +51,59 @@ public class RequestController {
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
     }
 
-    @RequestMapping(path = "/requests/{id}/upload", method = RequestMethod.GET)
-    public ModelAndView uploadRequestForm(
+    @RequestMapping(path = "/requests/{id}/upload_down_payment", method = RequestMethod.GET)
+    public ModelAndView uploadDownPaymentRequestForm(
             @PathVariable("id") final int id,
             @ModelAttribute("request_form") final UploadDocumentForm form
     ) {
-        final ModelAndView mav = new ModelAndView("requests/upload");
+        final ModelAndView mav = new ModelAndView("requests/upload_down_payment");
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         mav.addObject("request", request);
         return mav;
     }
 
-    @RequestMapping(path = "/requests/{id}/upload", method = RequestMethod.POST)
-    public ModelAndView uploadRequest(
+    @RequestMapping(path = "/requests/{id}/upload_down_payment", method = RequestMethod.POST)
+    public ModelAndView uploadDownPaymentRequestForm(
             @PathVariable("id") final int id,
             @ModelAttribute("request_form") final UploadDocumentForm form,
             final BindingResult errors,
             RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
-            return uploadRequestForm(id, form);
+            return uploadDownPaymentRequestForm(id, form);
         }
 
-        final Request request = requestService.uploadReceipt(id, form.getReceipt().getOriginalFilename(), form.getReceipt().getContentType(), form.getReceiptBytes());
+        final Request request = requestService.uploadDownPaymentReceipt(id, form.getReceipt().getOriginalFilename(), form.getReceipt().getContentType(), form.getReceiptBytes());
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("down_payment_uploaded")});
+        return new ModelAndView("redirect:/pools/" + request.getPool().getId());
+    }
+
+    @RequestMapping(path = "/requests/{id}/upload_final_payment", method = RequestMethod.GET)
+    public ModelAndView uploadFinalPaymentRequestForm(
+            @PathVariable("id") final int id,
+            @ModelAttribute("request_form") final UploadDocumentForm form
+    ) {
+        final ModelAndView mav = new ModelAndView("requests/upload_final_payment");
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        mav.addObject("request", request);
+        return mav;
+    }
+
+    @RequestMapping(path = "/requests/{id}/upload_final_payment", method = RequestMethod.POST)
+    public ModelAndView uploadFinalPaymentRequestForm(
+            @PathVariable("id") final int id,
+            @ModelAttribute("request_form") final UploadDocumentForm form,
+            final BindingResult errors,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (errors.hasErrors()) {
+            return uploadFinalPaymentRequestForm(id, form);
+        }
+
+        final Request request = requestService.uploadFinalPaymentReceipt(id, form.getReceipt().getOriginalFilename(), form.getReceipt().getContentType(), form.getReceiptBytes());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("final_payment_uploaded")});
         return new ModelAndView("redirect:/pools/" + request.getPool().getId());
     }
 
