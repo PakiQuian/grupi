@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -30,33 +30,32 @@
       <div class="accordion shadow">
         <c:forEach items="${products.list}" var="product">
 
-<%--         MODAL: Delete product   --%>
-
-            <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog">
-                <div class="modal-content">
-                  <div class="modal-header">
-                    <h1 class="modal-title fs-5"><spring:message code="delete_product"/></h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                  </div>
-                  <form action="${baseURL}products/${product.id}/delete" method="post">
-                    <div class="modal-body">
-                      <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_product_confirmation"/>
-                      </div>
-                    </div>
-                    <div class="modal-footer">
-                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
-                      </button>
-                      <button class="btn btn-danger">
-                        <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
-                      </button>
-                    </div>
-                  </form>
+          <%-- MODAL: Delete product --%>
+          <div class="modal fade" id="product${product.id}_deletion" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h1 class="modal-title fs-5"><spring:message code="delete_product"/></h1>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
+                <form action="${baseURL}products/${product.id}/delete" method="post">
+                  <div class="modal-body">
+                    <div class="alert alert-warning">
+                      <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_product_confirmation"/>
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                      <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                    </button>
+                    <button class="btn btn-danger">
+                      <i class="fa fa-trash me-2"></i><spring:message code="cancel"/>
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
+          </div>
 
           <div class="accordion-item">
             <h2 class="accordion-header" id="panelsStayOpen-heading${product.id}">
@@ -72,10 +71,10 @@
                     <a href="${baseURL}products/${product.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
                       <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                     </a>
-                    <a href="${baseURL}products/${product.id}/edit" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
+                    <a href="${baseURL}products/${product.id}/edit?nexturl=my_products" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
                       <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
                     </a>
-                    <button type="button" class="btn btn-danger w-100 shadow" data-bs-toggle="modal" data-bs-target="#product_deletion">
+                    <button type="button" class="btn btn-danger w-100 shadow" data-bs-toggle="modal" data-bs-target="#product${product.id}_deletion">
                       <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
                     </button>
                   </div>
@@ -87,8 +86,7 @@
                   <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
 
                   <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.documentId}" class="img-fluid rounded" style="max-height: 100px;"
-                         alt="Product Image"/>
+                    <img src="${baseURL}images/${product.documentId}" class="img-fluid rounded" style="max-height: 100px;" alt="Product Image"/>
                   </div>
                 </div>
               </div>

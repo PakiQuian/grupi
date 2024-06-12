@@ -48,8 +48,8 @@ public class WebConfig implements WebMvcConfigurer {
         this.environment = environment;
     }
 
-    @Bean(name = "baseUrl")
-    public String baseUrl() {
+    @Bean(name = "basePath")
+    public String basePath() {
         return environment.getProperty("base_url");
     }
 

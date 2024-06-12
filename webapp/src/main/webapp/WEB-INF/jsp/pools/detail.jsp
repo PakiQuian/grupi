@@ -12,7 +12,7 @@
 <div class="container">
   <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
-  <%--  MODAL: Delete Request--%>
+  <%-- MODAL: Delete Request--%>
   <c:if test="${request != null}">
     <div class="modal fade" id="request_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
@@ -25,7 +25,6 @@
             <div class="modal-body">
               <div class="alert alert-warning">
                 <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_request_confirmation"/>
-                <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
               </div>
             </div>
             <div class="modal-footer">
@@ -55,7 +54,6 @@
             <div class="modal-body">
               <div class="alert alert-warning">
                 <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_pool_confirmation"/>
-                <input type="hidden" name="nexturl" value="pools/${pool.id}"/>
               </div>
             </div>
             <div class="modal-footer">

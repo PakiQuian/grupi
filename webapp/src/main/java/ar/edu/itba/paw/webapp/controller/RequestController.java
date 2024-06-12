@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
@@ -9,7 +10,10 @@ import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -109,22 +113,18 @@ public class RequestController {
 
 
     @RequestMapping(path = "/requests/{id}/delete", method = RequestMethod.POST)
-    public ModelAndView deleteRequest(
-            @PathVariable("id") final int id,
-            @RequestParam(value = "nexturl", required = false) final String nextUrl,
-            RedirectAttributes redirectAttributes
-    ) {
+    public ModelAndView deleteRequest(@PathVariable("id") final int id, RedirectAttributes redirectAttributes) {
+        final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
+        final Pool pool = request.getPool();
+
         requestService.delete(id);
+
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_deleted")});
-        final String next = nextUrl != null ? nextUrl : "/pools";
-        return new ModelAndView("redirect:/" + next);
+        return new ModelAndView("redirect:/pools/" + pool.getId());
     }
 
     @RequestMapping(path = "/requests/{id}/await", method = RequestMethod.POST)
-    public ModelAndView awaitRequest(
-            @PathVariable("id") final int id,
-            RedirectAttributes redirectAttributes
-    ) {
+    public ModelAndView awaitRequest(@PathVariable("id") final int id, RedirectAttributes redirectAttributes) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         requestService.setStatus(id, Request.Status.PENDING);
 
@@ -134,10 +134,7 @@ public class RequestController {
     }
 
     @RequestMapping(path = "/requests/{id}/accept", method = RequestMethod.POST)
-    public ModelAndView acceptRequest(
-            @PathVariable("id") final int id,
-            RedirectAttributes redirectAttributes
-    ) {
+    public ModelAndView acceptRequest(@PathVariable("id") final int id, RedirectAttributes redirectAttributes) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         final Request.Status oldStatus = requestService.setStatus(id, Request.Status.ACCEPTED);
 
@@ -151,10 +148,7 @@ public class RequestController {
     }
 
     @RequestMapping(path = "/requests/{id}/reject", method = RequestMethod.POST)
-    public ModelAndView rejectRequest(
-            @PathVariable("id") final int id,
-            RedirectAttributes redirectAttributes
-    ) {
+    public ModelAndView rejectRequest(@PathVariable("id") final int id, RedirectAttributes redirectAttributes) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         requestService.setStatus(id, Request.Status.REJECTED);
 
@@ -164,10 +158,7 @@ public class RequestController {
     }
 
     @RequestMapping(path = "/requests/{id}/deliver", method = RequestMethod.POST)
-    public ModelAndView deliverRequest(
-            @PathVariable("id") final int id,
-            RedirectAttributes redirectAttributes
-    ) {
+    public ModelAndView deliverRequest(@PathVariable("id") final int id, RedirectAttributes redirectAttributes) {
         final Request request = requestService.findById(id).orElseThrow(RequestNotFoundException::new);
         requestService.setStatus(id, Request.Status.DELIVERED);
 

@@ -154,9 +154,7 @@ public class ProductController {
         );
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_created")});
-
-        String next = form.getNextURL() == null ? ("products/" + product.getId()) : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
+        return new ModelAndView("redirect:/products/" + product.getId());
     }
 
     @RequestMapping(path = "/products/{id}/edit", method = RequestMethod.GET)
@@ -192,7 +190,7 @@ public class ProductController {
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("product_updated")});
 
-        String next = form.getNextURL() == null ? "my_products" : form.getNextURL();
+        final String next = form.getNextURL() == null ? "my_products" : form.getNextURL();
         return new ModelAndView("redirect:/" + next);
     }
 
@@ -226,14 +224,12 @@ public class ProductController {
             return createPoolFromProductForm(id, form);
         }
 
-        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        final Product product = productService.findById(id).orElseThrow(ProductNotFoundException::new);
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
-
-        final String next = form.getNextURL() == null ? ("pools/" + pool.getId()) : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
+        return new ModelAndView("redirect:/pools/" + pool.getId());
     }
 
     @RequestMapping(path = "/products/{id}/reviews/create", method = RequestMethod.POST)

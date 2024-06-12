@@ -65,8 +65,6 @@
     </div>
   </div>
 
-  <c:set var="pool_nexturl" value="companies/${company.id}" scope="request"/>
-
   <div class="mb-4 mt-5">
     <h2>
       <a href="${baseURL}products?company_id=${company.id}" class="text-decoration-none link-color">

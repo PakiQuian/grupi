@@ -38,7 +38,6 @@
     </c:forEach>
   </div>
 
-  <c:set var="pool_nexturl" value="" scope="request"/>
   <div class="my-3">
     <h2>
       <a href="${baseURL}pools" class="text-decoration-none link-color">

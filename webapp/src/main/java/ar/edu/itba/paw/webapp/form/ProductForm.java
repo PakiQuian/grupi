@@ -34,9 +34,6 @@ public class ProductForm {
     @AllowedFiletypes
     private MultipartFile image;
 
-    @Nullable
-    private String nextURL;
-
     public String getName() {
         return name;
     }
@@ -84,15 +81,6 @@ public class ProductForm {
 
     public void setImage(final MultipartFile image) {
         this.image = image;
-    }
-
-    @Nullable
-    public String getNextURL() {
-        return nextURL;
-    }
-
-    public void setNextURL(final String nextURL) {
-        this.nextURL = nextURL;
     }
 
 }

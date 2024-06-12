@@ -1,9 +1,10 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
-    <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
+    <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
       <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
     </a>
   </div>

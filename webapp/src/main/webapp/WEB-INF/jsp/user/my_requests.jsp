@@ -166,7 +166,6 @@
         </c:if>
 
         <c:if test="${not empty requests.list}">
-          <c:set var="pool_nexturl" value="my_requests"/>
           <div class="row">
             <c:set var="my_request" value="${0}"/>
             <c:forEach items="${requests.list}" var="request">

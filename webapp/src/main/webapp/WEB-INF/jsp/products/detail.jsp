@@ -24,7 +24,6 @@
             <div class="modal-body">
               <div class="alert alert-warning">
                 <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_product_confirmation"/>
-                <input type="hidden" name="nexturl" value="products/${product.id}"/>
               </div>
             </div>
             <div class="modal-footer">
@@ -52,7 +51,7 @@
             <div class="col-6 text-end">
               <div class="row d-flex justify-content-end align-items-center">
                 <div class="col-auto">
-                  <a href="${baseURL}products/${product.id}/edit" class="btn btn-primary ">
+                  <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-primary ">
                     <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
                   </a>
                 </div>
@@ -62,8 +61,7 @@
                   </a>
                 </div>
                 <div class="col-auto">
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                          data-bs-target="#product_deletion">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
                     <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
                   </button>
                 </div>
@@ -92,8 +90,7 @@
               <tr>
                 <th scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}"
-                     class="text-decoration-none link-color">
+                  <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
                     <c:out value="${product.company.name}"/>
                   </a>
                 </td>
@@ -118,8 +115,6 @@
       </div>
     </div>
   </div>
-
-  <c:set var="pool_nexturl" value="product/${product.id}" scope="request"/>
 
   <c:if test="${not empty pools.list}">
     <div class="mb-4 mt-5">

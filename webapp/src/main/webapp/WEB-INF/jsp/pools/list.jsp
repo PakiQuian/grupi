@@ -183,7 +183,6 @@
           </div>
         </c:if>
         <c:if test="${not empty pools.list}">
-          <c:set var="pool_nexturl" value="pools"/>
           <div class="row">
             <c:forEach items="${pools.list}" var="pool">
               <div class="col-6 mb-3">

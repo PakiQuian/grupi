@@ -12,12 +12,7 @@
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
 
-      <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}my_products
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+      <a href="${baseURL}my_products" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
         <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
       </a>
 
@@ -75,10 +70,6 @@
                 <form:input path="image" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg" required="required"/>
                 <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
-
-              <c:if test="${param.nexturl != null}">
-                <form:input type="hidden" path="nextURL" value="${param.nexturl}"/>
-              </c:if>
 
               <div class="mt-4 d-grid">
                 <button class="btn btn-success">

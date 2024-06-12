@@ -204,11 +204,10 @@ public class PoolController {
 
         final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
+        final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
 
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
-        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
+        return new ModelAndView("redirect:/pools/" + pool.getId());
     }
 
     @RequestMapping(path = "/pools/{id}/edit", method = RequestMethod.GET)
@@ -240,13 +239,9 @@ public class PoolController {
     }
 
     @RequestMapping(path = "/pools/{id}/copy", method = RequestMethod.GET)
-    public ModelAndView copyPool(
-            @PathVariable("id") final int id,
-            @RequestParam(value = "nexturl", required = false) final String nextUrl
-    ) {
+    public ModelAndView copyPool(@PathVariable("id") final int id) {
         final Pool copyPool = poolService.copy(id);
-        final String next = nextUrl == null ? ("pools/" + copyPool.getId()) : nextUrl;
-        return new ModelAndView("redirect:/" + next);
+        return new ModelAndView("redirect:/pools/" + copyPool.getId());
     }
 
     @RequestMapping(path = "/pools/{id}/await", method = RequestMethod.POST)

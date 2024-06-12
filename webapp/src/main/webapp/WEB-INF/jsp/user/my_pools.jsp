@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -46,7 +46,7 @@
         </div>
       </div>
       <div class="col-3 text-center" <c:if test="${empty current_user.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
-        <a class="btn btn-primary button-color shadow-sm <c:if test="${empty current_user.company.cbu}">disabled</c:if>" href="${baseURL}pools/create?nexturl=my_pools">
+        <a class="btn btn-primary button-color shadow-sm <c:if test="${empty current_user.company.cbu}">disabled</c:if>" href="${baseURL}pools/create">
           <i class="fa fa-circle-plus me-2"></i><spring:message code="pool.create"/>
         </a>
       </div>
@@ -192,7 +192,6 @@
                     </span>
                   </c:if>
                   <c:if test="${pool.status == pool_status[4]}">
-                      <%--                      TODO: arreglar esto--%>
                     <span class="d-flex col-2">
                     </span>
                     <span class="d-flex col-2">
@@ -207,10 +206,8 @@
                     <div class="col-md-4">
                       <div class="row mb-2">
                         <div class="col-6">
-                          <a href="${baseURL}pools/${pool.id}?nexturl=my_pools"
-                             class="btn btn-primary d-block mb-2 w-100 shadow">
-                            <i class="fa fa-align-justify me-2"></i><spring:message
-                            code="details"/>
+                          <a href="${baseURL}pools/${pool.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
+                            <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                           </a>
                         </div>
                         <div class="col-6">
@@ -229,9 +226,7 @@
                       </div>
                       <div class="row d-flex justify-content-center align-items-center">
                         <div class="col d-none d-md-block text-center">
-                          <img src="${baseURL}images/${pool.product.documentId}"
-                               class="img-fluid rounded"
-                               style="max-height: 120px;" alt="Product Image"/>
+                          <img src="${baseURL}images/${pool.product.documentId}" class="img-fluid rounded" style="max-height: 120px;" alt="Product Image"/>
                         </div>
                       </div>
                     </div>
