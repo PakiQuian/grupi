@@ -45,16 +45,25 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Request edit(final int id, final int quantity) {
         final Request request = requestDao.findById(id).orElseThrow();
-        requestDao.edit(id, quantity, request.getDocumentId());
+        requestDao.edit(id, quantity, request.getDownPaymentDocumentId(), request.getFinalPaymentDocumentId());
         return request;
     }
 
     @Transactional
     @Override
-    public Request uploadReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+    public Request uploadDownPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
         final Request request = requestDao.findById(id).orElseThrow();
         final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
-        requestDao.edit(id, request.getQuantity(), document.getId());
+        requestDao.edit(id, request.getQuantity(), document.getId(), request.getFinalPaymentDocumentId());
+        return request;
+    }
+
+    @Transactional
+    @Override
+    public Request uploadFinalPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+        final Request request = requestDao.findById(id).orElseThrow();
+        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
+        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), document.getId());
         return request;
     }
 

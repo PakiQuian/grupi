@@ -27,6 +27,10 @@
             <th scope="col"><spring:message code="down_payment"/></th>
             <th scope="col"><spring:message code="receipt"/></th>
           </c:if>
+          <c:if test="${poolStatus == 1 || poolStatus == 4}">
+            <th scope="col"><spring:message code="final_payment"/></th>
+            <th scope="col"><spring:message code="receipt"/></th>
+          </c:if>
           <th scope="col" class="col-1"><spring:message code="actions"/></th>
         </tr>
         </thead>
@@ -130,12 +134,25 @@
             <c:if test="${pool.downPayment != 0}">
               <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}" type="currency"/></td>
               <td class="align-middle">
-                <c:if test="${request.documentId != null}">
-                  <a href="${baseURL}images/${request.documentId}" target="_blank" class="link-color text-decoration-none">
+                <c:if test="${request.downPaymentDocumentId != null}">
+                  <a href="${baseURL}images/${request.downPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
                     <spring:message code="show"/>
                   </a>
                 </c:if>
-                <c:if test="${request.documentId == null}">
+                <c:if test="${request.downPaymentDocumentId == null}">
+                  <spring:message code="not_uploaded"/>
+                </c:if>
+              </td>
+            </c:if>
+            <c:if test="${poolStatus == 1 || poolStatus == 4}">
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (1 - (pool.downPayment / 100))}" type="currency"/></td>
+              <td class="align-middle">
+                <c:if test="${request.finalPaymentDocumentId != null}">
+                  <a href="${baseURL}images/${request.finalPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
+                    <spring:message code="show"/>
+                  </a>
+                </c:if>
+                <c:if test="${request.finalPaymentDocumentId == null}">
                   <spring:message code="not_uploaded"/>
                 </c:if>
               </td>
@@ -144,9 +161,16 @@
               <c:if test="${requestStatus == 0}">
                 <!-- Aceptar/Rechazar -->
                 <div class="d-flex gap-2">
-                  <form action="${baseURL}requests/${request.id}/accept" method="post">
-                    <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
-                  </form>
+                  <c:if test="${pool.downPayment == 0 || request.downPaymentDocumentId != null}">
+                    <form action="${baseURL}requests/${request.id}/accept" method="post">
+                      <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
+                    </form>
+                  </c:if>
+                  <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
+                    <div title="<spring:message code="needs_down_payment"/>">
+                      <button type="button" class="btn button-color disabled"><i class="fa fa-clipboard-check"></i></button>
+                    </div>
+                  </c:if>
                   <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request_cancel" title="<spring:message code="reject"/>">
                     <i class="fa fa-ban"></i>
                   </button>
@@ -164,9 +188,16 @@
                 <c:if test="${poolStatus == 1}">
                   <!-- Entregar -->
                   <div class="d-flex gap-2">
-                    <form action="${baseURL}requests/${request.id}/deliver" method="post">
-                      <button type="submit" class="btn btn-success" title="<spring:message code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
-                    </form>
+                    <c:if test="${request.finalPaymentDocumentId != null}">
+                      <form action="${baseURL}requests/${request.id}/deliver" method="post">
+                        <button type="submit" class="btn btn-success" title="<spring:message code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
+                      </form>
+                    </c:if>
+                    <c:if test="${request.finalPaymentDocumentId == null}">
+                      <div title="<spring:message code="needs_final_payment"/>">
+                        <button type="button" class="btn button-color disabled"><i class="fa fa-truck-ramp-box"></i></button>
+                      </div>
+                    </c:if>
                   </div>
                 </c:if>
               </c:if>

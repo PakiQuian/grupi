@@ -37,7 +37,7 @@
                 </div>
                 <div class="text-end">
                   <small>
-                    <a href="${baseURL}recover_password" class="text-decoration-none"><spring:message code="forgot_password"/></a>
+                    <a href="${baseURL}recover_password" class="link-color text-decoration-none"><spring:message code="forgot_password"/></a>
                   </small>
                 </div>
               </div>

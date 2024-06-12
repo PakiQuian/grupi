@@ -130,7 +130,7 @@ public class AccessValidator {
         return request.isPresent() &&
                 List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
                 request.get().getStatus() == Request.Status.PENDING &&
-                request.get().getDocumentId() == null;
+                request.get().getDownPaymentDocumentId() == null;
     }
 
     public boolean canDeleteRequest(final AuthUser authUser, final String id) {
@@ -149,7 +149,8 @@ public class AccessValidator {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
         return request.isPresent() &&
                 List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(request.get().getPool().getStatus()) &&
-                List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.get().getStatus());
+                List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.get().getStatus()) &&
+                (request.get().getPool().getDownPayment() == 0 || request.get().getDownPaymentDocumentId() != null);
     }
 
     public boolean canRejectRequest(final String id) {
@@ -159,7 +160,9 @@ public class AccessValidator {
 
     public boolean canDeliverRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING && request.get().getStatus() == Request.Status.ACCEPTED;
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING &&
+                request.get().getStatus() == Request.Status.ACCEPTED &&
+                request.get().getFinalPaymentDocumentId() != null;
     }
 
     // TODO: pensar este chequeo
@@ -169,7 +172,8 @@ public class AccessValidator {
 
     public boolean isNotReceipt(final Authentication auth, final String id) {
         final QueryArguments conditions = new QueryArguments();
-        conditions.put("r.document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
+        conditions.put("r.down_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, true);
+        conditions.put("r.final_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
         Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
         if (request.isEmpty())
             return true;

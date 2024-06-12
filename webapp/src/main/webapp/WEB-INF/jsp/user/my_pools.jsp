@@ -239,7 +239,7 @@
                       <table class="table table-sm table-striped table-borderless mb-0">
                         <tbody>
                         <tr>
-                          <th scope="row"><spring:message code="product"/></th>
+                          <th scope="row" style="width: 35%"><spring:message code="product"/></th>
                           <td>
                             <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
                               <c:out value="${pool.product.name}"/>
@@ -255,12 +255,17 @@
                           <td><c:out value="${pool.location.name}"/></td>
                         </tr>
                         <tr>
-                          <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
-                          <td><c:out value="${pool.minQuantity}"/></td>
+                          <th scope="row"><spring:message code="pool.down_payment"/></th>
+                          <c:if test="${pool.downPayment == 0}">
+                            <td><spring:message code="no_down_payment_needed"/></td>
+                          </c:if>
+                          <c:if test="${pool.downPayment != 0}">
+                            <td><c:out value="${pool.downPayment}"/></td>
+                          </c:if>
                         </tr>
                         <tr>
-                          <th scope="row"><spring:message code="pool.products_requests_count"/></th>
-                          <td><c:out value="${pool.acceptedOrDeliveredRequestsSum}"/></td>
+                          <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
+                          <td><c:out value="${pool.minQuantity}"/></td>
                         </tr>
                         <c:if test="${pool.status == pool_status[3]}">
                           <tr>
