@@ -237,7 +237,7 @@
         </div>
       </div>
 
-      <c:if test="${current_user != null && current_user.company == null}">
+      <c:if test="${current_user != null && current_user.company == null && hasInteractedWithProduct}">
         <div class="card shadow mb-3">
           <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
           <div class="card-body">
@@ -295,34 +295,30 @@
 </div>
 
 <script>
-  const starContainer = document.querySelector('#star_rating');
-  const stars = document.querySelectorAll('#star_rating .fa-star');
-  const ratingValueInput = document.getElementById('rating');
+    const starContainer = document.querySelector('#star_rating');
+    const stars = document.querySelectorAll('#star_rating .fa-star');
+    const ratingValueInput = document.getElementById('rating');
 
-  function hoverStars(starNumber) {
+    function hoverStars(starNumber) {
+        stars.forEach((star, index) => {
+            star.classList.toggle('hovered-rating', index < starNumber);
+        });
+    }
+
+    function clickStar(starNumber) {
+      ratingValueInput.value = starNumber;
       stars.forEach((star, index) => {
-          star.classList.toggle('hovered-rating', index < starNumber);
+          if (index < starNumber) star.classList.replace('far', 'fas');
+          else star.classList.replace('fas', 'far');
       });
-  }
+    }
 
-  function clickStar(starNumber) {
-    ratingValueInput.value = starNumber;
-    stars.forEach((star, index) => {
-        if (index < starNumber)
-            star.classList.replace('far', 'fas');
-        else
-            star.classList.replace('fas', 'far');
+    starContainer.addEventListener('mouseleave', () => {
+        stars.forEach((star, index) => {
+            if (index >= ratingValueInput.value) star.classList.remove('hovered-rating');
+            else star.classList.add('hovered-rating');
+        });
     });
-  }
-
-  starContainer.addEventListener('mouseleave', () => {
-      stars.forEach((star, index) => {
-          if (index >= ratingValueInput.value)
-              star.classList.remove('hovered-rating');
-          else
-              star.classList.add('hovered-rating');
-      });
-  });
 </script>
 </body>
 </html>

@@ -21,12 +21,14 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
+import java.util.Optional;
 
 @Controller
 public class ProductController {
 
     private final ProductService productService;
     private final PoolService poolService;
+    private final RequestService requestService;
     private final UserService userService;
     private final CompanyService companyService;
     private final CategoryService categoryService;
@@ -38,6 +40,7 @@ public class ProductController {
             final UserService userService,
             final ProductService productService,
             final PoolService poolService,
+            final RequestService requestService,
             final CompanyService companyService,
             final CategoryService categoryService,
             final ReviewService reviewService,
@@ -45,6 +48,7 @@ public class ProductController {
     ) {
         this.productService = productService;
         this.poolService = poolService;
+        this.requestService = requestService;
         this.userService = userService;
         this.companyService = companyService;
         this.categoryService = categoryService;
@@ -91,12 +95,25 @@ public class ProductController {
     ) {
         final ModelAndView mav = new ModelAndView("products/detail");
 
-        QueryArguments poolsConditions = new QueryArguments();
+        final QueryArguments poolsConditions = new QueryArguments();
         poolsConditions.put("product.id", id, QueryCondition.EQUALS, false);
         poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
 
-        QueryArguments reviewsConditions = new QueryArguments();
+        final QueryArguments reviewsConditions = new QueryArguments();
         reviewsConditions.put("product_id", id, QueryCondition.EQUALS, false);
+
+        final Optional<User> user = userService.getCurrentUser();
+
+        if (user.isPresent()) {
+            final QueryArguments hasInteractedWithProductConditions = new QueryArguments();
+            hasInteractedWithProductConditions.put("pool.product_id", id, QueryCondition.EQUALS, false);
+            hasInteractedWithProductConditions.put("pool.status", Pool.Status.FINISHED.ordinal(), QueryCondition.EQUALS, false);
+            hasInteractedWithProductConditions.put("r.user_id", user.get().getId(), QueryCondition.EQUALS, false);
+            hasInteractedWithProductConditions.put("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
+
+            final Optional<Request> request = requestService.filter(hasInteractedWithProductConditions, 0, null, false).getList().stream().findFirst();
+            mav.addObject("hasInteractedWithProduct", request.isPresent());
+        }
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
         mav.addObject("pools", poolService.filter(poolsConditions, 0, "p.productsRequestedCount", true));
