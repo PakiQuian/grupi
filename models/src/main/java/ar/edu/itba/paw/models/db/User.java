@@ -175,7 +175,7 @@ public class User {
     }
 
     public String getDisplayName() {
-        if (firstName == null) {
+        if (firstName.trim().isEmpty()) {
             return email;
         }
         return fullName;

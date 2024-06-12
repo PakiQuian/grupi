@@ -6,8 +6,12 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.AuthenticatedPrincipal;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,14 +25,17 @@ public class AdminController {
 
     private final UserService userService;
     private final CompanyService companyService;
+    private final SessionRegistry sessionRegistry;
 
     @Autowired
     public AdminController(
             final UserService userService,
-            final CompanyService companyService
+            final CompanyService companyService,
+            final SessionRegistry sessionRegistry
     ) {
         this.userService = userService;
         this.companyService = companyService;
+        this.sessionRegistry = sessionRegistry;
     }
 
     @RequestMapping(path = "/admin/users", method = RequestMethod.GET)
@@ -76,8 +83,12 @@ public class AdminController {
     ) {
         userService.blockUser(id);
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.user_blocked")});
+        sessionRegistry.getAllPrincipals().stream()
+                .filter(principal -> ((AuthUser) principal).getUserId() == id)
+                .forEach(principal -> sessionRegistry.getAllSessions(principal, false)
+                        .forEach(SessionInformation::expireNow));
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.user_blocked")});
         return new ModelAndView("redirect:/admin/users");
     }
 }

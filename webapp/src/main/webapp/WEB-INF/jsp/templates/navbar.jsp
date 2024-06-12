@@ -22,7 +22,7 @@
       </li>
     </ul>
     <ul class="navbar-nav">
-<%--      COMPANY--%>
+      <%-- COMPANY --%>
       <c:if test="${current_user != null && current_user.company != null}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_pools"><i class="fa fa-gavel me-2"></i><spring:message code="navbar.company_pools"/></a>
@@ -32,14 +32,14 @@
         </li>
       </c:if>
 
-<%--      CLIENT--%>
+      <%-- CLIENT --%>
       <c:if test="${current_user != null && current_user.company == null && not current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_requests"><i class="fa fa-hand-point-up me-2"></i><spring:message code="navbar.user_requests"/></a>
         </li>
       </c:if>
 
-<%--      ADMIN--%>
+      <%-- ADMIN --%>
       <c:if test="${current_user != null && current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}admin/users"><i class="fa fa-users me-2"></i><spring:message code="navbar.users"/></a>
@@ -49,7 +49,7 @@
         </li>
       </c:if>
 
-<%--      DROPDOWN--%>
+      <%-- DROPDOWN --%>
       <c:if test="${current_user != null}">
         <li class="nav-item dropdown mx-2">
           <a class="nav-link dropdown-toggle" href="${baseURL}profile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -66,7 +66,7 @@
         </li>
       </c:if>
 
-<%--      NOT LOGGED IN--%>
+      <%-- NOT LOGGED IN --%>
       <c:if test="${current_user == null}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}login"><i class="fa fa-sign-in-alt me-2"></i><spring:message code="login"/></a>
