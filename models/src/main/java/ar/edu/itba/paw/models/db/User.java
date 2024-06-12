@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.util.Date;
 import java.util.Set;
 
 @Entity
@@ -38,6 +39,12 @@ public class User {
     @Column(nullable = false)
     private boolean admin;
 
+    @Column(name = "block_level")
+    private int blockLevel;
+
+    @Column(name = "blocked_until")
+    private Date blockedUntil;
+
     @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
     private Set<Company> companies;
 
@@ -59,7 +66,9 @@ public class User {
             final Location location,
             final boolean validated,
             final String token,
-            final boolean admin
+            final boolean admin,
+            final int blockLevel,
+            final Date blockedUntil
     ) {
         this.email = email;
         this.password = password;
@@ -69,6 +78,8 @@ public class User {
         this.validated = validated;
         this.token = token;
         this.admin = admin;
+        this.blockLevel = blockLevel;
+        this.blockedUntil = blockedUntil;
     }
 
     public int getId() {
@@ -133,6 +144,22 @@ public class User {
 
     public boolean isAdmin() {
         return admin;
+    }
+
+    public int getBlockLevel() {
+        return blockLevel;
+    }
+
+    public void setBlockLevel(int blockLevel) {
+        this.blockLevel = blockLevel;
+    }
+
+    public Date getBlockedUntil() {
+        return blockedUntil;
+    }
+
+    public void setBlockedUntil(Date blockedUntil) {
+        this.blockedUntil = blockedUntil;
     }
 
     public Company getCompany() {

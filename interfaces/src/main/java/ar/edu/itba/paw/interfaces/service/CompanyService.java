@@ -12,6 +12,8 @@ public interface CompanyService {
 
     void edit(final int id, final String address, final String email, final String phone, final String cbu);
 
+    void validate(final int id);
+
     Optional<Company> findById(final int id);
 
     List<Company> getAll();

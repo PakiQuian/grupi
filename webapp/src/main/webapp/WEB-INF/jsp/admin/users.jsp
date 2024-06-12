@@ -46,120 +46,136 @@
     </div>
   </form>
 
-<%--    <div class="row justify-content-center mb-4">--%>
-<%--      <div class="col-xl-4 col-lg-6 col-12">--%>
-<%--        <div class="text-center">--%>
-<%--          <div class="input-group shadow-sm rounded-2">--%>
-<%--            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">--%>
-<%--            <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>--%>
-<%--            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.category_id != null || param.order_by != null || param.desc != null}">--%>
-<%--              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>--%>
-<%--            </c:if>--%>
-<%--          </div>--%>
-<%--        </div>--%>
-<%--      </div>--%>
-<%--    </div>--%>
+  <div class="mt-4 justify-content-between">
 
-  <div class="row mt-4 justify-content-between">
-    <div class="col-lg-3 pe-lg-5 pb-3">
-<%--        FILTROS--%>
-    </div>
+    <div class="mb-4">
 
-    <div class="col-lg-9">
-<%--        <div class="d-flex justify-content-end mb-3">--%>
-<%--          <div class="dropdown">--%>
-<%--            <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">--%>
-<%--              <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message code="order_by"/>:</span>--%>
-<%--            </div>--%>
-<%--            <ul class="dropdown-menu dropdown-menu-end shadow">--%>
-<%--            </ul>--%>
-<%--          </div>--%>
-<%--        </div>--%>
+      <c:if test="${empty users.list}">
+        <div class="text-center">
+          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
+               alt="Empty list">
+        </div>
+      </c:if>
 
-<%--        <c:if test="${empty users}">--%>
-<%--          <div class="text-center">--%>
-<%--            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">--%>
-<%--            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null}">--%>
-<%--              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger shadow-sm">--%>
-<%--                <i class="fa fa-broom me-2"></i><span><spring:message code="remove_filters"/></span>--%>
-<%--              </a>--%>
-<%--            </c:if>--%>
-<%--            <span class="aesthetic-text"><spring:message code="empty_list"/></span>--%>
-<%--          </div>--%>
-<%--        </c:if>--%>
+      <c:if test="${not empty users.list}">
+        <div class="card shadow">
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col"><spring:message code="email"/></th>
+                  <th scope="col"><spring:message code="name"/></th>
+                  <th scope="col"><spring:message code="user_validated"/></th>
+                  <th scope="col"><spring:message code="company_name"/></th><th scope="col"><spring:message code="block_level"/></th>
+                  <th scope="col"><spring:message code="block_until"/></th>
+                  <th scope="col"><spring:message code="actions"/></th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+                <c:set var="counter" value="${1}"/>
+                <c:forEach items="${users.list}" var="user">
 
-      <div class="row mb-4">
-        <c:if test="${empty users.list}">
-          <div class="col-12 text-center">
-            <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-                 alt="Empty list">
-          </div>
-        </c:if>
-
-        <c:if test="${not empty users.list}">
-          <div class="card shadow">
-            <div class="card-body">
-              <div class="table-responsive">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th scope="col">#</th>
-                      <th scope="col"><spring:message code="email"/></th>
-                      <th scope="col"><spring:message code="name"/></th>
-                      <th scope="col"><spring:message code="user_validated"/></th>
-                      <th scope="col"><spring:message code="company_name"/></th>
-                    </tr>
-                  </thead>
-                  <tbody class="table-group-divider">
-                    <c:set var="counter" value="${1}"/>
-                    <c:forEach items="${users.list}" var="user">
-                      <tr>
-                        <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
-                        <td class="align-middle"><c:out value="${user.email}"/></td>
-                        <td class="align-middle">
-                          <c:if test="${empty user.fullName}">
-                            ---
-                          </c:if>
-                          <c:if test="${not empty user.fullName}">
-                            <c:out value="${user.fullName}"/>
-                          </c:if>
-                        </td>
-                        <td class="align-middle">
-                          <c:if test="${user.validated}">
-                            <div class="d-flex gap-2">
-                              <i class="fa fa-check text-success"></i>
+                  <%--  MODAL: Block User  --%>
+                  <c:if test="${user.company == null && user.blockLevel != 4}">
+                    <div class="modal fade" id="user<c:out value="${user.id}"/>_block" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h1 class="modal-title fs-5"><spring:message code="block_user"/></h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <form action="${baseURL}admin/users/${user.id}/block" method="post">
+                            <div class="modal-body">
+                              <div class="alert alert-warning">
+                                <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="block_user_confirmation"/>
+                              </div>
                             </div>
-                          </c:if>
-                          <c:if test="${not user.validated}">
-                            <div class="d-flex gap-2">
-                              <i class="fa fa-xmark text-danger"></i>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                              </button>
+                              <button type="submit" class="btn btn-danger">
+                                <i class="fa fa-ban me-2"></i><spring:message code="block"/>
+                              </button>
                             </div>
-                          </c:if>
-                        </td>
-                        <td class="align-middle">
-                          <c:if test="${user.company == null}">
-                            ---
-                          </c:if>
-                          <c:if test="${user.company != null}">
-                            <a href="${baseURL}companies/${user.company.id}" class="link-color text-decoration-none">
-                              <c:out value="${user.company.name}"/>
-                            </a>
-                          </c:if>
-                        </td>
-                      </tr>
-                      <c:set var="counter" value="${counter + 1}"/>
-                    </c:forEach>
-                  </tbody>
-                </table>
-              </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </c:if>
+
+                  <tr>
+                    <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
+                    <td class="align-middle"><c:out value="${user.email}"/></td>
+                    <td class="align-middle">
+                      <c:if test="${empty user.fullName}">
+                        ---
+                      </c:if>
+                      <c:if test="${not empty user.fullName}">
+                        <c:out value="${user.fullName}"/>
+                      </c:if>
+                    </td>
+                    <td class="align-middle">
+                      <c:if test="${user.validated}">
+                        <div class="d-flex gap-2">
+                          <i class="fa fa-check text-success"></i>
+                        </div>
+                      </c:if>
+                      <c:if test="${not user.validated}">
+                        <div class="d-flex gap-2">
+                          <i class="fa fa-xmark text-danger"></i>
+                        </div>
+                      </c:if>
+                    </td>
+                    <td class="align-middle">
+                      <c:if test="${user.company == null}">
+                        ---
+                      </c:if>
+                      <c:if test="${user.company != null}">
+                        <a href="${baseURL}companies/${user.company.id}" class="link-color text-decoration-none">
+                          <c:out value="${user.company.name}"/>
+                        </a>
+                      </c:if>
+                    </td>
+                    <td class="align-middle"><c:out value="${user.blockLevel}"/></td>
+                    <td class="align-middle">
+                      <c:if test="${user.blockLevel == 0}">
+                        <span class="text-success"><spring:message code="not_blocked"/></span>
+                      </c:if>
+                      <c:if test="${user.blockLevel != 0}">
+                        <c:out value="${user.blockedUntil.toLocaleString()}"/>
+                      </c:if>
+                      <c:if test="${user.blockLevel == 4}">
+                        <span class="text-danger"><spring:message code="blocked_permanently"/></span>
+                      </c:if>
+                    </td>
+                    <td class="align-middle">
+                      <c:if test="${user.company == null && user.blockLevel != 4}">
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#user<c:out value="${user.id}"/>_block" title="<spring:message code="block_user"/>">
+                            <i class="fa fa-user-slash"></i>
+                          </button>
+                        </div>
+                      </c:if>
+                    </td>
+                  </tr>
+
+                  <c:set var="counter" value="${counter + 1}"/>
+                </c:forEach>
+                </tbody>
+              </table>
             </div>
           </div>
-        </c:if>
-      </div>
+        </div>
+      </c:if>
 
-      <c:set var="paginator" value="${users}" scope="request" />
-      <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
     </div>
+
+    <c:set var="paginator" value="${users}" scope="request" />
+    <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
+
   </div>
 </div>
 </body>

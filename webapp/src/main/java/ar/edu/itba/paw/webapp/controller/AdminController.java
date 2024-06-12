@@ -4,12 +4,17 @@ import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AdminController {
@@ -51,4 +56,28 @@ public class AdminController {
         return mav;
     }
 
+    @RequestMapping(path = "/admin/companies/{id}/validate", method = RequestMethod.POST)
+    public ModelAndView validateCompany(
+            @PathVariable("id") final int id,
+            RedirectAttributes redirectAttributes
+    ) {
+        final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
+        companyService.validate(company.getId());
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.company_validated")});
+
+        return new ModelAndView("redirect:/admin/companies");
+    }
+
+    @RequestMapping(path = "/admin/users/{id}/block", method = RequestMethod.POST)
+    public ModelAndView blockUser(
+            @PathVariable("id") final int id,
+            RedirectAttributes redirectAttributes
+    ) {
+        userService.blockUser(id);
+
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.user_blocked")});
+
+        return new ModelAndView("redirect:/admin/users");
+    }
 }

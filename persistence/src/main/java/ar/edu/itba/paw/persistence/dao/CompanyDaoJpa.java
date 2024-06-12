@@ -21,18 +21,19 @@ public class CompanyDaoJpa implements CompanyDao {
     private EntityManager entityManager;
 
     @Override
-    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final int documentId, final User owner) {
-        final Company company = new Company(name, address, email, phone, true, cbu, documentId, owner);
+    public Company create(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final int documentId, final User owner) {
+        final Company company = new Company(name, address, email, phone, validated, cbu, documentId, owner);
         entityManager.persist(company);
         return company;
     }
 
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
+    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu) {
         Company company = entityManager.find(Company.class, id);
         company.setAddress(address);
         company.setEmail(email);
         company.setPhone(phone);
+        company.setValidated(validated);
         company.setCbu(cbu);
     }
 

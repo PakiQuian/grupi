@@ -25,12 +25,12 @@
 <%--      </div>--%>
 <%--    </div>--%>
 
-    <div class="row mt-4 justify-content-between">
-      <div class="col-lg-3 pe-lg-5 pb-3">
+    <div class="mt-4 justify-content-between">
+<%--      <div class="col-lg-3 pe-lg-5 pb-3">--%>
 <%--        FILTROS--%>
-      </div>
+<%--      </div>--%>
 
-      <div class="col-lg-9">
+      <div>
 <%--        <div class="d-flex justify-content-end mb-3">--%>
 <%--          <div class="dropdown">--%>
 <%--            <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">--%>
@@ -53,9 +53,9 @@
 <%--          </div>--%>
 <%--        </c:if>--%>
 
-        <div class="row mb-4">
+        <div class="mb-4">
           <c:if test="${empty companies}">
-            <div class="col-12 text-center">
+            <div class="text-center">
               <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
                    alt="Empty list">
             </div>
@@ -76,16 +76,55 @@
                         <th scope="col"><spring:message code="address"/></th>
                         <th scope="col"><spring:message code="owner"/></th>
                         <th scope="col"><spring:message code="company_validated"/></th>
+                        <th scope="col"><spring:message code="actions"/></th>
                       </tr>
                     </thead>
                     <tbody class="table-group-divider">
                       <c:set var="counter" value="${1}"/>
                       <c:forEach items="${companies}" var="company">
+
+                        <%--  MODAL: Validate Company  --%>
+                        <c:if test="${not company.validated}">
+                          <div class="modal fade" id="company<c:out value="${company.id}"/>_validate" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <h1 class="modal-title fs-5"><spring:message code="validate_company"/></h1>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="${baseURL}admin/companies/${company.id}/validate" method="post">
+                                  <div class="modal-body">
+                                    <div class="alert alert-warning">
+                                      <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="validate_company_confirmation"/>
+                                    </div>
+                                  </div>
+                                  <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                      <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                      <i class="fa fa-check me-2"></i><spring:message code="validate"/>
+                                    </button>
+                                  </div>
+                                </form>
+                              </div>
+                            </div>
+                          </div>
+                        </c:if>
+
+
                         <tr>
                           <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
                           <td class="align-middle"><c:out value="${company.name}"/></td>
                           <td class="align-middle"><c:out value="${company.email}"/></td>
-                          <td class="align-middle"><c:out value="${company.cbu}"/></td>
+                          <td class="align-middle">
+                            <c:if test="${company.cbu == ''}">
+                              <span class="text-danger"><spring:message code="not_set"/></span>
+                            </c:if>
+                            <c:if test="${company.cbu != ''}">
+                              <c:out value="${company.cbu}"/>
+                            </c:if>
+                          </td>
                           <td class="align-middle"><c:out value="${company.phone}"/></td>
                           <td class="align-middle"><c:out value="${company.address}"/></td>
                           <td class="align-middle"><c:out value="${company.owner.displayName}"/></td>
@@ -98,6 +137,15 @@
                             <c:if test="${not company.validated}">
                               <div class="d-flex gap-2">
                                 <i class="fa fa-xmark text-danger"></i>
+                              </div>
+                            </c:if>
+                          </td>
+                          <td class="align-middle">
+                            <c:if test="${not company.validated}">
+                              <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#company<c:out value="${company.id}"/>_validate" title="<spring:message code="validate"/>">
+                                  <i class="fa fa-building-circle-check"></i>
+                                </button>
                               </div>
                             </c:if>
                           </td>

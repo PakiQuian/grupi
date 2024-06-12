@@ -3,7 +3,6 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
-import java.sql.Timestamp;
 import java.util.Date;
 import java.util.Set;
 
@@ -69,7 +68,14 @@ public class Pool {
     /* default */ protected Pool() {
     }
 
-    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location, Date createdAt) {
+    public Pool(
+            final int minQuantity,
+            final Status status,
+            final int downPayment,
+            final Product product,
+            final Location location,
+            Date createdAt
+    ) {
         this.minQuantity = minQuantity;
         this.status = status;
         this.downPayment = downPayment;

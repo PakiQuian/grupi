@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface CompanyDao {
 
-    Company create(final String name, final String address, final String email, final String phone, final String cbu, final int documentId, final User owner);
+    Company create(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final int documentId, final User owner);
 
-    void edit(final int id, final String address, final String email, final String phone, final String cbu);
+    void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu);
 
     Optional<Company> findById(final int id);
 

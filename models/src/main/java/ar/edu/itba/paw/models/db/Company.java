@@ -98,6 +98,10 @@ public class Company {
         return validated;
     }
 
+    public void setValidated(boolean validated) {
+        this.validated = validated;
+    }
+
     public String getCbu() {
         return cbu;
     }

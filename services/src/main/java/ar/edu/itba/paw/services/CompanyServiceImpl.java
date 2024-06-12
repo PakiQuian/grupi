@@ -53,7 +53,7 @@ public class CompanyServiceImpl implements CompanyService {
     ) {
         final User owner = userService.create(email, password, firstName, lastName, location);
         final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        final Company company = companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
+        final Company company = companyDao.create(name, address, contactEmail, phone, false, cbu, document.getId(), owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }
@@ -61,8 +61,17 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     @Override
     public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
-        companyDao.edit(id, address, email, phone, cbu);
+        Company company = companyDao.findById(id).orElseThrow();
+        companyDao.edit(id, address, email, phone, company.getValidated(), cbu);
     }
+
+    @Transactional
+    @Override
+    public void validate(final int id){
+        Company company = companyDao.findById(id).orElseThrow();
+        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu());
+    }
+
 
     @Transactional(readOnly = true)
     @Override

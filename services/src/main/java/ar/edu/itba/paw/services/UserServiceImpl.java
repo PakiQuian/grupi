@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.UserDao;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
@@ -19,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
+import java.util.Date;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -41,7 +40,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
-        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v", false);
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v", false, 0, null);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
         return user;
     }
@@ -49,7 +48,8 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void edit(final int id, final String firstName, final String lastName, final Location location) {
-        userDao.edit(id, firstName, lastName, location);
+        User user = userDao.findById(id).orElseThrow();
+        userDao.edit(id, firstName, lastName, location, user.getBlockLevel(), user.getBlockedUntil());
     }
 
     @Transactional
@@ -69,6 +69,23 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updatePassword(final String email, final String password) {
         userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+    @Transactional
+    @Override
+    public void blockUser(final int id){
+        User user = userDao.findById(id).orElseThrow();
+        int blockLevel = user.getBlockLevel() + 1;
+
+        Date blockedUntil = switch (blockLevel) {
+            case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
+            case 2 -> Date.from(Instant.now().plusSeconds(2* 7 * 24 * 60 * 60));
+            case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
+            case 4 -> null;
+            default -> throw new IllegalStateException("Unexpected value: " + blockLevel);
+        };
+
+        userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
     }
 
     @Transactional

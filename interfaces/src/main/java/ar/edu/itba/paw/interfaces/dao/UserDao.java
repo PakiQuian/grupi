@@ -5,14 +5,15 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 public interface UserDao {
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean validated, final String token, final boolean admin);
+    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean validated, final String token, final boolean admin, final int blockLevel, final Date blockedUntil);
 
-    void edit(final int id, final String firstName, final String lastName, final Location location);
+    void edit(final int id, final String firstName, final String lastName, final Location location, int blockLevel, Date blockedUntil);
 
     void updatePassword(final String email, final String password);
 

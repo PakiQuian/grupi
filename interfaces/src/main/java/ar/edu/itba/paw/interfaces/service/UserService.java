@@ -19,6 +19,8 @@ public interface UserService {
 
     void updatePassword(final String email, final String password);
 
+    void blockUser(final int id);
+
     ValidationType validateAccount(final int id, final String token);
 
     void resendValidationEmail(final int id);

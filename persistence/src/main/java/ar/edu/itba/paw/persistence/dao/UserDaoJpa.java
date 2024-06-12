@@ -12,6 +12,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,18 +23,20 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token, boolean admin) {
-        final User user = new User(email, password, firstName, lastName, location, validated, token, admin);
+    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token, boolean admin, final int blockLevel, final Date blockedUntil) {
+        final User user = new User(email, password, firstName, lastName, location, validated, token, admin, blockLevel, blockedUntil);
         entityManager.persist(user);
         return user;
     }
 
     @Override
-    public void edit(int id, String firstName, String lastName, Location location) {
+    public void edit(int id, String firstName, String lastName, Location location, int blockLevel, Date blockedUntil) {
         User user = entityManager.find(User.class, id);
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setLocation(location);
+        user.setBlockLevel(blockLevel);
+        user.setBlockedUntil(blockedUntil);
     }
 
     @Override
