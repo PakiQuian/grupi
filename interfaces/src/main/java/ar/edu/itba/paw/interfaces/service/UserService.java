@@ -1,10 +1,10 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
@@ -33,6 +33,6 @@ public interface UserService {
 
     Optional<User> findByEmail(final String email);
 
-    List<User> getAll();
+    Paginator<User> filter(final QueryArguments conditions, final int page);
 
 }

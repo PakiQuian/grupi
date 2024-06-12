@@ -39,7 +39,7 @@
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null || param.order_by != null || param.desc != null}">
+            <c:if test="${param.search != null || param.status != null || param.order_by != null || param.desc != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>

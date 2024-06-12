@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
 import java.util.Set;
 
@@ -41,6 +43,9 @@ public class User {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
+
+    @Formula("(CONCAT(first_name, ' ', last_name))")
+    private String fullName;
 
     /* default */
     protected User() {
@@ -138,11 +143,15 @@ public class User {
         return requests;
     }
 
+    public String getFullName() {
+        return fullName.trim();
+    }
+
     public String getDisplayName() {
         if (firstName == null) {
             return email;
         }
-        return firstName + " " + lastName;
+        return fullName;
     }
 
 }

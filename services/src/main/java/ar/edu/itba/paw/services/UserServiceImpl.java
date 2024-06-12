@@ -6,6 +6,8 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -159,16 +161,16 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<User> filter(final QueryArguments conditions, final int page) {
+        return userDao.filter(conditions, page);
+    }
+
     private String generateToken(int hours) {
         final UUID uuid = UUID.randomUUID();
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return uuid + ":" + expirationTime;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<User> getAll() {
-        return userDao.getAll();
     }
 
 }
