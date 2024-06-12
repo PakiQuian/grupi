@@ -215,12 +215,10 @@
                         </div>
                         <div class="col-6">
                           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
-                          <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
-                             class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
-                            class="fa fa-pencil me-2"></i><spring:message
-                            code="edit"/>
-                            </c:if>
-                          </a>
+                            <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
+                              <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+                            </a>
+                          </c:if>
                           <c:if test="${pool.status == pool_status[3] || pool.status == pool_status[4]}">
                             <a href="${baseURL}pools/${pool.id}/copy"
                                class="btn btn-success d-block mb-2 w-100 shadow">

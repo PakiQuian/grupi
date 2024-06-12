@@ -76,6 +76,13 @@
   <c:if test="${current_user != null && current_user.company != null && current_user.company.id == pool.product.company.id}">
     <div class="row justify-content-evenly mb-3">
       <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
+        <div class="col">
+          <div class="d-grid">
+            <a href="${baseURL}pools/${pool.id}/edit?nexturl=pools/${pool.id}" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
+              <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+            </a>
+          </div>
+        </div>
         <c:if test="${pool.status == pool_status[0]}">
           <div class="col">
             <form action="${baseURL}pools/${pool.id}/pause" method="post">

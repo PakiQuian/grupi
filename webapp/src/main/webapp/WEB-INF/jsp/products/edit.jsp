@@ -87,7 +87,8 @@
               </c:if>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-success"><i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
+                <button class="btn btn-success">
+                  <i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
                 </button>
               </div>
             </fieldset>
