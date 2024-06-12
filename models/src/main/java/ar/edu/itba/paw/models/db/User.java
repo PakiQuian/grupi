@@ -181,4 +181,7 @@ public class User {
         return fullName;
     }
 
+    public boolean getIsBlocked() {
+        return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
+    }
 }
