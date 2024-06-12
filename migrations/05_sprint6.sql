@@ -12,4 +12,7 @@ ALTER TABLE companies RENAME COLUMN active TO validated;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS block_level INTEGER DEFAULT 0 NOT NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked_until TIMESTAMP DEFAULT NULL;
 
+ALTER TABLE companies DROP CONSTRAINT company_name_key;
+ALTER TABLE companies DROP CONSTRAINT company_email_key;
+
 INSERT INTO migrations (id) VALUES (5);

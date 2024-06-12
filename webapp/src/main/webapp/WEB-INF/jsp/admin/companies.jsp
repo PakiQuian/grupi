@@ -121,7 +121,11 @@
                         </td>
                         <td class="align-middle"><c:out value="${company.phone}"/></td>
                         <td class="align-middle"><c:out value="${company.address}"/></td>
-                        <td class="align-middle"><c:out value="${company.owner.displayName}"/></td>
+                        <td class="align-middle">
+                          <a href="${baseURL}admin/users?search=<c:out value="${company.owner.email}"/>" class="link-color text-decoration-none">
+                            <c:out value="${company.owner.displayName}"/>
+                          </a>
+                        </td>
                         <td class="align-middle">
                           <c:if test="${company.validated}">
                             <div class="d-flex gap-2">
