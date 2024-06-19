@@ -37,6 +37,11 @@ public class AccessValidator {
         this.reviewService = reviewService;
     }
 
+    public boolean canBlockUser(final String id) {
+        final Optional<User> user = userService.findById(Integer.parseInt(id));
+        return user.isPresent() && user.get().getCompany() == null && !user.get().isAdmin() && user.get().getBlockLevel() >= 0 && user.get().getBlockLevel() <= 4;
+    }
+
     public boolean isProductOwner(final AuthUser authUser, final String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));
         final Optional<User> user = userService.findById(authUser.getUserId());

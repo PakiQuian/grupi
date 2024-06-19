@@ -9,6 +9,8 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -53,7 +55,7 @@ public class CompanyServiceImpl implements CompanyService {
     ) {
         final User owner = userService.create(email, password, firstName, lastName, location);
         final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        final Company company = companyDao.create(name, address, contactEmail, phone, cbu, document.getId(), owner);
+        final Company company = companyDao.create(name, address, contactEmail, phone, false, cbu, document.getId(), owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }
@@ -61,8 +63,17 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     @Override
     public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
-        companyDao.edit(id, address, email, phone, cbu);
+        Company company = companyDao.findById(id).orElseThrow();
+        companyDao.edit(id, address, email, phone, company.getValidated(), cbu);
     }
+
+    @Transactional
+    @Override
+    public void validate(final int id){
+        Company company = companyDao.findById(id).orElseThrow();
+        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu());
+    }
+
 
     @Transactional(readOnly = true)
     @Override
@@ -80,6 +91,12 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public List<Company> getAllFromRequest(final Integer userId) {
         return companyDao.getAllFromRequest(userId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
+        return companyDao.filter(conditions, page);
     }
 
 }

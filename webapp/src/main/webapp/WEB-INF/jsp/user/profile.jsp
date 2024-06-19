@@ -24,11 +24,25 @@
           </tr>
           <tr>
             <th scope="row"><spring:message code="first_name"/></th>
-            <td><c:out value="${current_user.firstName}"/></td>
+            <td>
+              <c:if test="${empty current_user.firstName}">
+                ---
+              </c:if>
+              <c:if test="${not empty current_user.firstName}">
+                <c:out value="${current_user.firstName}"/>
+              </c:if>
+            </td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="last_name"/></th>
-            <td><c:out value="${current_user.lastName}"/></td>
+            <td>
+              <c:if test="${empty current_user.lastName}">
+                ---
+              </c:if>
+              <c:if test="${not empty current_user.lastName}">
+                <c:out value="${current_user.lastName}"/>
+              </c:if>
+            </td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="preferred_location"/></th>

@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.models.db;
 
+import org.hibernate.annotations.Formula;
+
 import javax.persistence.*;
+import java.util.Date;
 import java.util.Set;
 
 @Entity
@@ -27,17 +30,29 @@ public class User {
     @ManyToOne(optional = false)
     private Location location;
 
+    @Column(unique = true, length = 70)
+    private String token;
+
     @Column(nullable = false)
     private boolean validated;
 
-    @Column(unique = true, length = 70)
-    private String token;
+    @Column(nullable = false)
+    private boolean admin;
+
+    @Column(name = "block_level")
+    private int blockLevel;
+
+    @Column(name = "blocked_until")
+    private Date blockedUntil;
 
     @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
     private Set<Company> companies;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
+
+    @Formula("(CONCAT(first_name, ' ', last_name))")
+    private String fullName;
 
     /* default */
     protected User() {
@@ -50,7 +65,10 @@ public class User {
             final String lastName,
             final Location location,
             final boolean validated,
-            final String token
+            final String token,
+            final boolean admin,
+            final int blockLevel,
+            final Date blockedUntil
     ) {
         this.email = email;
         this.password = password;
@@ -59,6 +77,9 @@ public class User {
         this.location = location;
         this.validated = validated;
         this.token = token;
+        this.admin = admin;
+        this.blockLevel = blockLevel;
+        this.blockedUntil = blockedUntil;
     }
 
     public int getId() {
@@ -105,6 +126,14 @@ public class User {
         this.location = location;
     }
 
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
     public boolean isValidated() {
         return validated;
     }
@@ -113,12 +142,24 @@ public class User {
         this.validated = validated;
     }
 
-    public String getToken() {
-        return token;
+    public boolean isAdmin() {
+        return admin;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public int getBlockLevel() {
+        return blockLevel;
+    }
+
+    public void setBlockLevel(int blockLevel) {
+        this.blockLevel = blockLevel;
+    }
+
+    public Date getBlockedUntil() {
+        return blockedUntil;
+    }
+
+    public void setBlockedUntil(Date blockedUntil) {
+        this.blockedUntil = blockedUntil;
     }
 
     public Company getCompany() {
@@ -129,11 +170,18 @@ public class User {
         return requests;
     }
 
-    public String getDisplayName() {
-        if (firstName == null) {
-            return email;
-        }
-        return firstName + " " + lastName;
+    public String getFullName() {
+        return fullName.trim();
     }
 
+    public String getDisplayName() {
+        if (firstName.trim().isEmpty()) {
+            return email;
+        }
+        return fullName;
+    }
+
+    public boolean getIsBlocked() {
+        return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
+    }
 }

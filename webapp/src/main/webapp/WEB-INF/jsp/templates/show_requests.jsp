@@ -21,6 +21,7 @@
           <th scope="col">#</th>
           <th scope="col"><spring:message code="email"/></th>
           <th scope="col"><spring:message code="name"/></th>
+          <th scope="col"><spring:message code="block_status"/></th>
           <th scope="col"><spring:message code="quantity"/></th>
           <th scope="col"><spring:message code="price"/></th>
           <c:if test="${pool.downPayment != 0}">
@@ -129,6 +130,35 @@
             <th scope="row" class="align-middle"><c:out value="${counter}"/></th>
             <td class="align-middle"><c:out value="${request.user.email}"/></td>
             <td class="align-middle"><c:out value="${request.user.firstName} ${request.user.lastName}"/></td>
+            <td class="align-middle">
+              <c:if test="${not request.user.isBlocked}">
+                <c:if test="${request.user.blockLevel == 0}">
+                  <div class="text-success">
+                    <spring:message code="never_been_blocked"/>
+                  </div>
+                </c:if>
+
+                <c:if test="${request.user.blockLevel != 0}">
+                  <div class="text-<c:if test="${request.user.blockLevel == 3}">warning</c:if><c:if test="${request.user.blockLevel != 3}">info</c:if>">
+                    <spring:message code="times_blocked" arguments="${request.user.blockLevel}"/>
+                  </div>
+                </c:if>
+              </c:if>
+
+              <c:if test="${request.user.isBlocked}">
+                <c:if test="${request.user.blockLevel == 4}">
+                  <div class="text-danger">
+                    <spring:message code="blocked_permanently"/>
+                  </div>
+                </c:if>
+
+                <c:if test="${request.user.blockLevel != 4}">
+                  <div class="text-danger">
+                    <spring:message code="currently_blocked"/>
+                  </div>
+                </c:if>
+              </c:if>
+            </td>
             <td class="align-middle"><c:out value="${request.quantity}"/></td>
             <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></td>
             <c:if test="${pool.downPayment != 0}">
@@ -161,7 +191,7 @@
               <c:if test="${requestStatus == 0}">
                 <!-- Aceptar/Rechazar -->
                 <div class="d-flex gap-2">
-                  <c:if test="${pool.downPayment == 0 || request.downPaymentDocumentId != null}">
+                  <c:if test="${(pool.downPayment == 0 || request.downPaymentDocumentId != null) && not request.user.isBlocked}">
                     <form action="${baseURL}requests/${request.id}/accept" method="post">
                       <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
                     </form>
