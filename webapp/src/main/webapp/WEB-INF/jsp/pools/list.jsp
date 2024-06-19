@@ -5,10 +5,11 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<c:set var="title" value="pools.list"/>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <form>
     <div class="row justify-content-center mb-4">
@@ -182,18 +183,17 @@
           </div>
         </c:if>
         <c:if test="${not empty pools.list}">
-          <c:set var="pool_nexturl" value="pools"/>
           <div class="row">
             <c:forEach items="${pools.list}" var="pool">
               <div class="col-6 mb-3">
-                <%@ include file="/templates/pool_card.jsp" %>
+                <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
               </div>
             </c:forEach>
           </div>
         </c:if>
 
         <c:set var="paginator" value="${pools}" scope="request"/>
-        <%@ include file="/templates/page_navigator.jsp" %>
+        <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
       </div>
     </div>
   </form>

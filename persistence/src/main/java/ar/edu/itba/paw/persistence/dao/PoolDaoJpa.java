@@ -13,6 +13,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,7 +25,7 @@ public class PoolDaoJpa implements PoolDao {
 
     @Override
     public Pool create(int minQuantity, int downPayment, Product product, Location location) {
-        final Pool pool = new Pool(minQuantity, Pool.Status.WAITING, downPayment, product, location);
+        final Pool pool = new Pool(minQuantity, Pool.Status.AVAILABLE, downPayment, product, location, new Timestamp(System.currentTimeMillis()));
         entityManager.persist(pool);
         return pool;
     }
@@ -33,14 +34,12 @@ public class PoolDaoJpa implements PoolDao {
     public void edit(int id, int minQuantity) {
         Pool pool = entityManager.find(Pool.class, id);
         pool.setMinQuantity(minQuantity);
-        entityManager.merge(pool);
     }
 
     @Override
     public void setStatus(int id, Pool.Status status) {
         Pool pool = entityManager.find(Pool.class, id);
         pool.setStatus(status);
-        entityManager.merge(pool);
     }
 
     @Override

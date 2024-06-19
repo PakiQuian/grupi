@@ -5,10 +5,11 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<c:set var="title" value="my_requests"/>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <form>
     <div class="row justify-content-center mb-4">
@@ -69,7 +70,7 @@
             <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
             <select name="pool_status" class="form-control form-select" aria-label="pool_status">
               <option value="" <c:if test="${param.pool_status == ''}">selected</c:if>>---------</option>
-              <option value="0" <c:if test="${param.pool_status == '0'}">selected</c:if>><spring:message code="status.waiting"/></option>
+              <option value="0" <c:if test="${param.pool_status == '0'}">selected</c:if>><spring:message code="status.available"/></option>
               <option value="1" <c:if test="${param.pool_status == '1'}">selected</c:if>><spring:message code="status.delivering"/></option>
               <option value="2" <c:if test="${param.pool_status == '2'}">selected</c:if>><spring:message code="status.paused"/></option>
               <option value="3" <c:if test="${param.pool_status == '3'}">selected</c:if>><spring:message code="status.cancelled"/></option>
@@ -155,25 +156,29 @@
         <c:if test="${empty requests.list}">
           <div class="text-center">
             <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+            <c:if test="${param.search != null || param.company_id != null || param.product_id != null || param.pool_status != null || param.request_status != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" class="btn btn-danger shadow-sm">
+                <i class="fa fa-broom me-2"></i><span><spring:message code="remove_filters"/></span>
+              </a>
+            </c:if>
             <span class="aesthetic-text"><spring:message code="empty_list"/></span>
           </div>
         </c:if>
 
         <c:if test="${not empty requests.list}">
-          <c:set var="pool_nexturl" value="my_requests"/>
           <div class="row">
             <c:set var="my_request" value="${0}"/>
             <c:forEach items="${requests.list}" var="request">
               <c:set value="${request.pool}" var="pool"/>
               <div class="col-md-6 mb-3">
-                <%@ include file="/templates/pool_card.jsp" %>
+                <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
               </div>
             </c:forEach>
           </div>
         </c:if>
 
         <c:set var="paginator" value="${requests}" scope="request"/>
-        <%@ include file="/templates/page_navigator.jsp" %>
+        <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
       </div>
     </div>
   </form>

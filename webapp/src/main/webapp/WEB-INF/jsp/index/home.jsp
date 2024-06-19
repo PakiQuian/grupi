@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <form action="${baseURL}pools">
@@ -38,7 +38,6 @@
     </c:forEach>
   </div>
 
-  <c:set var="pool_nexturl" value="" scope="request"/>
   <div class="my-3">
     <h2>
       <a href="${baseURL}pools" class="text-decoration-none link-color">
@@ -54,7 +53,7 @@
     <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-2">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>
@@ -63,7 +62,7 @@
   <c:if test="${not empty poolsNear.list}">
     <div class="mt-4">
       <h2>
-        <a href="${baseURL}pools?location_id=${auth_user.location.id}" class="text-decoration-none link-color">
+        <a href="${baseURL}pools?location_id=${current_user.location.id}" class="text-decoration-none link-color">
           <spring:message code="pools_near_you"/><i class="fa fa-angle-right ms-2"></i>
         </a>
       </h2>
@@ -72,7 +71,7 @@
     <div class="scroll-container row">
       <c:forEach items="${poolsNear.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-2">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>

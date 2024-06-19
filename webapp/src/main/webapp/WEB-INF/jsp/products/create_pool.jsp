@@ -5,19 +5,14 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
 
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
 
-      <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}products/${id}
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+      <a href="${baseURL}products/${id}" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
         <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
       </a>
 
@@ -26,7 +21,7 @@
           <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.create"/></legend>
           <form:form modelAttribute="pool_form" method="post">
             <fieldset>
-              <div>
+              <div class="mb-3">
                 <form:label path="locationId" cssClass="form-label"><spring:message code="location"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-location-dot"></i></span>
@@ -60,16 +55,11 @@
                 </div>
               </div>
 
-              <c:if test="${param.nexturl != null}">
-                <form:input path="nextURL" type="hidden" value="${param.nexturl}"/>
-              </c:if>
-
               <div class="mt-4 d-grid">
                 <button class="btn btn-success">
                   <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
                 </button>
               </div>
-
             </fieldset>
           </form:form>
         </div>

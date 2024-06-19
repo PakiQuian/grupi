@@ -1,16 +1,21 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
 
 public class EditProductForm {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EditProductForm.class);
 
     @Size(min = 1, max = 30)
     private String name;
@@ -18,6 +23,7 @@ public class EditProductForm {
     @Size(min = 1, max = 100)
     private String description;
 
+    @Min(value = 0)
     @Digits(integer = 8, fraction = 2)
     private double price;
 
@@ -71,7 +77,8 @@ public class EditProductForm {
         try {
             return document.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOGGER.error("Error getting product image bytes");
+            return null;
         }
     }
 

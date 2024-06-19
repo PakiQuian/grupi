@@ -6,13 +6,13 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <!-- MODAL: Delete Product -->
-  <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
     <div class="modal fade" id="product_deletion" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -24,7 +24,6 @@
             <div class="modal-body">
               <div class="alert alert-warning">
                 <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="delete_product_confirmation"/>
-                <input type="hidden" name="nexturl" value="products/${product.id}"/>
               </div>
             </div>
             <div class="modal-footer">
@@ -48,17 +47,21 @@
           <div class="col-6">
             <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
           </div>
-          <c:if test="${auth_user != null && auth_user.company != null && auth_user.company.id == product.company.id}">
+          <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
             <div class="col-6 text-end">
               <div class="row d-flex justify-content-end align-items-center">
                 <div class="col-auto">
-                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color">
+                  <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-primary ">
+                    <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+                  </a>
+                </div>
+                <div class="col-auto" <c:if test="${empty product.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
+                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color <c:if test="${empty product.company.cbu}">disabled</c:if>">
                     <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
                   </a>
                 </div>
                 <div class="col-auto">
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                          data-bs-target="#product_deletion">
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
                     <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
                   </button>
                 </div>
@@ -87,8 +90,7 @@
               <tr>
                 <th scope="row"><spring:message code="company"/></th>
                 <td>
-                  <a href="${baseURL}companies/${product.company.id}?nexturl=products/${product.id}"
-                     class="text-decoration-none link-color">
+                  <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
                     <c:out value="${product.company.name}"/>
                   </a>
                 </td>
@@ -114,8 +116,6 @@
     </div>
   </div>
 
-  <c:set var="pool_nexturl" value="product/${product.id}" scope="request"/>
-
   <c:if test="${not empty pools.list}">
     <div class="mb-4 mt-5">
       <h2>
@@ -128,7 +128,7 @@
     <div class="scroll-container row">
       <c:forEach items="${pools.list}" var="pool">
         <div class="col-lg-4 col-md-6 pb-3 pt-1">
-          <%@ include file="/templates/pool_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
         </div>
       </c:forEach>
     </div>
@@ -139,7 +139,7 @@
     <hr class="mt-2">
   </div>
 
-  <div class="row" id="#reviews">
+  <div class="row" id="reviews">
     <div class="col-lg-4 col-md-5">
       <div class="card shadow mb-3">
         <div class="card-header">
@@ -165,11 +165,10 @@
             </c:if>
           </h5>
 
-<%--          TODO: encontrar solución a número decimal con coma para locale de es_AR --%>
-<%--          <p class="card-title">--%>
-<%--            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>--%>
-<%--            <spring:message code="reviews.total" arguments="${reviews.totalItems}, ${rating}"/>--%>
-<%--          </p>--%>
+          <p class="card-title">
+            <fmt:formatNumber value="${product.rating}" type="number" var="rating" maxFractionDigits="2"/>
+            <spring:message code="reviews.total" arguments="${reviews.totalItems} | ${rating}" argumentSeparator="|"/>
+          </p>
 
           <hr class="my-2">
 
@@ -233,13 +232,12 @@
         </div>
       </div>
 
-      <c:if test="${auth_user != null && auth_user.company == null}">
+      <c:if test="${current_user != null && current_user.company == null && hasInteractedWithProduct}">
         <div class="card shadow mb-3">
           <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
           <div class="card-body">
             <form:form action="${baseURL}products/${id}/reviews/create" modelAttribute="review_form" method="post" acceptCharset="UTF-8">
               <fieldset>
-                <form:input path="rating" id="rating" type="hidden" required="required"/>
                 <div class="text-center">
                   <div id="star_rating" style="cursor: default">
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(1)" onclick="clickStar(1)"></i>
@@ -248,6 +246,8 @@
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(4)" onclick="clickStar(4)"></i>
                     <i class="far fa-xl fa-star" onmouseover="hoverStars(5)" onclick="clickStar(5)"></i>
                   </div>
+                  <form:input path="rating" id="rating" type="hidden" required="required"/>
+                  <form:errors path="rating" cssClass="text-danger" element="p"/>
                 </div>
 
                 <div class="mt-3">
@@ -278,46 +278,42 @@
       <c:if test="${not empty reviews.list}">
         <c:forEach items="${reviews.list}" var="review">
           <div class="mb-3">
-            <%@ include file="/templates/review_card.jsp" %>
+            <%@ include file="/WEB-INF/jsp/templates/review_card.jsp" %>
           </div>
         </c:forEach>
       </c:if>
 
       <c:set var="paginator" value="${reviews}" scope="request"/>
-      <%@ include file="/templates/page_navigator.jsp" %>
+      <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
     </div>
   </div>
 </div>
 
 <script>
-  const starContainer = document.querySelector('#star_rating');
-  const stars = document.querySelectorAll('#star_rating .fa-star');
-  const ratingValueInput = document.getElementById('rating');
+    const starContainer = document.querySelector('#star_rating');
+    const stars = document.querySelectorAll('#star_rating .fa-star');
+    const ratingValueInput = document.getElementById('rating');
 
-  function hoverStars(starNumber) {
+    function hoverStars(starNumber) {
+        stars.forEach((star, index) => {
+            star.classList.toggle('hovered-rating', index < starNumber);
+        });
+    }
+
+    function clickStar(starNumber) {
+      ratingValueInput.value = starNumber;
       stars.forEach((star, index) => {
-          star.classList.toggle('hovered-rating', index < starNumber);
+          if (index < starNumber) star.classList.replace('far', 'fas');
+          else star.classList.replace('fas', 'far');
       });
-  }
+    }
 
-  function clickStar(starNumber) {
-    ratingValueInput.value = starNumber;
-    stars.forEach((star, index) => {
-        if (index < starNumber)
-            star.classList.replace('far', 'fas');
-        else
-            star.classList.replace('fas', 'far');
+    starContainer.addEventListener('mouseleave', () => {
+        stars.forEach((star, index) => {
+            if (index >= ratingValueInput.value) star.classList.remove('hovered-rating');
+            else star.classList.add('hovered-rating');
+        });
     });
-  }
-
-  starContainer.addEventListener('mouseleave', () => {
-      stars.forEach((star, index) => {
-          if (index >= ratingValueInput.value)
-              star.classList.remove('hovered-rating');
-          else
-              star.classList.add('hovered-rating');
-      });
-  });
 </script>
 </body>
 </html>

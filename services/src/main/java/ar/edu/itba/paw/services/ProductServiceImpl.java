@@ -1,11 +1,15 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,29 +21,57 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductDao productDao;
 
+    private final PoolService poolService;
+    private final DocumentService documentService;
+    private final EmailService emailService;
+
     @Autowired
-    public ProductServiceImpl(final ProductDao productDao) {
+    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
         this.productDao = productDao;
+        this.poolService = poolService;
+        this.documentService = documentService;
+        this.emailService = emailService;
     }
 
     @Transactional
     @Override
-    public Product create(final String name, final String description, final double price, final int imageId, final Company company, final Category category) {
-        return productDao.create(name, description, price, imageId, company, category);
+    public Product create(
+            final String name,
+            final String description,
+            final double price,
+            final String imageName,
+            final String imageFileType,
+            final byte[] imageBytes,
+            final Company company,
+            final Category category
+    ) {
+        final Document document = documentService.create(imageName, imageFileType, imageBytes);
+        return productDao.create(name, description, price, document.getId(), company, category);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final int imageId, final Category category) {
-        productDao.edit(id, name, description, price, imageId, category);
+    public void edit(final int id, final String name, final String description, final double price, final Category category) {
+        final Product product = productDao.findById(id).orElseThrow();
+        productDao.edit(id, name, description, price, product.getDocumentId(), category);
+    }
+
+    @Transactional
+    @Override
+    public void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes) {
+        final Product product = productDao.findById(id).orElseThrow();
+        documentService.delete(product.getDocumentId());
+        final Document document = documentService.create(imageName, imageFileType, imageBytes);
+        productDao.edit(id, product.getName(), product.getDescription(), product.getPrice(), document.getId(), product.getCategory());
     }
 
     @Transactional
     @Override
     public void delete(final int id) {
-        Product product = productDao.findById(id).orElseThrow();
-        product.getPools().forEach(pool -> pool.setStatus(Pool.Status.CANCELLED));
+        final Product product = productDao.findById(id).orElseThrow();
+        product.getPools().forEach(pool -> poolService.delete(pool.getId()));
         productDao.delete(id);
+        emailService.sendProductDeletedEmail(product, LocaleContextHolder.getLocale());
     }
 
     @Transactional(readOnly = true)

@@ -1,11 +1,11 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <div class="row justify-content-center">
@@ -30,8 +30,7 @@
                   <form:label path="name" cssClass="form-label"><spring:message code="name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
-                    <form:input path="name" type="text" cssClass="form-control" value="${product.name}"
-                                required="required"/>
+                    <form:input path="name" type="text" cssClass="form-control" value="${product.name}" required="required"/>
                   </div>
                   <form:errors path="name" cssClass="text-danger" element="p"/>
                 </div>
@@ -70,8 +69,7 @@
                 <form:label path="price" cssClass="form-label"><spring:message code="price"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text">$</span>
-                  <form:input path="price" type="number" cssClass="form-control" value="${product.price}"
-                              required="required"/>
+                  <form:input path="price" type="number" min="0" cssClass="form-control" value="${product.price}" required="required"/>
                 </div>
                 <form:errors path="price" cssClass="text-danger" element="p"/>
               </div>
@@ -87,7 +85,8 @@
               </c:if>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-success"><i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
+                <button class="btn btn-success">
+                  <i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
                 </button>
               </div>
             </fieldset>

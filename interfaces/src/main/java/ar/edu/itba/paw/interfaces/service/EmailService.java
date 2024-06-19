@@ -1,22 +1,35 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.*;
 
 import java.util.Locale;
-import java.util.Map;
 
 public interface EmailService {
 
-    void sendCompanyEmail(Locale locale, Map<String, Object> params);
+    void sendUserRegisterEmail(final User to, final Locale locale);
 
-    void sendOrderEmailAsync(Locale locale, Map<String, Object> params, Request request, String baseUrl) ;
+    void sendUserPasswordResetEmail(final User to, final Locale locale);
 
-    void sendCompletePoolEmailAsync(Locale locale, Map<String, Object> params, Product product, Pool pool, String baseUrl);
+    void sendCompanyRegisterEmail(final Company to, final Locale locale);
 
-    void sendWelcomeEmailAsync(String email, Locale locale, String baseUrl, String token);
+    void sendRequestMadeEmail(final Request request, final Locale locale);
 
-    void sendHtmlMessage(String recipientAddress, String subject, String message);
+    void sendRequestDeletedEmail(final Request request, final Locale locale);
+
+    void sendRequestAcceptedEmail(final Request request, final Locale locale);
+
+    void sendRequestRejectedEmail(final Request request, final Locale locale);
+
+    void sendRequestDeliveredEmail(final Request request, final Locale locale);
+
+    void sendPoolFullEmail(final Pool pool, final Locale locale);
+
+    void sendPoolStartsDeliveringEmail(final Pool pool, final Locale locale);
+
+    void sendPoolFinishedEmail(final Pool pool, final Locale locale);
+
+    void sendPoolCancelledEmail(final Pool pool, final Locale locale);
+
+    void sendProductDeletedEmail(final Product product, final Locale locale);
 
 }

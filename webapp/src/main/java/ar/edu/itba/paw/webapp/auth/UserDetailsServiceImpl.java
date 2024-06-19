@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.regex.Pattern;
 
@@ -36,26 +37,35 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         }
 
         final Collection<GrantedAuthority> authorities = new HashSet<>();
-        if (user.getCompany() != null) {
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_VIEW"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_VIEW"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_EDIT"));
-        } else {
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_VIEW"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_VIEW"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_CREATE"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_EDIT"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_DELETE"));
+
+        if (user.getBlockLevel() == 4 || (user.getBlockLevel() >= 1 && user.getBlockedUntil().after(new Date()))) {
+            return new AuthUser(user.getId(), email, user.getPassword(), false, true, true, true, authorities);
+        }
+
+        if (user.isValidated()) {
+            if (user.isAdmin()) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+            } else if (user.getCompany() != null) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_VIEW"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_VIEW"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_EDIT"));
+            } else {
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_VIEW"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_EDIT"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_DELETE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_VIEW"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_CREATE"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_EDIT"));
+                authorities.add(new SimpleGrantedAuthority("ROLE_USER_REVIEW_DELETE"));
+            }
         }
 
         return new AuthUser(user.getId(), email, user.getPassword(), authorities);

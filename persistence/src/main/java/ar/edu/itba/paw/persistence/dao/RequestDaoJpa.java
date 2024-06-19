@@ -30,11 +30,11 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public void edit(int id, int quantity, Integer documentId) {
+    public void edit(int id, int quantity, Integer downPaymentDocumentId, Integer finalPaymentDocumentId) {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
-        request.setDocumentId(documentId);
-        entityManager.merge(request);
+        request.setDownPaymentDocumentId(downPaymentDocumentId);
+        request.setFinalPaymentDocumentId(finalPaymentDocumentId);
     }
 
     @Override
@@ -47,7 +47,6 @@ public class RequestDaoJpa implements RequestDao {
     public void setStatus(int id, Request.Status status) {
         Request request = entityManager.find(Request.class, id);
         request.setStatus(status);
-        entityManager.merge(request);
     }
 
     @Override
@@ -79,13 +78,13 @@ public class RequestDaoJpa implements RequestDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getRequestPaginator(page, Paginator.DEFAULT_PAGE_SIZE, paginatorQuery, (int) countResult, orderBy, desc);
+        return getRequestPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Request> getRequestPaginator(int page, int pageSize, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
+    private Paginator<Request> getRequestPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
         if (page >= 0) {
-            paginatorQuery.setFirstResult(page * pageSize);
-            paginatorQuery.setMaxResults(pageSize);
+            paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+            paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
         }
 
         @SuppressWarnings("unchecked")

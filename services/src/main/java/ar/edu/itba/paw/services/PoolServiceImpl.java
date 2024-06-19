@@ -1,13 +1,17 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,9 +22,14 @@ public class PoolServiceImpl implements PoolService {
 
     private final PoolDao poolDao;
 
+    private final RequestService requestService;
+    private final EmailService emailService;
+
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao) {
+    public PoolServiceImpl(final PoolDao poolDao, final RequestService requestService, final EmailService emailService) {
         this.poolDao = poolDao;
+        this.requestService = requestService;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -31,14 +40,44 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
+    public Pool copy(final int id) {
+        final Pool pool = poolDao.findById(id).orElseThrow();
+        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getProduct(), pool.getLocation());
+    }
+
+    @Transactional
+    @Override
     public void edit(final int id, final int minQuantity) {
         poolDao.edit(id, minQuantity);
     }
 
     @Transactional
     @Override
+    public void delete(final int id) {
+        final Pool pool = poolDao.findById(id).orElseThrow();
+        pool.getRequests().forEach(request -> requestService.setStatus(request.getId(), Request.Status.REJECTED));
+        poolDao.setStatus(id, Pool.Status.CANCELLED);
+    }
+
+    @Transactional
+    @Override
     public void setStatus(final int id, final Pool.Status status) {
+        final Pool pool = poolDao.findById(id).orElseThrow();
         poolDao.setStatus(id, status);
+
+        switch (status) {
+            case DELIVERING: {
+                emailService.sendPoolStartsDeliveringEmail(pool, LocaleContextHolder.getLocale());
+            } break;
+
+            case FINISHED: {
+                emailService.sendPoolFinishedEmail(pool, LocaleContextHolder.getLocale());
+            } break;
+
+            case CANCELLED: {
+                emailService.sendPoolCancelledEmail(pool, LocaleContextHolder.getLocale());
+            } break;
+        }
     }
 
     @Transactional(readOnly = true)

@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <div class="row justify-content-center">
@@ -38,14 +38,10 @@
                 <form:input path="nextURL" type="hidden" value="${param.nexturl}"/>
               </c:if>
 
-              <div class="mt-2">
-                <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}pools
-                </c:if>" class="btn btn-secondary"><spring:message code="cancel"/></a>
-                <button class="btn btn-outline-success"><spring:message code="edit"/></button>
+              <div class="mt-2 d-grid">
+                <button class="btn btn-success">
+                  <i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
+                </button>
               </div>
             </fieldset>
           </form:form>

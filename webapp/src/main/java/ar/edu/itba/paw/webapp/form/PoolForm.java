@@ -24,9 +24,6 @@ public class PoolForm {
     @Max(value = 100)
     private int downPayment;
 
-    @Nullable
-    private String nextURL;
-
     public int getProductId() {
         return productId;
     }
@@ -57,14 +54,6 @@ public class PoolForm {
 
     public void setLocationId(final int locationId) {
         this.locationId = locationId;
-    }
-
-    public String getNextURL() {
-        return nextURL;
-    }
-
-    public void setNextURL(final String nextURL) {
-        this.nextURL = nextURL;
     }
 
 }

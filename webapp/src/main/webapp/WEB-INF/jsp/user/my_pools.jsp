@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -6,10 +6,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <form>
     <div class="row justify-content-between mb-4">
@@ -18,7 +18,7 @@
           <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
           <select name="status" class="form-control form-select" aria-label="status">
             <option value="" <c:if test="${param.status == ''}">selected</c:if>><spring:message code="all_status"/></option>
-            <option value="0" <c:if test="${param.status == '0'}">selected</c:if>><spring:message code="status.waiting"/></option>
+            <option value="0" <c:if test="${param.status == '0'}">selected</c:if>><spring:message code="status.available"/></option>
             <option value="1" <c:if test="${param.status == '1'}">selected</c:if>><spring:message code="status.delivering"/></option>
             <option value="2" <c:if test="${param.status == '2'}">selected</c:if>><spring:message code="status.paused"/></option>
             <option value="3" <c:if test="${param.status == '3'}">selected</c:if>><spring:message code="status.cancelled"/></option>
@@ -39,14 +39,14 @@
           <div class="input-group shadow-sm rounded-2">
             <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
-            <c:if test="${param.search != null || param.company_id != null || param.price_min != null || param.price_max != null || param.location_id != null || param.category_id != null || param.order_by != null || param.desc != null}">
+            <c:if test="${param.search != null || param.status != null || param.order_by != null || param.desc != null}">
               <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>
       </div>
-      <div class="col-3 text-center">
-        <a class="btn btn-primary button-color shadow-sm" href="${baseURL}pools/create?nexturl=my_pools">
+      <div class="col-3 text-center" <c:if test="${empty current_user.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
+        <a class="btn btn-primary button-color shadow-sm <c:if test="${empty current_user.company.cbu}">disabled</c:if>" href="${baseURL}pools/create">
           <i class="fa fa-circle-plus me-2"></i><spring:message code="pool.create"/>
         </a>
       </div>
@@ -154,7 +154,7 @@
             <div class="accordion-item">
               <h2 class="accordion-header" id="panelsStayOpen-heading${pool.id}">
                 <button class="accordion-button collapsed p-2
-                  <c:if test="${pool.status == pool_status[0]}">status-waiting</c:if>
+                  <c:if test="${pool.status == pool_status[0]}">status-available</c:if>
                   <c:if test="${pool.status == pool_status[2]}">status-paused</c:if>
                   <c:if test="${pool.status == pool_status[1]}">status-delivering</c:if>
                   <c:if test="${pool.status == pool_status[3]}">status-cancelled</c:if>
@@ -177,26 +177,25 @@
                   </span>
                   <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
                     <span class="d-flex col-2">
-                      <span><spring:message code="requests_pending" arguments="${pool.pendingRequestsCount}"/></span>
+                      <span><spring:message code="requests_pending" arguments="${pool.pendingRequestsCount},${pool.pendingRequestsSum}"/></span>
                     </span>
                         <span class="d-flex col-2">
-                      <span><spring:message code="requests_accepted" arguments="${pool.acceptedRequestsCount}"/></span>
+                      <span><spring:message code="requests_accepted" arguments="${pool.acceptedRequestsCount},${pool.acceptedRequestsSum}"/></span>
                     </span>
                   </c:if>
                   <c:if test="${pool.status == pool_status[1]}">
                     <span class="d-flex col-2">
-                      <span><spring:message code="requests_not_delivered" arguments="${pool.acceptedRequestsCount}"/></span>
+                      <span><spring:message code="requests_not_delivered" arguments="${pool.acceptedRequestsCount},${pool.acceptedRequestsSum}"/></span>
                     </span>
                     <span class="d-flex col-2">
-                      <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount}"/></span>
+                      <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount},${pool.deliveredRequestsSum}"/></span>
                     </span>
                   </c:if>
                   <c:if test="${pool.status == pool_status[4]}">
-                      <%--                      TODO: arreglar esto--%>
                     <span class="d-flex col-2">
                     </span>
                     <span class="d-flex col-2">
-                      <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount}"/></span>
+                      <span><spring:message code="requests_delivered" arguments="${pool.deliveredRequestsCount},${pool.deliveredRequestsSum}"/></span>
                     </span>
                   </c:if>
                 </button>
@@ -207,20 +206,16 @@
                     <div class="col-md-4">
                       <div class="row mb-2">
                         <div class="col-6">
-                          <a href="${baseURL}pools/${pool.id}?nexturl=my_pools"
-                             class="btn btn-primary d-block mb-2 w-100 shadow">
-                            <i class="fa fa-align-justify me-2"></i><spring:message
-                            code="details"/>
+                          <a href="${baseURL}pools/${pool.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
+                            <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
                           </a>
                         </div>
                         <div class="col-6">
                           <c:if test="${pool.status == pool_status[0] || pool.status == pool_status[2]}">
-                          <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools"
-                             class="btn btn-primary button-color d-block mb-2 w-100 shadow"><i
-                            class="fa fa-pencil me-2"></i><spring:message
-                            code="edit"/>
-                            </c:if>
-                          </a>
+                            <a href="${baseURL}pools/${pool.id}/edit?nexturl=my_pools" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
+                              <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+                            </a>
+                          </c:if>
                           <c:if test="${pool.status == pool_status[3] || pool.status == pool_status[4]}">
                             <a href="${baseURL}pools/${pool.id}/copy"
                                class="btn btn-success d-block mb-2 w-100 shadow">
@@ -231,9 +226,7 @@
                       </div>
                       <div class="row d-flex justify-content-center align-items-center">
                         <div class="col d-none d-md-block text-center">
-                          <img src="${baseURL}images/${pool.product.documentId}"
-                               class="img-fluid rounded"
-                               style="max-height: 120px;" alt="Product Image"/>
+                          <img src="${baseURL}images/${pool.product.documentId}" class="img-fluid rounded" style="max-height: 120px;" alt="Product Image"/>
                         </div>
                       </div>
                     </div>
@@ -241,7 +234,7 @@
                       <table class="table table-sm table-striped table-borderless mb-0">
                         <tbody>
                         <tr>
-                          <th scope="row"><spring:message code="product"/></th>
+                          <th scope="row" style="width: 35%"><spring:message code="product"/></th>
                           <td>
                             <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
                               <c:out value="${pool.product.name}"/>
@@ -257,12 +250,17 @@
                           <td><c:out value="${pool.location.name}"/></td>
                         </tr>
                         <tr>
-                          <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
-                          <td><c:out value="${pool.minQuantity}"/></td>
+                          <th scope="row"><spring:message code="pool.down_payment"/></th>
+                          <c:if test="${pool.downPayment == 0}">
+                            <td><spring:message code="no_down_payment_needed"/></td>
+                          </c:if>
+                          <c:if test="${pool.downPayment != 0}">
+                            <td><c:out value="${pool.downPayment}"/></td>
+                          </c:if>
                         </tr>
                         <tr>
-                          <th scope="row"><spring:message code="pool.products_requests_count"/></th>
-                          <td><c:out value="${pool.acceptedOrDeliveredRequestsSum}"/></td>
+                          <th scope="row"><spring:message code="pool.minimun_quantity"/></th>
+                          <td><c:out value="${pool.minQuantity}"/></td>
                         </tr>
                         <c:if test="${pool.status == pool_status[3]}">
                           <tr>
@@ -300,7 +298,7 @@
                           <tr>
                             <th scope="row"><spring:message code="status"/></th>
                             <td>
-                              <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.waiting"/></span>
+                              <span class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.available"/></span>
                             </td>
                           </tr>
                         </c:if>
@@ -318,7 +316,7 @@
   </div>
 
   <c:set var="paginator" value="${pools}" scope="request"/>
-  <%@ include file="/templates/page_navigator.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/page_navigator.jsp" %>
 </div>
 </body>
 </html>

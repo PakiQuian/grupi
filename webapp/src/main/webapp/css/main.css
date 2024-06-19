@@ -8,6 +8,10 @@ body {
     background-color: #565ac6;
 }
 
+.bg-requests {
+    background-color: #aabbcc;
+}
+
 .logo-color {
     color: #565ac6;
 }
@@ -15,6 +19,15 @@ body {
 .button-color {
     background-color: #565ac6;
     border-color: #565ac6;
+}
+
+.button-color.disabled {
+    background-color: #d3d3d3;
+    border-color: #b0b0b0;
+    color: #a0a0a0;
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 .button-color:hover {
@@ -104,12 +117,12 @@ body {
     border: 1px solid #dfce54;
 }
 
-.status-waiting {
+.status-available {
     background-color: #a6e3a1;
     border: 1px solid #86c381;
 }
 
-.status-waiting.accordion-button:not(.collapsed) {
+.status-available.accordion-button:not(.collapsed) {
     color: black;
     background-color: #a6e3a1;
     border: 1px solid #86c381;
@@ -134,23 +147,6 @@ body {
     background-color: #fafafa;
 }
 
-.navbar-nav a.nav-link {
-    transition: background-color 0.3s, color 0.3s;
-    border-radius: 20px;
-}
-
-.navbar-nav a.nav-link:hover {
-    background-color: #908CFF;
-    color: #000000;
-    border-radius: 20px;
-}
-
-.navbar-nav a.nav-link.active {
-    background-color: #f8f9fa;
-    color: #212529;
-    border-radius: 20px;
-}
-
 .hovered-rating {
     color: orange;
 }
@@ -172,4 +168,68 @@ div.scroll-container {
     flex-wrap: nowrap;
     overflow-x: auto;
     white-space: nowrap;
+}
+
+/* Navbar animations */
+.navbar-nav a.nav-link {
+    transition: background-color 0.3s, color 0.3s;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link:hover {
+    background-color: #908CFF;
+    color: #000000;
+    border-radius: 20px;
+}
+
+.navbar-nav a.nav-link.active {
+    background-color: #f8f9fa;
+    color: #212529;
+    border-radius: 20px;
+}
+.navbar-brand {
+    transition: transform 0.1s;
+}
+
+.navbar-brand:hover {
+    transform: scale(1.1);
+}
+
+.navbar-brand:hover img {
+    animation: animate-logo 1s;
+}
+
+@keyframes animate-logo {
+    0% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(20deg);
+    }
+    35% {
+        transform: rotate(-10deg);
+    }
+    45% {
+        transform: rotate(10deg);
+    }
+    55% {
+        transform: rotate(-5deg);
+    }
+    65% {
+        transform: rotate(5deg);
+    }
+    75% {
+        transform: rotate(-2deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+.shake {
+    cursor: pointer;
+}
+
+.shake:hover {
+    animation: animate-logo 1s;
 }

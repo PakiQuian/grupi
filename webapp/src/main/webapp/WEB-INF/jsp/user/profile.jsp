@@ -4,11 +4,11 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<c:set var="title" value="profile"/>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
-
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <div class="card shadow">
     <div class="card-header">
@@ -20,50 +20,73 @@
           <tbody>
           <tr>
             <th scope="row" style="width: 50%"><spring:message code="email"/></th>
-            <td><c:out value="${auth_user.email}"/></td>
+            <td><c:out value="${current_user.email}"/></td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="first_name"/></th>
-            <td><c:out value="${auth_user.firstName}"/></td>
+            <td>
+              <c:if test="${empty current_user.firstName}">
+                ---
+              </c:if>
+              <c:if test="${not empty current_user.firstName}">
+                <c:out value="${current_user.firstName}"/>
+              </c:if>
+            </td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="last_name"/></th>
-            <td><c:out value="${auth_user.lastName}"/></td>
+            <td>
+              <c:if test="${empty current_user.lastName}">
+                ---
+              </c:if>
+              <c:if test="${not empty current_user.lastName}">
+                <c:out value="${current_user.lastName}"/>
+              </c:if>
+            </td>
           </tr>
           <tr>
             <th scope="row"><spring:message code="preferred_location"/></th>
-            <td><c:out value="${auth_user.location.name}"/></td>
+            <td><c:out value="${current_user.location.name}"/></td>
           </tr>
           </tbody>
         </table>
       </div>
 
       <div class="row">
-        <div class="col-md-6">
+        <div class="col">
           <div class="d-grid mt-4">
             <a href="${baseURL}profile/edit" class="btn btn-primary button-color">
               <i class="fa fa-edit me-2"></i><spring:message code="edit_profile"/>
             </a>
           </div>
         </div>
-        <div class="col-md-6">
+        <div class="col">
           <div class="d-grid mt-4">
             <a href="${baseURL}change_password" class="btn btn-danger">
               <i class="fa fa-skull me-2"></i><spring:message code="change_password"/>
             </a>
           </div>
         </div>
+        <c:if test="${current_user.validated == false}">
+          <div class="col">
+            <div class="d-grid mt-4">
+              <a href="${baseURL}profile/resend_token" class="btn btn-warning">
+                <i class="fa fa-envelope me-2"></i><spring:message code="resend_token_email"/>
+              </a>
+            </div>
+          </div>
+        </c:if>
       </div>
     </div>
   </div>
 
-  <c:if test="${auth_user.company != null}">
+  <c:if test="${current_user.company != null}">
     <div class="card shadow mt-4">
       <div class="card-header">
         <i class="fa fa-building me-2"></i><spring:message code="my_company"/>
       </div>
       <div class="card-body">
-        <c:set var="company" value="${auth_user.company}" scope="request"/>
+        <c:set var="company" value="${current_user.company}" scope="request"/>
         <div class="row">
           <div class="table-responsive col-md-8">
             <table class="table table-striped table-borderless mb-0">

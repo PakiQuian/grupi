@@ -6,22 +6,17 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
   <div class="row justify-content-center">
     <div class="col-lg-6 col-md-8">
 
-      <a href="<c:if test="${param.nexturl != null}">
-                  ${baseURL}<c:out value="${param.nexturl}"/>
-                </c:if>
-                <c:if test="${param.nexturl == null}">
-                  ${baseURL}profile
-                </c:if>" class="btn btn-link mb-1 text-decoration-none link-color fw-bold"><i
-        class="fa fa-angle-left me-2"></i><spring:message
-        code="back"/></a>
+      <a href="${baseURL}profile" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
+        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+      </a>
 
       <div class="card shadow rounded-4">
         <div class="card-body">
@@ -40,8 +35,7 @@
                   <form:label path="newPassword" cssClass="form-label"><spring:message code="new_password"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-lock"></i></span>
-                    <form:input path="newPassword" type="password" cssClass="form-control"
-                                required="required"/>
+                    <form:input path="newPassword" type="password" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="newPassword" cssClass="text-danger" element="p"/>
                 </div>

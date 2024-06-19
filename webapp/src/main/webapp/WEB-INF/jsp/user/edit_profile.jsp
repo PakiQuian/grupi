@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <div class="row justify-content-center">
@@ -24,7 +24,7 @@
                   <form:label path="firstName" cssClass="form-label"><spring:message code="first_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
-                    <form:input path="firstName" type="text" cssClass="form-control" value="${auth_user.firstName}" required="required"/>
+                    <form:input path="firstName" type="text" cssClass="form-control" value="${current_user.firstName}" required="required"/>
                   </div>
                   <form:errors path="firstName" cssClass="text-danger" element="p"/>
                 </div>
@@ -32,7 +32,7 @@
                   <form:label path="lastName" cssClass="form-label"><spring:message code="last_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
-                    <form:input path="lastName" type="text" cssClass="form-control" value="${auth_user.lastName}" required="required"/>
+                    <form:input path="lastName" type="text" cssClass="form-control" value="${current_user.lastName}" required="required"/>
                   </div>
                   <form:errors path="lastName" cssClass="text-danger" element="p"/>
                 </div>
@@ -44,15 +44,15 @@
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-location-dot"></i></span>
                   <form:select path="locationId" cssClass="form-select form-control" required="required">
-                    <c:if test="${auth_user.location.id == 1}">
+                    <c:if test="${current_user.location.id == 1}">
                       <form:option value="-1" label="---------" selected="selected"/>
                     </c:if>
                     <c:forEach items="${locations}" var="location">
                       <c:if test="${location.id != 1}">
-                        <c:if test="${location.id == auth_user.location.id}">
+                        <c:if test="${location.id == current_user.location.id}">
                           <form:option value="${location.id}" label="${location.name}" selected="selected"/>
                         </c:if>
-                        <c:if test="${location.id != auth_user.location.id}">
+                        <c:if test="${location.id != current_user.location.id}">
                           <form:option value="${location.id}" label="${location.name}"/>
                         </c:if>
                       </c:if>

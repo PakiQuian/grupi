@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface ReviewService {
 
-    Review create(final User reviewer, final Product product, final String description, final double rating);
+    Review create(final User reviewer, final int productId, final String description, final double rating);
 
     void edit(final int id, String description, final double rating);
 

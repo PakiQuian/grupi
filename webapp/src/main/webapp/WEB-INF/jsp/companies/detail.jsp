@@ -6,10 +6,10 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
-  <%@ include file="/templates/messages.jsp" %>
+  <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
   <div class="mb-4">
     <div class="card shadow p-0">
       <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
@@ -65,8 +65,6 @@
     </div>
   </div>
 
-  <c:set var="pool_nexturl" value="companies/${company.id}" scope="request"/>
-
   <div class="mb-4 mt-5">
     <h2>
       <a href="${baseURL}products?company_id=${company.id}" class="text-decoration-none link-color">
@@ -82,7 +80,7 @@
     <div class="row">
       <c:forEach items="${products.list}" var="product">
         <div class="col-sm-6 col-md-4 mb-3">
-          <%@ include file="/templates/product_card.jsp" %>
+          <%@ include file="/WEB-INF/jsp/templates/product_card.jsp" %>
         </div>
       </c:forEach>
     </div>

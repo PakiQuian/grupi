@@ -2,22 +2,28 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.io.IOException;
 
 public class ProductForm {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductForm.class);
+
     @Size(min = 1, max = 30)
     private String name;
 
-    @Size(min = 1, max = 100)
+    @Size(min = 1, max = 1024)
     private String description;
 
+    @Min(value = 0)
     @Digits(integer = 8, fraction = 2)
     private double price;
 
@@ -26,10 +32,7 @@ public class ProductForm {
 
     @NotNull
     @AllowedFiletypes
-    private MultipartFile document;
-
-    @Nullable
-    private String nextURL;
+    private MultipartFile image;
 
     public String getName() {
         return name;
@@ -63,29 +66,21 @@ public class ProductForm {
         this.categoryId = categoryId;
     }
 
-    public MultipartFile getDocument() {
-        return document;
+    public MultipartFile getImage() {
+        return image;
     }
 
-    public byte[] getDocumentBytes() {
+    public byte[] getImageBytes() {
         try {
-            return document.getBytes();
+            return image.getBytes();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOGGER.error("Error getting product image bytes");
+            return null;
         }
     }
 
-    public void setDocument(final MultipartFile document) {
-        this.document = document;
-    }
-
-    @Nullable
-    public String getNextURL() {
-        return nextURL;
-    }
-
-    public void setNextURL(final String nextURL) {
-        this.nextURL = nextURL;
+    public void setImage(final MultipartFile image) {
+        this.image = image;
     }
 
 }

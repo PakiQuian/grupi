@@ -4,13 +4,9 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
 <div class="card shadow mb-3">
-<%--  <div class="card-header">--%>
-<%--    <i class="fa fa-pencil me-2"></i><spring:message code="review_by"/><c:out value="${review.reviewer.firstName}"/>--%>
-<%--  </div>--%>
-
   <div class="card-body">
     <h5 class="mb-2">
-      <span class="fw-bold"><spring:message code="review_by"/>:</span> <c:out value="${review.reviewer.email}"/>
+      <span class="fw-bold"><spring:message code="review_by"/>:</span> <c:out value="${review.reviewer.displayName}"/>
     </h5>
 
     <div class="mb-2">
@@ -21,6 +17,10 @@
       <c:forEach var="i" begin="1" end="${5 - review.rating}" step="1">
         <i class="far fa-star star hovered-rating"></i>
       </c:forEach>
+    </div>
+
+    <div class="mb-2">
+      <span class="fw-bold me-1"><spring:message code="created_at"/>:</span> <c:out value="${review.createdAt.toLocaleString()}"/>
     </div>
 
     <div class="mt-3">

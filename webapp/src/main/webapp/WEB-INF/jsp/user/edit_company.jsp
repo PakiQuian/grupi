@@ -5,7 +5,7 @@
 
 <!DOCTYPE html>
 <html>
-<%@ include file="/templates/head.jsp" %>
+<%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <div class="row justify-content-center">
@@ -24,7 +24,7 @@
                   code="company_address"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa-solid fa-map-location-dot"></i></span>
-                  <form:input path="companyAddress" value="${auth_user.company.address}" type="text" cssClass="form-control" required="required"/>
+                  <form:input path="companyAddress" value="${current_user.company.address}" type="text" cssClass="form-control" required="required"/>
                 </div>
                 <form:errors path="companyAddress" cssClass="text-danger" element="p"/>
               </div>
@@ -34,7 +34,7 @@
                     code="company_email"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-envelope"></i></span>
-                    <form:input path="companyEmail" value="${auth_user.company.email}" type="email" cssClass="form-control" required="required"/>
+                    <form:input path="companyEmail" value="${current_user.company.email}" type="email" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="companyEmail" cssClass="text-danger" element="p"/>
                 </div>
@@ -43,7 +43,7 @@
                     code="company_phone"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-phone"></i></span>
-                    <form:input path="companyPhone" value="${auth_user.company.phone}" type="text" cssClass="form-control" required="required"/>
+                    <form:input path="companyPhone" value="${current_user.company.phone}" type="text" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="companyPhone" cssClass="text-danger" element="p"/>
                 </div>
@@ -53,7 +53,7 @@
                 <form:label path="cbu" cssClass="form-label"><spring:message code="cbu"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-building-columns"></i></span>
-                  <form:input path="cbu" value="${auth_user.company.cbu}" type="text" cssClass="form-control" required="required"/>
+                  <form:input path="cbu" value="${current_user.company.cbu}" type="text" cssClass="form-control" required="required"/>
                 </div>
                 <form:errors path="cbu" cssClass="text-danger" element="p"/>
               </div>

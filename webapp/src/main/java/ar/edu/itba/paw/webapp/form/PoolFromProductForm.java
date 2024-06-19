@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
-import org.springframework.lang.Nullable;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -17,9 +16,6 @@ public class PoolFromProductForm {
     @Min(value = 0)
     @Max(value = 100)
     private int downPayment;
-
-    @Nullable
-    private String nextURL;
 
     public int getMinQuantity() {
         return minQuantity;
@@ -43,14 +39,6 @@ public class PoolFromProductForm {
 
     public void setLocationId(final int locationId) {
         this.locationId = locationId;
-    }
-
-    public String getNextURL() {
-        return nextURL;
-    }
-
-    public void setNextURL(final String nextURL) {
-        this.nextURL = nextURL;
     }
 
 }

@@ -22,9 +22,6 @@ public class UserRegisterForm {
     @Size(min = 1, max = 100)
     private String passwordConfirmation;
 
-    @LocationIdExists
-    private int locationId;
-
     @Size(min = 1, max = 30)
     @NotNull
     private String firstName;
@@ -32,6 +29,9 @@ public class UserRegisterForm {
     @Size(min = 1, max = 30)
     @NotNull
     private String lastName;
+
+    @LocationIdExists
+    private int locationId;
 
     public String getEmail() {
         return email;
@@ -57,14 +57,6 @@ public class UserRegisterForm {
         this.passwordConfirmation = passwordConfirmation;
     }
 
-    public int getLocationId() {
-        return locationId;
-    }
-
-    public void setLocationId(final int locationId) {
-        this.locationId = locationId;
-    }
-
     public String getFirstName() {
         return firstName;
     }
@@ -79,6 +71,14 @@ public class UserRegisterForm {
 
     public void setLastName(final String lastName) {
         this.lastName = lastName;
+    }
+
+    public int getLocationId() {
+        return locationId;
+    }
+
+    public void setLocationId(final int locationId) {
+        this.locationId = locationId;
     }
 
 }

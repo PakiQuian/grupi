@@ -3,7 +3,6 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
-import java.sql.Timestamp;
 import java.util.Date;
 import java.util.Set;
 
@@ -11,7 +10,7 @@ import java.util.Set;
 @Table(name = "pools")
 public class Pool {
 
-    public enum Status {WAITING, DELIVERING, PAUSED, CANCELLED, FINISHED}
+    public enum Status {AVAILABLE, DELIVERING, PAUSED, CANCELLED, FINISHED}
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "pool_id_seq")
@@ -36,7 +35,7 @@ public class Pool {
     @ManyToOne(optional = false)
     private Location location;
 
-    @OneToMany(mappedBy = "pool")
+    @OneToMany(mappedBy = "pool", fetch = FetchType.EAGER)
     private Set<Request> requests;
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
@@ -69,13 +68,20 @@ public class Pool {
     /* default */ protected Pool() {
     }
 
-    public Pool(final int minQuantity, final Status status, final int downPayment, final Product product, final Location location) {
+    public Pool(
+            final int minQuantity,
+            final Status status,
+            final int downPayment,
+            final Product product,
+            final Location location,
+            Date createdAt
+    ) {
         this.minQuantity = minQuantity;
         this.status = status;
         this.downPayment = downPayment;
         this.product = product;
         this.location = location;
-        this.createdAt = new Timestamp(System.currentTimeMillis());
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -112,6 +118,10 @@ public class Pool {
 
     public Location getLocation() {
         return location;
+    }
+
+    public Set<Request> getRequests() {
+        return requests;
     }
 
     public int getAcceptedOrDeliveredRequestsSum() {

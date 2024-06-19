@@ -1,9 +1,10 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
+
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
-    <a href="${baseURL}products/${pool.product.id}?nexturl=${pool_nexturl}" class="text-decoration-none link-color">
+    <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
       <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
     </a>
   </div>
@@ -45,6 +46,7 @@
               <i class="far fa-star hovered-rating"></i>
             </c:forEach>
           </c:if>
+          (${pool.product.reviews.size()})
         </div>
 
         <c:if test="${pool.status == pool_status[3]}">
@@ -60,7 +62,7 @@
             <p class="text-info fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.paused"/></p>
         </c:if>
         <c:if test="${pool.status == pool_status[0]}">
-            <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.waiting"/></p>
+            <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.available"/></p>
         </c:if>
       </div>
 
@@ -73,20 +75,34 @@
       <hr>
       <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
       <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
+
       <c:if test="${request.status == request_status[0]}">
-        <c:if test="${request.documentId == null && pool.downPayment != 0}">
+        <c:if test="${request.downPaymentDocumentId == null && pool.downPayment != 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_down_payment"/></p>
         </c:if>
-        <c:if test="${request.documentId != null || pool.downPayment == 0}">
+        <c:if test="${request.downPaymentDocumentId != null || pool.downPayment == 0}">
           <p class="text-secondary fw-bold" style="text-transform: uppercase"><spring:message code="status.pending"/></p>
         </c:if>
       </c:if>
+
       <c:if test="${request.status == request_status[1]}">
-        <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
+        <c:if test="${pool.status == pool_status[0]}">
+          <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.accepted"/></p>
+        </c:if>
+        <c:if test="${pool.status == pool_status[1]}">
+          <c:if test="${request.finalPaymentDocumentId == null}">
+            <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.pending_final_payment"/></p>
+          </c:if>
+          <c:if test="${request.finalPaymentDocumentId != null}">
+            <p class="text-info fw-bold" style="text-transform: uppercase"><spring:message code="status.not_delivered"/></p>
+          </c:if>
+        </c:if>
       </c:if>
+
       <c:if test="${request.status == request_status[3]}">
         <p class="text-success fw-bold" style="text-transform: uppercase"><spring:message code="status.delivered"/></p>
       </c:if>
+
       <c:if test="${request.status == request_status[2]}">
         <p class="text-danger fw-bold" style="text-transform: uppercase"><spring:message code="status.rejected"/></p>
       </c:if>
@@ -101,10 +117,9 @@
         <div class="progress-bar
                   <c:if test="${acceptedPercentage < 15}">bg-danger</c:if>
                   <c:if test="${acceptedPercentage >= 15 && acceptedPercentage < 50}">bg-warning</c:if>
-                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar"
-             style="width: ${acceptedPercentage}%;">
+                  <c:if test="${acceptedPercentage >= 50}">bg-success</c:if>" role="progressbar" style="width: ${acceptedPercentage}%;">
         </div>
-        <div class="progress-bar bg-secondary" style="width: ${pendingPercentage}%;"></div>
+        <div class="progress-bar bg-requests" style="width: ${pendingPercentage}%;"></div>
       </div>
       <p class="text-center text-muted mb-0" title="<spring:message code="pool_bar_description"/>" style="-webkit-user-select: none; -ms-user-select: none; user-select: none">
         <c:out value="${pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum}"/> / <c:out value="${pool.minQuantity}"/>
