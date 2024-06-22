@@ -130,20 +130,17 @@ public class UserController {
         final ModelAndView mav = new ModelAndView("user/validate");
 
         switch (userService.validateAccount(user.getId(), token)) {
-            case VALIDATED: {
+            case VALIDATED:
                 mav.addObject("validated", true);
-            }
-            break;
+                break;
 
-            case INVALID_TOKEN: {
+            case INVALID_TOKEN:
                 redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
                 return new ModelAndView("redirect:/profile");
-            }
 
-            case EXPIRED_TOKEN: {
+            case EXPIRED_TOKEN:
                 mav.addObject("validated", false);
-            }
-            break;
+                break;
         }
 
         return mav;

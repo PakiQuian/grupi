@@ -18,24 +18,31 @@
       <p class="card-text"><fmt:formatNumber value="${product.price}" type="currency"/></p>
       <p class="card-text text-truncate" title="<c:out value="${product.description}"/>"><c:out value="${product.description}"/></p>
 
-      <div class="pb-2" title="<fmt:formatNumber value="${product.rating}" maxFractionDigits="2"/>">
-        <fmt:formatNumber value="${product.rating - (product.rating % 1)}" type="number" var="rating"/>
-        <c:forEach var="i" begin="1" end="${rating}" step="1">
-          <i class="fas fa-star hovered-rating"></i>
-        </c:forEach>
-        <c:if test="${product.rating % 1 >= 0.5}">
-          <i class="far fa-star-half-alt hovered-rating"></i>
-          <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
-            <i class="far fa-star hovered-rating"></i>
+      <c:if test="${product.rating == 0}">
+        <div class="pb-2">
+          <span class="text-muted"><spring:message code="no_reviews"/></span>
+        </div>
+      </c:if>
+      <c:if test="${product.rating > 0}">
+        <div class="pb-2" title="<fmt:formatNumber value="${product.rating}" maxFractionDigits="2"/>">
+          <fmt:formatNumber value="${product.rating - (product.rating % 1)}" type="number" var="rating"/>
+          <c:forEach var="i" begin="1" end="${rating}" step="1">
+            <i class="fas fa-star hovered-rating"></i>
           </c:forEach>
-        </c:if>
-        <c:if test="${product.rating % 1 < 0.5}">
-          <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
-            <i class="far fa-star hovered-rating"></i>
-          </c:forEach>
-        </c:if>
-        (${product.reviews.size()})
-      </div>
+          <c:if test="${product.rating % 1 >= 0.5}">
+            <i class="far fa-star-half-alt hovered-rating"></i>
+            <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+              <i class="far fa-star hovered-rating"></i>
+            </c:forEach>
+          </c:if>
+          <c:if test="${product.rating % 1 < 0.5}">
+            <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+              <i class="far fa-star hovered-rating"></i>
+            </c:forEach>
+          </c:if>
+          (<c:out value="${product.reviews.size()}"/>)
+        </div>
+      </c:if>
     </div>
 
     <div class="col-md-4">
