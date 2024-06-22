@@ -229,10 +229,18 @@
               <div class="col-2 ps-0 text-center"><c:out value="${product.oneStar}"/></div>
             </div>
           </div>
+
+          <c:if test="${user_review != null}">
+            <div class="d-grid mt-4">
+              <a href="${baseURL}reviews/${user_review.id}/edit" class="btn btn-primary button-color">
+                <i class="fa fa-edit me-2"></i><spring:message code="edit_review"/>
+              </a>
+            </div>
+          </c:if>
         </div>
       </div>
 
-      <c:if test="${current_user != null && current_user.company == null && hasInteractedWithProduct}">
+      <c:if test="${current_user != null && current_user.company == null && hasInteractedWithProduct && user_review == null}">
         <div class="card shadow mb-3">
           <div class="card-header"><i class="fa fa-star me-2"></i><spring:message code="write_review"/></div>
           <div class="card-body">

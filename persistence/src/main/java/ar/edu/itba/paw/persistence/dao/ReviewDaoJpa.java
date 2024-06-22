@@ -49,6 +49,14 @@ public class ReviewDaoJpa implements ReviewDao {
     }
 
     @Override
+    public Optional<Review> findByUserAndProduct(final int userId, final int productId) {
+        TypedQuery<Review> query = entityManager.createQuery("from Review where reviewer.id = :user_id and product.id = :product_id", Review.class);
+        query.setParameter("user_id", userId);
+        query.setParameter("product_id", productId);
+        return query.getResultList().stream().findFirst();
+    }
+
+    @Override
     public Paginator<Review> filter(QueryArguments conditions, int page) {
         String query = "SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false) + " ORDER BY created_at DESC, id DESC";
         Query paginatorQuery = entityManager.createNativeQuery(query);

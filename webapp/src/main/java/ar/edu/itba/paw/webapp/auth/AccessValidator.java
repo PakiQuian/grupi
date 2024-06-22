@@ -180,6 +180,11 @@ public class AccessValidator {
         return request.isPresent();
     }
 
+    public boolean hasNotReviewedProduct(final AuthUser authUser, final String id) {
+        final Optional<Review> review = reviewService.findByUserAndProduct(authUser.getUserId(), Integer.parseInt(id));
+        return review.isEmpty();
+    }
+
     public boolean isNotReceipt(final Authentication auth, final String id) {
         final QueryArguments conditions = new QueryArguments();
         conditions.put("r.down_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, true);

@@ -113,6 +113,7 @@ public class ProductController {
 
             final Optional<Request> request = requestService.filter(hasInteractedWithProductConditions, 0, null, false).getList().stream().findFirst();
             mav.addObject("hasInteractedWithProduct", request.isPresent());
+            mav.addObject("user_review", reviewService.findByUserAndProduct(user.get().getId(), id).orElse(null));
         }
 
         mav.addObject("product", productService.findById(id).orElseThrow(ProductNotFoundException::new));
