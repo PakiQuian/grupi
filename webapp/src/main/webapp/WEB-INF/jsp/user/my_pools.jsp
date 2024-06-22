@@ -255,7 +255,7 @@
                             <td><spring:message code="no_down_payment_needed"/></td>
                           </c:if>
                           <c:if test="${pool.downPayment != 0}">
-                            <td><c:out value="${pool.downPayment}"/></td>
+                            <td><c:out value="${pool.downPayment}"/>%</td>
                           </c:if>
                         </tr>
                         <tr>

@@ -312,15 +312,26 @@
                   </c:if>
                 </div>
 
+                <h4 class="pt-2">
+                  <spring:message code="total_price"/> <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
+                </h4>
                 <h5 class="pt-2">
-                  <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
-                  <c:if test="${pool.downPayment != 0}">
-                    <span class="text-muted ms-2">
-                      (<spring:message code="down_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}"/>)
-                    </span>
-                  </c:if>
+                <c:if test="${pool.downPayment != 0}">
+                  <span class="text-muted">
+                    <spring:message code="down_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}"/>
+                  </span>
+                </c:if>
                 </h5>
-
+                <h5>
+                  <span class="text-muted">
+                    <spring:message code="final_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.product.price) * (1-(pool.downPayment / 100))}"/>
+                  </span>
+                </h5>
+                <c:if test="${(request.status == request_status[0] && pool.downPayment != 0 && request.downPaymentDocumentId == null) || (request.status == request_status[1] && pool.status == pool_status[1] && request.finalPaymentDocumentId == null)}">
+                  <span class="text-secondary fw-bold">
+                    <spring:message code="company_cbu" arguments="${pool.product.company.cbu}"/>
+                  </span>
+                </c:if>
               </div>
 
               <div class="mb-1">
