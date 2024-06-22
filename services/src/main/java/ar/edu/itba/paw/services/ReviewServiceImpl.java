@@ -54,6 +54,12 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true)
     @Override
+    public Optional<Review> findByUserAndProduct(final int userId, final int productId) {
+        return reviewDao.findByUserAndProduct(userId, productId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Paginator<Review> filter(QueryArguments conditions, int page) {
         return reviewDao.filter(conditions, page);
     }

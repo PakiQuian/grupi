@@ -116,7 +116,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/requests/{id}/deliver").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canDeliverRequest(#id)"))
 
                 // Managing reviews
-                .requestMatchers("/products/{id}/reviews/create").access(getAuthManager("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #id)"))
+                .requestMatchers("/products/{id}/reviews/create").access(getAuthManager("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #id) and @accessValidator.hasNotReviewedProduct(principal, #id)"))
                 .requestMatchers("/reviews/{id}/edit").access(getAuthManager("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #id)"))
                 .requestMatchers("/reviews/{id}/delete").access(getAuthManager("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #id)"))
 

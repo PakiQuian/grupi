@@ -46,16 +46,18 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             if (user.isAdmin()) {
                 authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
             } else if (user.getCompany() != null) {
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_VIEW"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_VIEW"));
-                authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_EDIT"));
+                if (user.getCompany().getValidated()) {
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_DELETE"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_VIEW"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_CREATE"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_EDIT"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_POOL_DELETE"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_VIEW"));
+                    authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_REQUEST_EDIT"));
+                }
             } else {
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_VIEW"));
                 authorities.add(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE"));

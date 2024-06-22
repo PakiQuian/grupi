@@ -19,6 +19,8 @@ public interface ReviewDao {
 
     Optional<Review> findById(final int id);
 
+    Optional<Review> findByUserAndProduct(final int userId, final int productId);
+
     Paginator<Review> filter(final QueryArguments conditions, final int page);
 
 }
