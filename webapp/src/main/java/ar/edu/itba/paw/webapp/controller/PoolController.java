@@ -73,8 +73,8 @@ public class PoolController {
         poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.name", search, QueryCondition.ILIKE, false);
         poolsConditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        poolsConditions.put("product.price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
-        poolsConditions.put("product.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
+        poolsConditions.put("p.price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
+        poolsConditions.put("p.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
         poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);

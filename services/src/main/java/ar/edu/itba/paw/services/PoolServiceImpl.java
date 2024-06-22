@@ -35,14 +35,14 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public Pool create(final int minQuantity, final int downPayment, final Product product, final Location location) {
-        return poolDao.create(minQuantity, downPayment, product, location);
+        return poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
     }
 
     @Transactional
     @Override
     public Pool copy(final int id) {
         final Pool pool = poolDao.findById(id).orElseThrow();
-        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getProduct(), pool.getLocation());
+        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getPrice(), pool.getProduct(), pool.getLocation());
     }
 
     @Transactional

@@ -29,6 +29,9 @@ public class Pool {
     @Column(nullable = false, name = "down_payment")
     private int downPayment;
 
+    @Column(nullable = false, precision = 2)
+    private double price;
+
     @ManyToOne(optional = false)
     private Product product;
 
@@ -72,6 +75,7 @@ public class Pool {
             final int minQuantity,
             final Status status,
             final int downPayment,
+            final double price,
             final Product product,
             final Location location,
             Date createdAt
@@ -79,6 +83,7 @@ public class Pool {
         this.minQuantity = minQuantity;
         this.status = status;
         this.downPayment = downPayment;
+        this.price = price;
         this.product = product;
         this.location = location;
         this.createdAt = createdAt;
@@ -110,6 +115,10 @@ public class Pool {
 
     public int getDownPayment() {
         return downPayment;
+    }
+
+    public double getPrice() {
+        return price;
     }
 
     public Product getProduct() {

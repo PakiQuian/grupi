@@ -160,9 +160,9 @@
               </c:if>
             </td>
             <td class="align-middle"><c:out value="${request.quantity}"/></td>
-            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></td>
+            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.price}" type="currency"/></td>
             <c:if test="${pool.downPayment != 0}">
-              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}" type="currency"/></td>
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.price) * (pool.downPayment / 100)}" type="currency"/></td>
               <td class="align-middle">
                 <c:if test="${request.downPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.downPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
@@ -175,7 +175,7 @@
               </td>
             </c:if>
             <c:if test="${poolStatus == 1 || poolStatus == 4}">
-              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (1 - (pool.downPayment / 100))}" type="currency"/></td>
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.price) * (1 - (pool.downPayment / 100))}" type="currency"/></td>
               <td class="align-middle">
                 <c:if test="${request.finalPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.finalPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">

@@ -28,7 +28,7 @@
           <small class="text-muted"><spring:message code="category.${pool.product.category.name}"/></small>
         </p>
 
-        <p class="card-text"><fmt:formatNumber value="${pool.product.price}" type="currency"/></p>
+        <p class="card-text"><fmt:formatNumber value="${pool.price}" type="currency"/></p>
 
         <div class="pb-2" title="<fmt:formatNumber value="${pool.product.rating}" maxFractionDigits="2"/>">
           <fmt:formatNumber value="${pool.product.rating - (pool.product.rating % 1)}" type="number" var="rating"/>
@@ -74,7 +74,7 @@
     <c:if test="${my_request == 0}">
       <hr>
       <h5 class="card-text"><spring:message code="products_requested" arguments="${request.quantity}"/></h5>
-      <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.product.price * request.quantity}" type="currency"/></p>
+      <p class="card-text"><spring:message code="total"/>: <fmt:formatNumber value="${pool.price * request.quantity}" type="currency"/></p>
 
       <c:if test="${request.status == request_status[0]}">
         <c:if test="${request.downPaymentDocumentId == null && pool.downPayment != 0}">

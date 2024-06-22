@@ -26,7 +26,7 @@
                   <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                   <form:input path="quantity" min="1" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
                   <div class="input-group-text">
-                    <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${request.pool.product.price}"/></span>
+                    <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${request.pool.price}"/></span>
                   </div>
                 </div>
                 <form:errors path="quantity" cssClass="text-danger" element="p"/>
@@ -50,7 +50,7 @@
                       total.textContent = '0';
                       return;
                   }
-                  total.textContent = `\${(quantity * ${request.pool.product.price}).toLocaleString()}`;
+                  total.textContent = `\${(quantity * ${request.pool.price}).toLocaleString()}`;
               });
           </script>
         </div>
