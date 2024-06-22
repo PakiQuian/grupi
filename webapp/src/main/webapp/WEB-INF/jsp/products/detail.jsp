@@ -40,99 +40,100 @@
     </div>
   </c:if>
 
-  <div class="mb-4">
-    <div class="card shadow p-0">
-      <div class="card-header">
-        <div class="row d-flex justify-content-between align-items-center">
-          <div class="col-6">
-            <i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/>
-          </div>
-          <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
-            <div class="col-6 text-end">
-              <div class="row d-flex justify-content-end align-items-center">
-                <div class="col-auto">
-                  <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-primary ">
-                    <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
-                  </a>
-                </div>
-                <div class="col-auto" <c:if test="${empty product.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
-                  <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color <c:if test="${empty product.company.cbu}">disabled</c:if>">
-                    <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
-                  </a>
-                </div>
-                <div class="col-auto">
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
-                    <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </c:if>
+  <c:if test="${current_user != null && current_user.company != null && current_user.company.id == product.company.id}">
+    <div class="row justify-content-evenly mb-3">
+      <div class="col">
+        <div class="d-grid shadow">
+          <a href="${baseURL}products/${product.id}/edit?nexturl=products/${product.id}" class="btn btn-primary">
+            <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
+          </a>
         </div>
       </div>
-      <div class="card-body">
-        <div class="row">
-          <div class="table-responsive col-md-8">
-            <table class="table table-striped table-borderless mb-0">
-              <tbody>
-              <tr>
-                <th scope="row" style="width: 50%"><spring:message code="name"/></th>
-                <td><c:out value="${product.name}"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="description"/></th>
-                <td><c:out value="${product.description}"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="price"/></th>
-                <td><fmt:formatNumber value="${product.price}" type="currency"/></td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="company"/></th>
-                <td>
-                  <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
-                    <c:out value="${product.company.name}"/>
-                  </a>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><spring:message code="category"/></th>
-                <td><spring:message code="category.${product.category.name}"/></td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
+      <div class="col" <c:if test="${empty product.company.cbu}">title="<spring:message code="cbu_not_empty"/>"</c:if>>
+        <div class="d-grid shadow">
+          <a href="${baseURL}products/${product.id}/pools/create" class="btn btn-primary button-color <c:if test="${empty product.company.cbu}">disabled</c:if>">
+            <i class="fa fa-boxes-stacked me-2"></i><spring:message code="pool.create"/>
+          </a>
+        </div>
+      </div>
+      <div class="col">
+        <div class="d-grid shadow">
+          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#product_deletion">
+            <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
+          </button>
+        </div>
+      </div>
+    </div>
+  </c:if>
 
-          <div class="d-none d-md-flex align-items-center justify-content-center col-md-4">
-            <c:if test="${product.documentId != null}">
-              <img src="${baseURL}images/${product.documentId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
-            </c:if>
-            <c:if test="${product.documentId == null}">
-              <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
-            </c:if>
+  <div class="row">
+    <div class="col-8 d-flex flex-column">
+      <c:if test="${not empty pools.list}">
+        <div class="mb-4">
+          <h2>
+            <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+              <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
+            </a>
+          </h2>
+          <hr class="mt-2">
+        </div>
+        <div class="row">
+          <c:forEach items="${pools.list}" var="pool">
+            <div class="col-lg-4 col-md-6 pb-3 pt-1">
+              <c:set var="product_detail" value="${0}"/>
+              <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
+            </div>
+          </c:forEach>
+        </div>
+      </c:if>
+      <c:if test="${empty pools.list}">
+        <div class="empty-state-container flex-grow-1 d-flex flex-column justify-content-center align-items-center">
+          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
+          <span class="aesthetic-text"><spring:message code="no_pools"/></span>
+        </div>
+      </c:if>
+    </div>
+    <div class="col-4">
+      <div class="card shadow p-0">
+        <div class="card-body">
+          <div class="row">
+            <div class="d-flex justify-content-between mt-1 me-1">
+              <h2 class="card-title">
+                <c:out value="${product.name}"/>
+              </h2>
+
+              <a href="${baseURL}companies/${product.company.id}" class="btn btn-light rounded-pill company-pill">
+                <c:if test="${product.company.documentId == null}">
+                  <img src="${baseURL}media/business.svg" width="30" height="30" class="d-inline-block align-text-top" alt="Company Image">
+                </c:if>
+                <c:if test="${product.company.documentId != null}">
+                  <img src="${baseURL}images/${product.company.documentId}" style="object-fit: cover" alt="logo" width="30" height="30" class="d-inline-block align-text-top rounded-circle p-1">
+                </c:if>
+                <span class="align-middle fw-bold"><c:out value="${product.company.name}"/></span>
+              </a>
+            </div>
+            <div class="text-muted mt-2">
+              <spring:message code="current_price"/> <fmt:formatNumber value="${product.price}" type="currency"/>
+            </div>
+            <div class="text-muted">
+              <spring:message code="category"/>: <a href="${baseURL}pools?category_id=${product.category.id}" class="link-color text-decoration-none"><spring:message code="category.${product.category.name}"/></a>
+            </div>
+            <div class="mt-3"><c:out value="${product.description}"/></div>
+            <div class="d-none d-md-flex align-items-center justify-content-center mt-4">
+              <c:if test="${product.documentId != null}">
+                <img src="${baseURL}images/${product.documentId}" class="rounded" style="height: 200px; object-fit: cover" alt="Company Image">
+              </c:if>
+              <c:if test="${product.documentId == null}">
+                <img src="${baseURL}media/business.svg" style="height: 200px; object-fit: cover" alt="Company Image">
+              </c:if>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <c:if test="${not empty pools.list}">
-    <div class="mb-4 mt-5">
-      <h2>
-        <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
-          <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
-        </a>
-      </h2>
-      <hr class="mt-2">
-    </div>
-    <div class="scroll-container row">
-      <c:forEach items="${pools.list}" var="pool">
-        <div class="col-lg-4 col-md-6 pb-3 pt-1">
-          <%@ include file="/WEB-INF/jsp/templates/pool_card.jsp" %>
-        </div>
-      </c:forEach>
-    </div>
-  </c:if>
+
 
   <div class="mb-4 mt-4">
     <h2 class="logo-color"><spring:message code="reviews" arguments="${product.name}"/></h2>
@@ -163,6 +164,7 @@
                 <i class="far fa-star hovered-rating"></i>
               </c:forEach>
             </c:if>
+            <span class="fw-bold me-1">(<c:out value="${product.rating}"/>)</span>
           </h5>
 
           <p class="card-title">

@@ -3,11 +3,13 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="card shadow-sm shadow-card">
-  <div class="card-header">
-    <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
-      <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
-    </a>
-  </div>
+  <c:if test="${product_detail != 0}">
+    <div class="card-header">
+      <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
+        <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
+      </a>
+    </div>
+  </c:if>
 
   <div class="card-body" onclick="location.href='${baseURL}pools/${pool.id}'">
     <div class="row">
@@ -23,59 +25,67 @@
           </c:if>
         </h5>
 
-        <p class="card-text">
-          <small class="text-muted"><c:out value="${pool.product.company.name}"/></small><br>
-          <small class="text-muted"><spring:message code="category.${pool.product.category.name}"/></small>
-        </p>
+        <c:if test="${product_detail != 0}">
+          <p class="card-text">
+            <small class="text-muted"><c:out value="${pool.product.company.name}"/></small><br>
+            <small class="text-muted"><spring:message code="category.${pool.product.category.name}"/></small>
+          </p>
+        </c:if>
 
         <p class="card-text"><fmt:formatNumber value="${pool.price}" type="currency"/></p>
 
-        <c:if test="${pool.product.rating == 0}">
-          <div class="pb-2">
-            <span class="text-muted"><spring:message code="no_reviews"/></span>
-          </div>
-        </c:if>
-        <c:if test="${pool.product.rating > 0}">
-          <div class="pb-2" title="<fmt:formatNumber value="${pool.product.rating}" maxFractionDigits="2"/>">
-            <fmt:formatNumber value="${pool.product.rating - (pool.product.rating % 1)}" type="number" var="rating"/>
-            <c:forEach var="i" begin="1" end="${rating}" step="1">
-              <i class="fas fa-star hovered-rating"></i>
-            </c:forEach>
-            <c:if test="${pool.product.rating % 1 >= 0.5}">
-              <i class="far fa-star-half-alt hovered-rating"></i>
-              <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
-                <i class="far fa-star hovered-rating"></i>
+        <c:if test="${product_detail != 0}">
+          <c:if test="${pool.product.rating == 0}">
+            <div class="pb-2">
+              <span class="text-muted"><spring:message code="no_reviews"/></span>
+            </div>
+          </c:if>
+          <c:if test="${pool.product.rating > 0}">
+            <div class="pb-2" title="<fmt:formatNumber value="${pool.product.rating}" maxFractionDigits="2"/>">
+              <fmt:formatNumber value="${pool.product.rating - (pool.product.rating % 1)}" type="number" var="rating"/>
+              <c:forEach var="i" begin="1" end="${rating}" step="1">
+                <i class="fas fa-star hovered-rating"></i>
               </c:forEach>
-            </c:if>
-            <c:if test="${pool.product.rating % 1 < 0.5}">
-              <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
-                <i class="far fa-star hovered-rating"></i>
-              </c:forEach>
-            </c:if>
-            (${pool.product.reviews.size()})
-          </div>
+              <c:if test="${pool.product.rating % 1 >= 0.5}">
+                <i class="far fa-star-half-alt hovered-rating"></i>
+                <c:forEach var="i" begin="1" end="${5 - rating - 1}" step="1">
+                  <i class="far fa-star hovered-rating"></i>
+                </c:forEach>
+              </c:if>
+              <c:if test="${pool.product.rating % 1 < 0.5}">
+                <c:forEach var="i" begin="1" end="${5 - rating}" step="1">
+                  <i class="far fa-star hovered-rating"></i>
+                </c:forEach>
+              </c:if>
+              (${pool.product.reviews.size()})
+            </div>
+          </c:if>
         </c:if>
 
-        <c:if test="${pool.status == pool_status[3]}">
-          <p class="text-danger fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
-        </c:if>
-        <c:if test="${pool.status == pool_status[1]}">
-          <p class="text-warning fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>
-        </c:if>
-        <c:if test="${pool.status == pool_status[4]}">
-          <p class="text-secondary fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
-        </c:if>
-        <c:if test="${pool.status == pool_status[2]}">
-            <p class="text-info fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.paused"/></p>
-        </c:if>
-        <c:if test="${pool.status == pool_status[0]}">
-            <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.available"/></p>
+        <c:if test="${my_request == 0}">
+          <c:if test="${pool.status == pool_status[3]}">
+            <p class="text-danger fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.cancelled"/></p>
+          </c:if>
+          <c:if test="${pool.status == pool_status[1]}">
+            <p class="text-warning fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.delivering"/></p>
+          </c:if>
+          <c:if test="${pool.status == pool_status[4]}">
+            <p class="text-secondary fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.finished"/></p>
+          </c:if>
+          <c:if test="${pool.status == pool_status[2]}">
+              <p class="text-info fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.paused"/></p>
+          </c:if>
+          <c:if test="${pool.status == pool_status[0]}">
+              <p class="text-success fw-bold mt-3" style="text-transform: uppercase"><spring:message code="status.available"/></p>
+          </c:if>
         </c:if>
       </div>
 
-      <div class="col-md-4 d-flex align-items-center">
-        <img src="${baseURL}images/${pool.product.documentId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
-      </div>
+      <c:if test="${product_detail != 0}">
+        <div class="col-md-4 d-flex align-items-center">
+          <img src="${baseURL}images/${pool.product.documentId}" class="card-img-bottom rounded" style="height: 150px; object-fit: cover" alt="Product Image">
+        </div>
+      </c:if>
     </div>
 
     <c:if test="${my_request == 0}">

@@ -23,7 +23,7 @@
     </ul>
     <ul class="navbar-nav">
       <%-- COMPANY --%>
-      <c:if test="${current_user != null && current_user.company != null}">
+      <c:if test="${current_user != null && current_user.company != null && current_user.company.validated}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_pools"><i class="fa fa-gavel me-2"></i><spring:message code="navbar.company_pools"/></a>
         </li>
