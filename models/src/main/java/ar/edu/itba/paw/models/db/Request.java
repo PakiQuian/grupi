@@ -46,6 +46,11 @@ public class Request {
         this.pool = pool;
     }
 
+    public Request(final int id, final int quantity, final Status status, final User user, final Pool pool) {
+        this(quantity, status, user, pool);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }

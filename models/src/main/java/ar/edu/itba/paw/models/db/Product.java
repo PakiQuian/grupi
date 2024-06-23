@@ -80,6 +80,19 @@ public class Product {
         this.active = true;
     }
 
+    public Product(
+            final int id,
+            final String name,
+            final String description,
+            final double price,
+            final int documentId,
+            final Company company,
+            final Category category
+    ) {
+        this(name, description, price, documentId, company, category);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }

@@ -33,6 +33,11 @@ public class Category {
         this.iconName = iconName;
     }
 
+    public Category(final int id, final String name, final String iconName) {
+        this(name, iconName);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }

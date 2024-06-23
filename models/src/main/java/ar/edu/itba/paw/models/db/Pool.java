@@ -78,7 +78,7 @@ public class Pool {
             final double price,
             final Product product,
             final Location location,
-            Date createdAt
+            final Date createdAt
     ) {
         this.minQuantity = minQuantity;
         this.status = status;
@@ -87,6 +87,20 @@ public class Pool {
         this.product = product;
         this.location = location;
         this.createdAt = createdAt;
+    }
+
+    public Pool(
+            final int id,
+            final int minQuantity,
+            final Status status,
+            final int downPayment,
+            final double price,
+            final Product product,
+            final Location location,
+            final Date createdAt
+    ) {
+        this(minQuantity, status, downPayment, price, product, location, createdAt);
+        this.id=id;
     }
 
     public int getId() {
