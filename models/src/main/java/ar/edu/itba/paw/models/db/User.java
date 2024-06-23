@@ -51,6 +51,9 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
 
+    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    private Set<Report> reports;
+
     @Formula("(CONCAT(first_name, ' ', last_name))")
     private String fullName;
 
@@ -168,6 +171,10 @@ public class User {
 
     public Set<Request> getRequests() {
         return requests;
+    }
+
+    public Set<Report> getReports() {
+        return reports;
     }
 
     public String getFullName() {

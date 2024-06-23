@@ -68,8 +68,10 @@
                   <th scope="col"><spring:message code="email"/></th>
                   <th scope="col"><spring:message code="name"/></th>
                   <th scope="col"><spring:message code="user_validated"/></th>
-                  <th scope="col"><spring:message code="company_name"/></th><th scope="col"><spring:message code="block_level"/></th>
+                  <th scope="col"><spring:message code="company_name"/></th>
+                  <th scope="col"><spring:message code="block_level"/></th>
                   <th scope="col"><spring:message code="block_until"/></th>
+                  <th scope="col"><spring:message code="reports"/></th>
                   <th scope="col"><spring:message code="actions"/></th>
                 </tr>
                 </thead>
@@ -149,6 +151,16 @@
                       </c:if>
                       <c:if test="${user.blockLevel == 4}">
                         <span class="text-danger"><spring:message code="blocked_permanently"/></span>
+                      </c:if>
+                    </td>
+                    <td class="align-middle">
+                      <c:if test="${empty user.reports}">
+                        <span class="text-success"><spring:message code="no_reports"/></span>
+                      </c:if>
+                      <c:if test="${not empty user.reports}">
+                        <a href="${baseURL}see_reports/${user.id}" class="link-color text-decoration-none">
+                          <spring:message code="show"/>
+                        </a>
                       </c:if>
                     </td>
                     <td class="align-middle">

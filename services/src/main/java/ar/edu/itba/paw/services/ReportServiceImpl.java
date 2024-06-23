@@ -1,0 +1,36 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.dao.ReportDao;
+import ar.edu.itba.paw.interfaces.dao.ReviewDao;
+import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.interfaces.service.ReportService;
+import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Date;
+
+@Service
+public class ReportServiceImpl implements ReportService {
+
+    private final ReportDao reportDao;
+
+    private final UserService userService;
+
+    @Autowired
+    public ReportServiceImpl(final ReportDao reportDao, final UserService userService) {
+        this.reportDao = reportDao;
+        this.userService = userService;
+    }
+
+    @Transactional
+    @Override
+    public Report create(final String description, final Company company, final int userId) {
+        final User user = userService.findById(userId).orElseThrow();
+        return reportDao.create(description, new Date(), true, company, user);
+    }
+
+}

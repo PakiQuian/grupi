@@ -1,0 +1,13 @@
+package ar.edu.itba.paw.interfaces.dao;
+
+import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Report;
+
+import java.util.Date;
+
+public interface ReportDao {
+
+    Report create(final String description, final Date createdAt, final boolean userReported, final Company company, final User user);
+
+}
