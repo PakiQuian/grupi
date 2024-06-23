@@ -4,15 +4,14 @@ import ar.edu.itba.paw.interfaces.service.ReportService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.ReportForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -31,10 +30,7 @@ public class ReportController {
     }
 
     @RequestMapping(path = "/report/{id}", method = RequestMethod.GET)
-    public ModelAndView reportUser(
-            @PathVariable("id") final int id,
-            @ModelAttribute("report_form") final ReportForm form
-    ) {
+    public ModelAndView reportUser(@PathVariable("id") final int id, @ModelAttribute("report_form") final ReportForm form) {
         return new ModelAndView("report/user");
     }
 
@@ -50,7 +46,7 @@ public class ReportController {
         }
 
         User current_user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        if (current_user.getCompany() == null){
+        if (current_user.getCompany() == null) {
             redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("message.user_report_failed")});
         } else {
             reportService.create(form.getDescription(), current_user.getCompany(), id);
@@ -63,12 +59,19 @@ public class ReportController {
 
     @RequestMapping(path = "/see_reports/{id}", method = RequestMethod.GET)
     public ModelAndView seeReports(
-            @PathVariable("id") final int id
+            @PathVariable("id") final int id,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final Integer page,
+            @RequestParam(value = "orderBy", required = false, defaultValue = "createdAt") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "true") final boolean desc
     ) {
-        User user = userService.findById(id).orElseThrow(UserNotFoundException::new);
+        final ModelAndView mav = new ModelAndView("admin/user_reports");
 
-        ModelAndView mav = new ModelAndView("admin/user_reports");
-        mav.addObject("user", user);
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("user_id", id, QueryCondition.EQUALS, false);
+
+        mav.addObject("reports", reportService.filter(conditions, page, orderBy, desc));
+        mav.addObject("user", userService.findById(id).orElseThrow(UserNotFoundException::new));
+
         return mav;
     }
 

@@ -53,8 +53,7 @@
 
       <c:if test="${empty users.list}">
         <div class="text-center">
-          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-               alt="Empty list">
+          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
         </div>
       </c:if>
 

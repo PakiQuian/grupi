@@ -7,6 +7,8 @@ import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReportService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,12 @@ public class ReportServiceImpl implements ReportService {
     public Report create(final String description, final Company company, final int userId) {
         final User user = userService.findById(userId).orElseThrow();
         return reportDao.create(description, new Date(), true, company, user);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Report> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc) {
+        return reportDao.filter(conditions, Math.max(page, 0), orderBy, desc);
     }
 
 }
