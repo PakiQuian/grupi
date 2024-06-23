@@ -73,8 +73,8 @@ public class ProductDaoJpa implements ProductDao {
     @Override
     public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
         String query = "SELECT id FROM (" +
-                "   SELECT *, (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) " +
-                "   FROM products p" +
+                "   SELECT id, name, description, price, company_id, document_id, category_id, active,"+
+                "   (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) FROM products p" +
                 ") products " +
                 QueryBuilder.buildWhereQuery(conditions, false) +
                 QueryBuilder.buildOrderByQuery(orderBy, desc);

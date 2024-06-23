@@ -16,7 +16,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -110,12 +109,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Optional<Request> findByUserAndPool(final int userId, final int poolId) {
         return requestDao.findByUserAndPool(userId, poolId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Request> getAll() {
-        return requestDao.getAll();
     }
 
     @Transactional(readOnly = true)

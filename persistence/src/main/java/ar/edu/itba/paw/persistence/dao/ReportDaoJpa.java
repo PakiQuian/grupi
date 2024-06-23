@@ -31,7 +31,10 @@ public class ReportDaoJpa implements ReportDao {
 
     @Override
     public Paginator<Report> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc) {
-        String queryString = "SELECT id FROM (SELECT id, description, created_at AS createdAt, user_reported as userReported, company_id, user_id FROM reports) reports " +
+        String queryString = "SELECT id FROM (" +
+                "    SELECT id, description, created_at AS createdAt, user_reported as userReported, " +
+                "    company_id, user_id FROM reports" +
+                ") reports " +
                 QueryBuilder.buildWhereQuery(conditions, false) +
                 QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(queryString);

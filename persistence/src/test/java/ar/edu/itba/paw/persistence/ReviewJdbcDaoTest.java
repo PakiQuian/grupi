@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.ReviewDaoJpa;
 import org.junit.Before;
@@ -8,6 +11,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
@@ -16,6 +20,8 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 import javax.transaction.Transactional;
+
+import java.util.Optional;
 
 import static org.junit.Assert.*;
 
@@ -50,12 +56,89 @@ public class ReviewJdbcDaoTest {
     }
 
     @Test
+    @Rollback
     public void testCreate() {
         final Review review = reviewDao.create(user, product, "description3", 3);
         em.flush();
 
         assertNotNull(review);
         assertEquals(3, JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews"));
+    }
+
+    @Test
+    @Rollback
+    public void testEdit() {
+        reviewDao.edit(1, "description3", 3);
+        em.flush();
+
+        final Optional<Review> review = reviewDao.findById(1);
+
+        assertTrue(review.isPresent());
+        assertEquals("description3", review.get().getDescription());
+        assertEquals(3, review.get().getRating(), 0);
+    }
+
+    @Test
+    @Rollback
+    public void testDelete() {
+        reviewDao.delete(1);
+        em.flush();
+
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews"));
+    }
+
+    @Test
+    @Rollback
+    public void testFindById() {
+        final Optional<Review> review = reviewDao.findById(1);
+
+        assertTrue(review.isPresent());
+        assertEquals(1, review.get().getId());
+        assertEquals("description1", review.get().getDescription());
+        assertEquals(5, review.get().getRating(), 0);
+        assertEquals(3, review.get().getReviewer().getId());
+        assertEquals(3, review.get().getProduct().getId());
+    }
+
+    @Test
+    @Rollback
+    public void testFindByIdNonExisting() {
+        final Optional<Review> review = reviewDao.findById(NON_EXISTING_REVIEW_ID);
+
+        assertFalse(review.isPresent());
+    }
+
+    @Test
+    @Rollback
+    public void testFindByUserAndProduct() {
+        final Optional<Review> review = reviewDao.findByUserAndProduct(3, 3);
+
+        assertTrue(review.isPresent());
+        assertEquals(1, review.get().getId());
+        assertEquals("description1", review.get().getDescription());
+        assertEquals(5, review.get().getRating(), 0);
+        assertEquals(3, review.get().getReviewer().getId());
+        assertEquals(3, review.get().getProduct().getId());
+    }
+
+    @Test
+    @Rollback
+    public void testFilter() {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("reviewer_id", 3, QueryCondition.EQUALS, false);
+
+        final Paginator<Review> paginator = reviewDao.filter(conditions, 0);
+
+        assertEquals(1, paginator.getTotalItems());
+        assertEquals(1, paginator.getList().size());
+
+        final Review review = paginator.getList().getFirst();
+
+        assertEquals(1, review.getId());
+        assertEquals("description1", review.getDescription());
+        assertEquals(5, review.getRating(), 0);
+        assertEquals(3, review.getReviewer().getId());
+        assertEquals(3, review.getProduct().getId());
     }
 
 }

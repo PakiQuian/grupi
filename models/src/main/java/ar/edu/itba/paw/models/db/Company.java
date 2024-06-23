@@ -109,7 +109,7 @@ public class Company {
         this.phone = phone;
     }
 
-    public boolean getValidated() {
+    public boolean isValidated() {
         return validated;
     }
 

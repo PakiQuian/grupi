@@ -5,8 +5,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 
 public abstract class AuthoritiesResolver {
@@ -18,7 +16,7 @@ public abstract class AuthoritiesResolver {
             if (user.isAdmin()) {
                 authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
             } else if (user.getCompany() != null) {
-                if (user.getCompany().getValidated()) {
+                if (user.getCompany().isValidated()) {
                     authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_VIEW"));
                     authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_CREATE"));
                     authorities.add(new SimpleGrantedAuthority("ROLE_COMPANY_PRODUCT_EDIT"));

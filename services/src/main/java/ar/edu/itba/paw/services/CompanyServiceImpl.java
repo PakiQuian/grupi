@@ -65,7 +65,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, address, email, phone, company.getValidated(), cbu);
+        companyDao.edit(id, address, email, phone, company.isValidated(), cbu);
     }
 
     @Transactional

@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface RequestDao {
@@ -22,8 +21,6 @@ public interface RequestDao {
     Optional<Request> findById(final int id);
 
     Optional<Request> findByUserAndPool(final int userId, final int poolId);
-
-    List<Request> getAll();
 
     Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc);
 

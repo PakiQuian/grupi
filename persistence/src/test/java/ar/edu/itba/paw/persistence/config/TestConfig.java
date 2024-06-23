@@ -59,7 +59,7 @@ public class TestConfig {
     @Bean
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
-//        populator.addScript(hsqldbSql);
+        populator.addScript(hsqldbSql);
         populator.addScript(schemaSql);
         populator.addScript(insertsSql);
         return populator;

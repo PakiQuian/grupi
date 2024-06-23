@@ -87,6 +87,7 @@ public class LocationDaoJpaTest {
     public void testFilter() {
         final QueryArguments conditions = new QueryArguments();
         conditions.put("name", "location1", QueryCondition.ILIKE, false);
+
         final List<Location> locations = locationDao.filter(conditions);
         em.flush();
 
