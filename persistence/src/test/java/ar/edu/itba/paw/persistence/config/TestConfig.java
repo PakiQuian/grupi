@@ -29,6 +29,9 @@ public class TestConfig {
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
+    @Value("classpath:inserts.sql")
+    private Resource inserts;
+
     @Bean
     public DataSource dataSource() {
         final SingleConnectionDataSource ds = new SingleConnectionDataSource();
@@ -37,12 +40,12 @@ public class TestConfig {
         ds.setUrl("jdbc:hsqldb:mem:paw");
         ds.setUsername("ha");
         ds.setPassword("");
-        ds.setSuppressClose(true);
+//        ds.setSuppressClose(true);
         return ds;
     }
 
     @Bean
-    public DataSourceInitializer dsInitializer(DataSource ds) {
+    public DataSourceInitializer dsInitializer(final DataSource ds) {
         final DataSourceInitializer initializer = new DataSourceInitializer();
         initializer.setDataSource(ds);
         initializer.setDatabasePopulator(dsPopulator());
@@ -53,6 +56,7 @@ public class TestConfig {
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
         populator.addScript(schemaSql);
+        populator.addScript(inserts);
         return populator;
     }
 

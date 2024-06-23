@@ -3,7 +3,7 @@ package ar.edu.itba.paw.persistence;
 // TODO: reimplementar estos tests
 //@RunWith(SpringJUnit4ClassRunner.class)
 //@ContextConfiguration(classes = TestConfig.class)
-//@Sql(value = "classpath:categories.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+//@Sql(value = "classpath:inserts.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 //public class CategoryJdbcDaoTest {
 //
 //    private static final String NAME = "name";

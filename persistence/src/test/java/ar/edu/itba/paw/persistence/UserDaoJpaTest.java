@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 // TODO: reimplementar estos tests
 //@RunWith(SpringJUnit4ClassRunner.class)
 //@ContextConfiguration(classes = TestConfig.class)
-//@Sql(value = "classpath:users.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+//@Sql(value = "classpath:inserts.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 //@Transactional
 //public class UserDaoJpaTest {
 //
