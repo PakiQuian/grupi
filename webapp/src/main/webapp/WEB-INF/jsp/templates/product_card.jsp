@@ -4,14 +4,37 @@
 
 <div class="card shadow-sm shadow-card">
   <div class="card-header">
-    <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
-      <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
-    </a>
+    <c:if test="${my_product == 0}">
+      <div class="row justify-content-between">
+        <div class="col d-flex align-items-center">
+          <h4 class="card-title text-truncate my-1" title="<c:out value="${product.name}"/>">
+            <c:out value="${product.name}"/>
+          </h4>
+        </div>
+        <div class="col d-flex justify-content-end w-100">
+            <a href="${baseURL}products/${product.id}/edit?nexturl=my_products" class="btn btn-primary mx-1">
+              <i class="fa fa-pencil"></i>
+            </a>
+            <button type="button" class="btn btn-danger mx-1" data-bs-toggle="modal" data-bs-target="#product${product.id}_deletion">
+              <i class="fa fa-trash"></i>
+            </button>
+        </div>
+      </div>
+    </c:if>
+    <c:if test="${my_product != 0}">
+      <a href="${baseURL}companies/${product.company.id}" class="text-decoration-none link-color">
+        <i class="fa fa-building me-2"></i><c:out value="${product.company.name}"/>
+      </a>
+    </c:if>
   </div>
 
   <div class="row card-body align-items-center" onclick="location.href='${baseURL}products/${product.id}'">
     <div class="col-md-8">
-      <h5 class="card-title text-truncate" title="<c:out value="${product.name}"/>"><c:out value="${product.name}"/></h5>
+      <c:if test="${my_product != 0}">
+        <h5 class="card-title text-truncate" title="<c:out value="${product.name}"/>">
+          <c:out value="${product.name}"/>
+        </h5>
+      </c:if>
       <p class="card-text">
         <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
       </p>

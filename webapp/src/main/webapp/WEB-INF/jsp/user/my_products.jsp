@@ -2,6 +2,7 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -27,7 +28,7 @@
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
     </c:if>
     <c:if test="${not empty products.list}">
-      <div class="accordion shadow">
+      <div class="row">
         <c:forEach items="${products.list}" var="product">
 
           <%-- MODAL: Delete product --%>
@@ -57,41 +58,11 @@
             </div>
           </div>
 
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="panelsStayOpen-heading${product.id}">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse${product.id}">
-                <i class="fa fa-box logo-color me-2"></i><c:out value="${product.name}"/>
-              </button>
-            </h2>
-            <div id="panelsStayOpen-collapse${product.id}" class="accordion-collapse collapse">
-              <div class="accordion-body">
-
-                <div class="row d-flex justify-content-between align-items-center">
-                  <div class="col-2">
-                    <a href="${baseURL}products/${product.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
-                      <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
-                    </a>
-                    <a href="${baseURL}products/${product.id}/edit?nexturl=my_products" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
-                      <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
-                    </a>
-                    <button type="button" class="btn btn-danger w-100 shadow" data-bs-toggle="modal" data-bs-target="#product${product.id}_deletion">
-                      <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
-                    </button>
-                  </div>
-
-                  <div class="col-4">
-                    <c:out value="${product.description}"/>
-                  </div>
-
-                  <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
-
-                  <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.documentId}" class="img-fluid rounded" style="max-height: 100px;" alt="Product Image"/>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="col-sm-6 mb-3">
+            <c:set var="my_product" value="${0}"/>
+            <%@ include file="/WEB-INF/jsp/templates/product_card.jsp" %>
           </div>
+
         </c:forEach>
       </div>
     </c:if>
