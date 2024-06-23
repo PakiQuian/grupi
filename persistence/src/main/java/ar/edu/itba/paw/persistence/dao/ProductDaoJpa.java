@@ -51,12 +51,11 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public Paginator<Product> getAll(int page) {
-        Query paginatorQuery = entityManager.createNativeQuery("SELECT id FROM products WHERE active = true");
-
-        long countResult = (long) paginatorQuery.getSingleResult();
-
-        return getProductPaginator(page, paginatorQuery, (int) countResult, "id", true);
+    public List<Product> getAllFromCompany(int id) {
+        String queryString = "from Product p where p.company.id = :companyId order by name";
+        TypedQuery<Product> query = entityManager.createQuery(queryString, Product.class);
+        query.setParameter("companyId", id);
+        return query.getResultList();
     }
 
     @Override

@@ -82,8 +82,8 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Product> getAll(final int page) {
-        return productDao.getAll(page);
+    public List<Product> getAllFromCompany(final int companyId) {
+        return productDao.getAllFromCompany(companyId);
     }
 
     @Transactional(readOnly = true)

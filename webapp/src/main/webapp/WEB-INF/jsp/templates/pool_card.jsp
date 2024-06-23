@@ -4,32 +4,46 @@
 
 <div class="card shadow-sm shadow-card">
   <c:if test="${product_detail != 0}">
-    <div class="card-header">
-      <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">
-        <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>
-      </a>
-    </div>
+<%--    <div class="card-header">--%>
+<%--      <a href="${baseURL}products/${pool.product.id}" class="text-decoration-none link-color">--%>
+<%--        <i class="fa fa-box me-2"></i><c:out value="${pool.product.name}"/>--%>
+<%--      </a>--%>
+<%--    </div>--%>
   </c:if>
 
   <div class="card-body" onclick="location.href='${baseURL}pools/${pool.id}'">
     <div class="row">
-      <div class="col-md-8">
-        <h5 class="card-title text-truncate">
-          <c:if test="${pool.location.id == null || pool.location.id == 1}">
-            <spring:message code="pool.no_location"/>
-          </c:if>
-          <c:if test="${pool.location.id != null && pool.location.id != 1}">
-            <span title="<c:out value="${pool.location.name}"/>">
-              <spring:message code="pool.location"/> <c:out value="${pool.location.name}"/>
-            </span>
-          </c:if>
-        </h5>
-
+      <div class="<c:if test="${product_detail != 0}">col-md-8</c:if><c:if test="${product_detail == 0}">col-12</c:if>">
         <c:if test="${product_detail != 0}">
+          <h4 class="card-title text-truncate">
+            <span class="logo-color">
+              <c:out value="${pool.product.name}"/>
+            </span>
+          </h4>
+
           <p class="card-text">
-            <small class="text-muted"><c:out value="${pool.product.company.name}"/></small><br>
-            <small class="text-muted"><spring:message code="category.${pool.product.category.name}"/></small>
+            <small class="text-muted">
+              <i class="fa fa-building me-2"></i><c:out value="${pool.product.company.name}"/>
+            </small><br>
+            <small class="text-muted">
+              <i class="fa fa-icons me-2"></i><spring:message code="category.${pool.product.category.name}"/>
+            </small><br>
+            <small class="text-muted">
+              <c:if test="${pool.location.id == null || pool.location.id == 1}">
+                <i class="fa fa-location-dot me-2"></i><spring:message code="pool.no_location"/>
+              </c:if>
+              <c:if test="${pool.location.id != null && pool.location.id != 1}">
+                <i class="fa fa-location-dot me-2"></i><c:out value="${pool.location.name}"/>
+              </c:if>
+            </small>
           </p>
+        </c:if>
+        <c:if test="${product_detail == 0}">
+          <h5 class="card-title text-truncate pb-1">
+            <span class="logo-color">
+              <spring:message code="pool.location" arguments="${pool.location.name}"/>
+            </span>
+          </h5>
         </c:if>
 
         <p class="card-text"><fmt:formatNumber value="${pool.price}" type="currency"/></p>

@@ -67,17 +67,15 @@
     </div>
   </c:if>
 
-  <div class="row">
-    <div class="col-8 d-flex flex-column">
+  <div class="row pt-2">
+    <div class="col-8">
       <c:if test="${not empty pools.list}">
-        <div class="mb-4">
-          <h2>
-            <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
-              <spring:message code="product_pools" arguments="${product.name}"/><i class="fa fa-angle-right ms-2"></i>
-            </a>
-          </h2>
-          <hr class="mt-2">
-        </div>
+        <h3>
+          <a href="${baseURL}pools?product_id=${product.id}" class="text-decoration-none link-color">
+            <spring:message code="hottest_pools"/><i class="fa fa-angle-right ms-2"></i>
+          </a>
+        </h3>
+        <hr class="mt-2">
         <div class="row">
           <c:forEach items="${pools.list}" var="pool">
             <div class="col-lg-4 col-md-6 pb-3 pt-1">
@@ -163,7 +161,6 @@
                 <i class="far fa-star hovered-rating"></i>
               </c:forEach>
             </c:if>
-            <span class="fw-bold me-1">(<c:out value="${product.rating}"/>)</span>
           </h5>
 
           <p class="card-title">

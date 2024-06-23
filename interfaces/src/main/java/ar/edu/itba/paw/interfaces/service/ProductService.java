@@ -21,7 +21,7 @@ public interface ProductService {
 
     Optional<Product> findById(final int id);
 
-    Paginator<Product> getAll(final int page);
+    List<Product> getAllFromCompany(final int companyId);
 
     List<Product> getAllFromRequest(final Integer userId);
 

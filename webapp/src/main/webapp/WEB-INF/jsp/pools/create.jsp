@@ -29,11 +29,10 @@
                     <span class="input-group-text"><i class="fa fa-box"></i></span>
                     <form:select path="productId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
-                      <c:forEach items="${products.list}" var="product">
+                      <c:forEach items="${products}" var="product">
                         <c:choose>
                           <c:when test="${product.id eq param.product_id}">
-                            <form:option value="${product.id}" label="${product.name}"
-                                         selected="selected"/>
+                            <form:option value="${product.id}" label="${product.name}" selected="selected"/>
                           </c:when>
                           <c:otherwise>
                             <form:option value="${product.id}" label="${product.name}"/>
