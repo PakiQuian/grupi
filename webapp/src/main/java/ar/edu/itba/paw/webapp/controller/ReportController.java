@@ -31,7 +31,7 @@ public class ReportController {
 
     @RequestMapping(path = "/report/{id}", method = RequestMethod.GET)
     public ModelAndView reportUser(@PathVariable("id") final int id, @ModelAttribute("report_form") final ReportForm form) {
-        return new ModelAndView("report/user");
+        return new ModelAndView("reports/create");
     }
 
     @RequestMapping(path = "/report/{id}", method = RequestMethod.POST)

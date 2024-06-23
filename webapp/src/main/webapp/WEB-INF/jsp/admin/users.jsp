@@ -6,7 +6,7 @@
 
 <!DOCTYPE html>
 <html>
-<c:set var="title" value="products.list"/>
+<c:set var="title" value="admin.users"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

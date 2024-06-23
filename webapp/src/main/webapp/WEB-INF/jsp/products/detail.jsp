@@ -6,6 +6,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="products.detail"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

@@ -5,6 +5,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="user.edit_company"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
