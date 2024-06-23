@@ -1,14 +1,3 @@
--- DELETE FROM categories;
--- DELETE FROM companies;
--- DELETE FROM documents;
--- DELETE FROM locations;
--- DELETE FROM pools;
--- DELETE FROM products;
--- DELETE FROM reports;
--- DELETE FROM requests;
--- DELETE FROM reviews;
--- DELETE FROM users;
-
 -- Insert default categories if they do not exist
 INSERT INTO categories(id, name, icon_name)
 VALUES  (1, 'category1', 'icon1'),
