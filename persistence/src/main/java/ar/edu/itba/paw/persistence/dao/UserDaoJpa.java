@@ -80,8 +80,10 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public Paginator<User> filter(final QueryArguments conditions, final int page) {
-        String query = "SELECT id FROM (SELECT *, CONCAT(first_name, ' ', last_name) AS full_name FROM users) users " +
-                " WHERE admin = false " +
+        String query = "SELECT id FROM (" +
+                "    SELECT id, email, first_name, last_name, location_id, token, validated, admin, block_level, blocked_until, "+
+                "    CONCAT(first_name, ' ', last_name) AS full_name FROM users"+
+                ") users WHERE admin = false " +
                 QueryBuilder.buildWhereQuery(conditions, true) +
                 " ORDER BY full_name, email";
         Query paginatorQuery = entityManager.createNativeQuery(query);
