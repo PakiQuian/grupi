@@ -1,12 +1,16 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.persistence.config.TestConfig;
+import ar.edu.itba.paw.persistence.dao.CategoryDaoJpa;
 import ar.edu.itba.paw.persistence.dao.UserDaoJpa;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
@@ -18,6 +22,40 @@ import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 
 import static org.junit.Assert.*;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = TestConfig.class)
+@Transactional
+public class UserDaoJpaTest {
+
+    private static final int NON_EXISTING_USER_ID = 30;
+
+    @Autowired
+    private DataSource ds;
+
+    @Autowired
+    private UserDaoJpa userDao;
+
+    private JdbcTemplate jdbcTemplate;
+
+    @PersistenceContext
+    private EntityManager em;
+
+    @Before
+    public void setUp() {
+        jdbcTemplate = new JdbcTemplate(ds);
+    }
+
+    @Test
+    @Rollback
+    public void testCreate() {
+        final User user = userDao.create("email1", "password1", "user1", "user1", new Location(1, "location1"), true, "a", false, 0, null);
+        em.flush();
+
+        assertNotNull(user);
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+    }
+}
 
 // TODO: reimplementar estos tests
 //@RunWith(SpringJUnit4ClassRunner.class)

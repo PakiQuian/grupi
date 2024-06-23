@@ -20,17 +20,17 @@ VALUES  (1, '1111', 'image/png', 'image1'),
         (6, '6666', 'image/png', 'image6');
 
 INSERT INTO users(id, email, password, first_name, last_name, location_id, token, validated, admin, block_level, blocked_until)
-VALUES  (1, 'user1@email.com', 'password1', 'user1', 'user1', 1, 'a', TRUE, FALSE, 0, NULL),
-        (2, 'user2@email.com', 'password2', 'user2', 'user2', 2, 'b', TRUE, FALSE, 0, NULL),
-        (3, 'user3@email.com', 'password3', 'user3', 'user3', 3, 'c', TRUE, FALSE, 0, NULL),
-        (4, 'user4@email.com', 'password4', 'user4', 'user4', 1, 'd', TRUE, FALSE, 0, NULL),
-        (5, 'user5@email.com', 'password5', 'user5', 'user5', 2, 'e', FALSE, FALSE, 0, NULL),
-        (6, 'user6@email.com', 'password6', 'user6', 'user6', 3, 'f', TRUE, TRUE, 0, NULL);
+VALUES  (1, 'email1', 'password1', 'user1', 'user1', 1, 'a', TRUE, FALSE, 0, NULL),
+        (2, 'email2', 'password2', 'user2', 'user2', 2, 'b', TRUE, FALSE, 0, NULL),
+        (3, 'email3', 'password3', 'user3', 'user3', 3, 'c', TRUE, FALSE, 0, NULL),
+        (4, 'email4', 'password4', 'user4', 'user4', 1, 'd', TRUE, FALSE, 0, NULL),
+        (5, 'email5', 'password5', 'user5', 'user5', 2, 'e', FALSE, FALSE, 0, NULL),
+        (6, 'email6', 'password6', 'user6', 'user6', 3, 'f', TRUE, TRUE, 0, NULL);
 
 -- Insert default companies if they do not exist
 INSERT INTO companies(id, name, address, email, phone, validated, owner_id, document_id, cbu)
-VALUES  (1, 'company1', 'address1', 'company1@email.com', 'phone1', TRUE, 1, 1, 'cbu1'),
-        (2, 'company2', 'address2', 'company2@email.com', 'phone2', FALSE, 2, 2, 'cbu2');
+VALUES  (1, 'company1', 'address1', 'companyemail1', 'phone1', TRUE, 1, 1, 'cbu1'),
+        (2, 'company2', 'address2', 'companyemail2', 'phone2', FALSE, 2, 2, 'cbu2');
 
 -- Insert default products if they do not exist
 INSERT INTO products(id, name, description, price, company_id, document_id, category_id, active)

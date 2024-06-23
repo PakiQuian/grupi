@@ -85,6 +85,23 @@ public class User {
         this.blockedUntil = blockedUntil;
     }
 
+    public User(
+            final int id,
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final Location location,
+            final boolean validated,
+            final String token,
+            final boolean admin,
+            final int blockLevel,
+            final Date blockedUntil
+    ) {
+        this(email, password, firstName, lastName, location, validated, token, admin, blockLevel, blockedUntil);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }

@@ -27,7 +27,7 @@ import static org.junit.Assert.*;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
 @Transactional
-public class CategoryJdbcDaoTest {
+public class CategoryDaoJpaTest {
 
     private static final int NON_EXISTING_CATEGORY_ID = 30;
 
@@ -107,9 +107,9 @@ public class CategoryJdbcDaoTest {
     @Test
     @Rollback
     public void testFilter() {
-        QueryArguments args = new QueryArguments();
-        args.put("name", "category1", QueryCondition.EQUALS, false);
-        final List<Category> categories = categoryDao.filter(args);
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category1", QueryCondition.ILIKE, false);
+        final List<Category> categories = categoryDao.filter(conditions);
         em.flush();
 
         assertEquals(1, categories.size());
@@ -121,9 +121,9 @@ public class CategoryJdbcDaoTest {
     @Test
     @Rollback
     public void testFilterNonExisting() {
-        QueryArguments args = new QueryArguments();
-        args.put("name", "category4", QueryCondition.EQUALS, false);
-        final List<Category> categories = categoryDao.filter(args);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category4", QueryCondition.ILIKE, false);
+        final List<Category> categories = categoryDao.filter(conditions);
         em.flush();
 
         assertTrue(categories.isEmpty());
@@ -132,10 +132,10 @@ public class CategoryJdbcDaoTest {
     @Test
     @Rollback
     public void testFilterMultipleConditions() {
-        QueryArguments args = new QueryArguments();
-        args.put("name", "category1", QueryCondition.EQUALS, false);
-        args.put("iconName", "icon1", QueryCondition.EQUALS, false);
-        final List<Category> categories = categoryDao.filter(args);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category1", QueryCondition.ILIKE, false);
+        conditions.put("iconName", "icon1", QueryCondition.ILIKE, false);
+        final List<Category> categories = categoryDao.filter(conditions);
         em.flush();
 
         assertEquals(1, categories.size());
@@ -147,10 +147,10 @@ public class CategoryJdbcDaoTest {
     @Test
     @Rollback
     public void testFilterMultipleConditionsNonExisting() {
-        QueryArguments args = new QueryArguments();
-        args.put("name", "category1", QueryCondition.EQUALS, false);
-        args.put("iconName", "icon2", QueryCondition.EQUALS, false);
-        final List<Category> categories = categoryDao.filter(args);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category1", QueryCondition.ILIKE, false);
+        conditions.put("iconName", "icon2", QueryCondition.ILIKE, false);
+        final List<Category> categories = categoryDao.filter(conditions);
         em.flush();
 
         assertTrue(categories.isEmpty());
@@ -159,10 +159,10 @@ public class CategoryJdbcDaoTest {
     @Test
     @Rollback
     public void testFilterMultipleResponse() {
-        QueryArguments args = new QueryArguments();
-        args.put("name", "category1", QueryCondition.ILIKE, true);
-        args.put("icon_name", "icon2", QueryCondition.ILIKE, false);
-        final List<Category> categories = categoryDao.filter(args);
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category1", QueryCondition.ILIKE, true);
+        conditions.put("icon_name", "icon2", QueryCondition.ILIKE, false);
+        final List<Category> categories = categoryDao.filter(conditions);
         em.flush();
 
         assertEquals(2, categories.size());
