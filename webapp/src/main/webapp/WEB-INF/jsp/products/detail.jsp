@@ -134,8 +134,6 @@
     </div>
   </div>
 
-
-
   <div class="mb-4 mt-4">
     <h2 class="logo-color"><spring:message code="reviews" arguments="${product.name}"/></h2>
     <hr class="mt-2">

@@ -81,8 +81,12 @@ public class AdminController {
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
         companyService.validate(company.getId());
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.company_validated")});
+        sessionRegistry.getAllPrincipals().stream()
+                .filter(principal -> ((AuthUser) principal).getUserId() == company.getOwner().getId())
+                .forEach(principal -> sessionRegistry.getAllSessions(principal, false)
+                        .forEach(SessionInformation::expireNow));
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.company_validated")});
         return new ModelAndView("redirect:/admin/companies");
     }
 

@@ -215,16 +215,21 @@ public class UserController {
     }
 
     @RequestMapping(path = "/my_products", method = RequestMethod.GET)
-    public ModelAndView myProducts(@RequestParam(value = "page", required = false, defaultValue = "0") final int page) {
+    public ModelAndView myProducts(
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false, defaultValue = "price") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "false") final Boolean desc
+    ) {
         final ModelAndView mav = new ModelAndView("user/my_products");
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
         QueryArguments conditions = new QueryArguments();
+        conditions.put("name", search, QueryCondition.ILIKE, false);
         conditions.put("company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
-        // TODO: order by y filters
-        mav.addObject("products", productService.filter(conditions, page, "id", false));
+        mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
 
         return mav;
     }
