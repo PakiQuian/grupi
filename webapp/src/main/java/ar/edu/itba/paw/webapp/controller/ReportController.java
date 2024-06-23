@@ -6,7 +6,7 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.ReportForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;

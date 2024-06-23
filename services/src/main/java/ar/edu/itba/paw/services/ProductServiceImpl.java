@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
+import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
@@ -52,14 +53,14 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public void edit(final int id, final String name, final String description, final double price, final Category category) {
-        final Product product = productDao.findById(id).orElseThrow();
+        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         productDao.edit(id, name, description, price, product.getDocumentId(), category);
     }
 
     @Transactional
     @Override
     public void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes) {
-        final Product product = productDao.findById(id).orElseThrow();
+        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         documentService.delete(product.getDocumentId());
         final Document document = documentService.create(imageName, imageFileType, imageBytes);
         productDao.edit(id, product.getName(), product.getDescription(), product.getPrice(), document.getId(), product.getCategory());
@@ -68,7 +69,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public void delete(final int id) {
-        final Product product = productDao.findById(id).orElseThrow();
+        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         product.getPools().forEach(pool -> poolService.delete(pool.getId()));
         productDao.delete(id);
         emailService.sendProductDeletedEmail(product, LocaleContextHolder.getLocale());

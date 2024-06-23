@@ -8,7 +8,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;

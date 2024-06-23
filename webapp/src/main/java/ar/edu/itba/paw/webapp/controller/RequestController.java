@@ -4,7 +4,7 @@ import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.message.Message;
-import ar.edu.itba.paw.webapp.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
 import org.springframework.beans.factory.annotation.Autowired;

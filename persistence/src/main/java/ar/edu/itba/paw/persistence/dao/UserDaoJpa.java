@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
@@ -41,7 +42,7 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public void updatePassword(String email, String password) {
-        User user = findByEmail(email).orElseThrow();
+        User user = findByEmail(email).orElseThrow(UserNotFoundException::new);
         user.setPassword(password);
     }
 

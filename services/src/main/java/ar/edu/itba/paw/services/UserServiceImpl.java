@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
@@ -49,7 +50,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void edit(final int id, final String firstName, final String lastName, final Location location) {
-        User user = userDao.findById(id).orElseThrow();
+        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         userDao.edit(id, firstName, lastName, location, user.getBlockLevel(), user.getBlockedUntil());
     }
 
@@ -75,7 +76,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void blockUser(final int id){
-        User user = userDao.findById(id).orElseThrow();
+        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         int blockLevel = user.getBlockLevel() + 1;
 
         Date blockedUntil = switch (blockLevel) {
@@ -126,7 +127,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void resendValidationEmail(final int id) {
         userDao.updateToken(id, generateToken(24) + ":v");
-        emailService.sendValidationTokenEmail(userDao.findById(id).orElseThrow(), LocaleContextHolder.getLocale());
+        emailService.sendValidationTokenEmail(userDao.findById(id).orElseThrow(UserNotFoundException::new), LocaleContextHolder.getLocale());
     }
 
     @Transactional

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReportDao;
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReportService;
@@ -31,7 +32,7 @@ public class ReportServiceImpl implements ReportService {
     @Transactional
     @Override
     public Report create(final String description, final Company company, final int userId) {
-        final User user = userService.findById(userId).orElseThrow();
+        final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return reportDao.create(description, new Date(), true, company, user);
     }
 

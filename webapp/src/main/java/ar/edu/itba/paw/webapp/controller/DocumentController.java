@@ -2,7 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.webapp.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

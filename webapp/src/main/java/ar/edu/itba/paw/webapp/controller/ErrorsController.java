@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.webapp.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;

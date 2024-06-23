@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
@@ -44,7 +45,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request edit(final int id, final int quantity) {
-        final Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         requestDao.edit(id, quantity, request.getDownPaymentDocumentId(), request.getFinalPaymentDocumentId());
         return request;
     }
@@ -52,7 +53,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request uploadDownPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
-        final Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
         requestDao.edit(id, request.getQuantity(), document.getId(), request.getFinalPaymentDocumentId());
         return request;
@@ -61,7 +62,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request uploadFinalPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
-        final Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
         requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), document.getId());
         return request;
@@ -70,7 +71,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public void delete(final int id) {
-        final Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         emailService.sendRequestDeletedEmail(request, LocaleContextHolder.getLocale());
         requestDao.delete(id);
     }
@@ -78,7 +79,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request.Status setStatus(final int id, final Request.Status status) {
-        final Request request = requestDao.findById(id).orElseThrow();
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         final Request.Status oldStatus = request.getStatus();
         requestDao.setStatus(id, status);
 

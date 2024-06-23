@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
+import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
 import ar.edu.itba.paw.models.db.Product;
@@ -30,7 +31,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     @Override
     public Review create(final User reviewer, final int productId, final String description, final double rating) {
-        final Product product = productService.findById(productId).orElseThrow();
+        final Product product = productService.findById(productId).orElseThrow(ProductNotFoundException::new);
         return reviewDao.create(reviewer, product, description, rating);
     }
 

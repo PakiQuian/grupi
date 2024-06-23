@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.exception.ReviewNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.webapp.form.ReviewForm;
@@ -30,7 +31,7 @@ public class ReviewController {
             @ModelAttribute("review_form") final ReviewForm reviewForm
     ) {
         final ModelAndView mav = new ModelAndView("reviews/edit");
-        mav.addObject("review", reviewService.findById(id).orElseThrow());
+        mav.addObject("review", reviewService.findById(id).orElseThrow(ReviewNotFoundException::new));
         return mav;
     }
 
@@ -44,7 +45,7 @@ public class ReviewController {
             return editReviewForm(id, reviewForm);
         }
 
-        final Review review = reviewService.findById(id).orElseThrow();
+        final Review review = reviewService.findById(id).orElseThrow(ReviewNotFoundException::new);
         reviewService.edit(id, reviewForm.getDescription(), reviewForm.getRating());
         return new ModelAndView("redirect:/products/" + review.getProduct().getId() + "#reviews");
     }
