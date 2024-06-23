@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
@@ -37,13 +38,13 @@ public class TestConfig {
 
     @Bean
     public DataSource dataSource() {
-        final SingleConnectionDataSource ds = new SingleConnectionDataSource();
+        final SimpleDriverDataSource ds = new SimpleDriverDataSource();
 
-        ds.setDriverClassName(JDBCDriver.class.getName());
+        ds.setDriverClass(JDBCDriver.class);
         ds.setUrl("jdbc:hsqldb:mem:paw");
         ds.setUsername("ha");
         ds.setPassword("");
-        ds.setSuppressClose(true);
+//        ds.setSuppressClose(true);
         return ds;
     }
 

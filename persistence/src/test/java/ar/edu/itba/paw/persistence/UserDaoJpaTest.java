@@ -41,19 +41,22 @@ public class UserDaoJpaTest {
     @PersistenceContext
     private EntityManager em;
 
+    private Location location;
+
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
+        location = new Location(1, "location1");
     }
 
     @Test
     @Rollback
     public void testCreate() {
-        final User user = userDao.create("email1", "password1", "user1", "user1", new Location(1, "location1"), true, "a", false, 0, null);
+        final User user = userDao.create("email7", "password7", "user1", "user1", location, true, "token_unico", false, 0, null);
         em.flush();
 
         assertNotNull(user);
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+        assertEquals(7, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
     }
 }
 
