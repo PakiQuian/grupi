@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -178,7 +178,7 @@
             </a>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
+            <spring:message code="created_at"/>: <fmt:formatDate value="${pool.createdAt}"/>
           </div>
           <c:if test="${pool.downPayment == 0}">
             <div class="mt-1 text-muted">

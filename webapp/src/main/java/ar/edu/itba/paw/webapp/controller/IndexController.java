@@ -102,10 +102,6 @@ public class IndexController {
         if (errors.hasErrors()) {
             return registerUserForm(form);
         }
-        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
-            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return registerUserForm(form);
-        }
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.create(
@@ -139,10 +135,6 @@ public class IndexController {
             RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
-            return registerCompanyForm(form);
-        }
-        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
-            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
             return registerCompanyForm(form);
         }
 

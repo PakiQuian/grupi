@@ -1,7 +1,8 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@ page contentType="text/html;charset=UTF-8"%>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -147,7 +148,7 @@
                         <span class="text-success"><spring:message code="not_blocked"/></span>
                       </c:if>
                       <c:if test="${user.blockLevel != 0}">
-                        <c:out value="${user.blockedUntil.toLocaleString()}"/>
+                        <fmt:formatDate type="both" timeStyle="short" value="${user.blockedUntil}"/>
                       </c:if>
                       <c:if test="${user.blockLevel == 4}">
                         <span class="text-danger"><spring:message code="blocked_permanently"/></span>

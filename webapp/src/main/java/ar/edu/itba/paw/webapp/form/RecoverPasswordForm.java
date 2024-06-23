@@ -1,8 +1,11 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
+
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
+@PasswordsMatch
 public class RecoverPasswordForm {
 
     @NotNull

@@ -2,11 +2,13 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
+import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
+@PasswordsMatch
 public class UserRegisterForm {
 
     @Email

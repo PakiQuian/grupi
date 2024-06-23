@@ -23,7 +23,7 @@
     </ul>
     <ul class="navbar-nav">
       <%-- COMPANY --%>
-      <c:if test="${current_user != null && current_user.company != null && current_user.company.validated}">
+      <c:if test="${current_user != null && current_user.validated && current_user.company != null && current_user.company.validated}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_pools"><i class="fa fa-gavel me-2"></i><spring:message code="navbar.company_pools"/></a>
         </li>
@@ -33,14 +33,14 @@
       </c:if>
 
       <%-- CLIENT --%>
-      <c:if test="${current_user != null && current_user.company == null && not current_user.admin}">
+      <c:if test="${current_user != null && current_user.validated && current_user.company == null && not current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_requests"><i class="fa fa-hand-point-up me-2"></i><spring:message code="navbar.user_requests"/></a>
         </li>
       </c:if>
 
       <%-- ADMIN --%>
-      <c:if test="${current_user != null && current_user.admin}">
+      <c:if test="${current_user != null && current_user.validated && current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}admin/users"><i class="fa fa-users me-2"></i><spring:message code="navbar.users"/></a>
         </li>

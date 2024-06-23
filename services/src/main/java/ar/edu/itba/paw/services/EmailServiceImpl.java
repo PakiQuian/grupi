@@ -79,6 +79,16 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
+    public void sendValidationTokenEmail(final User to, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("username", to.getFirstName());
+        mailVariables.put("token", to.getToken());
+        final String subject = messageSource.getMessage("email.validation.token.subject", null, locale);
+        sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
     public void sendRequestMadeEmail(final Request request, final Locale locale) {
         final Map<String, Object> mailVariables = getRequestMailVariables(request);
         final String subject = messageSource.getMessage("email.request.made.subject", null, locale);

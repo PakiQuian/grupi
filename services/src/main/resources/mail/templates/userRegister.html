@@ -14,7 +14,7 @@
     <p th:text="#{email.register.confirm_account}"/>
 
     <br>
-    <a th:href="@{{basePath}/profile/validate(token=${token}, basePath=${basePath})}" th:text="#{email.register.confirm_account.button}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
+    <a th:href="@{{basePath}/validate(token=${token}, basePath=${basePath})}" th:text="#{email.register.confirm_account.button}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
 
     <br><br>
     <p th:text="#{email.footer}"/>

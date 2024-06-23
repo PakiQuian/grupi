@@ -90,15 +90,23 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public ValidationType validateAccount(final int id, final String token) {
+    public ValidationType validateAccount(final String token) {
         if (token == null || token.isEmpty()) {
             return ValidationType.INVALID_TOKEN;
         }
 
-        final Optional<User> user = userDao.findById(id);
+        final Optional<User> user = userDao.findByToken(token);
+        if (user.isEmpty()) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        if (user.get().isValidated()) {
+            return ValidationType.VALIDATED;
+        }
+
         final String[] tokenSplit = token.split(":");
 
-        if (!tokenSplit[2].equals("v") || user.isEmpty() || !user.get().getToken().equals(token)) {
+        if (!tokenSplit[2].equals("v") || !user.get().getToken().equals(token)) {
             return ValidationType.INVALID_TOKEN;
         }
 
@@ -116,8 +124,8 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void resendValidationEmail(final int id) {
-        // TODO: enviar mail
-        userDao.updateToken(id, generateToken(24));
+        userDao.updateToken(id, generateToken(24) + ":v");
+        emailService.sendValidationTokenEmail(userDao.findById(id).orElseThrow(), LocaleContextHolder.getLocale());
     }
 
     @Transactional

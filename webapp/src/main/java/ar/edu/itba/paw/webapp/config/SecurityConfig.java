@@ -129,7 +129,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
 
                 // Public access
-                .requestMatchers("/", "/errors/**", "/companies/{id}", "/products", "/products/{id}", "/pools", "/css/**", "/js/**", "/media/**").permitAll()
+                .requestMatchers("/", "/validate", "/companies/{id}", "/products", "/products/{id}", "/pools", "/css/**", "/js/**", "/media/**").permitAll()
 
                 // Authentication required
                 .requestMatchers("/**").authenticated()

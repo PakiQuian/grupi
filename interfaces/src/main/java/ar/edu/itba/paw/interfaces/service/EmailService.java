@@ -12,6 +12,8 @@ public interface EmailService {
 
     void sendCompanyRegisterEmail(final Company to, final Locale locale);
 
+    void sendValidationTokenEmail(final User to, final Locale locale);
+
     void sendRequestMadeEmail(final Request request, final Locale locale);
 
     void sendRequestDeletedEmail(final Request request, final Locale locale);
