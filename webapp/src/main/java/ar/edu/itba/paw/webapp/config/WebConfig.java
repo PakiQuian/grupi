@@ -36,8 +36,8 @@ import java.util.Properties;
         "ar.edu.itba.paw.services",
         "ar.edu.itba.paw.persistence"
 })
-//@PropertySource("classpath:/config/development.properties")
-@PropertySource("classpath:/config/production.properties")
+@PropertySource("classpath:/config/development.properties")
+//@PropertySource("classpath:/config/production.properties")
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
@@ -70,7 +70,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     public CommonsMultipartResolver multipartResolver() {
         final CommonsMultipartResolver multipartResolver = new CommonsMultipartResolver();
-        multipartResolver.setMaxUploadSize(10000000);
+        multipartResolver.setMaxUploadSize(15 * 1024 * 1024);
         return multipartResolver;
     }
 

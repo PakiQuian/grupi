@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import ar.edu.itba.paw.webapp.form.validations.AllowedSize;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,6 +14,7 @@ public class UploadDocumentForm {
     private static final Logger LOGGER = LoggerFactory.getLogger(UploadDocumentForm.class);
 
     @NotNull
+    @AllowedSize
     @AllowedFiletypes(filetypes = {"image/jpeg", "image/jpg", "image/png", "application/pdf"})
     private MultipartFile receipt;
 
