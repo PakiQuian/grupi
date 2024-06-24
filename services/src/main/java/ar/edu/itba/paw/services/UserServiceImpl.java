@@ -60,7 +60,7 @@ public class UserServiceImpl implements UserService {
         final Optional<User> user = userDao.findById(id);
 
         if (user.isPresent() && passwordEncoder.matches(oldPassword, user.get().getPassword())) {
-            userDao.updatePassword(user.get().getEmail(), newPassword);
+            userDao.updatePassword(user.get().getEmail(), passwordEncoder.encode(newPassword));
             return true;
         }
 
@@ -71,6 +71,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updatePassword(final String email, final String password) {
         userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean checkPassword(final int id, final String password) {
+        final Optional<User> user = userDao.findById(id);
+        return user.isPresent() && passwordEncoder.matches(password, user.get().getPassword());
     }
 
     @Transactional

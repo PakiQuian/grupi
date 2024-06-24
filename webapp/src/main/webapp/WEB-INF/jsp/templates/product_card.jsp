@@ -36,7 +36,7 @@
         </h5>
       </c:if>
       <p class="card-text">
-        <small class="text-muted"><spring:message code="category.${product.category.name}"/></small>
+        <small class="text-muted"><spring:message htmlEscape="true" code="category.${product.category.name}"/></small>
       </p>
 
       <p class="card-text"><fmt:formatNumber value="${product.price}" type="currency"/></p>
@@ -44,7 +44,7 @@
 
       <c:if test="${product.rating == 0}">
         <div class="pb-2">
-          <span class="text-muted"><spring:message code="no_reviews"/></span>
+          <span class="text-muted"><spring:message htmlEscape="true" code="no_reviews"/></span>
         </div>
       </c:if>
       <c:if test="${product.rating > 0}">

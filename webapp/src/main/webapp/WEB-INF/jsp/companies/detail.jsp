@@ -13,33 +13,33 @@
   <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
   <div class="mb-4">
     <div class="card shadow p-0">
-      <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message code="general_information"/></div>
+      <div class="card-header"><i class="fa fa-circle-info me-2"></i><spring:message htmlEscape="true" code="general_information"/></div>
       <div class="card-body">
         <div class="row">
           <div class="table-responsive col-md-8">
             <table class="table table-striped table-borderless mb-0">
               <tbody>
               <tr>
-                <th scope="row" style="width: 50%"><spring:message code="name"/></th>
+                <th scope="row" style="width: 50%"><spring:message htmlEscape="true" code="name"/></th>
                 <td><c:out value="${company.name}"/></td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="address"/></th>
+                <th scope="row"><spring:message htmlEscape="true" code="address"/></th>
                 <td><c:out value="${company.address}"/></td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="email"/></th>
+                <th scope="row"><spring:message htmlEscape="true" code="email"/></th>
                 <td><c:out value="${company.email}"/></td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="phone"/></th>
+                <th scope="row"><spring:message htmlEscape="true" code="phone"/></th>
                 <td><c:out value="${company.phone}"/></td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="cbu"/></th>
+                <th scope="row"><spring:message htmlEscape="true" code="cbu"/></th>
                 <td>
                   <c:if test="${company.cbu == ''}">
-                    <span class="text-danger"><spring:message code="not_set"/></span>
+                    <span class="text-danger"><spring:message htmlEscape="true" code="not_set"/></span>
                   </c:if>
                   <c:if test="${company.cbu != ''}">
                     <c:out value="${company.cbu}"/>
@@ -47,7 +47,7 @@
                 </td>
               </tr>
               <tr>
-                <th scope="row"><spring:message code="total_products"/></th>
+                <th scope="row"><spring:message htmlEscape="true" code="total_products"/></th>
                 <td><c:out value="${products.totalItems}"/></td>
               </tr>
               </tbody>
@@ -69,7 +69,7 @@
   <div class="mb-4 mt-5">
     <h2>
       <a href="${baseURL}products?company_id=${company.id}" class="text-decoration-none link-color">
-        <spring:message code="company_products" arguments="${company.name}"/><i class="fa fa-angle-right ms-2"></i>
+        <spring:message htmlEscape="true" code="company_products" arguments="${company.name}"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
     <hr class="mt-2">

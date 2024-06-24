@@ -6,8 +6,8 @@
 <div class="card shadow mb-3">
   <div class="card-body">
     <h5 class="d-flex justify-content-between mb-2">
-      <div>
-        <span class="fw-bold"><spring:message code="review_by"/>:</span> <c:out value="${review.reviewer.displayName}"/>
+      <div class="fw-bold">
+        <spring:message htmlEscape="true" code="review_by" arguments="${review.reviewer.displayName}" argumentSeparator="^"/>
       </div>
       <c:if test="${review.id == user_review.id}">
         <a href="<c:url value="/reviews/${review.id}/edit"/>" class="btn btn-success"><i class="fas fa-edit"></i></a>
@@ -15,7 +15,7 @@
     </h5>
 
     <div class="mb-2">
-      <span class="fw-bold me-1"><spring:message code="rating"/>:</span>
+      <span class="fw-bold me-1"><spring:message htmlEscape="true" code="rating"/>:</span>
       <c:forEach var="i" begin="1" end="${review.rating}" step="1">
         <i class="fas fa-star star hovered-rating"></i>
       </c:forEach>
@@ -25,7 +25,7 @@
     </div>
 
     <div class="mb-2">
-      <span class="fw-bold me-1"><spring:message code="created_at"/>:</span> <fmt:formatDate type="both" timeStyle="short" value="${review.createdAt}"/>
+      <span class="fw-bold me-1"><spring:message htmlEscape="true" code="created_at"/>:</span> <fmt:formatDate type="both" timeStyle="short" value="${review.createdAt}"/>
     </div>
 
     <div class="mt-3">

@@ -19,7 +19,7 @@
           <form:form modelAttribute="recover_password_email_form" method="post">
             <fieldset>
               <div class="mb-3">
-                <form:label path="email" cssClass="form-label"><spring:message code="email"/></form:label>
+                <form:label path="email" cssClass="form-label"><spring:message htmlEscape="true" code="email"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-envelope"></i></span>
                   <form:input path="email" type="email" cssClass="form-control" required="required"/>
@@ -29,7 +29,7 @@
 
               <div class="d-grid">
                 <button class="btn btn-primary button-color">
-                  <i class="fa fa-save me-2"></i><spring:message code="send_password_recover_mail"/>
+                  <i class="fa fa-save me-2"></i><spring:message htmlEscape="true" code="send_password_recover_mail"/>
                 </button>
               </div>
             </fieldset>

@@ -9,7 +9,7 @@
 <div class="container">
   <div class="row">
     <a href="${baseURL}" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-      <i class="fa fa-angle-left me-2"></i><spring:message code="to_home"/>
+      <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="to_home"/>
     </a>
     <div class="d-flex flex-column align-items-center">
       <img src="${baseURL}media/403-error.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 500px;"

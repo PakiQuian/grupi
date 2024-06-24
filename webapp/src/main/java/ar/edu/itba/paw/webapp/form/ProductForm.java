@@ -1,10 +1,9 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.lang.Nullable;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
@@ -17,13 +16,13 @@ public class ProductForm {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ProductForm.class);
 
-    @Size(min = 1, max = 30)
+    @Size(min = 1, max = 31)
     private String name;
 
     @Size(min = 1, max = 1024)
     private String description;
 
-    @Min(value = 0)
+    @Min(value = 1)
     @Digits(integer = 8, fraction = 2)
     private double price;
 

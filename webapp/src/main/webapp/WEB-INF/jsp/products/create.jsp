@@ -14,17 +14,17 @@
     <div class="col-lg-10 col-md-12">
 
       <a href="${baseURL}my_products" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+        <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="back"/>
       </a>
 
       <div class="card shadow">
         <div class="card-body">
-          <legend class="border-bottom fw-bold mb-4"><spring:message code="product.create"/></legend>
+          <legend class="border-bottom fw-bold mb-4"><spring:message htmlEscape="true" code="product.create"/></legend>
           <form:form modelAttribute="product_form" method="post" enctype="multipart/form-data">
             <fieldset>
               <div class="row">
                 <div class="col-md-6 mb-3">
-                  <form:label path="name" cssClass="form-label"><spring:message code="name"/></form:label>
+                  <form:label path="name" cssClass="form-label"><spring:message htmlEscape="true" code="name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
                     <form:input path="name" type="text" cssClass="form-control" required="required"/>
@@ -32,14 +32,14 @@
                   <form:errors path="name" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-md-6 mb-3">
-                  <form:label path="categoryId" cssClass="form-label"><spring:message code="category"/></form:label>
+                  <form:label path="categoryId" cssClass="form-label"><spring:message htmlEscape="true" code="category"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                     <form:select path="categoryId" cssClass="form-select form-control" required="required">
                       <form:option value="-1" label="---------"/>
                       <c:forEach items="${categories}" var="category">
                         <form:option value="${category.id}">
-                          <spring:message code="category.${category.name}"/>
+                          <spring:message htmlEscape="true" code="category.${category.name}"/>
                         </form:option>
                       </c:forEach>
                     </form:select>
@@ -49,7 +49,7 @@
               </div>
 
               <div class="mb-3">
-                <form:label path="description" cssClass="form-label"><spring:message code="description"/></form:label>
+                <form:label path="description" cssClass="form-label"><spring:message htmlEscape="true" code="description"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-align-justify"></i></span>
                   <form:textarea path="description" type="text" cssClass="form-control" required="required"/>
@@ -58,23 +58,23 @@
               </div>
 
               <div class="mb-3">
-                <form:label path="price" cssClass="form-label"><spring:message code="price"/></form:label>
+                <form:label path="price" cssClass="form-label"><spring:message htmlEscape="true" code="price"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text">$</span>
-                  <form:input path="price" type="number" min="0" cssClass="form-control" required="required"/>
+                  <form:input path="price" type="number" min="1" cssClass="form-control" required="required"/>
                 </div>
                 <form:errors path="price" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="mb-3">
-                <form:label path="image" cssClass="form-label"><spring:message code="image"/></form:label>
+                <form:label path="image" cssClass="form-label"><spring:message htmlEscape="true" code="image"/></form:label>
                 <form:input path="image" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg" required="required"/>
                 <form:errors path="image" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="mt-4 d-grid">
                 <button class="btn btn-success">
-                  <i class="fa fa-circle-plus me-2"></i><spring:message code="create"/>
+                  <i class="fa fa-circle-plus me-2"></i><spring:message htmlEscape="true" code="create"/>
                 </button>
               </div>
             </fieldset>

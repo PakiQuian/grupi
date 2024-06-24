@@ -13,7 +13,7 @@
     <div class="col-lg-6 col-md-8">
 
       <a href="${baseURL}profile" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+        <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="back"/>
       </a>
 
       <div class="card shadow rounded-4">
@@ -51,7 +51,7 @@
               </div>
 
               <div class="mb-3">
-                <form:label path="cbu" cssClass="form-label"><spring:message code="cbu"/></form:label>
+                <form:label path="cbu" cssClass="form-label"><spring:message htmlEscape="true" code="cbu"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-building-columns"></i></span>
                   <form:input path="cbu" value="${current_user.company.cbu}" type="text" cssClass="form-control" required="required"/>
@@ -60,7 +60,7 @@
               </div>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-primary button-color"><spring:message code="save"/></button>
+                <button class="btn btn-primary button-color"><spring:message htmlEscape="true" code="save"/></button>
               </div>
             </fieldset>
           </form:form>
