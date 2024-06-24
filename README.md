@@ -14,9 +14,8 @@ para comprar a precio mayorista y pagar así un precio unitario más bajo.
 
 ## Integrantes
 
-
-* Federico Inti Garcia Lauberer
-* Felipe Mindlin
+* [Federico Inti Garcia Lauberer](https://github.com/intilauberer)
+* [Felipe Mindlin](https://github.com/felipemindlin)
 * [Francisco Quian Blanco](https://github.com/PakiQuian)
 * [Theo Stanfield](https://github.com/stonefeld)
 
