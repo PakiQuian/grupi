@@ -13,7 +13,7 @@ public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFil
 
     @Override
     public void initialize(AllowedFiletypes constraintAnnotation) {
-         this.optional = constraintAnnotation.optional();
+        this.optional = constraintAnnotation.optional();
         this.filetypes = constraintAnnotation.filetypes();
     }
 
