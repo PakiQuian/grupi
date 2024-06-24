@@ -18,9 +18,9 @@
         <div class="input-group shadow-sm">
           <span class="input-group-text"><i class="fa fa-chart-pie"></i></span>
           <select name="validated" class="form-control form-select" aria-label="validated">
-            <option value="" <c:if test="${param.validated == ''}">selected</c:if>><spring:message code="all_status"/></option>
-            <option value="true" <c:if test="${param.validated == 'true'}">selected</c:if>><spring:message code="validated"/></option>
-            <option value="false" <c:if test="${param.validated == 'false'}">selected</c:if>><spring:message code="not_validated"/></option>
+            <option value="" <c:if test="${param.validated == ''}">selected</c:if>><spring:message htmlEscape="true" code="all_status"/></option>
+            <option value="true" <c:if test="${param.validated == 'true'}">selected</c:if>><spring:message htmlEscape="true" code="validated"/></option>
+            <option value="false" <c:if test="${param.validated == 'false'}">selected</c:if>><spring:message htmlEscape="true" code="not_validated"/></option>
           </select>
         </div>
       </div>
@@ -35,10 +35,10 @@
       <div class="col-5">
         <div class="text-center">
           <div class="input-group shadow-sm rounded-2">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
+            <input type="text" placeholder="<spring:message htmlEscape="true" code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
             <c:if test="${param.search != null || param.validated != null}">
-              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message htmlEscape="true" code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
             </c:if>
           </div>
         </div>
@@ -65,14 +65,14 @@
                 <thead>
                 <tr>
                   <th scope="col">#</th>
-                  <th scope="col"><spring:message code="email"/></th>
-                  <th scope="col"><spring:message code="name"/></th>
-                  <th scope="col"><spring:message code="user_validated"/></th>
-                  <th scope="col"><spring:message code="company_name"/></th>
-                  <th scope="col"><spring:message code="block_level"/></th>
-                  <th scope="col"><spring:message code="block_until"/></th>
-                  <th scope="col"><spring:message code="reports"/></th>
-                  <th scope="col"><spring:message code="actions"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="email"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="name"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="user_validated"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="company_name"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="block_level"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="block_until"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="reports"/></th>
+                  <th scope="col"><spring:message htmlEscape="true" code="actions"/></th>
                 </tr>
                 </thead>
                 <tbody class="table-group-divider">
@@ -85,21 +85,21 @@
                       <div class="modal-dialog">
                         <div class="modal-content">
                           <div class="modal-header">
-                            <h1 class="modal-title fs-5"><spring:message code="block_user"/></h1>
+                            <h1 class="modal-title fs-5"><spring:message htmlEscape="true" code="block_user"/></h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                           </div>
                           <form action="${baseURL}admin/users/${user.id}/block" method="post">
                             <div class="modal-body">
                               <div class="alert alert-warning">
-                                <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="block_user_confirmation"/>
+                                <i class="fa fa-exclamation-triangle me-2"></i><spring:message htmlEscape="true" code="block_user_confirmation"/>
                               </div>
                             </div>
                             <div class="modal-footer">
                               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                                <i class="fa fa-close me-2"></i><spring:message htmlEscape="true" code="back"/>
                               </button>
                               <button type="submit" class="btn btn-danger">
-                                <i class="fa fa-ban me-2"></i><spring:message code="block"/>
+                                <i class="fa fa-ban me-2"></i><spring:message htmlEscape="true" code="block"/>
                               </button>
                             </div>
                           </form>
@@ -144,29 +144,29 @@
                     <td class="align-middle"><c:out value="${user.blockLevel}"/></td>
                     <td class="align-middle">
                       <c:if test="${user.blockLevel == 0}">
-                        <span class="text-success"><spring:message code="not_blocked"/></span>
+                        <span class="text-success"><spring:message htmlEscape="true" code="not_blocked"/></span>
                       </c:if>
                       <c:if test="${user.blockLevel != 0}">
                         <fmt:formatDate type="both" timeStyle="short" value="${user.blockedUntil}"/>
                       </c:if>
                       <c:if test="${user.blockLevel == 4}">
-                        <span class="text-danger"><spring:message code="blocked_permanently"/></span>
+                        <span class="text-danger"><spring:message htmlEscape="true" code="blocked_permanently"/></span>
                       </c:if>
                     </td>
                     <td class="align-middle">
                       <c:if test="${empty user.reports}">
-                        <span class="text-success"><spring:message code="no_reports"/></span>
+                        <span class="text-success"><spring:message htmlEscape="true" code="no_reports"/></span>
                       </c:if>
                       <c:if test="${not empty user.reports}">
                         <a href="${baseURL}see_reports/${user.id}" class="link-color text-decoration-none">
-                          <spring:message code="show"/>
+                          <spring:message htmlEscape="true" code="show"/>
                         </a>
                       </c:if>
                     </td>
                     <td class="align-middle">
                       <c:if test="${user.company == null && user.blockLevel != 4}">
                         <div class="d-flex gap-2">
-                          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#user<c:out value="${user.id}"/>_block" title="<spring:message code="block_user"/>">
+                          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#user<c:out value="${user.id}"/>_block" title="<spring:message htmlEscape="true" code="block_user"/>">
                             <i class="fa fa-user-slash"></i>
                           </button>
                         </div>

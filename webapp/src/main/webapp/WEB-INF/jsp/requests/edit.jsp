@@ -14,7 +14,7 @@
     <div class="col-lg-6 col-md-8">
 
       <a href="${baseURL}pools/${request.pool.id}" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+        <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="back"/>
       </a>
 
       <div class="card shadow rounded-4">
@@ -22,12 +22,12 @@
           <form:form modelAttribute="request_form" method="post">
             <fieldset>
               <div class="mb-3">
-                <form:label path="quantity" cssClass="form-label"><spring:message code="quantity"/></form:label>
+                <form:label path="quantity" cssClass="form-label"><spring:message htmlEscape="true" code="quantity"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                   <form:input path="quantity" min="1" type="number" cssClass="form-control" value="${request.quantity}" required="required"/>
                   <div class="input-group-text">
-                    <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${request.pool.price}"/></span>
+                    <spring:message htmlEscape="true" code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${request.pool.price}"/></span>
                   </div>
                 </div>
                 <form:errors path="quantity" cssClass="text-danger" element="p"/>
@@ -35,7 +35,7 @@
 
               <div class="d-grid">
                 <button class="btn btn-primary button-color">
-                  <i class="fa fa-save me-2"></i><spring:message code="save"/>
+                  <i class="fa fa-save me-2"></i><spring:message htmlEscape="true" code="save"/>
                 </button>
               </div>
             </fieldset>

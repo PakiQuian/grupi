@@ -19,20 +19,20 @@
         <thead>
         <tr>
           <th scope="col">#</th>
-          <th scope="col"><spring:message code="email"/></th>
-          <th scope="col"><spring:message code="name"/></th>
-          <th scope="col"><spring:message code="block_status"/></th>
-          <th scope="col"><spring:message code="quantity"/></th>
-          <th scope="col"><spring:message code="price"/></th>
+          <th scope="col"><spring:message htmlEscape="true" code="email"/></th>
+          <th scope="col"><spring:message htmlEscape="true" code="name"/></th>
+          <th scope="col"><spring:message htmlEscape="true" code="block_status"/></th>
+          <th scope="col"><spring:message htmlEscape="true" code="quantity"/></th>
+          <th scope="col"><spring:message htmlEscape="true" code="price"/></th>
           <c:if test="${pool.downPayment != 0}">
-            <th scope="col"><spring:message code="down_payment"/></th>
-            <th scope="col"><spring:message code="receipt"/></th>
+            <th scope="col"><spring:message htmlEscape="true" code="down_payment"/></th>
+            <th scope="col"><spring:message htmlEscape="true" code="receipt"/></th>
           </c:if>
           <c:if test="${poolStatus == 1 || poolStatus == 4}">
-            <th scope="col"><spring:message code="final_payment"/></th>
-            <th scope="col"><spring:message code="receipt"/></th>
+            <th scope="col"><spring:message htmlEscape="true" code="final_payment"/></th>
+            <th scope="col"><spring:message htmlEscape="true" code="receipt"/></th>
           </c:if>
-          <th scope="col" class="col-1"><spring:message code="actions"/></th>
+          <th scope="col" class="col-1"><spring:message htmlEscape="true" code="actions"/></th>
         </tr>
         </thead>
         <tbody class="table-group-divider">
@@ -45,21 +45,21 @@
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h1 class="modal-title fs-5"><spring:message code="reject_request"/></h1>
+                    <h1 class="modal-title fs-5"><spring:message htmlEscape="true" code="reject_request"/></h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                   </div>
                   <form action="${baseURL}requests/${request.id}/reject" method="post">
                     <div class="modal-body">
                       <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="reject_request_confirmation"/>
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message htmlEscape="true" code="reject_request_confirmation"/>
                       </div>
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                        <i class="fa fa-close me-2"></i><spring:message htmlEscape="true" code="back"/>
                       </button>
                       <button class="btn btn-danger">
-                        <i class="fa fa-ban me-2"></i><spring:message code="reject"/>
+                        <i class="fa fa-ban me-2"></i><spring:message htmlEscape="true" code="reject"/>
                       </button>
                     </div>
                   </form>
@@ -74,21 +74,21 @@
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h1 class="modal-title fs-5"><spring:message code="unaccept_request"/></h1>
+                    <h1 class="modal-title fs-5"><spring:message htmlEscape="true" code="unaccept_request"/></h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                   </div>
                   <form action="${baseURL}requests/${request.id}/await" method="post">
                     <div class="modal-body">
                       <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="unaccept_request_confirmation"/>
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message htmlEscape="true" code="unaccept_request_confirmation"/>
                       </div>
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                        <i class="fa fa-close me-2"></i><spring:message htmlEscape="true" code="back"/>
                       </button>
                       <button type="submit" class="btn btn-danger">
-                        <i class="fa fa-rotate-left me-2"></i><spring:message code="unaccept"/>
+                        <i class="fa fa-rotate-left me-2"></i><spring:message htmlEscape="true" code="unaccept"/>
                       </button>
                     </div>
                   </form>
@@ -103,21 +103,21 @@
               <div class="modal-dialog">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h1 class="modal-title fs-5"><spring:message code="undeliver_request"/></h1>
+                    <h1 class="modal-title fs-5"><spring:message htmlEscape="true" code="undeliver_request"/></h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                   </div>
                   <form action="${baseURL}requests/${request.id}/accept" method="post">
                     <div class="modal-body">
                       <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message code="undeliver_request_confirmation"/>
+                        <i class="fa fa-exclamation-triangle me-2"></i><spring:message htmlEscape="true" code="undeliver_request_confirmation"/>
                       </div>
                     </div>
                     <div class="modal-footer">
                       <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="fa fa-close me-2"></i><spring:message code="back"/>
+                        <i class="fa fa-close me-2"></i><spring:message htmlEscape="true" code="back"/>
                       </button>
                       <button type="submit" class="btn btn-danger">
-                        <i class="fa fa-rotate-left me-2"></i><spring:message code="undo_deliver"/>
+                        <i class="fa fa-rotate-left me-2"></i><spring:message htmlEscape="true" code="undo_deliver"/>
                       </button>
                     </div>
                   </form>
@@ -134,13 +134,13 @@
               <c:if test="${not request.user.isBlocked}">
                 <c:if test="${request.user.blockLevel == 0}">
                   <div class="text-success">
-                    <spring:message code="never_been_blocked"/>
+                    <spring:message htmlEscape="true" code="never_been_blocked"/>
                   </div>
                 </c:if>
 
                 <c:if test="${request.user.blockLevel != 0}">
                   <div class="text-<c:if test="${request.user.blockLevel == 3}">warning</c:if><c:if test="${request.user.blockLevel != 3}">info</c:if>">
-                    <spring:message code="times_blocked" arguments="${request.user.blockLevel}"/>
+                    <spring:message htmlEscape="true" code="times_blocked" arguments="${request.user.blockLevel}"/>
                   </div>
                 </c:if>
               </c:if>
@@ -148,13 +148,13 @@
               <c:if test="${request.user.isBlocked}">
                 <c:if test="${request.user.blockLevel == 4}">
                   <div class="text-danger">
-                    <spring:message code="blocked_permanently"/>
+                    <spring:message htmlEscape="true" code="blocked_permanently"/>
                   </div>
                 </c:if>
 
                 <c:if test="${request.user.blockLevel != 4}">
                   <div class="text-danger">
-                    <spring:message code="currently_blocked"/>
+                    <spring:message htmlEscape="true" code="currently_blocked"/>
                   </div>
                 </c:if>
               </c:if>
@@ -166,11 +166,11 @@
               <td class="align-middle">
                 <c:if test="${request.downPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.downPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
-                    <spring:message code="show"/>
+                    <spring:message htmlEscape="true" code="show"/>
                   </a>
                 </c:if>
                 <c:if test="${request.downPaymentDocumentId == null}">
-                  <spring:message code="not_uploaded"/>
+                  <spring:message htmlEscape="true" code="not_uploaded"/>
                 </c:if>
               </td>
             </c:if>
@@ -179,11 +179,11 @@
               <td class="align-middle">
                 <c:if test="${request.finalPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.finalPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
-                    <spring:message code="show"/>
+                    <spring:message htmlEscape="true" code="show"/>
                   </a>
                 </c:if>
                 <c:if test="${request.finalPaymentDocumentId == null}">
-                  <spring:message code="not_uploaded"/>
+                  <spring:message htmlEscape="true" code="not_uploaded"/>
                 </c:if>
               </td>
             </c:if>
@@ -193,22 +193,22 @@
                 <!-- Aceptar/Rechazar -->
                 <c:if test="${(pool.downPayment == 0 || request.downPaymentDocumentId != null) && not request.user.isBlocked}">
                   <form action="${baseURL}requests/${request.id}/accept" method="post">
-                    <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
+                    <button type="submit" class="btn btn-warning" title="<spring:message htmlEscape="true" code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
                   </form>
                 </c:if>
                 <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
-                  <div title="<spring:message code="needs_down_payment"/>">
+                  <div title="<spring:message htmlEscape="true" code="needs_down_payment"/>">
                     <button type="button" class="btn button-color disabled"><i class="fa fa-clipboard-check"></i></button>
                   </div>
                 </c:if>
-                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_cancel" title="<spring:message code="reject"/>">
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_cancel" title="<spring:message htmlEscape="true" code="reject"/>">
                   <i class="fa fa-ban"></i>
                 </button>
               </c:if>
               <c:if test="${requestStatus == 1}">
                 <c:if test="${poolStatus == 0}">
                   <!-- Desaceptar -->
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message code="unaccept"/>">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message htmlEscape="true" code="unaccept"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
                 </c:if>
@@ -216,11 +216,11 @@
                   <!-- Entregar -->
                     <c:if test="${request.finalPaymentDocumentId != null}">
                       <form action="${baseURL}requests/${request.id}/deliver" method="post">
-                        <button type="submit" class="btn btn-success" title="<spring:message code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
+                        <button type="submit" class="btn btn-success" title="<spring:message htmlEscape="true" code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
                       </form>
                     </c:if>
                     <c:if test="${request.finalPaymentDocumentId == null}">
-                      <div title="<spring:message code="needs_final_payment"/>">
+                      <div title="<spring:message htmlEscape="true" code="needs_final_payment"/>">
                         <button type="button" class="btn button-color disabled"><i class="fa fa-truck-ramp-box"></i></button>
                       </div>
                     </c:if>
@@ -233,7 +233,7 @@
               <c:if test="${requestStatus == 3}">
                 <c:if test="${poolStatus == 1}">
                   <!-- Desentregar -->
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message code="undo_deliver"/>">
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message htmlEscape="true" code="undo_deliver"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
                 </c:if>

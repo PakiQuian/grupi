@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.OldPasswordCorrect;
+
 import javax.validation.constraints.Size;
 
 public class ChangePasswordForm {
 
     @Size(min = 1, max = 100)
+    @OldPasswordCorrect
     private String oldPassword;
 
     @Size(min = 1, max = 100)

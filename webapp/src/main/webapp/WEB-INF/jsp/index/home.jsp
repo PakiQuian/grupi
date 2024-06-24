@@ -13,7 +13,7 @@
       <div class="col-xl-4 col-lg-6 col-12">
         <div class="text-center">
           <div class="input-group shadow-sm rounded-2">
-            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
+            <input type="text" placeholder="<spring:message htmlEscape="true" code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
             <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
           </div>
         </div>
@@ -29,7 +29,7 @@
             <div class="card shadow-sm shadow-card rounded-5 text-center pt-4" style="width: 120px; height: 120px; cursor: pointer">
               <div class="d-flex flex-column align-items-center">
                 <i class="fa-solid fa-${category.iconName} fa-3x"></i>
-                <p class="mt-2"><spring:message code="category.${category.name}"/></p>
+                <p class="mt-2"><spring:message htmlEscape="true" code="category.${category.name}"/></p>
               </div>
             </div>
           </a>
@@ -41,7 +41,7 @@
   <div class="my-3">
     <h2>
       <a href="${baseURL}pools" class="text-decoration-none link-color">
-        <spring:message code="hottest_pools"/><i class="fa fa-angle-right ms-2"></i>
+        <spring:message htmlEscape="true" code="hottest_pools"/><i class="fa fa-angle-right ms-2"></i>
       </a>
     </h2>
     <hr class="mt-2">
@@ -63,7 +63,7 @@
     <div class="mt-4">
       <h2>
         <a href="${baseURL}pools?location_id=${current_user.location.id}" class="text-decoration-none link-color">
-          <spring:message code="pools_near_you"/><i class="fa fa-angle-right ms-2"></i>
+          <spring:message htmlEscape="true" code="pools_near_you"/><i class="fa fa-angle-right ms-2"></i>
         </a>
       </h2>
       <hr class="mt-2">

@@ -116,10 +116,7 @@ public class UserController {
         }
 
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
-            errors.rejectValue("oldPassword", "wrong_password");
-            return changePasswordForm(form);
-        }
+        userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword());
 
         return new ModelAndView("redirect:/profile");
     }

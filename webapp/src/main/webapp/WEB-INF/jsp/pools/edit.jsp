@@ -23,11 +23,11 @@
 
       <div class="card shadow">
         <div class="card-body">
-          <legend class="border-bottom fw-bold mb-4"><spring:message code="pool.edit"/></legend>
+          <legend class="border-bottom fw-bold mb-4"><spring:message htmlEscape="true" code="pool.edit"/></legend>
           <form:form method="post" modelAttribute="pool_form">
             <fieldset>
               <div class="mb-3">
-                <form:label path="minQuantity" class="form-label"><spring:message code="pool.minimun_quantity"/></form:label>
+                <form:label path="minQuantity" class="form-label"><spring:message htmlEscape="true" code="pool.minimun_quantity"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-boxes-stacked"></i></span>
                   <form:input path="minQuantity" type="number" class="form-control" value="${pool.minQuantity}" required="required"/>
@@ -41,7 +41,7 @@
 
               <div class="mt-2 d-grid">
                 <button class="btn btn-success">
-                  <i class="fa fa-floppy-disk me-2"></i><spring:message code="save"/>
+                  <i class="fa fa-floppy-disk me-2"></i><spring:message htmlEscape="true" code="save"/>
                 </button>
               </div>
             </fieldset>

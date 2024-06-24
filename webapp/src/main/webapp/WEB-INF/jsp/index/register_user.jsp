@@ -13,18 +13,18 @@
     <div class="col-lg-6 col-md-8">
 
       <a href="${baseURL}register" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+        <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="back"/>
       </a>
 
       <div class="card shadow rounded-4">
         <div class="card-body">
           <img src="${baseURL}media/logo.png" class="mx-auto d-block shake" style="width: 150px" alt="Logo">
-          <legend class="fw-bold text-center mb-3 logo-color"><spring:message code="grupi"/></legend>
+          <legend class="fw-bold text-center mb-3 logo-color"><spring:message htmlEscape="true" code="grupi"/></legend>
           <form:form modelAttribute="register_form" method="post">
             <fieldset>
               <div class="row mb-3">
                 <div class="col-6">
-                  <form:label path="firstName" cssClass="form-label"><spring:message code="first_name"/></form:label>
+                  <form:label path="firstName" cssClass="form-label"><spring:message htmlEscape="true" code="first_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
                     <form:input path="firstName" type="text" cssClass="form-control" required="required"/>
@@ -32,7 +32,7 @@
                   <form:errors path="firstName" cssClass="text-danger" element="p"/>
                 </div>
                 <div class="col-6">
-                  <form:label path="lastName" cssClass="form-label"><spring:message code="last_name"/></form:label>
+                  <form:label path="lastName" cssClass="form-label"><spring:message htmlEscape="true" code="last_name"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-font"></i></span>
                     <form:input path="lastName" type="text" cssClass="form-control" required="required"/>
@@ -41,7 +41,7 @@
                 </div>
               </div>
               <div class="mb-3">
-                <form:label path="email" cssClass="form-label"><spring:message code="email"/></form:label>
+                <form:label path="email" cssClass="form-label"><spring:message htmlEscape="true" code="email"/></form:label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="fa fa-envelope"></i></span>
                   <form:input path="email" type="email" cssClass="form-control" required="required"/>
@@ -51,7 +51,7 @@
 
               <div class="row mb-3">
                 <div class="col-6">
-                  <form:label path="password" cssClass="form-label"><spring:message code="password"/></form:label>
+                  <form:label path="password" cssClass="form-label"><spring:message htmlEscape="true" code="password"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-lock"></i></span>
                     <form:input path="password" type="password" cssClass="form-control" required="required"/>
@@ -60,7 +60,7 @@
                   <form:errors cssClass="text-danger mb-0" element="p"/>
                 </div>
                 <div class="col-6">
-                  <form:label path="passwordConfirmation" cssClass="form-label"><spring:message code="repeat_password"/></form:label>
+                  <form:label path="passwordConfirmation" cssClass="form-label"><spring:message htmlEscape="true" code="repeat_password"/></form:label>
                   <div class="input-group">
                     <span class="input-group-text"><i class="fa fa-lock"></i></span>
                     <form:input path="passwordConfirmation" type="password" cssClass="form-control"
@@ -86,7 +86,7 @@
               </div>
 
               <div class="mt-2 d-grid">
-                <button class="btn btn-primary button-color"><spring:message code="register"/></button>
+                <button class="btn btn-primary button-color"><spring:message htmlEscape="true" code="register"/></button>
               </div>
             </fieldset>
           </form:form>

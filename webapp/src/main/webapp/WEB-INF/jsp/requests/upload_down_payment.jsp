@@ -14,7 +14,7 @@
     <div class="col-lg-6 col-md-8">
 
       <a href="${baseURL}pools/${request.pool.id}" class="btn btn-link mb-1 text-decoration-none link-color fw-bold">
-        <i class="fa fa-angle-left me-2"></i><spring:message code="back"/>
+        <i class="fa fa-angle-left me-2"></i><spring:message htmlEscape="true" code="back"/>
       </a>
 
       <div class="card shadow rounded-4">
@@ -22,14 +22,14 @@
           <form:form modelAttribute="request_form" method="post" enctype="multipart/form-data">
             <fieldset>
               <div class="mb-3">
-                <form:label path="receipt" cssClass="form-label"><spring:message code="down_payment"/></form:label>
+                <form:label path="receipt" cssClass="form-label"><spring:message htmlEscape="true" code="down_payment"/></form:label>
                 <form:input path="receipt" type="file" cssClass="form-control" accept=".png,.jpg,.jpeg,.pdf" required="required"/>
                 <form:errors path="receipt" cssClass="text-danger" element="p"/>
               </div>
 
               <div class="d-grid">
                 <button class="btn btn-primary button-color">
-                  <i class="fa fa-save me-2"></i><spring:message code="upload_down_payment_receipt"/>
+                  <i class="fa fa-save me-2"></i><spring:message htmlEscape="true" code="upload_down_payment_receipt"/>
                 </button>
               </div>
             </fieldset>

@@ -18,33 +18,33 @@
       <c:if test="${empty reports.list}">
         <div class="text-center">
           <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
-          <span class="fw-bold" style="text-transform: uppercase"><spring:message code="no_reports_for_user" arguments="${user.email}"/></span>
+          <span class="fw-bold" style="text-transform: uppercase"><spring:message htmlEscape="true" code="no_reports_for_user" arguments="${user.email}"/></span>
         </div>
       </c:if>
 
       <c:if test="${not empty reports.list}">
-        <h3 class="text-center my-4 fw-bold"><spring:message code="reports_for_user" arguments="${user.email}"/></h3>
+        <h3 class="text-center my-4 fw-bold"><spring:message htmlEscape="true" code="reports_for_user" arguments="${user.email}"/></h3>
 
         <div class="d-flex justify-content-end mb-3">
           <div class="dropdown">
             <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message code="order_by"/>:</span>
+              <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message htmlEscape="true" code="order_by"/>:</span>
               <c:if test="${param.order_by == 'createdAt' && param.desc == false}">
-                <i class="fa fa-arrow-down-a-z me-1"></i><spring:message code="creation_date"/> (<spring:message code="asc"/>)
+                <i class="fa fa-arrow-down-a-z me-1"></i><spring:message htmlEscape="true" code="creation_date"/> (<spring:message htmlEscape="true" code="asc"/>)
               </c:if>
               <c:if test="${(param.order_by == null || param.order_by == 'createdAt') && (param.desc == null || param.desc == true)}">
-                <i class="fa fa-arrow-down-z-a me-1"></i><spring:message code="creation_date"/> (<spring:message code="desc"/>)
+                <i class="fa fa-arrow-down-z-a me-1"></i><spring:message htmlEscape="true" code="creation_date"/> (<spring:message htmlEscape="true" code="desc"/>)
               </c:if>
             </div>
             <ul class="dropdown-menu dropdown-menu-end shadow">
               <li>
                 <a class="dropdown-item <c:if test="${param.order_by == 'createdAt' && param.desc == false}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=createdAt&desc=false">
-                  <i class="fa fa-arrow-down-a-z me-2"></i><spring:message code="creation_date"/> (<spring:message code="asc"/>)
+                  <i class="fa fa-arrow-down-a-z me-2"></i><spring:message htmlEscape="true" code="creation_date"/> (<spring:message htmlEscape="true" code="asc"/>)
                 </a>
               </li>
               <li>
                 <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'createdAt') && (param.desc == null || param.desc == true)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=createdAt">
-                  <i class="fa fa-arrow-down-z-a me-2"></i><spring:message code="creation_date"/> (<spring:message code="desc"/>)
+                  <i class="fa fa-arrow-down-z-a me-2"></i><spring:message htmlEscape="true" code="creation_date"/> (<spring:message htmlEscape="true" code="desc"/>)
                 </a>
               </li>
             </ul>
@@ -58,9 +58,9 @@
                 <thead>
                 <tr>
                   <th scope="col">#</th>
-                  <th scope="col" class="col-2"><spring:message code="company"/></th>
-                  <th scope="col" class="col-7"><spring:message code="description"/></th>
-                  <th scope="col" class="col-2"><spring:message code="created_at"/></th>
+                  <th scope="col" class="col-2"><spring:message htmlEscape="true" code="company"/></th>
+                  <th scope="col" class="col-7"><spring:message htmlEscape="true" code="description"/></th>
+                  <th scope="col" class="col-2"><spring:message htmlEscape="true" code="created_at"/></th>
                 </tr>
                 </thead>
                 <tbody class="table-group-divider">
