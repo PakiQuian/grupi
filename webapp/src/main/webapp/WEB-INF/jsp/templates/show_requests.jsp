@@ -208,41 +208,41 @@
               <c:if test="${requestStatus == 1}">
                 <c:if test="${poolStatus == 0}">
                   <!-- Desaceptar -->
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message htmlEscape="true" code="unaccept"/>">
-                      <i class="fa fa-rotate-left"></i>
-                    </button>
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message htmlEscape="true" code="unaccept"/>">
+                    <i class="fa fa-rotate-left"></i>
+                  </button>
                 </c:if>
                 <c:if test="${poolStatus == 1}">
                   <!-- Entregar -->
-                    <c:if test="${request.finalPaymentDocumentId != null}">
-                      <form action="${baseURL}requests/${request.id}/deliver" method="post">
-                        <button type="submit" class="btn btn-success" title="<spring:message htmlEscape="true" code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
-                      </form>
-                    </c:if>
-                    <c:if test="${request.finalPaymentDocumentId == null}">
-                      <div title="<spring:message htmlEscape="true" code="needs_final_payment"/>">
-                        <button type="button" class="btn button-color disabled"><i class="fa fa-truck-ramp-box"></i></button>
-                      </div>
-                    </c:if>
+                  <c:if test="${request.finalPaymentDocumentId != null}">
+                    <form action="${baseURL}requests/${request.id}/deliver" method="post">
+                      <button type="submit" class="btn btn-success" title="<spring:message htmlEscape="true" code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
+                    </form>
+                  </c:if>
+                  <c:if test="${request.finalPaymentDocumentId == null}">
+                    <div title="<spring:message htmlEscape="true" code="needs_final_payment"/>">
+                      <button type="button" class="btn button-color disabled"><i class="fa fa-truck-ramp-box"></i></button>
+                    </div>
+                  </c:if>
                 </c:if>
               </c:if>
               <c:if test="${requestStatus == 2}">
                 <!-- Sin acción -->
-                  <i class="fa fa-xmark text-danger"></i>
+                <i class="fa fa-xmark text-danger"></i>
               </c:if>
               <c:if test="${requestStatus == 3}">
                 <c:if test="${poolStatus == 1}">
                   <!-- Desentregar -->
-                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message htmlEscape="true" code="undo_deliver"/>">
-                      <i class="fa fa-rotate-left"></i>
-                    </button>
+                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message htmlEscape="true" code="undo_deliver"/>">
+                    <i class="fa fa-rotate-left"></i>
+                  </button>
                 </c:if>
                 <c:if test="${poolStatus == 4}">
                   <!-- Sin acción -->
-                    <i class="fa fa-check text-success"></i>
+                  <i class="fa fa-check text-success"></i>
                 </c:if>
               </c:if>
-                <a href="${baseURL}report/${request.user.id}?nexturl=pools/${pool.id}" class="btn btn-dark d-block">
+                <a href="${baseURL}report/${request.user.id}?nexturl=pools/${pool.id}" class="btn btn-dark d-block" title="<spring:message htmlEscape="true" code="report_user"/>">
                   <i class="fa fa-user-slash"></i>
                 </a>
               </div>
