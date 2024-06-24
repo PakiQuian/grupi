@@ -1,12 +1,11 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
 import javax.validation.Constraint;
-import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
-@Target({ElementType.TYPE})
-@Constraint(validatedBy = PasswordsMatchValidator.class)
+@Target({ElementType.TYPE, ElementType.ANNOTATION_TYPE})
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = {RegisterPasswordsMatchValidator.class, RecoverPasswordsMatchValidator.class})
 @Documented
 public @interface PasswordsMatch {
 

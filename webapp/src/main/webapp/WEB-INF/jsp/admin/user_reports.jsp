@@ -58,9 +58,9 @@
                 <thead>
                 <tr>
                   <th scope="col">#</th>
-                  <th scope="col"><spring:message code="company"/></th>
-                  <th scope="col"><spring:message code="description"/></th>
-                  <th scope="col"><spring:message code="created_at"/></th>
+                  <th scope="col" class="col-2"><spring:message code="company"/></th>
+                  <th scope="col" class="col-7"><spring:message code="description"/></th>
+                  <th scope="col" class="col-2"><spring:message code="created_at"/></th>
                 </tr>
                 </thead>
                 <tbody class="table-group-divider">

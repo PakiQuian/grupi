@@ -33,10 +33,10 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final EmailService emailService, final PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(final UserDao userDao, final EmailService emailService) {
         this.userDao = userDao;
         this.emailService = emailService;
-        this.passwordEncoder = passwordEncoder;
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     @Transactional

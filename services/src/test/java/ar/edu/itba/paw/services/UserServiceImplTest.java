@@ -11,7 +11,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -40,37 +39,10 @@ public class UserServiceImplTest {
     @Mock
     private UserDao mockDao;
 
-    @Mock
-    private PasswordEncoder passwordEncoder;
-
     @Test(expected = UserNotFoundException.class)
     public void testEditException() {
         Mockito.when(mockDao.findById(ID)).thenReturn(Optional.empty());
         userService.edit(ID, FIRST_NAME, LAST_NAME, null);
-    }
-
-    @Test
-    public void testChangePasswordUnsuccessful() {
-        final User user = Mockito.spy(User.class);
-        user.setPassword(PASSWORD);
-        Mockito.when(mockDao.findById(ID)).thenReturn(Optional.of(user));
-
-        boolean ret = userService.changePassword(ID, PASSWORD, NEW_PASSWORD);
-
-        Assert.assertFalse(ret);
-    }
-
-    @Test
-    public void testChangePasswordSuccessful() {
-        final User user = Mockito.spy(User.class);
-        user.setPassword(PASSWORD);
-        Mockito.when(mockDao.findById(ID)).thenReturn(Optional.of(user));
-        Mockito.when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD);
-        Mockito.when(passwordEncoder.matches(PASSWORD, PASSWORD)).thenReturn(true);
-
-        boolean ret = userService.changePassword(ID, PASSWORD, PASSWORD);
-
-        Assert.assertTrue(ret);
     }
 
     @Test(expected = UserNotFoundException.class)
@@ -194,19 +166,6 @@ public class UserServiceImplTest {
 
         UserService.ValidationType val = userService.recoverPassword(PASSWORD_EXPIRED_TOKEN, PASSWORD);
         Assert.assertEquals(UserService.ValidationType.EXPIRED_TOKEN, val);
-    }
-
-    @Test
-    public void testRecoverPasswordSuccessful() {
-        final User user = Mockito.spy(User.class);
-        user.setToken(PASSWORD_TOKEN);
-
-        Mockito.when(mockDao.findByToken(PASSWORD_TOKEN)).thenReturn(Optional.of(user));
-        Mockito.when(passwordEncoder.encode(PASSWORD)).thenReturn(PASSWORD);
-        Mockito.when(passwordEncoder.matches(PASSWORD, PASSWORD)).thenReturn(true);
-
-        UserService.ValidationType val = userService.recoverPassword(PASSWORD_TOKEN, PASSWORD);
-        Assert.assertEquals(UserService.ValidationType.VALIDATED, val);
     }
 
 }

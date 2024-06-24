@@ -6,7 +6,7 @@
 <body style="background-color: #f4f4f4; font-family: sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%">
 <div style="text-align: center">
   <a th:href="@{{basePath}(basePath=${basePath})}">
-    <img style="max-width: 300px;" src="https://cdn.discordapp.com/attachments/1167157580548804698/1249916438945464350/logo.png?ex=66690ae5&is=6667b965&hm=d01b63273892c871d362b263d4b196c0c396aff2d4d456ece4568129dcaf5192&" alt="logo"/>
+    <img style="max-width: 300px;" th:src="@{{baseLogoPath}(baseLogoPath=${baseLogoPath})}" alt="logo"/>
   </a>
   <div>
     <h2 th:text="#{email.request.rejected.greeting (${quantity}, ${productName})}"/>

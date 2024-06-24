@@ -36,12 +36,22 @@ public class EmailServiceImpl implements EmailService {
     @Qualifier("basePath")
     private final String basePath;
 
+    @Qualifier("baseLogoPath")
+    private final String baseLogoPath;
+
     @Autowired
-    public EmailServiceImpl(final JavaMailSender javaMailSender, final SpringTemplateEngine templateEngine, final MessageSource messageSource, final String basePath) {
+    public EmailServiceImpl(
+            final JavaMailSender javaMailSender,
+            final SpringTemplateEngine templateEngine,
+            final MessageSource messageSource,
+            final String basePath,
+            final String baseLogoPath
+    ) {
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
         this.messageSource = messageSource;
         this.basePath = basePath;
+        this.baseLogoPath = baseLogoPath;
     }
 
     @Async
@@ -235,6 +245,7 @@ public class EmailServiceImpl implements EmailService {
         }
 
         variables.put("basePath", basePath);
+        variables.put("baseLogoPath", baseLogoPath);
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
     }
