@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
+import ar.edu.itba.paw.webapp.form.validations.AllowedSize;
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ public class EditProductForm {
     private int categoryId;
 
     @NotNull
+    @AllowedSize
     @AllowedFiletypes(optional = true)
     private MultipartFile document;
 
