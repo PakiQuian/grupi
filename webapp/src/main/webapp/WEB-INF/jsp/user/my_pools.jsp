@@ -169,7 +169,7 @@
                       <c:if test="${pool.status == pool_status[3]}">fa-ban</c:if>
                       <c:if test="${pool.status == pool_status[4]}">fa-flag-checkered</c:if>
                     "></i>
-                    <span class="ms-2 text-truncate" title="<spring:message htmlEscape="true" code="pool_in_location" arguments="${pool.product.name}^${pool.location.name}" argumentSeparator="^" htmlEscape="true"/>">
+                    <span class="ms-2 text-truncate" title="<spring:message htmlEscape="true" code="pool_in_location" arguments="${pool.product.name}^${pool.location.name}" argumentSeparator="^"/>">
                       <spring:message htmlEscape="true" code="pool_in_location" arguments="${pool.product.name}^${pool.location.name}" argumentSeparator="^" />
                     </span>
                   </span>

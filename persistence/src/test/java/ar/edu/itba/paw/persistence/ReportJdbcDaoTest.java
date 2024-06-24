@@ -1,12 +1,14 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Report;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.ReportDaoJpa;
-import ar.edu.itba.paw.persistence.dao.ReviewDaoJpa;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,11 +23,10 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 import javax.transaction.Transactional;
-
 import java.util.Date;
-import java.util.Optional;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
@@ -52,7 +53,7 @@ public class ReportJdbcDaoTest {
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
         user = new User(3, "email3", "password3", "user3", "user3", new Location(3, "location3"), true, "c", false, 0, null);
-        company = new Company(1, "company1", "address1", "companyemail1", "phone1", true,"cbu1", 1, new User(1, "email1", "password1", "user1", "user1", new Location(1, "location1"), true, "a", false, 0, null));
+        company = new Company(1, "company1", "address1", "companyemail1", "phone1", true, "cbu1", 1, new User(1, "email1", "password1", "user1", "user1", new Location(1, "location1"), true, "a", false, 0, null));
     }
 
     @Test
