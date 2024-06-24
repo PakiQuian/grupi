@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -82,13 +81,13 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public void blockUser(final int id){
+    public void blockUser(final int id) {
         User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         int blockLevel = user.getBlockLevel() + 1;
 
         Date blockedUntil = switch (blockLevel) {
             case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
-            case 2 -> Date.from(Instant.now().plusSeconds(2* 7 * 24 * 60 * 60));
+            case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
             case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
             case 4 -> null;
             default -> throw new IllegalStateException("Unexpected value: " + blockLevel);

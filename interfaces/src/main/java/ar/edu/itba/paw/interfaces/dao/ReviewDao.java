@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces.dao;
 
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;

@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.form;
 import ar.edu.itba.paw.webapp.form.validations.IsUserOwnerOfProduct;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
 import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
-import org.springframework.lang.Nullable;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;

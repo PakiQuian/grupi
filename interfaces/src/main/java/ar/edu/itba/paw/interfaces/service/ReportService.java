@@ -2,11 +2,8 @@ package ar.edu.itba.paw.interfaces.service;
 
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Report;
-import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-
-import java.util.Date;
 
 public interface ReportService {
 
