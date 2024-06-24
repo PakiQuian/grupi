@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface UserService {
 
-    enum ValidationType {VALIDATED, INVALID_TOKEN, EXPIRED_TOKEN};
+    enum ValidationType {VALIDATED, INVALID_TOKEN, EXPIRED_TOKEN}
 
     User create(final String email, final String password, final String firstName, final String lastName, final Location location);
 
