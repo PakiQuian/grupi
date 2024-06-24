@@ -1,10 +1,11 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="index.register_company"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
@@ -56,6 +57,7 @@
                     <form:input path="password" type="password" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="password" cssClass="text-danger" element="p"/>
+                  <form:errors cssClass="text-danger mb-0" element="p"/>
                 </div>
                 <div class="col-6">
                   <form:label path="passwordConfirmation" cssClass="form-label"><spring:message code="repeat_password"/></form:label>

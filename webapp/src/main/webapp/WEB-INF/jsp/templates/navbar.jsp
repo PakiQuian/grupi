@@ -23,7 +23,7 @@
     </ul>
     <ul class="navbar-nav">
       <%-- COMPANY --%>
-      <c:if test="${current_user != null && current_user.company != null}">
+      <c:if test="${current_user != null && current_user.validated && current_user.company != null && current_user.company.validated}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_pools"><i class="fa fa-gavel me-2"></i><spring:message code="navbar.company_pools"/></a>
         </li>
@@ -33,14 +33,14 @@
       </c:if>
 
       <%-- CLIENT --%>
-      <c:if test="${current_user != null && current_user.company == null && not current_user.admin}">
+      <c:if test="${current_user != null && current_user.validated && current_user.company == null && not current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}my_requests"><i class="fa fa-hand-point-up me-2"></i><spring:message code="navbar.user_requests"/></a>
         </li>
       </c:if>
 
       <%-- ADMIN --%>
-      <c:if test="${current_user != null && current_user.admin}">
+      <c:if test="${current_user != null && current_user.validated && current_user.admin}">
         <li class="nav-item mx-2">
           <a class="nav-link" href="${baseURL}admin/users"><i class="fa fa-users me-2"></i><spring:message code="navbar.users"/></a>
         </li>
@@ -54,8 +54,11 @@
         <li class="nav-item dropdown mx-2">
           <a class="nav-link dropdown-toggle" href="${baseURL}profile" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fa fa-user me-2"></i><c:out value="${current_user.displayName}"/>
-            <c:if test="${current_user.validated == false}">
+            <c:if test="${!current_user.validated}">
               <small class="bg-danger rounded-pill text-white px-2 py-1 fw-bold ms-2" style="font-size: small"><spring:message code="not_validated"/></small>
+            </c:if>
+            <c:if test="${current_user.validated && current_user.company != null && !current_user.company.validated}">
+              <small class="bg-danger rounded-pill text-white px-2 py-1 fw-bold ms-2" style="font-size: small"><spring:message code="company_not_validated"/></small>
             </c:if>
           </a>
           <ul class="dropdown-menu dropdown-menu-end">

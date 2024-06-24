@@ -33,6 +33,11 @@ public class Location {
         this.name = name;
     }
 
+    public Location(final int id, final String name) {
+        this(name);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }

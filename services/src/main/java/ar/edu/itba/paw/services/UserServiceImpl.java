@@ -1,12 +1,14 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -48,7 +50,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void edit(final int id, final String firstName, final String lastName, final Location location) {
-        User user = userDao.findById(id).orElseThrow();
+        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         userDao.edit(id, firstName, lastName, location, user.getBlockLevel(), user.getBlockedUntil());
     }
 
@@ -74,7 +76,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void blockUser(final int id){
-        User user = userDao.findById(id).orElseThrow();
+        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         int blockLevel = user.getBlockLevel() + 1;
 
         Date blockedUntil = switch (blockLevel) {
@@ -90,15 +92,23 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public ValidationType validateAccount(final int id, final String token) {
+    public ValidationType validateAccount(final String token) {
         if (token == null || token.isEmpty()) {
             return ValidationType.INVALID_TOKEN;
         }
 
-        final Optional<User> user = userDao.findById(id);
+        final Optional<User> user = userDao.findByToken(token);
+        if (user.isEmpty()) {
+            return ValidationType.INVALID_TOKEN;
+        }
+
+        if (user.get().isValidated()) {
+            return ValidationType.VALIDATED;
+        }
+
         final String[] tokenSplit = token.split(":");
 
-        if (!tokenSplit[2].equals("v") || user.isEmpty() || !user.get().getToken().equals(token)) {
+        if (!tokenSplit[2].equals("v") || !user.get().getToken().equals(token)) {
             return ValidationType.INVALID_TOKEN;
         }
 
@@ -116,8 +126,8 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void resendValidationEmail(final int id) {
-        // TODO: enviar mail
-        userDao.updateToken(id, generateToken(24));
+        userDao.updateToken(id, generateToken(24) + ":v");
+        emailService.sendValidationTokenEmail(userDao.findById(id).orElseThrow(UserNotFoundException::new), LocaleContextHolder.getLocale());
     }
 
     @Transactional

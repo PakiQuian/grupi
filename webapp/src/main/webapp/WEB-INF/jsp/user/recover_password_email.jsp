@@ -6,6 +6,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="user.recover_password_email"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

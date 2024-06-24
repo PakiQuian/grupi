@@ -2,32 +2,103 @@
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix = "fmt" uri = "http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="user.my_products"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
   <%@ include file="/WEB-INF/jsp/templates/messages.jsp" %>
 
-  <div class="row d-flex justify-content-between">
-    <div class="col-8">
-      <h2><spring:message code="company_products" arguments="${current_user.company.name}"/></h2>
-    </div>
-    <div class="col-4 d-flex justify-content-end align-items-center">
-      <a class="btn btn-primary button-color" href="${baseURL}products/create"><i
-        class="fa fa-circle-plus me-2"></i><spring:message code="product.create"/></a>
-    </div>
-  </div>
+  <form>
+    <div class="row justify-content-between mb-4">
+      <div class="col-3 d-flex justify-content-center"></div>
 
-  <hr class="mt-2"/>
+      <div class="col-5">
+        <div class="text-center">
+          <div class="input-group shadow-sm rounded-2">
+            <input type="text" placeholder="<spring:message code="product.search.placeholder"/>" name="search" class="form-control" aria-label="search" value="<c:out value="${param.search}"/>">
+            <button class="btn btn-primary button-color"><i class="fa fa-search"></i></button>
+            <c:if test="${param.search != null || param.status != null || param.order_by != null || param.desc != null}">
+              <a href="${requestScope['javax.servlet.forward.request_uri']}" title="<spring:message code="remove_filters"/>" class="btn btn-danger"><i class="fa fa-broom"></i></a>
+            </c:if>
+          </div>
+        </div>
+      </div>
+      <div class="col-3 text-center">
+        <a class="btn btn-primary button-color shadow-sm" href="${baseURL}products/create">
+          <i class="fa fa-circle-plus me-2"></i><spring:message code="product.create"/>
+        </a>
+      </div>
+    </div>
+  </form>
 
   <div class="col-lg-12">
+    <div class="d-flex justify-content-end mb-3">
+      <div class="dropdown">
+        <div class="filter-toggle rounded-pill py-1 px-3" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fa fa-filter me-2"></i><span class="fw-bold me-1"><spring:message code="order_by"/>:</span>
+          <c:if test="${param.order_by == 'name' && (param.desc == null || param.desc == false)}">
+            <i class="fa fa-arrow-down-a-z me-1"></i><spring:message code="name"/> (<spring:message code="asc"/>)
+          </c:if>
+          <c:if test="${param.order_by == 'name' && param.desc == true}">
+            <i class="fa fa-arrow-down-z-a me-1"></i><spring:message code="name"/> (<spring:message code="desc"/>)
+          </c:if>
+          <c:if test="${(param.order_by == null || param.order_by == 'price') && (param.desc == null || param.desc == false)}">
+            <i class="fa fa-arrow-down-1-9 me-1"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+          </c:if>
+          <c:if test="${param.order_by == 'price' && param.desc == true}">
+            <i class="fa fa-arrow-down-9-1 me-1"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+          </c:if>
+          <c:if test="${param.order_by == 'rating' && (param.desc == null || param.desc == false)}">
+            <i class="fa fa-arrow-down-short-wide me-1"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
+          </c:if>
+          <c:if test="${param.order_by == 'rating' && param.desc == true}">
+            <i class="fa fa-arrow-down-wide-short me-1"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
+          </c:if>
+        </div>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li>
+            <a class="dropdown-item <c:if test="${param.order_by == 'name' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=name">
+              <i class="fa fa-arrow-down-a-z me-2"></i><spring:message code="name"/> (<spring:message code="asc"/>)
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item <c:if test="${param.order_by == 'name' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=name&desc=true">
+              <i class="fa fa-arrow-down-z-a me-2"></i><spring:message code="name"/> (<spring:message code="desc"/>)
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item <c:if test="${(param.order_by == null || param.order_by == 'price') && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=price">
+              <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item <c:if test="${param.order_by == 'price' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=price&desc=true">
+              <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item <c:if test="${param.order_by == 'rating' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=rating">
+              <i class="fa fa-arrow-down-short-wide me-2"></i><spring:message code="rating"/> (<spring:message code="asc"/>)
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item <c:if test="${param.order_by == 'rating' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=rating&desc=true">
+              <i class="fa fa-arrow-down-wide-short me-2"></i><spring:message code="rating"/> (<spring:message code="desc"/>)
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
     <c:if test="${empty products.list}">
       <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
     </c:if>
     <c:if test="${not empty products.list}">
-      <div class="accordion shadow">
+      <div class="row">
         <c:forEach items="${products.list}" var="product">
 
           <%-- MODAL: Delete product --%>
@@ -57,41 +128,11 @@
             </div>
           </div>
 
-          <div class="accordion-item">
-            <h2 class="accordion-header" id="panelsStayOpen-heading${product.id}">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse${product.id}">
-                <i class="fa fa-box logo-color me-2"></i><c:out value="${product.name}"/>
-              </button>
-            </h2>
-            <div id="panelsStayOpen-collapse${product.id}" class="accordion-collapse collapse">
-              <div class="accordion-body">
-
-                <div class="row d-flex justify-content-between align-items-center">
-                  <div class="col-2">
-                    <a href="${baseURL}products/${product.id}" class="btn btn-primary d-block mb-2 w-100 shadow">
-                      <i class="fa fa-align-justify me-2"></i><spring:message code="details"/>
-                    </a>
-                    <a href="${baseURL}products/${product.id}/edit?nexturl=my_products" class="btn btn-primary button-color d-block mb-2 w-100 shadow">
-                      <i class="fa fa-pencil me-2"></i><spring:message code="edit"/>
-                    </a>
-                    <button type="button" class="btn btn-danger w-100 shadow" data-bs-toggle="modal" data-bs-target="#product${product.id}_deletion">
-                      <i class="fa fa-trash me-2"></i><spring:message code="delete"/>
-                    </button>
-                  </div>
-
-                  <div class="col-4">
-                    <c:out value="${product.description}"/>
-                  </div>
-
-                  <div class="col-2 text-center"><spring:message code="price"/>: $<c:out value="${product.price}"/></div>
-
-                  <div class="col-4 d-none d-md-block text-center">
-                    <img src="${baseURL}images/${product.documentId}" class="img-fluid rounded" style="max-height: 100px;" alt="Product Image"/>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div class="col-sm-6 mb-3">
+            <c:set var="my_product" value="${0}"/>
+            <%@ include file="/WEB-INF/jsp/templates/product_card.jsp" %>
           </div>
+
         </c:forEach>
       </div>
     </c:if>

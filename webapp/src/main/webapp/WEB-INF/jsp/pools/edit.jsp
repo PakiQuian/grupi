@@ -5,6 +5,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="pools.edit"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

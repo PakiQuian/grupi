@@ -36,12 +36,22 @@ public class EmailServiceImpl implements EmailService {
     @Qualifier("basePath")
     private final String basePath;
 
+    @Qualifier("baseLogoPath")
+    private final String baseLogoPath;
+
     @Autowired
-    public EmailServiceImpl(final JavaMailSender javaMailSender, final SpringTemplateEngine templateEngine, final MessageSource messageSource, final String basePath) {
+    public EmailServiceImpl(
+            final JavaMailSender javaMailSender,
+            final SpringTemplateEngine templateEngine,
+            final MessageSource messageSource,
+            final String basePath,
+            final String baseLogoPath
+    ) {
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
         this.messageSource = messageSource;
         this.basePath = basePath;
+        this.baseLogoPath = baseLogoPath;
     }
 
     @Async
@@ -75,6 +85,16 @@ public class EmailServiceImpl implements EmailService {
 
         final String adminSubject = messageSource.getMessage("email.register.company.admin.subject", null, locale);
         sendEmail(FROM, adminSubject, "companyRegisterAdmin.html", mailVariables, locale);
+    }
+
+    @Async
+    @Override
+    public void sendValidationTokenEmail(final User to, final Locale locale) {
+        final Map<String, Object> mailVariables = new HashMap<>();
+        mailVariables.put("username", to.getFirstName());
+        mailVariables.put("token", to.getToken());
+        final String subject = messageSource.getMessage("email.validation.token.subject", null, locale);
+        sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, locale);
     }
 
     @Async
@@ -225,6 +245,7 @@ public class EmailServiceImpl implements EmailService {
         }
 
         variables.put("basePath", basePath);
+        variables.put("baseLogoPath", baseLogoPath);
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
     }

@@ -8,7 +8,7 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,10 +102,6 @@ public class IndexController {
         if (errors.hasErrors()) {
             return registerUserForm(form);
         }
-        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
-            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
-            return registerUserForm(form);
-        }
 
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.create(
@@ -139,10 +135,6 @@ public class IndexController {
             RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
-            return registerCompanyForm(form);
-        }
-        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
-            errors.rejectValue("passwordConfirmation", "passwordsDoNotMatch");
             return registerCompanyForm(form);
         }
 

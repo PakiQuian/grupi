@@ -6,6 +6,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="user.my_pools"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
@@ -63,10 +64,10 @@
         <c:if test="${param.order_by == 'product.name' && param.desc == true}">
           <i class="fa fa-arrow-down-z-a me-1"></i><spring:message code="name"/> (<spring:message code="desc"/>)
         </c:if>
-        <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == false)}">
+        <c:if test="${param.order_by == 'p.price' && (param.desc == null || param.desc == false)}">
           <i class="fa fa-arrow-down-1-9 me-1"></i><spring:message code="price"/> (<spring:message code="asc"/>)
         </c:if>
-        <c:if test="${param.order_by == 'product.price' && param.desc == true}">
+        <c:if test="${param.order_by == 'p.price' && param.desc == true}">
           <i class="fa fa-arrow-down-9-1 me-1"></i><spring:message code="price"/> (<spring:message code="desc"/>)
         </c:if>
         <c:if test="${param.order_by == 'product.rating' && (param.desc == null || param.desc == false)}">
@@ -100,12 +101,12 @@
           </a>
         </li>
         <li>
-          <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.price">
+          <a class="dropdown-item <c:if test="${param.order_by == 'p.price' && (param.desc == null || param.desc == false)}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=p.price">
             <i class="fa fa-arrow-down-1-9 me-2"></i><spring:message code="price"/> (<spring:message code="asc"/>)
           </a>
         </li>
         <li>
-          <a class="dropdown-item <c:if test="${param.order_by == 'product.price' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=product.price&desc=true">
+          <a class="dropdown-item <c:if test="${param.order_by == 'p.price' && param.desc == true}">active</c:if>" href="<c:out value="${url_without_order_param}"/>order_by=p.price&desc=true">
             <i class="fa fa-arrow-down-9-1 me-2"></i><spring:message code="price"/> (<spring:message code="desc"/>)
           </a>
         </li>
@@ -255,7 +256,7 @@
                             <td><spring:message code="no_down_payment_needed"/></td>
                           </c:if>
                           <c:if test="${pool.downPayment != 0}">
-                            <td><c:out value="${pool.downPayment}"/></td>
+                            <td><c:out value="${pool.downPayment}"/>%</td>
                           </c:if>
                         </tr>
                         <tr>

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
+import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
@@ -63,14 +64,14 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     @Override
     public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
-        Company company = companyDao.findById(id).orElseThrow();
-        companyDao.edit(id, address, email, phone, company.getValidated(), cbu);
+        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
+        companyDao.edit(id, address, email, phone, company.isValidated(), cbu);
     }
 
     @Transactional
     @Override
     public void validate(final int id){
-        Company company = companyDao.findById(id).orElseThrow();
+        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
         companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu());
     }
 

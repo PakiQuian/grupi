@@ -6,6 +6,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="user.recover_password"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
@@ -25,6 +26,7 @@
                     <form:input path="password" type="password" cssClass="form-control" required="required"/>
                   </div>
                   <form:errors path="password" cssClass="text-danger" element="p"/>
+                  <form:errors cssClass="text-danger mb-0" element="p"/>
                 </div>
                 <div class="col-6">
                   <form:label path="passwordConfirmation" cssClass="form-label"><spring:message code="new_password"/></form:label>

@@ -7,12 +7,12 @@ import javax.validation.constraints.Size;
 
 public class UserEditForm {
 
-    @Size(min = 1, max = 30)
     @NotNull
+    @Size(min = 1, max = 30)
     private String firstName;
 
-    @Size(min = 1, max = 30)
     @NotNull
+    @Size(min = 1, max = 30)
     private String lastName;
 
     @LocationIdExists

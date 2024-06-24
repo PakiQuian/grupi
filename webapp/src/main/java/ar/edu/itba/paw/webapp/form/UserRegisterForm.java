@@ -2,13 +2,16 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
 import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
+import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
+@PasswordsMatch
 public class UserRegisterForm {
 
+    @NotNull
     @Email
     @EmailDoesNotExist
     @Size(min = 1, max = 30)
@@ -22,12 +25,12 @@ public class UserRegisterForm {
     @Size(min = 1, max = 100)
     private String passwordConfirmation;
 
-    @Size(min = 1, max = 30)
     @NotNull
+    @Size(min = 1, max = 30)
     private String firstName;
 
-    @Size(min = 1, max = 30)
     @NotNull
+    @Size(min = 1, max = 30)
     private String lastName;
 
     @LocationIdExists

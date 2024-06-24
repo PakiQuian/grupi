@@ -1,11 +1,12 @@
-<%@page contentType="text/html;charset=UTF-8"%>
+<%@ page contentType="text/html;charset=UTF-8"%>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
-<c:set var="title" value="products.list"/>
+<c:set var="title" value="admin.users"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
@@ -52,8 +53,7 @@
 
       <c:if test="${empty users.list}">
         <div class="text-center">
-          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;"
-               alt="Empty list">
+          <img src="${baseURL}media/empty.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Empty list">
         </div>
       </c:if>
 
@@ -68,8 +68,10 @@
                   <th scope="col"><spring:message code="email"/></th>
                   <th scope="col"><spring:message code="name"/></th>
                   <th scope="col"><spring:message code="user_validated"/></th>
-                  <th scope="col"><spring:message code="company_name"/></th><th scope="col"><spring:message code="block_level"/></th>
+                  <th scope="col"><spring:message code="company_name"/></th>
+                  <th scope="col"><spring:message code="block_level"/></th>
                   <th scope="col"><spring:message code="block_until"/></th>
+                  <th scope="col"><spring:message code="reports"/></th>
                   <th scope="col"><spring:message code="actions"/></th>
                 </tr>
                 </thead>
@@ -145,10 +147,20 @@
                         <span class="text-success"><spring:message code="not_blocked"/></span>
                       </c:if>
                       <c:if test="${user.blockLevel != 0}">
-                        <c:out value="${user.blockedUntil.toLocaleString()}"/>
+                        <fmt:formatDate type="both" timeStyle="short" value="${user.blockedUntil}"/>
                       </c:if>
                       <c:if test="${user.blockLevel == 4}">
                         <span class="text-danger"><spring:message code="blocked_permanently"/></span>
+                      </c:if>
+                    </td>
+                    <td class="align-middle">
+                      <c:if test="${empty user.reports}">
+                        <span class="text-success"><spring:message code="no_reports"/></span>
+                      </c:if>
+                      <c:if test="${not empty user.reports}">
+                        <a href="${baseURL}see_reports/${user.id}" class="link-color text-decoration-none">
+                          <spring:message code="show"/>
+                        </a>
                       </c:if>
                     </td>
                     <td class="align-middle">

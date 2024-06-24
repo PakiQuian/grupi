@@ -8,9 +8,11 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
-import ar.edu.itba.paw.webapp.exception.UserAlreadyExistException;
+import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.*;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -31,6 +33,7 @@ public class UserController {
     private final LocationService locationService;
     private final ProductService productService;
     private final PoolService poolService;
+    private final SessionRegistry sessionRegistry;
 
     public UserController(
             final UserService userService,
@@ -38,7 +41,8 @@ public class UserController {
             final CompanyService companyService,
             final LocationService locationService,
             final ProductService productService,
-            final PoolService poolService
+            final PoolService poolService,
+            final SessionRegistry sessionRegistry
     ) {
         this.userService = userService;
         this.requestService = requestService;
@@ -46,6 +50,7 @@ public class UserController {
         this.locationService = locationService;
         this.productService = productService;
         this.poolService = poolService;
+        this.sessionRegistry = sessionRegistry;
     }
 
     @RequestMapping(path = "/profile", method = RequestMethod.GET)
@@ -69,7 +74,7 @@ public class UserController {
             return editProfileForm(form);
         }
 
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.edit(user.getId(), form.getFirstName(), form.getLastName(), location);
 
@@ -90,7 +95,7 @@ public class UserController {
             return editCompanyForm(form);
         }
 
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         companyService.edit(user.getCompany().getId(), form.getCompanyAddress(), form.getCompanyEmail(), form.getCompanyPhone(), form.getCbu());
 
         return new ModelAndView("redirect:/profile");
@@ -110,7 +115,7 @@ public class UserController {
             return changePasswordForm(form);
         }
 
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         if (!userService.changePassword(user.getId(), form.getOldPassword(), form.getNewPassword())) {
             errors.rejectValue("oldPassword", "wrong_password");
             return changePasswordForm(form);
@@ -119,31 +124,23 @@ public class UserController {
         return new ModelAndView("redirect:/profile");
     }
 
-    @RequestMapping(path = "/profile/validate", method = RequestMethod.GET)
+    @RequestMapping(path = "/validate", method = RequestMethod.GET)
     public ModelAndView validateAccount(@RequestParam("token") final String token, final RedirectAttributes redirectAttributes) {
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
-        if (user.isValidated()) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("account_already_validated")});
-            return new ModelAndView("redirect:/profile");
-        }
-
         final ModelAndView mav = new ModelAndView("user/validate");
 
-        switch (userService.validateAccount(user.getId(), token)) {
-            case VALIDATED: {
+        switch (userService.validateAccount(token)) {
+            case VALIDATED:
                 mav.addObject("validated", true);
-            }
-            break;
+                SecurityContextHolder.clearContext();
+                break;
 
-            case INVALID_TOKEN: {
+            case INVALID_TOKEN:
                 redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("invalid_token")});
                 return new ModelAndView("redirect:/profile");
-            }
 
-            case EXPIRED_TOKEN: {
+            case EXPIRED_TOKEN:
                 mav.addObject("validated", false);
-            }
-            break;
+                break;
         }
 
         return mav;
@@ -151,14 +148,14 @@ public class UserController {
 
     @RequestMapping(path = "/profile/resend_token", method = RequestMethod.GET)
     public ModelAndView resendValidationEmail(final RedirectAttributes redirectAttributes) {
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         userService.resendValidationEmail(user.getId());
         redirectAttributes.addFlashAttribute("messages", new Message[]{Message.info("token_sent")});
         return new ModelAndView("redirect:/profile");
     }
 
     @RequestMapping(path = "/recover_password", method = RequestMethod.GET)
-    public ModelAndView recoverPasswordEmail(@ModelAttribute("recover_password_email_form") final RecoverPasswordEmailForm form) {
+    public ModelAndView recoverPasswordEmailForm(@ModelAttribute("recover_password_email_form") final RecoverPasswordEmailForm form) {
         return new ModelAndView("user/recover_password_email");
     }
 
@@ -169,7 +166,7 @@ public class UserController {
             final RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
-            return recoverPasswordEmail(form);
+            return recoverPasswordEmailForm(form);
         }
 
         userService.sendRecoverPasswordToken(form.getEmail());
@@ -178,7 +175,7 @@ public class UserController {
     }
 
     @RequestMapping(path = "/recover_password/recover", method = RequestMethod.GET)
-    public ModelAndView recoverPassword(
+    public ModelAndView recoverPasswordForm(
             @RequestParam("token") final String token,
             @ModelAttribute("recover_password_form") final RecoverPasswordForm form
     ) {
@@ -194,11 +191,7 @@ public class UserController {
             final RedirectAttributes redirectAttributes
     ) {
         if (errors.hasErrors()) {
-            return recoverPassword(form.getRecoveryToken(), form);
-        }
-        if (!form.getPassword().equals(form.getPasswordConfirmation())) {
-            errors.rejectValue("password", "passwords_dont_match");
-            return recoverPassword(form.getRecoveryToken(), form);
+            return recoverPasswordForm(form.getRecoveryToken(), form);
         }
 
         return switch (userService.recoverPassword(form.getRecoveryToken(), form.getPassword())) {
@@ -220,16 +213,21 @@ public class UserController {
     }
 
     @RequestMapping(path = "/my_products", method = RequestMethod.GET)
-    public ModelAndView myProducts(@RequestParam(value = "page", required = false, defaultValue = "0") final int page) {
+    public ModelAndView myProducts(
+            @RequestParam(value = "search", required = false) final String search,
+            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
+            @RequestParam(value = "order_by", required = false, defaultValue = "price") final String orderBy,
+            @RequestParam(value = "desc", required = false, defaultValue = "false") final Boolean desc
+    ) {
         final ModelAndView mav = new ModelAndView("user/my_products");
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
         QueryArguments conditions = new QueryArguments();
+        conditions.put("name", search, QueryCondition.ILIKE, false);
         conditions.put("company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
         conditions.put("active", true, QueryCondition.EQUALS, false);
 
-        // TODO: order by y filters
-        mav.addObject("products", productService.filter(conditions, page, "id", false));
+        mav.addObject("products", productService.filter(conditions, page, orderBy, desc));
 
         return mav;
     }
@@ -243,7 +241,7 @@ public class UserController {
             @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("user/my_pools");
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
         QueryArguments conditions = new QueryArguments();
         conditions.put("product.name", search, QueryCondition.ILIKE, false);
@@ -268,7 +266,7 @@ public class UserController {
             @RequestParam(value = "desc", required = false, defaultValue = "false") final boolean desc
     ) {
         final ModelAndView mav = new ModelAndView("user/my_requests");
-        final User user = userService.getCurrentUser().orElseThrow(UserAlreadyExistException::new);
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
         mav.addObject("pool_status", Pool.Status.values());
         mav.addObject("request_status", Request.Status.values());

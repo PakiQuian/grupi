@@ -160,9 +160,9 @@
               </c:if>
             </td>
             <td class="align-middle"><c:out value="${request.quantity}"/></td>
-            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.product.price}" type="currency"/></td>
+            <td class="align-middle"><fmt:formatNumber value="${request.quantity * pool.price}" type="currency"/></td>
             <c:if test="${pool.downPayment != 0}">
-              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}" type="currency"/></td>
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.price) * (pool.downPayment / 100)}" type="currency"/></td>
               <td class="align-middle">
                 <c:if test="${request.downPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.downPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
@@ -175,7 +175,7 @@
               </td>
             </c:if>
             <c:if test="${poolStatus == 1 || poolStatus == 4}">
-              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.product.price) * (1 - (pool.downPayment / 100))}" type="currency"/></td>
+              <td class="align-middle"><fmt:formatNumber value="${(request.quantity * pool.price) * (1 - (pool.downPayment / 100))}" type="currency"/></td>
               <td class="align-middle">
                 <c:if test="${request.finalPaymentDocumentId != null}">
                   <a href="${baseURL}images/${request.finalPaymentDocumentId}" target="_blank" class="link-color text-decoration-none">
@@ -188,36 +188,32 @@
               </td>
             </c:if>
             <td class="align-middle">
+              <div class="d-flex gap-2 justify-content-between align-items-center">
               <c:if test="${requestStatus == 0}">
                 <!-- Aceptar/Rechazar -->
-                <div class="d-flex gap-2">
-                  <c:if test="${(pool.downPayment == 0 || request.downPaymentDocumentId != null) && not request.user.isBlocked}">
-                    <form action="${baseURL}requests/${request.id}/accept" method="post">
-                      <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
-                    </form>
-                  </c:if>
-                  <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
-                    <div title="<spring:message code="needs_down_payment"/>">
-                      <button type="button" class="btn button-color disabled"><i class="fa fa-clipboard-check"></i></button>
-                    </div>
-                  </c:if>
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_cancel" title="<spring:message code="reject"/>">
-                    <i class="fa fa-ban"></i>
-                  </button>
-                </div>
+                <c:if test="${(pool.downPayment == 0 || request.downPaymentDocumentId != null) && not request.user.isBlocked}">
+                  <form action="${baseURL}requests/${request.id}/accept" method="post">
+                    <button type="submit" class="btn btn-warning" title="<spring:message code="accept"/>"><i class="fa fa-clipboard-check"></i></button>
+                  </form>
+                </c:if>
+                <c:if test="${pool.downPayment != 0 && request.downPaymentDocumentId == null}">
+                  <div title="<spring:message code="needs_down_payment"/>">
+                    <button type="button" class="btn button-color disabled"><i class="fa fa-clipboard-check"></i></button>
+                  </div>
+                </c:if>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_cancel" title="<spring:message code="reject"/>">
+                  <i class="fa fa-ban"></i>
+                </button>
               </c:if>
               <c:if test="${requestStatus == 1}">
                 <c:if test="${poolStatus == 0}">
                   <!-- Desaceptar -->
-                  <div class="d-flex gap-2">
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_unaccept" title="<spring:message code="unaccept"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
-                  </div>
                 </c:if>
                 <c:if test="${poolStatus == 1}">
                   <!-- Entregar -->
-                  <div class="d-flex gap-2">
                     <c:if test="${request.finalPaymentDocumentId != null}">
                       <form action="${baseURL}requests/${request.id}/deliver" method="post">
                         <button type="submit" class="btn btn-success" title="<spring:message code="deliver"/>"><i class="fa fa-truck-ramp-box"></i></button>
@@ -228,31 +224,28 @@
                         <button type="button" class="btn button-color disabled"><i class="fa fa-truck-ramp-box"></i></button>
                       </div>
                     </c:if>
-                  </div>
                 </c:if>
               </c:if>
               <c:if test="${requestStatus == 2}">
                 <!-- Sin acción -->
-                <div class="d-flex gap-2">
                   <i class="fa fa-xmark text-danger"></i>
-                </div>
               </c:if>
               <c:if test="${requestStatus == 3}">
                 <c:if test="${poolStatus == 1}">
                   <!-- Desentregar -->
-                  <div class="d-flex gap-2">
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#request<c:out value="${request.id}"/>_undeliver" title="<spring:message code="undo_deliver"/>">
                       <i class="fa fa-rotate-left"></i>
                     </button>
-                  </div>
                 </c:if>
                 <c:if test="${poolStatus == 4}">
                   <!-- Sin acción -->
-                  <div class="d-flex gap-2">
                     <i class="fa fa-check text-success"></i>
-                  </div>
                 </c:if>
               </c:if>
+                <a href="${baseURL}report/${request.user.id}?nexturl=pools/${pool.id}" class="btn btn-dark d-block">
+                  <i class="fa fa-user-slash"></i>
+                </a>
+              </div>
             </td>
           </tr>
           <c:set var="counter" value="${counter + 1}"/>

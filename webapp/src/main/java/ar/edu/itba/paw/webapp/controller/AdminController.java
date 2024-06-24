@@ -7,9 +7,8 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
-import ar.edu.itba.paw.webapp.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Controller;
@@ -81,8 +80,12 @@ public class AdminController {
         final Company company = companyService.findById(id).orElseThrow(CompanyNotFoundException::new);
         companyService.validate(company.getId());
 
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.company_validated")});
+        sessionRegistry.getAllPrincipals().stream()
+                .filter(principal -> ((AuthUser) principal).getUserId() == company.getOwner().getId())
+                .forEach(principal -> sessionRegistry.getAllSessions(principal, false)
+                        .forEach(SessionInformation::expireNow));
 
+        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.company_validated")});
         return new ModelAndView("redirect:/admin/companies");
     }
 

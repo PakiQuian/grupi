@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Optional;
 
 public interface UserDao {

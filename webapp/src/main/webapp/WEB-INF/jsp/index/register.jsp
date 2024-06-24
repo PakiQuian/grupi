@@ -1,10 +1,11 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="index.register"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">
@@ -24,9 +25,7 @@
             <div class="rounded-4 col-lg-5 register-option">
               <a href="${baseURL}register/user" class="text-decoration-none text-black">
                 <div class="text-center">
-                  <img src="${baseURL}media/user.svg" class="rounded mx-auto d-block img-fluid"
-                       style="max-width: 400px;"
-                       alt="User">
+                  <img src="${baseURL}media/user.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="User">
                   <span class="aesthetic-text"><spring:message code="register.user"/></span>
                 </div>
               </a>
@@ -39,8 +38,7 @@
             <div class="rounded-4 col-lg-5 register-option">
               <a href="${baseURL}register/company" class="text-decoration-none text-black">
                 <div class="text-center">
-                  <img src="${baseURL}media/business.svg" class="rounded mx-auto d-block img-fluid"
-                       style="max-width: 400px;" alt="Business">
+                  <img src="${baseURL}media/business.svg" class="rounded mx-auto d-block img-fluid" style="max-width: 400px;" alt="Business">
                   <span class="aesthetic-text"><spring:message code="register.company"/></span>
                 </div>
               </a>

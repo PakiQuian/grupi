@@ -6,10 +6,10 @@ import ar.edu.itba.paw.models.message.Message;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.webapp.exception.LocationNotFoundException;
-import ar.edu.itba.paw.webapp.exception.PoolNotFoundException;
-import ar.edu.itba.paw.webapp.exception.ProductNotFoundException;
-import ar.edu.itba.paw.webapp.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
@@ -73,8 +73,8 @@ public class PoolController {
         poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.name", search, QueryCondition.ILIKE, false);
         poolsConditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        poolsConditions.put("product.price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
-        poolsConditions.put("product.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
+        poolsConditions.put("p.price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
+        poolsConditions.put("p.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
         poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
@@ -182,11 +182,7 @@ public class PoolController {
         final ModelAndView mav = new ModelAndView("pools/create");
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
 
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("company_id", user.getCompany().getId(), QueryCondition.EQUALS, false);
-
-        // TODO: revisar traer todos los products
-        mav.addObject("products", productService.filter(conditions, -1, "id", false));
+        mav.addObject("products", productService.getAllFromCompany(user.getCompany().getId()));
         mav.addObject("locations", locationService.getAll());
 
         return mav;

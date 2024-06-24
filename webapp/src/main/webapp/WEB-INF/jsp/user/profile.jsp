@@ -4,7 +4,7 @@
 
 <!DOCTYPE html>
 <html>
-<c:set var="title" value="profile"/>
+<c:set var="title" value="user.profile"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 <div class="container">

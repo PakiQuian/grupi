@@ -1,11 +1,9 @@
 package ar.edu.itba.paw.webapp.form;
 
 import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
 
 public class RequestForm {
 
-    @NotNull
     @Min(1)
     private int quantity;
 

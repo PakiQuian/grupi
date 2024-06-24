@@ -12,10 +12,27 @@ public abstract class QueryBuilder {
         if (conditions == null || conditions.isEmpty())
             return "";
 
+        boolean or = false;
+
         StringBuilder sb = new StringBuilder(concat ? " AND  " : " WHERE ");
         for (QueryObject condition : conditions) {
-            sb.append(condition.condition.build(condition.column))
-                    .append(condition.or ? " OR   " : " AND  ");
+            if (condition.or && !or) {
+                or = true;
+                sb.append("(");
+            }
+
+            sb.append(condition.condition.build(condition.column));
+
+            if (condition.or) {
+                sb.append(" OR   ");
+            } else {
+                if (or) {
+                    or = false;
+                    sb.append(") AND  ");
+                } else {
+                    sb.append(" AND  ");
+                }
+            }
         }
         sb.delete(sb.length() - 6, sb.length());
         return sb.append(" ").toString();

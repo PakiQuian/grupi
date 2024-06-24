@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
@@ -26,23 +27,29 @@ import java.util.Properties;
 @Configuration
 public class TestConfig {
 
+    @Value("classpath:hsqldb.sql")
+    private Resource hsqldbSql;
+
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
+    @Value("classpath:inserts.sql")
+    private Resource insertsSql;
+
     @Bean
     public DataSource dataSource() {
-        final SingleConnectionDataSource ds = new SingleConnectionDataSource();
+        final SimpleDriverDataSource ds = new SimpleDriverDataSource();
 
-        ds.setDriverClassName(JDBCDriver.class.getName());
+        ds.setDriverClass(JDBCDriver.class);
         ds.setUrl("jdbc:hsqldb:mem:paw");
         ds.setUsername("ha");
         ds.setPassword("");
-        ds.setSuppressClose(true);
+//        ds.setSuppressClose(true);
         return ds;
     }
 
     @Bean
-    public DataSourceInitializer dsInitializer(DataSource ds) {
+    public DataSourceInitializer dsInitializer(final DataSource ds) {
         final DataSourceInitializer initializer = new DataSourceInitializer();
         initializer.setDataSource(ds);
         initializer.setDatabasePopulator(dsPopulator());
@@ -52,7 +59,9 @@ public class TestConfig {
     @Bean
     protected DatabasePopulator dsPopulator() {
         final ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+        populator.addScript(hsqldbSql);
         populator.addScript(schemaSql);
+        populator.addScript(insertsSql);
         return populator;
     }
 
@@ -67,15 +76,15 @@ public class TestConfig {
         factoryBean.setPackagesToScan("ar.edu.itba.paw.models.db");
         factoryBean.setDataSource(dataSource());
 
-        final JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+        final HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
         factoryBean.setJpaVendorAdapter(vendorAdapter);
 
         final Properties properties = new Properties();
-        properties.setProperty("hibernate.hbm2ddl.auto", "update");
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.HSQLDialect");
+        properties.setProperty("hibernate.hbm2ddl.auto", "none");
 
         properties.setProperty("hibernate.show_sql", "true");
-        properties.setProperty("format_sql", "true");
+        properties.setProperty("hibernate.format_sql", "true");
 
         factoryBean.setJpaProperties(properties);
 

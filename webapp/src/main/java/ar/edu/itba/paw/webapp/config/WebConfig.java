@@ -53,6 +53,11 @@ public class WebConfig implements WebMvcConfigurer {
         return environment.getProperty("base_url");
     }
 
+    @Bean(name = "baseLogoPath")
+    public String baseImagePath() {
+        return environment.getProperty("base_logo_url");
+    }
+
     @Bean
     public ViewResolver viewResolver() {
         final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();

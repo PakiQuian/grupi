@@ -63,14 +63,14 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public List<Request> getAll() {
-        return entityManager.createQuery("from Request", Request.class).getResultList();
-    }
-
-    @Override
     public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        String query = "SELECT r.id FROM (SELECT *, (SELECT (r.quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE r.pool_id = p.id) AS total FROM requests r) r " +
-                "JOIN pools pool ON r.pool_id = pool.id JOIN products product ON pool.product_id = product.id " +
+        String query = "SELECT r.id FROM (" +
+                "    SELECT id, status, quantity, down_payment_document_id, final_payment_document_id, user_id, pool_id, (" +
+                "        SELECT (r.quantity * pr.price) FROM pools p" +
+                "        JOIN products pr ON p.product_id = pr.id WHERE r.pool_id = p.id" +
+                "    ) AS total FROM requests r" +
+                ") r JOIN pools pool ON r.pool_id = pool.id " +
+                "JOIN products product ON pool.product_id = product.id " +
                 QueryBuilder.buildWhereQuery(conditions, false) +
                 QueryBuilder.buildOrderByQuery(orderBy, desc);
         Query paginatorQuery = entityManager.createNativeQuery(query);

@@ -1,4 +1,4 @@
-<%@page contentType="text/html;charset=UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" %>
 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
@@ -6,6 +6,7 @@
 
 <!DOCTYPE html>
 <html>
+<c:set var="title" value="pools.detail"/>
 <%@ include file="/WEB-INF/jsp/templates/head.jsp" %>
 <body>
 
@@ -161,7 +162,7 @@
                 <span class="align-middle fw-bold"><c:out value="${pool.product.company.name}"/></span>
               </a>
             </div>
-            <h4><fmt:formatNumber value="${pool.product.price}" type="currency"/></h4>
+            <h4><fmt:formatNumber value="${pool.price}" type="currency"/></h4>
           </div>
           <div class="mt-1 text-muted">
             <spring:message code="category"/>: <a href="${baseURL}pools?category_id=${pool.product.category.id}" class="link-color text-decoration-none"><spring:message code="category.${pool.product.category.name}"/></a>
@@ -178,7 +179,7 @@
             </a>
           </div>
           <div class="mt-1 text-muted">
-            <spring:message code="created_at"/>: <c:out value="${pool.createdAt.toLocaleString()}"/>
+            <spring:message code="created_at"/>: <fmt:formatDate value="${pool.createdAt}"/>
           </div>
           <c:if test="${pool.downPayment == 0}">
             <div class="mt-1 text-muted">
@@ -254,7 +255,7 @@
                       <span class="input-group-text"><i class="fa fa-layer-group"></i></span>
                       <form:input path="quantity" min="1" type="number" cssClass="form-control" value="1" required="required" disabled="${!current_user.validated}"/>
                       <div class="input-group-text">
-                        <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${pool.product.price}"/></span>
+                        <spring:message code="total"/>: $<span id="total"><fmt:formatNumber minFractionDigits="0" value="${pool.price}"/></span>
                       </div>
                     </div>
                     <form:errors path="quantity" cssClass="text-danger" element="p"/>
@@ -262,7 +263,7 @@
 
                   <c:if test="${pool.downPayment != 0}">
                     <div class="mb-3">
-                      <span class="fw-bold"><spring:message code="down_payment_to_pay"/>:</span> $<span id="down-payment"><fmt:formatNumber minFractionDigits="0" value="${(pool.product.price * pool.downPayment / 100)}"/></span>
+                      <span class="fw-bold"><spring:message code="down_payment_to_pay"/>:</span> $<span id="down-payment"><fmt:formatNumber minFractionDigits="0" value="${(pool.price * pool.downPayment / 100)}"/></span>
                     </div>
                   </c:if>
 
@@ -290,9 +291,9 @@
                           </c:if>
                           return;
                       }
-                      total.textContent = `\${(quantity * ${pool.product.price}).toLocaleString()}`;
+                      total.textContent = `\${(quantity * ${pool.price}).toLocaleString()}`;
                       <c:if test="${pool.downPayment != 0}">
-                          downPayment.textContent = `\${((quantity * ${pool.product.price}) * (${pool.downPayment} / 100)).toLocaleString()}`;
+                          downPayment.textContent = `\${((quantity * ${pool.price}) * (${pool.downPayment} / 100)).toLocaleString()}`;
                       </c:if>
                   });
               </script>
@@ -312,15 +313,26 @@
                   </c:if>
                 </div>
 
+                <h4 class="pt-2">
+                  <spring:message code="total_price"/> <fmt:formatNumber type="currency" value="${request.quantity * pool.price}"/>
+                </h4>
                 <h5 class="pt-2">
-                  <fmt:formatNumber type="currency" value="${request.quantity * pool.product.price}"/>
-                  <c:if test="${pool.downPayment != 0}">
-                    <span class="text-muted ms-2">
-                      (<spring:message code="down_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.product.price) * (pool.downPayment / 100)}"/>)
-                    </span>
-                  </c:if>
+                <c:if test="${pool.downPayment != 0}">
+                  <span class="text-muted">
+                    <spring:message code="down_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.price) * (pool.downPayment / 100)}"/>
+                  </span>
+                </c:if>
                 </h5>
-
+                <h5>
+                  <span class="text-muted">
+                    <spring:message code="final_payment"/>: <fmt:formatNumber type="currency" value="${(request.quantity * pool.price) * (1-(pool.downPayment / 100))}"/>
+                  </span>
+                </h5>
+                <c:if test="${(request.status == request_status[0] && pool.downPayment != 0 && request.downPaymentDocumentId == null) || (request.status == request_status[1] && pool.status == pool_status[1] && request.finalPaymentDocumentId == null)}">
+                  <span class="text-secondary fw-bold">
+                    <spring:message code="company_cbu" arguments="${pool.product.company.cbu}"/>
+                  </span>
+                </c:if>
               </div>
 
               <div class="mb-1">

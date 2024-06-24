@@ -62,6 +62,21 @@ public class Company {
         this.owner = owner;
     }
 
+    public Company(
+            final int id,
+            final String name,
+            final String address,
+            final String email,
+            final String phone,
+            final boolean validated,
+            final String cbu,
+            final Integer documentId,
+            final User owner
+    ) {
+        this(name, address, email, phone, validated, cbu, documentId, owner);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
     }
@@ -94,7 +109,7 @@ public class Company {
         this.phone = phone;
     }
 
-    public boolean getValidated() {
+    public boolean isValidated() {
         return validated;
     }
 

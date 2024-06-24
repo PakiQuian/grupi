@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
@@ -35,14 +36,14 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public Pool create(final int minQuantity, final int downPayment, final Product product, final Location location) {
-        return poolDao.create(minQuantity, downPayment, product, location);
+        return poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
     }
 
     @Transactional
     @Override
     public Pool copy(final int id) {
-        final Pool pool = poolDao.findById(id).orElseThrow();
-        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getProduct(), pool.getLocation());
+        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
+        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getPrice(), pool.getProduct(), pool.getLocation());
     }
 
     @Transactional
@@ -54,7 +55,7 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public void delete(final int id) {
-        final Pool pool = poolDao.findById(id).orElseThrow();
+        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
         pool.getRequests().forEach(request -> requestService.setStatus(request.getId(), Request.Status.REJECTED));
         poolDao.setStatus(id, Pool.Status.CANCELLED);
     }
@@ -62,7 +63,7 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public void setStatus(final int id, final Pool.Status status) {
-        final Pool pool = poolDao.findById(id).orElseThrow();
+        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
         poolDao.setStatus(id, status);
 
         switch (status) {
