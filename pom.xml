@@ -21,6 +21,9 @@
     <javax.servlet.jstl>1.2</javax.servlet.jstl>
     <org.postgresql.version>42.7.2</org.postgresql.version>
 
+    <!-- Jersey -->
+    <org.glassfish.jersey.version>2.43</org.glassfish.jersey.version>
+
     <!-- Unit testing -->
     <junit.version>4.13.2</junit.version>
     <org.mockito.core.version>2.25.1</org.mockito.core.version>
@@ -108,6 +111,41 @@
         <groupId>org.postgresql</groupId>
         <artifactId>postgresql</artifactId>
         <version>${org.postgresql.version}</version>
+      </dependency>
+
+      <!-- Jersey -->
+      <dependency>
+        <groupId>org.glassfish.jersey.containers</groupId>
+        <artifactId>jersey-container-servlet-core</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-spring5</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.core</groupId>
+        <artifactId>jersey-server</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+
+      <!-- Jersey JSON -->
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-moxy</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-jaxb</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
       </dependency>
 
       <!-- Unit testing -->
