@@ -35,8 +35,8 @@ public class UserDto {
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("users").path(String.valueOf(user.getId())).build();
         dto.companies = uriInfo.getBaseUriBuilder().path("companies").queryParam("user_id",  String.valueOf(user.getId())).build();
-        dto.requests = uriInfo.getBaseUriBuilder().path("requests").path(String.valueOf(user.getId())).build();
-        dto.reports = uriInfo.getBaseUriBuilder().path("reports").path(String.valueOf(user.getId())).build();
+        dto.requests = uriInfo.getBaseUriBuilder().path("requests").queryParam("user_id",  String.valueOf(user.getId())).build();
+        dto.reports = uriInfo.getBaseUriBuilder().path("reports").queryParam("user_id",  String.valueOf(user.getId())).build();
 
         return dto;
     }
@@ -97,16 +97,32 @@ public class UserDto {
         return self;
     }
 
+    public void setSelf(URI self) {
+        this.self = self;
+    }
+
     public URI getCompanies() {
         return companies;
+    }
+
+    public void setCompanies(URI companies) {
+        this.companies = companies;
     }
 
     public URI getRequests() {
         return requests;
     }
 
+    public void setRequests(URI requests) {
+        this.requests = requests;
+    }
+
     public URI getReports() {
         return reports;
+    }
+
+    public void setReports(URI reports) {
+        this.reports = reports;
     }
 
 }
