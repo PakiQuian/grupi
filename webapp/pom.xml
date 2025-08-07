@@ -33,6 +33,12 @@
       <version>${project.parent.version}</version>
       <scope>runtime</scope>
     </dependency>
+    <dependency>
+      <groupId>ar.edu.itba.paw</groupId>
+      <artifactId>frontend</artifactId>
+      <version>${project.parent.version}</version>
+      <type>pom</type>
+    </dependency>
 
     <!-- Spring base -->
     <dependency>

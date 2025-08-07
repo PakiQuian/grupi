@@ -286,8 +286,8 @@
     <module>services</module>
     <module>persistence</module>
     <module>interfaces</module>
-    <module>models</module>
     <module>frontend</module>
+    <module>models</module>
   </modules>
 
   <build>
