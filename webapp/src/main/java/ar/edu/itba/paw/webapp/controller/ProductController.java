@@ -12,7 +12,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
 
-@Path("/products")
+@Path("/api/products")
 @Component
 public class ProductController {
 

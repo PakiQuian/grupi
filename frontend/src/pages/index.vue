@@ -1,11 +1,16 @@
 <template>
-  <HelloWorld />
+  <div>
+    <div v-for="product in products" :key="product.id">
+      {{ product.name }}
+    </div>
+  </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
+let products;
 async function loadProducts() {
-  const response = await fetch('http://127.0.0.1:8080/webapp/products');
-  const products = await response.json();
+  const response = await fetch("/api/products");
+  products = await response.json();
   console.log(products);
 }
 loadProducts();

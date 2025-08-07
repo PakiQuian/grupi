@@ -17,7 +17,7 @@ import javax.ws.rs.core.Response.Status;
 import javax.ws.rs.core.UriInfo;
 import java.util.Optional;
 
-@Path("/users")
+@Path("/api/users")
 @Component
 public class UserController {
 
