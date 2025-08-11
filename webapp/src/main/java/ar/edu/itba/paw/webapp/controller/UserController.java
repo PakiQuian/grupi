@@ -25,30 +25,15 @@ public class UserController {
     private UriInfo uriInfo;
 
     private final UserService userService;
-    private final RequestService requestService;
-    private final CompanyService companyService;
     private final LocationService locationService;
-    private final ProductService productService;
-    private final PoolService poolService;
-    private final SessionRegistry sessionRegistry;
 
     @Autowired
     public UserController(
             final UserService userService,
-            final RequestService requestService,
-            final CompanyService companyService,
-            final LocationService locationService,
-            final ProductService productService,
-            final PoolService poolService,
-            final SessionRegistry sessionRegistry
+            final LocationService locationService
     ) {
         this.userService = userService;
-        this.requestService = requestService;
-        this.companyService = companyService;
         this.locationService = locationService;
-        this.productService = productService;
-        this.poolService = poolService;
-        this.sessionRegistry = sessionRegistry;
     }
 
     @POST

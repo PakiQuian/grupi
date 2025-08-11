@@ -43,6 +43,7 @@
 
     <!-- Security -->
     <org.springframework.security.version>5.8.12</org.springframework.security.version>
+    <io.jsonwebtoken.version>0.12.6</io.jsonwebtoken.version>
 
     <!-- Logging -->
     <org.slf4j.version>1.7.5</org.slf4j.version>
@@ -225,6 +226,23 @@
         <groupId>org.springframework.security</groupId>
         <artifactId>spring-security-config</artifactId>
         <version>${org.springframework.security.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+        <scope>runtime</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+        <scope>runtime</scope>
       </dependency>
 
       <!-- Logging -->
