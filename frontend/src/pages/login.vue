@@ -16,7 +16,6 @@ function login() {
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="4">
         <v-card elevation="4" color="grey-lighten-3" class="pa-4">
-          <!-- Logo at the top, centered -->
           <v-card-text class="d-flex justify-center mb-4">
             <v-img
               :src="logo"
@@ -24,6 +23,7 @@ function login() {
               max-width="150"
               max-height="150"
               contain
+              class="logo-wiggle"
             />
           </v-card-text>
 
@@ -51,3 +51,18 @@ function login() {
     </v-row>
   </v-container>
 </template>
+
+<style scoped>
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-5deg); }
+  30% { transform: rotate(5deg); }
+  45% { transform: rotate(-5deg); }
+  60% { transform: rotate(5deg); }
+  75% { transform: rotate(-3deg); }
+}
+
+.logo-wiggle:hover {
+  animation: wiggle 0.5s ease-in-out;
+}
+</style>
