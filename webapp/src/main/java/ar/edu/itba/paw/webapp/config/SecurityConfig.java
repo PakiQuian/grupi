@@ -4,15 +4,16 @@ import ar.edu.itba.paw.webapp.auth.JwtAuthenticationFilter;
 import ar.edu.itba.paw.webapp.auth.JwtAuthorizationFilter;
 import ar.edu.itba.paw.webapp.auth.RestAccessDeniedHandler;
 import ar.edu.itba.paw.webapp.auth.RestAuthenticationEntryPoint;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -34,6 +35,8 @@ import java.util.Arrays;
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
+
     @Autowired
     private UserDetailsService userDetails;
 
@@ -43,16 +46,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Autowired
     private JwtAuthorizationFilter jwtAuthorizationFilter;
 
-//    @Autowired
-//    public SecurityConfig(
-//            final UserDetailsService userDetailsService,
-//            final JwtAuthenticationFilter jwtAuthenticationFilter,
-//            final JwtAuthorizationFilter jwtAuthorizationFilter
-//    ) {
-//        this.userDetails = userDetailsService;
-//        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-//        this.jwtAuthorizationFilter = jwtAuthorizationFilter;
-//    }
+    @Qualifier("corsBasePath")
+    private final String corsBasePath;
+
+    @Autowired
+    public SecurityConfig(final String corsBasePath) {
+        this.corsBasePath = corsBasePath;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -90,14 +90,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .addFilterAfter(jwtAuthorizationFilter, JwtAuthenticationFilter.class);
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        web.ignoring().antMatchers("/assets/**", "/favicon.ico", "/static/**");
-    }
-
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint() {
-        return new RestAuthenticationEntryPoint();
+        return new RestAuthenticationEntryPoint(corsBasePath);
     }
 
     @Bean
@@ -110,8 +105,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         CorsConfiguration configuration = new CorsConfiguration();
 
         // Basic CORS configuration
-        configuration.addAllowedOrigin("http://pawserver.it.itba.edu.ar");
-        configuration.addAllowedOrigin("http://localhost:3000");
+        configuration.addAllowedOrigin(corsBasePath);
+        LOGGER.info("CORS Base Path: {}", corsBasePath);
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
@@ -136,4 +131,5 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
+
 }

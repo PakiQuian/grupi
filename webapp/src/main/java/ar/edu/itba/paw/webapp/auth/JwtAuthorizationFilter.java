@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.auth;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -23,7 +22,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final UserDetailsService userDetailService;
 
     @Autowired
-    public JwtAuthorizationFilter(JwtService jwtService, UserDetailsService userDetailService) {
+    public JwtAuthorizationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
         this.jwtService = jwtService;
         this.userDetailService = userDetailService;
     }
@@ -35,7 +34,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             final FilterChain filterChain
     ) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
-
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             try {
                 String token = authHeader.substring(7);
@@ -44,7 +42,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
             }
         }
-
         filterChain.doFilter(request, response);
     }
 
@@ -55,7 +52,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         } catch (Exception e1) {
             try {
                 Claims refreshClaims = jwtService.verifyRefreshToken(token);
-
                 AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(refreshClaims.getSubject());
 
                 String newAccessToken = jwtService.generateAccessToken(userDetails);
@@ -65,7 +61,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
                 );
 
-                response.setHeader("Authorization", "Bearer " + newAccessToken);
                 response.setHeader("X-Grupi-Access-Token", newAccessToken);
                 response.setHeader("X-Grupi-Refresh-Token", newRefreshToken);
                 return;
@@ -80,7 +75,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         );
 
         String refreshToken = jwtService.regenerateRefreshToken(userDetails, accessClaims);
-        response.setHeader("Authorization", "Bearer " + token);
         response.setHeader("X-Grupi-Refresh-Token", refreshToken);
     }
 

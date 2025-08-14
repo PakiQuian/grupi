@@ -17,7 +17,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
             final HttpServletRequest request,
             final HttpServletResponse response,
             final AccessDeniedException ex
-    ) throws IOException, ServletException {
+    ) throws IOException {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);

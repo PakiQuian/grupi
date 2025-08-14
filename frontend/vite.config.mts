@@ -16,7 +16,7 @@ import { fileURLToPath, URL } from "node:url";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
   return {
-    base: mode === "production" ? "/" : "/",
+    base: mode === "production" ? "/paw-2024a-07" : "/",
     plugins: [
       VueRouter({
         dts: "src/typed-router.d.ts",
@@ -83,7 +83,6 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: env.VITE_API_BASE_URL,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ""),
         },
       },
     },

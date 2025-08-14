@@ -20,20 +20,26 @@ import java.util.stream.Collectors;
 
 @Service
 public class JwtService {
+
     private final long ACCESS_TOKEN_EXPIRATION = 1 * 60 * 60 * 1000; // 1 hora
     private final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-    @Value("classpath:openssl/secret.key")
+    @Value("classpath:openssl/access.key")
     private Resource secretKeyResource;
+
+    @Value("classpath:openssl/refresh.key")
+    private Resource refreshKeyResource;
 
     private SecretKey accessKey;
     private SecretKey refreshKey;
 
     @PostConstruct
     private void initKeys() throws IOException {
-        byte[] keyBytes = Files.readAllBytes(secretKeyResource.getFile().toPath());
-        this.accessKey = Keys.hmacShaKeyFor(keyBytes);
-        this.refreshKey = Keys.hmacShaKeyFor(keyBytes);
+        byte[] accessKeyBytes = Files.readAllBytes(secretKeyResource.getFile().toPath());
+        this.accessKey = Keys.hmacShaKeyFor(accessKeyBytes);
+
+        byte[] refreshKeyBytes = Files.readAllBytes(refreshKeyResource.getFile().toPath());
+        this.refreshKey = Keys.hmacShaKeyFor(refreshKeyBytes);
     }
 
     private Claims verifyToken(String token, SecretKey key) {
@@ -81,4 +87,5 @@ public class JwtService {
                 .signWith(key, SignatureAlgorithm.HS512)
                 .compact();
     }
+
 }

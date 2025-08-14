@@ -10,7 +10,7 @@ DEBUG=${DEBUG:-true}
 migrations=$(find migrations -type f -name '*.sql' | sort -n)
 [ -z "$migrations" ] && echo "No migrations found" && exit 1
 
-host=localhost
+host=127.0.0.1
 port=5432
 user=root
 password=root

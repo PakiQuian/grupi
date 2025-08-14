@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app id="PAW" version="2.4" xmlns="http://java.sun.com/xml/ns/j2ee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
+<web-app id="PAW" version="2.4" xmlns="http://java.sun.com/xml/ns/j2ee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <display-name>Proyecto PAW 2024 Grupo 07</display-name>
 
   <context-param>
@@ -19,27 +21,6 @@
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
   </listener>
 
-  <!-- Jersey -->
-  <filter>
-    <filter-name>jersey</filter-name>
-    <filter-class>org.glassfish.jersey.servlet.ServletContainer</filter-class>
-    <init-param>
-      <param-name>jersey.config.server.provider.packages</param-name>
-      <param-value>ar.edu.itba.paw.webapp.controller</param-value>
-    </init-param>
-    <!-- pass to next filter if Jersey/App returns 404 -->
-    <init-param>
-      <param-name>jersey.config.servlet.filter.forwardOn404</param-name>
-      <param-value>true</param-value>
-    </init-param>
-  </filter>
-
-  <!-- Spring Security -->
-  <filter>
-    <filter-name>springSecurityFilterChain</filter-name>
-    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
-  </filter>
-
   <!-- Force UTF-8 encoding -->
   <filter>
     <filter-name>encodingFilter</filter-name>
@@ -53,19 +34,78 @@
       <param-value>true</param-value>
     </init-param>
   </filter>
-
-  <!-- Filter mappings -->
-  <!-- TODO: volver a agregar el filter chain -->
   <filter-mapping>
-    <filter-name>springSecurityFilterChain</filter-name>
+    <filter-name>encodingFilter</filter-name>
     <url-pattern>/*</url-pattern>
   </filter-mapping>
+
+  <!-- Spring Security -->
+  <filter>
+    <filter-name>springSecurityFilterChain</filter-name>
+    <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>springSecurityFilterChain</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>springSecurityFilterChain</filter-name>
+    <url-pattern>/</url-pattern>
+  </filter-mapping>
+
+  <!-- Entity Manager -->
+  <filter>
+    <filter-name>openEntityManagerInView</filter-name>
+    <filter-class>org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>openEntityManagerInView</filter-name>
+    <url-pattern>/api/*</url-pattern>
+  </filter-mapping>
+
+  <!-- Jersey -->
+  <filter>
+    <filter-name>jersey</filter-name>
+    <filter-class>org.glassfish.jersey.servlet.ServletContainer</filter-class>
+    <init-param>
+      <param-name>jersey.config.server.provider.packages</param-name>
+      <param-value>ar.edu.itba.paw.webapp.controller</param-value>
+    </init-param>
+    <init-param>
+      <param-name>jersey.config.servlet.filter.forwardOn404</param-name>
+      <param-value>true</param-value>
+    </init-param>
+  </filter>
   <filter-mapping>
     <filter-name>jersey</filter-name>
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
   <filter-mapping>
-    <filter-name>encodingFilter</filter-name>
-    <url-pattern>/*</url-pattern>
+    <filter-name>jersey</filter-name>
+    <url-pattern>/</url-pattern>
   </filter-mapping>
+
+  <!-- SPA Servlet in case of no API match -->
+  <servlet>
+    <servlet-name>spaServlet</servlet-name>
+    <servlet-class>ar.edu.itba.paw.webapp.config.SpaFallbackServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>spaServlet</servlet-name>
+    <url-pattern>/</url-pattern>
+  </servlet-mapping>
+
+  <!-- Default Servlet for static resources -->
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/assets/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/static/*</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/favicon.ico</url-pattern>
+  </servlet-mapping>
 </web-app>
