@@ -4,10 +4,15 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import javax.crypto.SecretKey;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -18,9 +23,18 @@ public class JwtService {
     private final long ACCESS_TOKEN_EXPIRATION = 1 * 60 * 60 * 1000; // 1 hora
     private final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-    private final SecretKey accessKey = Keys.hmacShaKeyFor("5XyX0soPFIM2RQd25A8lUpEaulN0j6_Tq9L_3owbX_x5TlunmS_PQ3VGc-p4WYP-DR9dqZymp3UrQ3zuxTq1Ea".getBytes());
-    private final SecretKey refreshKey = Keys.hmacShaKeyFor("c8hMEdnTXLhGQza9pqZDiVDJIR-iDUzkQWX8Y8XysMx5wLk2V7asCeiGV6WzbhxTVJDR24ZANhvbmy-rQH4MKq".getBytes());
+    @Value("classpath:openssl/secret.key")
+    private Resource secretKeyResource;
 
+    private SecretKey accessKey;
+    private SecretKey refreshKey;
+
+    @PostConstruct
+    private void initKeys() throws IOException {
+        byte[] keyBytes = Files.readAllBytes(secretKeyResource.getFile().toPath());
+        this.accessKey = Keys.hmacShaKeyFor(keyBytes);
+        this.refreshKey = Keys.hmacShaKeyFor(keyBytes);
+    }
 
     private Claims verifyToken(String token, SecretKey key) {
         return Jwts.parserBuilder()
@@ -48,7 +62,7 @@ public class JwtService {
 
     public String regenerateRefreshToken(AuthUser userDetails, Claims claims) {
         Date issuedAt = claims.getIssuedAt();
-        
+
         return generateToken(userDetails, issuedAt, REFRESH_TOKEN_EXPIRATION, refreshKey);
     }
 

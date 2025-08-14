@@ -13,11 +13,15 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     private final String ERROR_MESSAGE = "Access denied";
 
     @Override
-    public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException ex) throws IOException, ServletException {
-
+    public void handle(
+            final HttpServletRequest request,
+            final HttpServletResponse response,
+            final AccessDeniedException ex
+    ) throws IOException, ServletException {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.getOutputStream().println("{ \"message\": \"" + ERROR_MESSAGE + "\" }");
     }
+
 }

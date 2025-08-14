@@ -18,28 +18,31 @@ import java.io.IOException;
 import java.util.Base64;
 
 @Component
-@Order(1)
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailService;
 
-    public JwtAuthenticationFilter(JwtService jwtService, 
-                                 AuthenticationManager authenticationManager,
-                                   UserDetailsService userDetailService) {
+    public JwtAuthenticationFilter(
+            final JwtService jwtService,
+            final AuthenticationManager authenticationManager,
+            final UserDetailsService userDetailService
+    ) {
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.userDetailService = userDetailService;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, 
-                                  HttpServletResponse response, 
-                                  FilterChain filterChain) throws ServletException, IOException {
-        
+    protected void doFilterInternal(
+            final HttpServletRequest request,
+            final HttpServletResponse response,
+            final FilterChain filterChain
+    ) throws ServletException, IOException {
+
         String authHeader = request.getHeader("Authorization");
-        
+
         if (authHeader != null && authHeader.startsWith("Basic ")) {
             try {
                 handleBasicAuth(authHeader, response);
@@ -57,7 +60,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String[] values = credentials.split(":", 2);
 
         Authentication authentication = authenticationManager.authenticate(
-            new UsernamePasswordAuthenticationToken(values[0], values[1])
+                new UsernamePasswordAuthenticationToken(values[0], values[1])
         );
 
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -65,13 +68,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(values[0]);
-        
+
         String accessToken = jwtService.generateAccessToken(userDetails);
         String refreshToken = jwtService.generateRefreshToken(userDetails);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        response.addHeader("access-token", accessToken);
-        response.addHeader("refresh-token", refreshToken);
+        response.addHeader("X-Grupi-Access-Token", accessToken);
+        response.addHeader("X-Grupi-Refresh-Token", refreshToken);
         response.addHeader("Authorization", "Bearer " + accessToken);
     }
 }

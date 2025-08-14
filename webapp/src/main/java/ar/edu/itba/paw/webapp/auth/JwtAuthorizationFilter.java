@@ -17,7 +17,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @Component
-@Order(2)
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
@@ -30,10 +29,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, 
-                                  HttpServletResponse response, 
-                                  FilterChain filterChain) throws ServletException, IOException {
-
+    protected void doFilterInternal(
+            final HttpServletRequest request,
+            final HttpServletResponse response,
+            final FilterChain filterChain
+    ) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
@@ -44,11 +44,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.clearContext();
             }
         }
-        
+
         filterChain.doFilter(request, response);
     }
 
-    private void validateAndSetAuthentication(String token, HttpServletResponse response) {
+    private void validateAndSetAuthentication(final String token, final HttpServletResponse response) {
         Claims accessClaims;
         try {
             accessClaims = jwtService.verifyAccessToken(token);
@@ -60,14 +60,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                 String newAccessToken = jwtService.generateAccessToken(userDetails);
                 String newRefreshToken = jwtService.generateRefreshToken(userDetails);
-                
+
                 SecurityContextHolder.getContext().setAuthentication(
-                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
                 );
-                
+
                 response.setHeader("Authorization", "Bearer " + newAccessToken);
-                response.setHeader("Access-Token", newAccessToken);
-                response.setHeader("Refresh-Token", newRefreshToken);
+                response.setHeader("X-Grupi-Access-Token", newAccessToken);
+                response.setHeader("X-Grupi-Refresh-Token", newRefreshToken);
                 return;
             } catch (Exception e2) {
                 throw new JwtException("Invalid token");
@@ -76,11 +76,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(accessClaims.getSubject());
         SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
         );
 
         String refreshToken = jwtService.regenerateRefreshToken(userDetails, accessClaims);
         response.setHeader("Authorization", "Bearer " + token);
-        response.setHeader("Refresh-Token", refreshToken);
+        response.setHeader("X-Grupi-Refresh-Token", refreshToken);
     }
+
 }

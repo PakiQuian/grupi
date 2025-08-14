@@ -32,7 +32,6 @@ import java.util.Arrays;
 @EnableWebSecurity
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @Configuration
-@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
@@ -45,7 +44,15 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private JwtAuthorizationFilter jwtAuthorizationFilter;
 
 //    @Autowired
-//    private AccessControl accessControl;
+//    public SecurityConfig(
+//            final UserDetailsService userDetailsService,
+//            final JwtAuthenticationFilter jwtAuthenticationFilter,
+//            final JwtAuthorizationFilter jwtAuthorizationFilter
+//    ) {
+//        this.userDetails = userDetailsService;
+//        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+//        this.jwtAuthorizationFilter = jwtAuthorizationFilter;
+//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -74,49 +81,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .authorizeRequests()
                 .antMatchers(HttpMethod.GET, "/api/users/{id}").authenticated()
-
-                // USERS ENDPOINTS
-//                .antMatchers(HttpMethod.POST, URIUtils.USERS_BASE_URI).permitAll()
-//                .antMatchers(HttpMethod.GET, URIUtils.USERS_ID_URI).authenticated()
-//                .antMatchers(HttpMethod.PATCH, URIUtils.USERS_ID_URI).access("@accessControl.canManipulateUser(#userId)")
-//
-//                // ROOMS ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.ROOMS_BASE_URI).permitAll()
-//                .antMatchers(HttpMethod.POST, URIUtils.ROOMS_BASE_URI).hasRole("OWNER")
-//
-//                .antMatchers(HttpMethod.GET, URIUtils.ROOMS_ID_URI).permitAll()
-//                .antMatchers(HttpMethod.PATCH, URIUtils.ROOMS_ID_URI).access("@accessControl.checkCanManipulateRoom(#roomId)")
-//
-//                .antMatchers(HttpMethod.GET, URIUtils.ROOMS_ID_CONTRACTS_URI).permitAll()
-//                .antMatchers(HttpMethod.POST, URIUtils.ROOMS_ID_CONTRACTS_URI).access("@accessControl.checkCanManipulateRoom(#roomId)")
-//
-//                // REVIEWS ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.REVIEWS_BASE_URI).permitAll() // @PreAuthorize
-//                .antMatchers(HttpMethod.POST, URIUtils.REVIEWS_BASE_URI).hasRole("TENANT") //@PreAuthorize
-//                .antMatchers(HttpMethod.PATCH, URIUtils.REVIEWS_ID_URI).hasRole("TENANT") //@PreAuthorize
-//                .antMatchers(HttpMethod.GET, URIUtils.REVIEWS_ID_URI).permitAll()
-//
-//                // COUNTRIES ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.COUNTRIES_BASE_URI).permitAll()
-//                .antMatchers(HttpMethod.GET, URIUtils.COUNTRIES_ID_PROVINCES_URI).permitAll()
-//                .antMatchers(HttpMethod.GET, URIUtils.COUNTRIES_ID_PROVINCES_ID_CITIES_URI).permitAll()
-//
-//                // FEATURES ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.FEATURES_BASE_URI).permitAll()
-//
-//                // IMAGES ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.IMAGES_BASE_URI).permitAll()
-//                .antMatchers(HttpMethod.POST, URIUtils.IMAGES_BASE_URI).hasRole("OWNER")
-//                .antMatchers(HttpMethod.GET, URIUtils.IMAGES_ID_URI).permitAll()
-//                .antMatchers(HttpMethod.DELETE, URIUtils.IMAGES_ID_URI).access("@accessControl.canDeleteImage(#imageId)")
-//
-//                //  RENTALS ENDPOINTS
-//                .antMatchers(HttpMethod.GET, URIUtils.RENTALS_BASE_URI).authenticated()
-//                .antMatchers(HttpMethod.POST, URIUtils.RENTALS_BASE_URI).hasRole("TENANT")
-//                .antMatchers(HttpMethod.GET, URIUtils.RENTALS_ID_URI).authenticated()
-//                .antMatchers(HttpMethod.PATCH, URIUtils.RENTALS_ID_URI).authenticated()
-//                .antMatchers(HttpMethod.GET, URIUtils.RENTALS_ID_CONTRACTS_URI).authenticated()
-
                 .antMatchers("/**").permitAll()
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
@@ -147,7 +111,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
         // Basic CORS configuration
         configuration.addAllowedOrigin("http://pawserver.it.itba.edu.ar");
-        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.addAllowedOrigin("http://localhost:3000");
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
@@ -157,10 +121,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
         // Expose authentication headers
         configuration.setExposedHeaders(Arrays.asList(
-                "authorization",
-                "access-token",
-                "refresh-token",
-                "link",
+                "Authorization",
+                "X-Grupi-Access-Token",
+                "X-Grupi-Refresh-Token",
                 "Content-Disposition",
                 "Content-Language",
                 "Location",
