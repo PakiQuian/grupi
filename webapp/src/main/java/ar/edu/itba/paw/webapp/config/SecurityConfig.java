@@ -4,8 +4,6 @@ import ar.edu.itba.paw.webapp.auth.JwtAuthenticationFilter;
 import ar.edu.itba.paw.webapp.auth.JwtAuthorizationFilter;
 import ar.edu.itba.paw.webapp.auth.RestAccessDeniedHandler;
 import ar.edu.itba.paw.webapp.auth.RestAuthenticationEntryPoint;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -26,7 +24,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.http.HttpMethod;
 
 import java.util.Arrays;
 
@@ -34,8 +31,6 @@ import java.util.Arrays;
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
 
     @Autowired
     private UserDetailsService userDetails;
@@ -80,7 +75,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                .antMatchers(HttpMethod.GET, "/api/users/{id}").authenticated()
                 .antMatchers("/**").permitAll()
                 .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
@@ -96,7 +90,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public AccessDeniedHandler accessDeniedHandler(){
+    public AccessDeniedHandler accessDeniedHandler() {
         return new RestAccessDeniedHandler();
     }
 
@@ -104,17 +98,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Basic CORS configuration
         configuration.addAllowedOrigin(corsBasePath);
-        LOGGER.info("CORS Base Path: {}", corsBasePath);
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
-        // Allow all methods and headers
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
 
-        // Expose authentication headers
         configuration.setExposedHeaders(Arrays.asList(
                 "Authorization",
                 "X-Grupi-Access-Token",

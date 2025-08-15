@@ -1,5 +1,12 @@
 package ar.edu.itba.paw.interfaces.exception;
 
-public class PoolNotFoundException extends RuntimeException {
+import ar.edu.itba.paw.interfaces.exception.base.ResourceNotFoundException;
+
+public class PoolNotFoundException extends ResourceNotFoundException {
+
+    public PoolNotFoundException() {
+        super("exceptions.pool.notFound");
+    }
+
 }
 

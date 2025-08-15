@@ -4,6 +4,7 @@ import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -212,4 +213,10 @@ public class User {
     public boolean getIsBlocked() {
         return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, email, firstName, lastName, location, validated, admin, blockLevel, blockedUntil);
+    }
+
 }

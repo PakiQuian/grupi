@@ -1,4 +1,11 @@
 package ar.edu.itba.paw.interfaces.exception;
 
-public class ProductNotFoundException extends RuntimeException {
+import ar.edu.itba.paw.interfaces.exception.base.ResourceNotFoundException;
+
+public class ProductNotFoundException extends ResourceNotFoundException {
+
+    public ProductNotFoundException() {
+        super("exceptions.product.notFound");
+    }
+
 }

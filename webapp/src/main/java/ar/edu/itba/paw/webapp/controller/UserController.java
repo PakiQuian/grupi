@@ -1,25 +1,29 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.form.UserRegisterForm;
+import ar.edu.itba.paw.webapp.utils.ControllerUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Component;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
-import javax.ws.rs.core.UriInfo;
-import java.util.Optional;
+import javax.ws.rs.core.*;
 
 @Path("/api/users")
 @Component
 public class UserController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
 
     @Context
     private UriInfo uriInfo;
@@ -36,22 +40,31 @@ public class UserController {
         this.locationService = locationService;
     }
 
+    @GET
+    @Path("/{userId:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_USER)
+    public Response getUser(@PathParam("userId") final int userId, @Context final Request request) {
+        final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
+        return ControllerUtils.buildUsingETag(request, user.hashCode(), () -> UserDto.fromUser(uriInfo, user));
+    }
+
     @POST
-    @Consumes(MediaType.APPLICATION_JSON)
-    public Response createUser(final UserDto userDto) {
-        final Location location = locationService.findById(userDto.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        final User user = userService.create(userDto.getEmail(), userDto.getPassword(), userDto.getFirstName(), userDto.getFirstName(), location);
+    @Consumes(CustomMediaType.APPLICATION_USER)
+    public Response createUser(@Valid @NotNull final UserRegisterForm userForm) {
+        final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        final User user = userService.create(userForm.getEmail(), userForm.getPassword(), userForm.getFirstName(), userForm.getLastName(), location);
+        LOGGER.info("User created: {}", user.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("users").path(String.valueOf(user.getId())).build()).build();
     }
 
-    @GET
-    @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getUser(@PathParam("id") final int id) {
-        Optional<UserDto> user = userService.findById(id).map(UserDto.mapper(uriInfo));
-        if (user.isEmpty())
-            return Response.status(Status.NOT_FOUND).build();
-        return Response.ok(user.get()).build();
+    @PATCH
+    @Path("/{userId:\\d+}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response updateUser(@PathParam("userId") final int userId, final UserDto userDto) {
+        final Location location = locationService.findById(userDto.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        userService.edit(userId, userDto.getFirstName(), userDto.getLastName(), location);
+        LOGGER.info("User updated: {}", userId);
+        return Response.noContent().build();
     }
 
 }
