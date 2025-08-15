@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Random;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -201,9 +201,16 @@ public class UserServiceImpl implements UserService {
     }
 
     private String generateToken(int hours) {
-        final UUID uuid = UUID.randomUUID();
+        String numbers = "0123456789";
+        Random random = new Random();
+        StringBuilder otp = new StringBuilder();
+
+        for (int i = 0; i < 6; i++) {
+            otp.append(numbers.charAt(random.nextInt(numbers.length())));
+        }
+
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
-        return uuid + ":" + expirationTime;
+        return otp + ":" + expirationTime;
     }
 
 }

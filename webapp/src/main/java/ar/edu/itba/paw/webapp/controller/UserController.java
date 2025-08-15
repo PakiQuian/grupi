@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.form.UserEditForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
@@ -59,10 +60,12 @@ public class UserController {
 
     @PATCH
     @Path("/{userId:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
-    public Response updateUser(@PathParam("userId") final int userId, final UserDto userDto) {
-        final Location location = locationService.findById(userDto.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        userService.edit(userId, userDto.getFirstName(), userDto.getLastName(), location);
+    @Consumes(CustomMediaType.APPLICATION_USER)
+    public Response updateUser(
+            @PathParam("userId") final int userId,
+            @Valid @NotNull final UserEditForm userForm) {
+        final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        userService.edit(userId, userForm.getFirstName(), userForm.getLastName(), location);
         LOGGER.info("User updated: {}", userId);
         return Response.noContent().build();
     }
