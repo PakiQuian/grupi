@@ -1,16 +1,3 @@
-<script setup>
-import logo from '@/assets/logo.png'
-import { ref } from 'vue'
-
-const email = ref('')
-const password = ref('')
-
-function login() {
-  // your login logic here
-  console.log('Logging in with', email.value, password.value)
-}
-</script>
-
 <template>
   <v-container class="fill-height" fluid>
     <v-row align="center" justify="center">
@@ -54,15 +41,47 @@ function login() {
 
 <style scoped>
 @keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  15% { transform: rotate(-5deg); }
-  30% { transform: rotate(5deg); }
-  45% { transform: rotate(-5deg); }
-  60% { transform: rotate(5deg); }
-  75% { transform: rotate(-3deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-5deg);
+  }
+  30% {
+    transform: rotate(5deg);
+  }
+  45% {
+    transform: rotate(-5deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
 }
 
 .logo-wiggle:hover {
   animation: wiggle 0.5s ease-in-out;
 }
 </style>
+
+<script setup>
+import logo from "@/assets/logo.png";
+import { ref } from "vue";
+import { useUserStore } from "@/stores/user";
+import router from "@/router";
+
+const userStore = useUserStore();
+
+const email = ref("");
+const password = ref("");
+
+const login = () => {
+  const userType = Math.random() > 0.5 ? "company" : "user";
+  userStore.login(userType);
+  router.push("/");
+};
+
+</script>
