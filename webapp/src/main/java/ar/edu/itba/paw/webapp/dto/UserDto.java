@@ -33,10 +33,10 @@ public class UserDto {
         dto.admin = user.isAdmin();
 
         // URIs
-        dto.self = uriInfo.getBaseUriBuilder().path("users").path(String.valueOf(user.getId())).build();
-        dto.companies = uriInfo.getBaseUriBuilder().path("companies").queryParam("user_id",  String.valueOf(user.getId())).build();
-        dto.requests = uriInfo.getBaseUriBuilder().path("requests").queryParam("user_id",  String.valueOf(user.getId())).build();
-        dto.reports = uriInfo.getBaseUriBuilder().path("reports").queryParam("user_id",  String.valueOf(user.getId())).build();
+        dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
+        dto.companies = uriInfo.getBaseUriBuilder().path("api/companies").queryParam("user_id",  String.valueOf(user.getId())).build();
+        dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id",  String.valueOf(user.getId())).build();
+        dto.reports = uriInfo.getBaseUriBuilder().path("api/reports").queryParam("user_id",  String.valueOf(user.getId())).build();
 
         return dto;
     }

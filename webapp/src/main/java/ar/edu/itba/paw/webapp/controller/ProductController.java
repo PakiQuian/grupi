@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -42,6 +43,14 @@ public class ProductController {
             r.link(uriInfo.getBaseUriBuilder().path("products").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
 
         return r.build();
+    }
+
+    @GET
+    @Path("/{product_id:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_PRODUCT)
+    public Response getProduct(@PathParam("product_id") final int productId) {
+        final Product product = productService.findById(productId).orElseThrow(NotFoundException::new);
+        return Response.ok(ProductDto.fromProduct(uriInfo, product)).build();
     }
 
 }

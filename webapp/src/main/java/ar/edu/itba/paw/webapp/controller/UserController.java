@@ -44,9 +44,9 @@ public class UserController {
     }
 
     @GET
-    @Path("/{userId:\\d+}")
+    @Path("/{user_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_USER)
-    public Response getUser(@PathParam("userId") final int userId, @Context final Request request) {
+    public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return ControllerUtils.buildUsingETag(request, user.hashCode(), () -> UserDto.fromUser(uriInfo, user));
     }
@@ -61,10 +61,10 @@ public class UserController {
     }
 
     @PATCH
-    @Path("/{userId:\\d+}")
+    @Path("/{user_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_USER)
     public Response updateUser(
-            @PathParam("userId") final int userId,
+            @PathParam("user_id") final int userId,
             @Valid @NotNull final UserEditForm userForm) {
         final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.edit(userId, userForm.getFirstName(), userForm.getLastName(), location);
@@ -80,9 +80,9 @@ public class UserController {
     }
 
     @PATCH
-    @Path("/{userId:\\d+}")
+    @Path("/{user_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD)
-    public Response recoverPassword(@PathParam("userId") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
+    public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
         userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();
     }

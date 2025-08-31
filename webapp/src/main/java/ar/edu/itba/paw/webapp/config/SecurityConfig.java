@@ -75,9 +75,36 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and().authorizeRequests()
 
                 // USERS
-                .antMatchers(HttpMethod.GET, "/api/users/{userId:\\d+}").authenticated()
-                .antMatchers(HttpMethod.PATCH, "/api/users/{userId:\\d+}").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+
+                // PRODUCTS
+                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}").hasRole("COMPANY_PRODUCT_CREATE")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #product_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
+                .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+
+                // POOLS
+                .antMatchers(HttpMethod.POST, "/api/pools").access("hasRole('COMPANY_POOL_CREATE') and @accessValidator.canCreatePool(principal)") // TODO: chequear en el body que el usuario sea dueño del productId que se especifique
+                .antMatchers(HttpMethod.PATCH, "/api/pools/{pool_id:\\d+}").access("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #pool_id)") // TODO: chequear en cada endpoint por canEditPool, canAwaitPool, canPausePool, canCancelPool, canDeliverPool, canFinishPool
+                .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
+
+                // REQUESTS
+                .antMatchers(HttpMethod.POST,"/api/requests").access("hasRole('USER_REQUEST_CREATE') and @accessValidator.canCreatePool(principal)") // TODO: chequear en el body que el pool existe y se puede anotar
+                .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated() // TODO: chequear en cada endpoint para user USER_REQUEST_EDIT + isRequestOwner + canEditRequest y para company COMPANY_REQUEST_EDIT + isRequestPoolOwner + canAwaitRequest, canAcceptRequest, canRejectRequest, canDeliverRequest
+
+                // REVIEWS
+                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
+
+                // IMAGES
+                .antMatchers(HttpMethod.POST, "/api/images").authenticated() // TODO: chequear según el endpoint si es una imágen que tenga permiso de subirlo para PRODUCT o COMPANY o RECIBO
+                .antMatchers(HttpMethod.GET, "/api/images/{image_id:\\d+}").access("@accessValidator.isNotReceipt(authentication, #image_id)")
+
+                // TODO: chequear como manejar los my_pools, my_requests, my_products
 
                 .antMatchers("/**").permitAll()
 

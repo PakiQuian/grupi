@@ -40,9 +40,9 @@ public class ProductDto {
         dto.oneStar = product.getOneStar();
 
         // URIs
-        dto.self = uriInfo.getBaseUriBuilder().path("products").path(String.valueOf(product.getId())).build();
-        dto.pools = uriInfo.getBaseUriBuilder().path("pools").queryParam("product_id",  String.valueOf(product.getId())).build();
-        dto.reviews = uriInfo.getBaseUriBuilder().path("products").path(String.valueOf(product.getId())).path("reviews").build();
+        dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
+        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id",  String.valueOf(product.getId())).build();
+        dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
 
         return dto;
     }
