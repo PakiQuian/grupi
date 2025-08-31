@@ -7,6 +7,8 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
+import ar.edu.itba.paw.webapp.form.RecoverPasswordForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import ar.edu.itba.paw.webapp.utils.ControllerUtils;
@@ -67,6 +69,21 @@ public class UserController {
         final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.edit(userId, userForm.getFirstName(), userForm.getLastName(), location);
         LOGGER.info("User updated: {}", userId);
+        return Response.noContent().build();
+    }
+
+    @POST
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD)
+    public Response createRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
+        userService.sendRecoverPasswordToken(form.getEmail());
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{userId:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD)
+    public Response recoverPassword(@PathParam("userId") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
+        userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();
     }
 

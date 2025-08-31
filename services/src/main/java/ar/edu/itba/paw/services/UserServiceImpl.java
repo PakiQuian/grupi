@@ -41,7 +41,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
-        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24) + ":v", false, 0, null);
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24), null, false, 0, null);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
         return user;
     }
@@ -105,44 +105,31 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void resendValidationEmail(final int id) {
-        userDao.updateToken(id, generateToken(24) + ":v");
-        emailService.sendValidationTokenEmail(userDao.findById(id).orElseThrow(UserNotFoundException::new), LocaleContextHolder.getLocale());
+        final Optional<User> user = userDao.findById(id);
+        if (user.isEmpty() || user.get().isValidated())
+            return;
+        userDao.updateValidationToken(user.get().getId(), generateToken(24));
+        emailService.sendValidationTokenEmail(user.get(), LocaleContextHolder.getLocale());
     }
 
     @Transactional
     @Override
-    public ValidationType recoverPassword(final String token, final String password) {
-        if (token == null || token.isEmpty()) {
-            return ValidationType.INVALID_TOKEN;
-        }
-
-        final Optional<User> user = userDao.findByToken(token);
-        final String[] tokenSplit = token.split(":");
-
-        if (!tokenSplit[2].equals("r") || user.isEmpty()) {
-            return ValidationType.INVALID_TOKEN;
-        }
-
-        final Instant now = Instant.now();
-        final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(tokenSplit[1]));
-
-        if (now.isAfter(expirationTime)) {
-            return ValidationType.EXPIRED_TOKEN;
-        }
-
+    public void recoverPassword(final int id, final String password) {
+        if (password == null || password.isEmpty())
+            throw new IllegalArgumentException("exception.IllegalArgumentException.updatePassword");
+        final Optional<User> user = userDao.findById(id);
+        if (user.isEmpty())
+            throw new UserNotFoundException();
         userDao.updatePassword(user.get().getEmail(), passwordEncoder.encode(password));
-        userDao.validateAccount(user.get().getId());
-        return ValidationType.VALIDATED;
     }
 
     @Transactional
     @Override
     public void sendRecoverPasswordToken(final String email) {
         final Optional<User> user = userDao.findByEmail(email);
-        if (user.isEmpty()) {
+        if (user.isEmpty())
             return;
-        }
-        userDao.updateToken(user.get().getId(), generateToken(1) + ":r");
+        userDao.updatePasswordToken(user.get().getId(), generateToken(1));
         emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
     }
 

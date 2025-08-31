@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 
 @Target({ElementType.TYPE, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = {RegisterPasswordsMatchValidator.class, RecoverPasswordsMatchValidator.class})
+@Constraint(validatedBy = {RegisterPasswordsMatchValidator.class})
 @Documented
 public @interface PasswordsMatch {
 

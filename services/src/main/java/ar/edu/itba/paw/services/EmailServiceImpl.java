@@ -59,7 +59,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendUserRegisterEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
-        mailVariables.put("token", to.getToken());
+        mailVariables.put("token", to.getValidationToken());
         final String subject = messageSource.getMessage("email.register.subject", null, locale);
         sendEmail(to.getEmail(), subject, "userRegister.html", mailVariables, locale);
     }
@@ -68,7 +68,7 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendUserPasswordResetEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
-        mailVariables.put("token", to.getToken());
+        mailVariables.put("token", to.getValidationToken());
         final String subject = messageSource.getMessage("email.password.reset.subject", null, locale);
         sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, locale);
     }
@@ -92,7 +92,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendValidationTokenEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
-        mailVariables.put("token", to.getToken());
+        mailVariables.put("token", to.getValidationToken());
         final String subject = messageSource.getMessage("email.validation.token.subject", null, locale);
         sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, locale);
     }

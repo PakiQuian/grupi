@@ -21,6 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Optional;
 
@@ -73,19 +74,29 @@ public class BasicAuthenticationFilter extends OncePerRequestFilter {
             final User user = userOptional.get();
             final AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(user.getEmail());
 
-            if (user.getToken() != null) {
-                final String[] token = user.getToken().split(":");
-                final Instant now = Instant.now();
-                final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(token[1]));
+            if (user.getValidationToken() != null || user.getPasswordToken() != null) {
+                final ArrayList<TokenPair> tokens = new ArrayList<>();
 
-                if (!token[0].equals(values[1]) || now.isAfter(expirationTime)) {
-                    throw new BadCredentialsException("exception.BadCredentialsException.token");
+                if (user.getValidationToken() != null) {
+                    String[] split = user.getValidationToken().split(":");
+                    tokens.add(new TokenPair(split[0], Instant.ofEpochMilli(Long.parseLong(split[1]))));
                 }
-                userService.validateAccount(user.getId());
+                if (user.getPasswordToken() != null) {
+                    String[] split = user.getPasswordToken().split(":");
+                    tokens.add(new TokenPair(split[0], Instant.ofEpochMilli(Long.parseLong(split[1]))));
+                }
 
-                final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                for (TokenPair pair : tokens) {
+                    if (pair.token.equals(values[1]) && pair.expirationTime.isAfter(Instant.now())) {
+                        userService.validateAccount(user.getId());
+                        final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                        return;
+                    }
+                }
+
+                throw new BadCredentialsException("Token expired");
             } else if (!user.isValidated()) {
                 userService.resendValidationEmail(user.getId());
                 throw new UserNotVerifiedException();
@@ -101,6 +112,22 @@ public class BasicAuthenticationFilter extends OncePerRequestFilter {
 
             response.addHeader("X-Grupi-Access-Token", accessToken);
             response.addHeader("X-Grupi-Refresh-Token", refreshToken);
+        }
+    }
+
+    static class TokenPair {
+
+        public String token;
+        public Instant expirationTime;
+
+        public TokenPair(String token, Instant expirationTime) {
+            this.token = token;
+            this.expirationTime = expirationTime;
+        }
+
+        @Override
+        public String toString() {
+            return String.format("{%s, %s}", token, expirationTime.toString());
         }
     }
 

@@ -73,9 +73,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().authorizeRequests()
+
+                // USERS
                 .antMatchers(HttpMethod.GET, "/api/users/{userId:\\d+}").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/users/{userId:\\d+}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+
                 .antMatchers("/**").permitAll()
+
                 .and().exceptionHandling()
                 .authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())

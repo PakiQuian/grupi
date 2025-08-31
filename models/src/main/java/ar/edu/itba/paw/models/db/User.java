@@ -31,8 +31,11 @@ public class User {
     @ManyToOne(optional = false)
     private Location location;
 
-    @Column(unique = true, length = 70)
-    private String token;
+    @Column(unique = true, length = 70, name = "validation_token")
+    private String validationToken;
+
+    @Column(unique = true, length = 70, name = "password_token")
+    private String passwordToken;
 
     @Column(nullable = false)
     private boolean validated;
@@ -69,7 +72,8 @@ public class User {
             final String lastName,
             final Location location,
             final boolean validated,
-            final String token,
+            final String validationToken,
+            final String passwordToken,
             final boolean admin,
             final int blockLevel,
             final Date blockedUntil
@@ -80,7 +84,8 @@ public class User {
         this.lastName = lastName;
         this.location = location;
         this.validated = validated;
-        this.token = token;
+        this.validationToken = validationToken;
+        this.passwordToken = passwordToken;
         this.admin = admin;
         this.blockLevel = blockLevel;
         this.blockedUntil = blockedUntil;
@@ -94,12 +99,13 @@ public class User {
             final String lastName,
             final Location location,
             final boolean validated,
-            final String token,
+            final String validationToken,
+            final String passwordToken,
             final boolean admin,
             final int blockLevel,
             final Date blockedUntil
     ) {
-        this(email, password, firstName, lastName, location, validated, token, admin, blockLevel, blockedUntil);
+        this(email, password, firstName, lastName, location, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
         this.id = id;
     }
 
@@ -151,12 +157,20 @@ public class User {
         this.location = location;
     }
 
-    public String getToken() {
-        return token;
+    public String getValidationToken() {
+        return validationToken;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setValidationToken(String token) {
+        this.validationToken = token;
+    }
+
+    public String getPasswordToken() {
+        return passwordToken;
+    }
+
+    public void setPasswordToken(String passwordToken) {
+        this.passwordToken = passwordToken;
     }
 
     public boolean isValidated() {

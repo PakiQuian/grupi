@@ -24,8 +24,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String token, boolean admin, final int blockLevel, final Date blockedUntil) {
-        final User user = new User(email, password, firstName, lastName, location, validated, token, admin, blockLevel, blockedUntil);
+    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil) {
+        final User user = new User(email, password, firstName, lastName, location, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
         entityManager.persist(user);
         return user;
     }
@@ -41,22 +41,29 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public void updatePassword(String email, String password) {
-        User user = findByEmail(email).orElseThrow(UserNotFoundException::new);
-        user.setPassword(password);
+    public void updatePasswordToken(int id, String token) {
+        User user = entityManager.find(User.class, id);
+        user.setPasswordToken(token);
     }
 
     @Override
-    public void updateToken(int id, String token) {
+    public void updatePassword(String email, String password) {
+        User user = findByEmail(email).orElseThrow(UserNotFoundException::new);
+        user.setPassword(password);
+        user.setPasswordToken(null);
+    }
+
+    @Override
+    public void updateValidationToken(int id, String token) {
         User user = entityManager.find(User.class, id);
-        user.setToken(token);
+        user.setValidationToken(token);
     }
 
     @Override
     public void validateAccount(final int id) {
         User user = entityManager.find(User.class, id);
         user.setValidated(true);
-        user.setToken(null);
+        user.setValidationToken(null);
     }
 
     @Override
@@ -73,7 +80,7 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public Optional<User> findByToken(final String token) {
-        TypedQuery<User> query = entityManager.createQuery("from User where token = :token", User.class);
+        TypedQuery<User> query = entityManager.createQuery("from User where validationToken = :token", User.class);
         query.setParameter("token", token);
         return query.getResultList().stream().findFirst();
     }
@@ -81,8 +88,8 @@ public class UserDaoJpa implements UserDao {
     @Override
     public Paginator<User> filter(final QueryArguments conditions, final int page) {
         String query = "SELECT id FROM (" +
-                "    SELECT id, email, first_name, last_name, location_id, token, validated, admin, block_level, blocked_until, "+
-                "    CONCAT(first_name, ' ', last_name) AS full_name FROM users"+
+                "    SELECT id, email, first_name, last_name, location_id, token, validated, admin, block_level, blocked_until, " +
+                "    CONCAT(first_name, ' ', last_name) AS full_name FROM users" +
                 ") users WHERE admin = false " +
                 QueryBuilder.buildWhereQuery(conditions, true) +
                 " ORDER BY full_name, email";
