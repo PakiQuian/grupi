@@ -98,35 +98,8 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public ValidationType validateAccount(final String token) {
-        if (token == null || token.isEmpty()) {
-            return ValidationType.INVALID_TOKEN;
-        }
-
-        final Optional<User> user = userDao.findByToken(token);
-        if (user.isEmpty()) {
-            return ValidationType.INVALID_TOKEN;
-        }
-
-        if (user.get().isValidated()) {
-            return ValidationType.VALIDATED;
-        }
-
-        final String[] tokenSplit = token.split(":");
-
-        if (!tokenSplit[2].equals("v") || !user.get().getToken().equals(token)) {
-            return ValidationType.INVALID_TOKEN;
-        }
-
-        final Instant now = Instant.now();
-        final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(tokenSplit[1]));
-
-        if (now.isAfter(expirationTime)) {
-            return ValidationType.EXPIRED_TOKEN;
-        }
-
-        userDao.validateAccount(user.get().getId());
-        return ValidationType.VALIDATED;
+    public void validateAccount(final int id) {
+        userDao.validateAccount(id);
     }
 
     @Transactional

@@ -9,11 +9,12 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
 @Component
 @Provider
-public class CustomRuntimeExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<CustomRuntimeException> {
+public class CustomRuntimeExceptionMapper implements ExceptionMapper<CustomRuntimeException> {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CustomRuntimeExceptionMapper.class);
 

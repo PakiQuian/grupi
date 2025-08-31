@@ -23,7 +23,7 @@ public interface UserService {
 
     void blockUser(final int id);
 
-    ValidationType validateAccount(final String token);
+    void validateAccount(final int id);
 
     void resendValidationEmail(final int id);
 

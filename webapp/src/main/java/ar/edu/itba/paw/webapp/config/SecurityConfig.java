@@ -1,14 +1,15 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.JwtAuthenticationFilter;
-import ar.edu.itba.paw.webapp.auth.JwtAuthorizationFilter;
-import ar.edu.itba.paw.webapp.auth.RestAccessDeniedHandler;
-import ar.edu.itba.paw.webapp.auth.RestAuthenticationEntryPoint;
+import ar.edu.itba.paw.webapp.auth.BasicAuthenticationFilter;
+import ar.edu.itba.paw.webapp.auth.BearerAuthenticationFilter;
+import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -25,6 +26,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 
 @EnableWebSecurity
@@ -36,10 +38,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private UserDetailsService userDetails;
 
     @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private BasicAuthenticationFilter basicAuthenticationFilter;
 
     @Autowired
-    private JwtAuthorizationFilter jwtAuthorizationFilter;
+    private BearerAuthenticationFilter bearerAuthenticationFilter;
 
     @Qualifier("corsBasePath")
     private final String corsBasePath;
@@ -68,30 +70,65 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
-                .cors()
-                .and()
-                .csrf().disable()
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .authorizeRequests()
+                .and().authorizeRequests()
+                .antMatchers(HttpMethod.GET, "/api/users/{userId:\\d+}").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/users").permitAll()
                 .antMatchers("/**").permitAll()
-                .and().exceptionHandling().authenticationEntryPoint(authenticationEntryPoint())
+                .and().exceptionHandling()
+                .authenticationEntryPoint(authenticationEntryPoint())
                 .accessDeniedHandler(accessDeniedHandler())
                 .and().headers().cacheControl().disable()
                 .and()
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(jwtAuthorizationFilter, JwtAuthenticationFilter.class);
+                .addFilterBefore(basicAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(bearerAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .cors().and().csrf().disable();
     }
 
     @Bean
     public AuthenticationEntryPoint authenticationEntryPoint() {
-        return new RestAuthenticationEntryPoint(corsBasePath);
+        return (request, response, exception) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/problem+json");
+
+            ProblemDetails problemDetails = new ProblemDetails(
+                    "about:blank",
+                    "Unauthorized",
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication is required to access this resource.",
+                    request.getRequestURI()
+            );
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
+                    problemDetails.getType(),
+                    problemDetails.getStatus(),
+                    problemDetails.getDetail(),
+                    problemDetails.getInstance()
+            );
+
+            response.getWriter().write(json);
+        };
     }
 
     @Bean
     public AccessDeniedHandler accessDeniedHandler() {
-        return new RestAccessDeniedHandler();
+        return (request, response, exception) -> {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setContentType("application/problem+json");
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
+                    "about:blank",
+                    "Forbidden",
+                    HttpStatus.FORBIDDEN.value(),
+                    "You do not have permission to access this resource.",
+                    request.getRequestURI()
+            );
+
+            response.getWriter().write(json);
+        };
     }
 
     @Bean

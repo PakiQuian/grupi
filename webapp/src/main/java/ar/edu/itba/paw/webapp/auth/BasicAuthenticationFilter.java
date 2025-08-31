@@ -1,17 +1,16 @@
 package ar.edu.itba.paw.webapp.auth;
 
+import ar.edu.itba.paw.interfaces.exception.UserNotVerifiedException;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
-import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -26,7 +25,8 @@ import java.util.Base64;
 import java.util.Optional;
 
 @Component
-public class JwtAuthenticationFilter extends OncePerRequestFilter {
+@Order(1)
+public class BasicAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -34,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserService userService;
 
     @Autowired
-    public JwtAuthenticationFilter(
+    public BasicAuthenticationFilter(
             final JwtService jwtService,
             final AuthenticationManager authenticationManager,
             final UserDetailsService userDetailService,
@@ -71,22 +71,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         final Optional<User> userOptional = userService.findByEmail(values[0]);
         if (userOptional.isPresent()) {
             final User user = userOptional.get();
-            final String[] token = user.getToken().split(":");
-            final Instant now = Instant.now();
-            final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(token[1]));
-
             final AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(user.getEmail());
 
-            if (token[0].equals(values[1]) && now.isBefore(expirationTime)) {
-                userService.validateAccount(user.getToken());
+            if (user.getToken() != null) {
+                final String[] token = user.getToken().split(":");
+                final Instant now = Instant.now();
+                final Instant expirationTime = Instant.ofEpochMilli(Long.parseLong(token[1]));
+
+                if (!token[0].equals(values[1]) || now.isAfter(expirationTime)) {
+                    throw new BadCredentialsException("exception.BadCredentialsException.token");
+                }
+                userService.validateAccount(user.getId());
 
                 final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } else if (!user.isValidated()) {
                 userService.resendValidationEmail(user.getId());
-                // TODO: cambiar a bad credentials o algo asi
-                throw new BadCredentialsException("User not validated");
+                throw new UserNotVerifiedException();
             } else {
                 final Authentication authentication = authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(values[0], values[1])

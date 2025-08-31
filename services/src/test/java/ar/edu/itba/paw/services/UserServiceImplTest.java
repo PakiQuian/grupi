@@ -61,72 +61,72 @@ public class UserServiceImplTest {
         userService.blockUser(ID);
     }
 
-    @Test
-    public void testValidateAccountInvalidTokenNullToken() {
-        UserService.ValidationType val = userService.validateAccount(null);
-        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
-    }
-
-    @Test
-    public void testValidateAccountInvalidTokenEmptyToken() {
-        UserService.ValidationType val = userService.validateAccount("");
-        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
-    }
-
-    @Test
-    public void testValidateAccountInvalidTokenEmptyUser() {
-        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.empty());
-        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
-        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
-    }
-
-    @Test
-    public void testValidateAccountAlreadyValidated() {
-        final User user = Mockito.spy(User.class);
-        user.setValidated(true);
-        user.setToken(VALIDATE_TOKEN);
-
-        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.of(user));
-
-        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
-        Assert.assertEquals(UserService.ValidationType.VALIDATED, val);
-    }
-
-    @Test
-    public void testValidateAccountInvalidTokenWrongToken() {
-        final User user = Mockito.spy(User.class);
-        user.setValidated(false);
-        user.setToken(VALIDATE_TOKEN);
-
-        Mockito.when(mockDao.findByToken(VALIDATE_WRONG_TOKEN)).thenReturn(Optional.of(user));
-
-        UserService.ValidationType val = userService.validateAccount(VALIDATE_WRONG_TOKEN);
-        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
-    }
-
-    @Test
-    public void testValidateAccountExpiredToken() {
-        final User user = Mockito.spy(User.class);
-        user.setValidated(false);
-        user.setToken(VALIDATE_EXPIRED_TOKEN);
-
-        Mockito.when(mockDao.findByToken(VALIDATE_EXPIRED_TOKEN)).thenReturn(Optional.of(user));
-
-        UserService.ValidationType val = userService.validateAccount(VALIDATE_EXPIRED_TOKEN);
-        Assert.assertEquals(UserService.ValidationType.EXPIRED_TOKEN, val);
-    }
-
-    @Test
-    public void testValidateAccountValidated() {
-        final User user = Mockito.spy(User.class);
-        user.setValidated(false);
-        user.setToken(VALIDATE_TOKEN);
-
-        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.of(user));
-
-        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
-        Assert.assertEquals(UserService.ValidationType.VALIDATED, val);
-    }
+//    @Test
+//    public void testValidateAccountInvalidTokenNullToken() {
+//        UserService.ValidationType val = userService.validateAccount(null);
+//        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountInvalidTokenEmptyToken() {
+//        UserService.ValidationType val = userService.validateAccount("");
+//        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountInvalidTokenEmptyUser() {
+//        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.empty());
+//        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
+//        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountAlreadyValidated() {
+//        final User user = Mockito.spy(User.class);
+//        user.setValidated(true);
+//        user.setToken(VALIDATE_TOKEN);
+//
+//        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.of(user));
+//
+//        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
+//        Assert.assertEquals(UserService.ValidationType.VALIDATED, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountInvalidTokenWrongToken() {
+//        final User user = Mockito.spy(User.class);
+//        user.setValidated(false);
+//        user.setToken(VALIDATE_TOKEN);
+//
+//        Mockito.when(mockDao.findByToken(VALIDATE_WRONG_TOKEN)).thenReturn(Optional.of(user));
+//
+//        UserService.ValidationType val = userService.validateAccount(VALIDATE_WRONG_TOKEN);
+//        Assert.assertEquals(UserService.ValidationType.INVALID_TOKEN, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountExpiredToken() {
+//        final User user = Mockito.spy(User.class);
+//        user.setValidated(false);
+//        user.setToken(VALIDATE_EXPIRED_TOKEN);
+//
+//        Mockito.when(mockDao.findByToken(VALIDATE_EXPIRED_TOKEN)).thenReturn(Optional.of(user));
+//
+//        UserService.ValidationType val = userService.validateAccount(VALIDATE_EXPIRED_TOKEN);
+//        Assert.assertEquals(UserService.ValidationType.EXPIRED_TOKEN, val);
+//    }
+//
+//    @Test
+//    public void testValidateAccountValidated() {
+//        final User user = Mockito.spy(User.class);
+//        user.setValidated(false);
+//        user.setToken(VALIDATE_TOKEN);
+//
+//        Mockito.when(mockDao.findByToken(VALIDATE_TOKEN)).thenReturn(Optional.of(user));
+//
+//        UserService.ValidationType val = userService.validateAccount(VALIDATE_TOKEN);
+//        Assert.assertEquals(UserService.ValidationType.VALIDATED, val);
+//    }
 
     @Test(expected = UserNotFoundException.class)
     public void testResendValidationEmailException() {

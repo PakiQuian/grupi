@@ -3,7 +3,7 @@ package ar.edu.itba.paw.webapp.utils;
 import javax.ws.rs.core.*;
 import java.util.function.Supplier;
 
-public class ControllerUtils {
+public abstract class ControllerUtils {
 
     public static <T> Response buildUsingETag(final Request request, final int hashCode, Supplier<T> supplier) {
         final CacheControl cacheControl = new CacheControl();

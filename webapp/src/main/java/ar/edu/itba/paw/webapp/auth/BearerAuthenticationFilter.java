@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.auth;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -16,13 +17,14 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @Component
-public class JwtAuthorizationFilter extends OncePerRequestFilter {
+@Order(2)
+public class BearerAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailService;
 
     @Autowired
-    public JwtAuthorizationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
+    public BearerAuthenticationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
         this.jwtService = jwtService;
         this.userDetailService = userDetailService;
     }
