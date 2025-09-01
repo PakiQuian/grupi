@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.form.validations;
 import javax.validation.Constraint;
 import java.lang.annotation.*;
 
+// TODO: cambiar para jersey
 @Documented
 @Constraint(validatedBy = AllowedSizeValidator.class)
 @Target({ElementType.METHOD, ElementType.FIELD})

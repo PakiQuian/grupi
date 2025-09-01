@@ -14,6 +14,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.*;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,14 +41,11 @@ public class ProductServiceImpl implements ProductService {
             final String name,
             final String description,
             final double price,
-            final String imageName,
-            final String imageFileType,
-            final byte[] imageBytes,
+            final Document image,
             final Company company,
             final Category category
     ) {
-        final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        return productDao.create(name, description, price, document.getId(), company, category);
+        return productDao.create(name, description, price, image.getId(), company, category);
     }
 
     @Transactional

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
-import java.util.function.Function;
 
 public class UserDto {
 
@@ -19,10 +18,6 @@ public class UserDto {
     private URI companies;
     private URI requests;
     private URI reports;
-
-    public static Function<User, UserDto> mapper(UriInfo uriInfo) {
-        return u -> fromUser(uriInfo, u);
-    }
 
     public static UserDto fromUser(UriInfo uriInfo, User user) {
         final UserDto dto = new UserDto();
@@ -91,6 +86,10 @@ public class UserDto {
 
     public boolean isAdmin() {
         return admin;
+    }
+
+    public void setAdmin(boolean admin) {
+        this.admin = admin;
     }
 
     public URI getSelf() {

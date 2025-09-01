@@ -4,6 +4,7 @@ import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.*;
 
+// TODO: cambiar para jersey
 @Documented
 @Constraint(validatedBy = AllowedFiletypesValidator.class)
 @Target({ElementType.METHOD, ElementType.FIELD})

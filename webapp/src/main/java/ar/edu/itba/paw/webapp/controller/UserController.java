@@ -45,24 +45,24 @@ public class UserController {
 
     @GET
     @Path("/{user_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_USER)
+    @Produces(CustomMediaType.APPLICATION_USER_JSON)
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return ControllerUtils.buildUsingETag(request, user.hashCode(), () -> UserDto.fromUser(uriInfo, user));
     }
 
     @POST
-    @Consumes(CustomMediaType.APPLICATION_USER)
+    @Consumes(CustomMediaType.APPLICATION_USER_JSON)
     public Response createUser(@Valid @NotNull final UserRegisterForm userForm) {
         final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
         final User user = userService.create(userForm.getEmail(), userForm.getPassword(), userForm.getFirstName(), userForm.getLastName(), location);
         LOGGER.info("User created: {}", user.getId());
-        return Response.created(uriInfo.getBaseUriBuilder().path("users").path(String.valueOf(user.getId())).build()).build();
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER)
+    @Consumes(CustomMediaType.APPLICATION_USER_JSON)
     public Response updateUser(
             @PathParam("user_id") final int userId,
             @Valid @NotNull final UserEditForm userForm) {
@@ -73,7 +73,7 @@ public class UserController {
     }
 
     @POST
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD)
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
     public Response createRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
         userService.sendRecoverPasswordToken(form.getEmail());
         return Response.noContent().build();
@@ -81,7 +81,7 @@ public class UserController {
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD)
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
     public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
         userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();

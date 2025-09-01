@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.mapper;
 
+import ar.edu.itba.paw.interfaces.exception.base.CustomRuntimeException;
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 
 import javax.ws.rs.WebApplicationException;
@@ -20,6 +21,9 @@ public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwabl
 
         if (exception instanceof WebApplicationException) {
             status = ((WebApplicationException) exception).getResponse().getStatus();
+            title = exception.getClass().getSimpleName();
+        } else if (exception instanceof CustomRuntimeException) {
+            status = ((CustomRuntimeException) exception).getStatusCode();
             title = exception.getClass().getSimpleName();
         }
 

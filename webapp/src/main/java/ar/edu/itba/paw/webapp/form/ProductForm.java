@@ -30,10 +30,10 @@ public class ProductForm {
     @CategoryIdExists
     private int categoryId;
 
-    @NotNull
-    @AllowedSize
-    @AllowedFiletypes
-    private MultipartFile image;
+    // TODO: documentIdExists validation
+//    @DocumentIdExists
+//    @DocumentIsImage
+    private int imageId;
 
     public String getName() {
         return name;
@@ -67,21 +67,12 @@ public class ProductForm {
         this.categoryId = categoryId;
     }
 
-    public MultipartFile getImage() {
-        return image;
+    public int getImageId() {
+        return imageId;
     }
 
-    public byte[] getImageBytes() {
-        try {
-            return image.getBytes();
-        } catch (IOException e) {
-            LOGGER.error("Error getting product image bytes");
-            return null;
-        }
-    }
-
-    public void setImage(final MultipartFile image) {
-        this.image = image;
+    public void setImageId(final int imageId) {
+        this.imageId = imageId;
     }
 
 }
