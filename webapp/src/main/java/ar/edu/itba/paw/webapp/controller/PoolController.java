@@ -118,7 +118,7 @@ public class PoolController {
         return Response.noContent().build();
     }
 
-    @PATCH
+    @POST
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_COPY_JSON)
     public Response copyPool(@PathParam("pool_id") final int poolId) {

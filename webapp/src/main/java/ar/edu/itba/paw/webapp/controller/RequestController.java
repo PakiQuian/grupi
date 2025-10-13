@@ -1,0 +1,168 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.RequestDto;
+import ar.edu.itba.paw.webapp.form.EditRequestForm;
+import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
+import ar.edu.itba.paw.webapp.utils.ControllerUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.*;
+import javax.ws.rs.core.*;
+import java.util.List;
+
+@Path("/api/requests")
+@Component
+public class RequestController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestController.class);
+
+    @Context
+    private UriInfo uriInfo;
+
+    private final RequestService requestService;
+
+    @Autowired
+    public RequestController(final RequestService requestService) {
+        this.requestService = requestService;
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listRequests(
+            @QueryParam("pool_id") final Integer poolId,
+            @QueryParam("user_id") final Integer userId,
+            @QueryParam("status") final Integer status,
+            @QueryParam("page") @DefaultValue("0") final int page,
+            @QueryParam("order_by") @DefaultValue("r.id") final String orderBy,
+            @QueryParam("desc") @DefaultValue("false") final Boolean desc
+    ) {
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("r.pool_id", poolId, QueryCondition.EQUALS, false);
+        conditions.put("r.user_id", userId, QueryCondition.EQUALS, false);
+        conditions.put("r.status", status, QueryCondition.EQUALS, false);
+
+        Paginator<Request> paginator = requestService.filter(conditions, page, orderBy, desc);
+        List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(requests) {
+                })
+                .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
+                .link(uriInfo.getBaseUriBuilder().path("requests").queryParam("page", 0).build(), "first")
+                .link(uriInfo.getBaseUriBuilder().path("requests").queryParam("page", String.valueOf(paginator.getLastPage())).build(), "last");
+
+        if (paginator.getPage() > 0)
+            r.link(uriInfo.getBaseUriBuilder().path("requests").queryParam("page", String.valueOf(paginator.getPage() - 1)).build(), "prev");
+        if (paginator.getPage() < paginator.getLastPage())
+            r.link(uriInfo.getBaseUriBuilder().path("requests").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
+
+        return r.build();
+    }
+
+    @GET
+    @Path("/{request_id:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_REQUEST_JSON)
+    public Response getRequest(@PathParam("request_id") final int requestId, @Context final javax.ws.rs.core.Request request) {
+        final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
+        return ControllerUtils.buildUsingETag(request, requestEntity.hashCode(), () -> RequestDto.fromRequest(uriInfo, requestEntity));
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
+    public Response editRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final EditRequestForm form) {
+        final Request requestEntity = requestService.edit(requestId, form.getQuantity());
+        LOGGER.info("Request edited: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
+    public Response uploadDownPaymentRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final UploadDocumentForm form) {
+        final Request requestEntity = requestService.uploadDownPaymentReceipt(
+                requestId,
+                form.getReceipt(),
+                form.getContentType(),
+                form.getReceiptBytes()
+        );
+        LOGGER.info("Down payment uploaded for request: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
+    public Response uploadFinalPaymentRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final UploadDocumentForm form) {
+        final Request requestEntity = requestService.uploadFinalPaymentReceipt(
+                requestId,
+                form.getReceipt(),
+                form.getContentType(),
+                form.getReceiptBytes()
+        );
+        LOGGER.info("Final payment uploaded for request: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @DELETE
+    @Path("/{request_id:\\d+}")
+    public Response deleteRequest(@PathParam("request_id") final int requestId) {
+        final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
+        requestService.delete(requestId);
+        LOGGER.info("Request deleted: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_AWAIT_JSON)
+    public Response awaitRequest(@PathParam("request_id") final int requestId) {
+        requestService.setStatus(requestId, Request.Status.PENDING);
+        LOGGER.info("Request status changed to PENDING: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_ACCEPT_JSON)
+    public Response acceptRequest(@PathParam("request_id") final int requestId) {
+        final Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.ACCEPTED);
+        LOGGER.info("Request status changed to ACCEPTED: {} (from {})", requestId, oldStatus);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_REJECT_JSON)
+    public Response rejectRequest(@PathParam("request_id") final int requestId) {
+        requestService.setStatus(requestId, Request.Status.REJECTED);
+        LOGGER.info("Request status changed to REJECTED: {}", requestId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{request_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_DELIVER_JSON)
+    public Response deliverRequest(@PathParam("request_id") final int requestId) {
+        requestService.setStatus(requestId, Request.Status.DELIVERED);
+        LOGGER.info("Request status changed to DELIVERED: {}", requestId);
+        return Response.noContent().build();
+    }
+
+}

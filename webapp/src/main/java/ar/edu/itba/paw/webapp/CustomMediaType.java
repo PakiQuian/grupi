@@ -24,4 +24,14 @@ public abstract class CustomMediaType {
     public static final String APPLICATION_POOL_DELIVER_JSON = "application/vnd.grupi.pool.deliver.v1+json";
     public static final String APPLICATION_POOL_FINISH_JSON = "application/vnd.grupi.pool.finish.v1+json";
 
+    // REQUESTS
+    public static final String APPLICATION_REQUEST_JSON = "application/vnd.grupi.request.v1+json";
+    public static final String APPLICATION_REQUEST_EDIT_JSON = "application/vnd.grupi.request.edit.v1+json";
+    public static final String APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON = "application/vnd.grupi.request.upload.down_payment.v1+json";
+    public static final String APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON = "application/vnd.grupi.request.upload.final_payment.v1+json";
+    public static final String APPLICATION_REQUEST_AWAIT_JSON = "application/vnd.grupi.request.await.v1+json";
+    public static final String APPLICATION_REQUEST_ACCEPT_JSON = "application/vnd.grupi.request.accept.v1+json";
+    public static final String APPLICATION_REQUEST_REJECT_JSON = "application/vnd.grupi.request.reject.v1+json";
+    public static final String APPLICATION_REQUEST_DELIVER_JSON = "application/vnd.grupi.request.deliver.v1+json";
+
 }
