@@ -24,8 +24,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil) {
-        final User user = new User(email, password, firstName, lastName, location, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
+    public User create(String email, String password, String firstName, String lastName, Location location, boolean isCompany, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil) {
+        final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
         entityManager.persist(user);
         return user;
     }

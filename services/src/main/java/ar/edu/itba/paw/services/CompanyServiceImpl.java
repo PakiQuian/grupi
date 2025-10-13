@@ -3,12 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
-import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
@@ -25,38 +21,26 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
 
-    private final UserService userService;
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final UserService userService, final DocumentService documentService, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final EmailService emailService) {
         this.companyDao = companyDao;
-        this.userService = userService;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
     @Transactional
     @Override
     public Company create(
-            final String email,
-            final String password,
-            final String firstName,
-            final String lastName,
-            final Location location,
             final String name,
             final String address,
-            final String contactEmail,
+            final String email,
             final String phone,
             final String cbu,
-            final String imageName,
-            final String imageFileType,
-            final byte[] imageBytes
+            final Integer documentId,
+            final User owner
     ) {
-        final User owner = userService.create(email, password, firstName, lastName, location);
-        final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        final Company company = companyDao.create(name, address, contactEmail, phone, false, cbu, document.getId(), owner);
+        final Company company = companyDao.create(name, address, email, phone, false, cbu, documentId, owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }

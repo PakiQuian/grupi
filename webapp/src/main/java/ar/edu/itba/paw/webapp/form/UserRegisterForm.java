@@ -36,6 +36,8 @@ public class UserRegisterForm {
     @LocationIdExists
     private int locationId;
 
+    private boolean isCompany;
+
     public String getEmail() {
         return email;
     }
@@ -82,6 +84,14 @@ public class UserRegisterForm {
 
     public void setLocationId(final int locationId) {
         this.locationId = locationId;
+    }
+
+    public boolean getIsCompany() {
+        return isCompany;
+    }
+
+    public void setIsCompany(boolean isCompany) {
+        this.isCompany = isCompany;
     }
 
 }

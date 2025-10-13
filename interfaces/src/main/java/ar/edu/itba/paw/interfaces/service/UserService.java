@@ -11,7 +11,7 @@ public interface UserService {
 
     enum ValidationType {VALIDATED, INVALID_TOKEN, EXPIRED_TOKEN}
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location);
+    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany);
 
     void edit(final int id, final String firstName, final String lastName, final Location location);
 

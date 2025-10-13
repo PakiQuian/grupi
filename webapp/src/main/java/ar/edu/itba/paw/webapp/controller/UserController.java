@@ -53,9 +53,9 @@ public class UserController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_USER_JSON)
-    public Response createUser(@Valid @NotNull final UserRegisterForm userForm) {
-        final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        final User user = userService.create(userForm.getEmail(), userForm.getPassword(), userForm.getFirstName(), userForm.getLastName(), location);
+    public Response createUser(@Valid @NotNull final UserRegisterForm form) {
+        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
+        final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), location, form.getIsCompany());
         LOGGER.info("User created: {}", user.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build()).build();
     }

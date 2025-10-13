@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.BasicAuthenticationFilter;
-import ar.edu.itba.paw.webapp.auth.BearerAuthenticationFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BasicAuthenticationFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BearerAuthenticationFilter;
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -78,6 +78,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+
+                // COMPANIES
+                .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/companies/{company_id:\\d+}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/companies").hasRole("USER_COMPANY_CREATE")
+                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").access("hasRole('USER_COMPANY_EDIT') and @accessValidator.isCompanyOwner(principal, #company_id)")
 
                 // PRODUCTS
                 .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}").hasRole("COMPANY_PRODUCT_CREATE")

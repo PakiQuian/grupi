@@ -1,0 +1,50 @@
+package ar.edu.itba.paw.webapp.mapper;
+
+import ar.edu.itba.paw.webapp.errors.ProblemDetails;
+
+import javax.validation.ConstraintViolation;
+import javax.validation.ConstraintViolationException;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.ext.Provider;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+@Provider
+public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<ConstraintViolationException> {
+
+    @Override
+    public Response toResponse(ConstraintViolationException exception) {
+        Set<ConstraintViolation<?>> violations = exception.getConstraintViolations();
+        List<String> errorMessages = new ArrayList<>();
+        
+        for (ConstraintViolation<?> violation : violations) {
+            String propertyPath = violation.getPropertyPath().toString();
+            String message = violation.getMessage();
+            
+            // Format the error message with field name if available
+            if (propertyPath != null && !propertyPath.isEmpty()) {
+                errorMessages.add(String.format("%s: %s", propertyPath, message));
+            } else {
+                errorMessages.add(message);
+            }
+        }
+        
+        // Join all error messages
+        String detail = String.join("; ", errorMessages);
+        
+        ProblemDetails problemDetails = new ProblemDetails(
+            "about:blank",
+            "Validation Error",
+            400,
+            detail,
+            null
+        );
+        
+        return Response.status(400)
+                .type(MediaType.APPLICATION_JSON)
+                .entity(problemDetails)
+                .build();
+    }
+}

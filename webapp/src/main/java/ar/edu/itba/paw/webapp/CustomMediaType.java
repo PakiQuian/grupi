@@ -12,4 +12,7 @@ public abstract class CustomMediaType {
     // DOCUMENTS
     public static final String APPLICATION_DOCUMENT_JSON = "application/vnd.grupi.document.v1+json";
 
+    // COMPANIES
+    public static final String APPLICATION_COMPANY_JSON = "application/vnd.grupi.company.v1+json";
+
 }

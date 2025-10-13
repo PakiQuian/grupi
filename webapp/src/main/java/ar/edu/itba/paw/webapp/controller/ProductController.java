@@ -15,6 +15,7 @@ import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
+import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -90,11 +91,13 @@ public class ProductController {
         return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
     }
 
-//    @PATCH
-//    @Path("/{product_id:\\d+}")
-//    @Consumes(CustomMediaType.APPLICATION_PRODUCT)
-//    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull EditProductForm form) {
-//
-//    }
+    @PATCH
+    @Path("/{product_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
+    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull EditProductForm form) {
+        final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
+        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), category);
+        return Response.noContent().build();
+    }
 
 }

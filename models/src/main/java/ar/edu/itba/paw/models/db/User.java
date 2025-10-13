@@ -37,6 +37,9 @@ public class User {
     @Column(unique = true, length = 70, name = "password_token")
     private String passwordToken;
 
+    @Column(nullable = false, name = "is_company")
+    private boolean isCompany;
+
     @Column(nullable = false)
     private boolean validated;
 
@@ -71,6 +74,7 @@ public class User {
             final String firstName,
             final String lastName,
             final Location location,
+            final boolean isCompany,
             final boolean validated,
             final String validationToken,
             final String passwordToken,
@@ -83,6 +87,7 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.location = location;
+        this.isCompany = isCompany;
         this.validated = validated;
         this.validationToken = validationToken;
         this.passwordToken = passwordToken;
@@ -98,6 +103,7 @@ public class User {
             final String firstName,
             final String lastName,
             final Location location,
+            final boolean isCompany,
             final boolean validated,
             final String validationToken,
             final String passwordToken,
@@ -105,7 +111,7 @@ public class User {
             final int blockLevel,
             final Date blockedUntil
     ) {
-        this(email, password, firstName, lastName, location, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
+        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
         this.id = id;
     }
 
@@ -171,6 +177,14 @@ public class User {
 
     public void setPasswordToken(String passwordToken) {
         this.passwordToken = passwordToken;
+    }
+
+    public boolean getIsCompany() {
+        return isCompany;
+    }
+
+    public void setIsCompany(boolean isCompany) {
+        this.isCompany = isCompany;
     }
 
     public boolean isValidated() {

@@ -141,6 +141,11 @@
         <artifactId>jersey-media-multipart</artifactId>
         <version>${org.glassfish.jersey.version}</version>
       </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-bean-validation</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
 
       <!-- Jersey JSON -->
       <dependency>

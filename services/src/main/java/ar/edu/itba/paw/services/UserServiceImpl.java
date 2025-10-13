@@ -40,8 +40,8 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User create(final String email, final String password, final String firstName, final String lastName, final Location location) {
-        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, false, generateToken(24), null, false, 0, null);
+    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany) {
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
         return user;
     }

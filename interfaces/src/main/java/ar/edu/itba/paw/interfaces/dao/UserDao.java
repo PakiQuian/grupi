@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface UserDao {
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil);
+    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil);
 
     void edit(final int id, final String firstName, final String lastName, final Location location, int blockLevel, Date blockedUntil);
 
