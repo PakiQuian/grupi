@@ -1,6 +1,6 @@
 <p align="center">
   <a href="http://pawserver.it.itba.edu.ar/paw-2024a-07">
-    <img src="webapp/src/main/webapp/media/logo.png" style="width: 15%" alt="PAW-2024A-07">
+    <img src="frontend/src/assets/logo.png" style="width: 15%" alt="PAW-2024A-07">
   </a>
 </p>
 

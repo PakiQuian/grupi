@@ -12,6 +12,8 @@ declare module 'vue' {
     AppFooter: typeof import('./components/AppFooter.vue')['default']
     CategoryList: typeof import('./components/CategoryList.vue')['default']
     HelloWorld: typeof import('./components/HelloWorld.vue')['default']
+    NotificationContainer: typeof import('./components/NotificationContainer.vue')['default']
+    PoolCard: typeof import('./components/PoolCard.vue')['default']
     ProductCard: typeof import('./components/ProductCard.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

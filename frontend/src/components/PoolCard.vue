@@ -1,0 +1,508 @@
+<template>
+  <v-card 
+    class="pool-card shadow-card elevation-2" 
+    rounded="lg"
+    hover
+    @click="navigateToPool"
+  >
+    <v-card-text class="pa-4">
+      <v-row>
+        <!-- Left side - Pool information -->
+        <v-col :cols="showProductDetails ? 8 : 12">
+          <!-- Product details (when showProductDetails is true) -->
+          <div v-if="showProductDetails">
+            <!-- Product Name -->
+            <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="pool.product.name">
+              {{ pool.product.name }}
+            </h4>
+
+            <!-- Company -->
+            <div class="d-flex align-center mb-1">
+              <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-domain</v-icon>
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="pool.product.company.name">
+                {{ pool.product.company.name }}
+              </span>
+            </div>
+
+            <!-- Category -->
+            <div class="d-flex align-center mb-1">
+              <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
+              <span class="text-body-2 text-medium-emphasis text-truncate">
+                {{ pool.product.category.name }}
+              </span>
+            </div>
+
+            <!-- Location -->
+            <div class="d-flex align-center mb-2">
+              <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-map-marker</v-icon>
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="locationText">
+                {{ locationText }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Location only (when showProductDetails is false) -->
+          <div v-else class="mb-2">
+            <h4 class="text-h6 font-weight-bold logo-color pb-1">
+              Pool in {{ pool.location.name }}
+            </h4>
+          </div>
+
+          <!-- Price -->
+          <h5 class="text-h6 font-weight-bold pt-2 mb-2">
+            {{ formatCurrency(pool.price) }}
+          </h5>
+
+          <!-- Product Rating (when showProductDetails is true) -->
+          <div v-if="showProductDetails" class="mb-2">
+            <div v-if="pool.product.rating && pool.product.rating > 0" class="pb-2 d-flex align-center" :title="pool.product.rating.toFixed(1)">
+              <v-rating
+                :model-value="pool.product.rating"
+                color="warning"
+                density="compact"
+                half-increments
+                readonly
+                size="small"
+                empty-icon="mdi-star-outline"
+                full-icon="mdi-star"
+                half-icon="mdi-star-half-full"
+                class="mr-2"
+              />
+              <span class="text-caption text-medium-emphasis">
+                ({{ pool.product.rating.toFixed(1) }})
+              </span>
+            </div>
+            <div v-else class="pb-2">
+              <span class="text-caption text-medium-emphasis">No reviews yet</span>
+            </div>
+          </div>
+
+          <!-- Pool Status (when not showing user requests) -->
+          <div v-if="!showUserRequest" class="mt-2">
+            <p 
+              class="font-weight-bold mt-2 text-uppercase"
+              :class="getStatusClass(pool.status)"
+            >
+              {{ getStatusText(pool.status) }}
+            </p>
+          </div>
+        </v-col>
+
+        <!-- Right side - Product image (when showProductDetails is true) -->
+        <v-col v-if="showProductDetails" cols="4" class="d-flex align-center">
+          <v-img
+            :src="pool.product.imageUrl"
+            :alt="pool.product.name"
+            height="150"
+            class="rounded"
+            cover
+          >
+            <template v-slot:placeholder>
+              <div class="d-flex align-center justify-center fill-height">
+                <v-progress-circular indeterminate color="grey"></v-progress-circular>
+              </div>
+            </template>
+          </v-img>
+        </v-col>
+      </v-row>
+
+      <!-- User Request Information (when showUserRequest is true) -->
+      <div v-if="showUserRequest && userRequest">
+        <v-divider class="mt-0 mb-3"></v-divider>
+        
+        <h5 class="text-h6 mb-2">
+          Products requested: {{ userRequest.quantity }}
+        </h5>
+        
+        <p class="text-body-1 mb-2">
+          Total: {{ formatCurrency(pool.price * userRequest.quantity) }}
+        </p>
+
+        <!-- Request Status -->
+        <p 
+          class="font-weight-bold text-uppercase"
+          :class="getRequestStatusClass(userRequest.status, pool.status)"
+        >
+          {{ getRequestStatusText(userRequest.status, pool.status) }}
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2 mb-2">
+        <v-progress-linear
+          :model-value="acceptedPercentage"
+          :color="getProgressColor(acceptedPercentage)"
+          height="8"
+          :rounded="false"
+          :class="['mb-1 progress-container', progressBarClass]"
+          :title="'Pool Progress: ' + acceptedPercentage.toFixed(1) + '% completed'"
+        >
+          <!-- Pending requests overlay -->
+          <template v-slot:default>
+            <div 
+              :class="['bg-requests', pendingBarClass]" 
+              :style="{ width: pendingPercentage + '%', height: '100%', position: 'absolute', left: acceptedPercentage + '%' }"
+            ></div>
+          </template>
+        </v-progress-linear>
+        
+        <p 
+          class="text-center text-medium-emphasis ma-0 text-caption" 
+          :title="'Pool Progress: Accepted/Pending/Minimum required'"
+          style="user-select: none;"
+        >
+          {{ pool.acceptedRequestsSum + pool.deliveredRequestsSum }} / 
+          {{ pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum }} / 
+          {{ pool.minQuantity }}
+        </p>
+      </div>
+    </v-card-text>
+  </v-card>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import type { Pool, Category } from '@/models'
+
+interface UserRequest {
+  id: number
+  quantity: number
+  status: string
+  downPaymentDocumentId?: string
+  finalPaymentDocumentId?: string
+}
+
+interface Props {
+  pool: Pool
+  category?: Category
+  showProductDetails?: boolean
+  showUserRequest?: boolean
+  userRequest?: UserRequest
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showProductDetails: true,
+  showUserRequest: false
+})
+
+const router = useRouter()
+
+// Computed properties
+const locationText = computed(() => {
+  if (!props.pool.location || props.pool.location.id === null || props.pool.location.id === 1) {
+    return 'No location'
+  }
+  return props.pool.location.name
+})
+
+const acceptedPercentage = computed(() => {
+  const total = Math.max(
+    props.pool.pendingRequestsSum + props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum,
+    props.pool.minQuantity
+  )
+  return ((props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum) * 100) / total
+})
+
+const pendingPercentage = computed(() => {
+  const total = Math.max(
+    props.pool.pendingRequestsSum + props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum,
+    props.pool.minQuantity
+  )
+  return (props.pool.pendingRequestsSum * 100) / total
+})
+
+// Smart border radius logic for progress bars
+const hasAccepted = computed(() => acceptedPercentage.value > 0)
+const hasPending = computed(() => pendingPercentage.value > 0)
+const totalProgress = computed(() => acceptedPercentage.value + pendingPercentage.value)
+
+const progressBarClass = computed(() => {
+  const classes = []
+  
+  // If no accepted items, green bar should be fully rounded
+  // If has accepted items, determine rounded corners based on content
+  if (hasAccepted.value && hasPending.value) {
+    // Both bars exist - green bar should be rounded left, flat right
+    classes.push('progress-bar-left-rounded')
+  } else if (hasAccepted.value && !hasPending.value) {
+    // Only green bar - fully rounded if it fills completely, or rounded left if partial
+    if (totalProgress.value >= 100) {
+      classes.push('progress-bar-fully-rounded')
+    } else {
+      classes.push('progress-bar-left-rounded')
+    }
+  }
+  
+  return classes.join(' ')
+})
+
+const pendingBarClass = computed(() => {
+  const classes = []
+  
+  if (hasPending.value) {
+    if (hasAccepted.value) {
+      // Blue bar follows green bar - flat left side
+      if (totalProgress.value >= 100) {
+        // Blue bar reaches the end - rounded right
+        classes.push('pending-bar-right-rounded')
+      } else {
+        // Blue bar doesn't reach end - flat both sides
+        classes.push('pending-bar-flat')
+      }
+    } else {
+      // Blue bar is alone - rounded left, conditionally rounded right
+      if (totalProgress.value >= 100) {
+        classes.push('pending-bar-fully-rounded')
+      } else {
+        classes.push('pending-bar-left-rounded')
+      }
+    }
+  }
+  
+  return classes.join(' ')
+})
+
+// Helper functions
+const formatCurrency = (price: number): string => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(price)
+}
+
+const getProgressColor = (percentage: number): string => {
+  if (percentage < 15) return 'error'
+  if (percentage < 50) return 'warning'
+  return 'success'
+}
+
+const getStatusClass = (status: any): string => {
+  switch (status?.name || status) {
+    case 'CANCELLED':
+      return 'text-error'
+    case 'DELIVERING':
+      return 'text-warning'
+    case 'FINISHED':
+      return 'text-medium-emphasis'
+    case 'PAUSED':
+      return 'text-info'
+    case 'AVAILABLE':
+      return 'text-success'
+    default:
+      return 'text-medium-emphasis'
+  }
+}
+
+const getStatusText = (status: any): string => {
+  switch (status?.name || status) {
+    case 'CANCELLED':
+      return 'Cancelled'
+    case 'DELIVERING':
+      return 'Delivering'
+    case 'FINISHED':
+      return 'Finished'
+    case 'PAUSED':
+      return 'Paused'
+    case 'AVAILABLE':
+      return 'Available'
+    default:
+      return 'Unknown'
+  }
+}
+
+const getRequestStatusClass = (requestStatus: string, poolStatus: any): string => {
+  if (requestStatus === 'PENDING') {
+    if (!props.userRequest?.downPaymentDocumentId && props.pool.downPayment !== 0) {
+      return 'text-medium-emphasis'
+    }
+    return 'text-medium-emphasis'
+  }
+  
+  if (requestStatus === 'ACCEPTED') {
+    if (poolStatus?.name === 'AVAILABLE') {
+      return 'text-info'
+    }
+    if (poolStatus?.name === 'DELIVERING') {
+      if (!props.userRequest?.finalPaymentDocumentId) {
+        return 'text-info'
+      }
+      return 'text-info'
+    }
+  }
+  
+  if (requestStatus === 'DELIVERED') {
+    return 'text-success'
+  }
+  
+  if (requestStatus === 'REJECTED') {
+    return 'text-error'
+  }
+  
+  return 'text-medium-emphasis'
+}
+
+const getRequestStatusText = (requestStatus: string, poolStatus: any): string => {
+  if (requestStatus === 'PENDING') {
+    if (!props.userRequest?.downPaymentDocumentId && props.pool.downPayment !== 0) {
+      return 'Pending Down Payment'
+    }
+    return 'Pending'
+  }
+  
+  if (requestStatus === 'ACCEPTED') {
+    if (poolStatus?.name === 'AVAILABLE') {
+      return 'Accepted'
+    }
+    if (poolStatus?.name === 'DELIVERING') {
+      if (!props.userRequest?.finalPaymentDocumentId) {
+        return 'Pending Final Payment'
+      }
+      return 'Not Delivered'
+    }
+  }
+  
+  if (requestStatus === 'DELIVERED') {
+    return 'Delivered'
+  }
+  
+  if (requestStatus === 'REJECTED') {
+    return 'Rejected'
+  }
+  
+  return 'Unknown'
+}
+
+const navigateToPool = () => {
+  router.push(`/pools/${props.pool.id}`)
+}
+</script>
+
+<style scoped>
+.pool-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.pool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+}
+
+.shadow-card {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo-color {
+  color: rgb(var(--v-theme-primary));
+}
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Base styling for pending requests */
+.bg-requests {
+  background-color: rgba(var(--v-theme-info), 0.3);
+  border-radius: 0;
+  z-index: 1;
+}
+
+/* Smart border radius for pending (blue) bar */
+.pending-bar-fully-rounded {
+  border-radius: 4px !important;
+}
+
+.pending-bar-left-rounded {
+  border-radius: 4px 0 0 4px !important;
+}
+
+.pending-bar-right-rounded {
+  border-radius: 0 4px 4px 0 !important;
+}
+
+.pending-bar-flat {
+  border-radius: 0 !important;
+}
+
+/* Status colors similar to Bootstrap classes */
+.text-error {
+  color: rgb(var(--v-theme-error)) !important;
+}
+
+.text-warning {
+  color: rgb(var(--v-theme-warning)) !important;
+}
+
+.text-success {
+  color: rgb(var(--v-theme-success)) !important;
+}
+
+.text-info {
+  color: rgb(var(--v-theme-info)) !important;
+}
+
+.text-medium-emphasis {
+  color: rgba(var(--v-theme-on-surface), 0.6) !important;
+}
+
+/* Progress bar styling */
+.v-progress-linear {
+  border-radius: 0px;
+  overflow: hidden;
+}
+
+.progress-container {
+  position: relative;
+  border-radius: 4px;
+}
+
+/* Smart border radius for accepted progress bar */
+.progress-container.progress-bar-fully-rounded {
+  border-radius: 4px;
+}
+
+.progress-container.progress-bar-left-rounded {
+  border-radius: 4px 0 0 4px;
+}
+
+.progress-container.progress-bar-fully-rounded :deep(.v-progress-linear__determinate) {
+  border-radius: 4px;
+}
+
+.progress-container.progress-bar-left-rounded :deep(.v-progress-linear__determinate) {
+  border-radius: 4px 0 0 4px;
+}
+
+/* Ensure the progress bar background has proper border radius */
+.progress-container :deep(.v-progress-linear__background) {
+  border-radius: 4px;
+}
+
+/* Rating styles */
+.v-rating :deep(.v-icon) {
+  color: rgb(var(--v-theme-warning)) !important;
+  opacity: 1 !important;
+}
+
+.v-rating :deep(.v-icon.v-icon--disabled) {
+  color: rgba(var(--v-theme-on-surface), 0.3) !important;
+  opacity: 0.5 !important;
+}
+
+.v-rating :deep(.mdi-star) {
+  color: rgb(var(--v-theme-warning)) !important;
+}
+
+.v-rating :deep(.mdi-star-outline) {
+  color: rgba(var(--v-theme-on-surface), 0.3) !important;
+}
+
+.v-rating :deep(.mdi-star-half-full) {
+  color: rgb(var(--v-theme-warning)) !important;
+}
+</style>

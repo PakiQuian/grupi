@@ -1,122 +1,160 @@
 <template>
-  <v-card class="product-card elevation-3" height="100%">
-    <div class="pa-4">
-      <!-- Header -->
-      <div class="d-flex justify-space-between align-start mb-3">
-        <div class="flex-grow-1">
-          <h3 class="text-h6 font-weight-bold indigo--text mb-1">
-            {{ product.name }}
-          </h3>
-          <div class="d-flex align-center mb-1">
-            <v-icon small class="mr-1">mdi-domain</v-icon>
-            <span class="text-body-2 grey--text text--darken-1">{{
-              product.company
-            }}</span>
-          </div>
-          <div class="d-flex align-center mb-1">
-            <v-icon small class="mr-1">mdi-tag</v-icon>
-            <span class="text-body-2 grey--text text--darken-1">{{
-              product.category
-            }}</span>
-          </div>
-          <div class="d-flex align-center">
-            <v-icon small class="mr-1">mdi-map-marker</v-icon>
-            <span class="text-body-2 grey--text text--darken-1">{{
-              product.location
-            }}</span>
-          </div>
-        </div>
-        <v-img
-          :src="product.image"
-          :alt="product.name"
-          width="80"
-          height="80"
-          contain
-        />
+  <v-card 
+    class="product-card elevation-2 h-100" 
+    rounded="xl"
+    hover
+    @click="goToProduct"
+  >
+    <!-- Header with Company -->
+    <v-card-title class="px-4 py-3 company-header">
+      <div class="d-flex align-center text-white">
+        <v-icon class="mr-2" color="white">mdi-domain</v-icon>
+        <span class="text-body-1 font-weight-medium">{{ product.companyName }}</span>
       </div>
+    </v-card-title>
 
-      <!-- Price -->
-      <div class="mb-3">
-        <span class="text-h5 font-weight-bold"
-          >${{ product.price.toLocaleString() }}</span
-        >
-      </div>
+    <!-- Main Content -->
+    <v-card-text class="pa-4">
+      <v-row align="center">
+        <!-- Left side - Product Info -->
+        <v-col cols="8">
+          <!-- Product Name -->
+          <h5 class="text-h6 font-weight-bold text-primary mb-2" :title="product.name">
+            {{ truncateText(product.name, 40) }}
+          </h5>
+          
+          <!-- Category -->
+          <div class="d-flex align-center mb-2">
+            <v-chip 
+              size="small" 
+              color="primary" 
+              variant="tonal"
+              prepend-icon="mdi-tag"
+            >
+              {{ product.category }}
+            </v-chip>
+          </div>
 
-      <!-- Rating -->
-      <div v-if="product.rating" class="mb-3">
-        <v-rating
-          :value="product.rating"
-          color="amber"
-          dense
-          half-increments
-          readonly
-          size="16"
-        />
-        <span class="text-caption grey--text ml-1"
-          >({{ product.reviewCount }})</span
-        >
-      </div>
-      <div v-else class="mb-3">
-        <span class="text-caption grey--text">No reviews yet</span>
-      </div>
+          <!-- Price -->
+          <div class="text-h6 font-weight-bold text-success mb-3">
+            {{ formatCurrency(product.price) }}
+          </div>
 
-      <!-- Progress -->
-      <div class="mb-2">
-        <v-progress-linear
-          :value="progressPercent"
-          :color="progressColor"
-          height="8"
-          rounded
-        />
-      </div>
-      <div class="text-center text-caption grey--text">
-        {{ product.current }} / {{ product.target.toLocaleString() }} /
-        {{ product.max.toLocaleString() }}
-      </div>
-    </div>
+          <!-- Description -->
+          <p class="text-body-2 text-medium-emphasis mb-3" :title="product.description">
+            {{ truncateText(product.description, 80) }}
+          </p>
+
+          <!-- Rating -->
+          <div v-if="product.rating && product.rating > 0" class="d-flex align-center">
+            <v-rating
+              :model-value="product.rating"
+              color="warning"
+              density="compact"
+              half-increments
+              readonly
+              size="small"
+              empty-icon="mdi-star-outline"
+              full-icon="mdi-star"
+              half-icon="mdi-star-half-full"
+              class="mr-2"
+            />
+            <span class="text-caption text-medium-emphasis">
+              ({{ product.rating.toFixed(1) }})
+            </span>
+          </div>
+          <div v-else class="text-caption text-medium-emphasis">
+            No reviews yet
+          </div>
+        </v-col>
+
+        <!-- Right side - Product Image -->
+        <v-col cols="4" class="text-center">
+          <v-img
+            :src="product.imageUrl"
+            :alt="product.name"
+            height="120"
+            class="rounded"
+            cover
+          />
+        </v-col>
+      </v-row>
+    </v-card-text>
   </v-card>
 </template>
-
 <script setup lang="ts">
-import { computed } from "vue";
+import { useRouter } from 'vue-router'
 
+// Interface matching the product structure from products page
 interface Product {
-  id: number;
-  name: string;
-  company: string;
-  category: string;
-  location: string;
-  price: number;
-  image: string;
-  current: number;
-  target: number;
-  max: number;
-  rating: number | null;
-  reviewCount: number;
+  id: number
+  name: string
+  description: string
+  price: number
+  imageUrl: string
+  rating: number
+  companyName: string
+  category: string
 }
 
-const props = defineProps<{ product: Product }>();
+const props = defineProps<{ product: Product }>()
+const router = useRouter()
 
-const progressPercent = computed(
-  () => (props.product.current / props.product.target) * 100
-);
+// Helper functions
+const truncateText = (text: string, maxLength: number): string => {
+  if (text.length <= maxLength) return text
+  return text.substring(0, maxLength) + '...'
+}
 
-const progressColor = computed(() => {
-  if (progressPercent.value >= 80) return "success";
-  if (progressPercent.value >= 50) return "warning";
-  return "info";
-});
+const formatCurrency = (price: number): string => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(price)
+}
+
+const goToProduct = () => {
+  router.push(`/products/${props.product.id}`)
+}
 </script>
 
 <style scoped>
 .product-card {
   transition: all 0.3s ease;
   border-radius: 12px !important;
-  background-color: white;
+  background-color: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
 }
 
 .product-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+.company-header {
+  background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%);
+}
+
+/* Rating styles */
+.v-rating :deep(.v-icon) {
+  color: rgb(var(--v-theme-warning)) !important;
+  opacity: 1 !important;
+}
+
+.v-rating :deep(.v-icon.v-icon--disabled) {
+  color: rgba(var(--v-theme-on-surface), 0.3) !important;
+  opacity: 0.5 !important;
+}
+
+.v-rating :deep(.mdi-star) {
+  color: rgb(var(--v-theme-warning)) !important;
+}
+
+.v-rating :deep(.mdi-star-outline) {
+  color: rgba(var(--v-theme-on-surface), 0.3) !important;
+}
+
+.v-rating :deep(.mdi-star-half-full) {
+  color: rgb(var(--v-theme-warning)) !important;
 }
 </style>

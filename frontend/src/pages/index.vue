@@ -1,126 +1,324 @@
 <template>
-  <v-container fluid class="pa-6 grey lighten-4">
-    <!-- Search -->
-    <SearchBar v-model="searchQuery" @search="search" />
+  <div class="landing-page">
+    <v-container fluid class="pa-6">
+      <!-- Search Section -->
+      <v-row justify="center" class="mb-6">
+        <v-col cols="12" md="8" lg="6" xl="5">
+          <div class="search-container d-flex align-center ga-3">
+            <!-- Search Input -->
+            <v-form @submit.prevent="onSearchSubmit" ref="searchForm" class="flex-grow-1">
+              <v-text-field
+                v-model="searchQuery"
+                placeholder="Search pools and products..."
+                variant="solo"
+                density="compact"
+                prepend-inner-icon="mdi-magnify"
+                color="primary"
+                base-color="grey-lighten-1"
+                class="search-input elevation-6 rounded-xl"
+                hide-details
+                clearable
+                flat
+              />
+            </v-form>
+            
+            <!-- Search Button -->
+            <v-btn
+              type="submit"
+              color="primary"
+              size="x-large"
+              class="search-btn elevation-6 rounded-xl"
+              @click="onSearchSubmit"
+              icon
+            >
+              <v-icon size="large">mdi-magnify</v-icon>
+            </v-btn>
+          </div>
+        </v-col>
+      </v-row>
 
-    <!-- Categories -->
-    <CategoryList
-      :categories="categories"
-      v-model:selected="selectedCategory"
-    />
+      <!-- Categories -->
+      <CategoryList 
+        :categories="categories || []"
+        :selected-category-id="selectedCategoryId"
+      />
 
-    <!-- Hottest Pools -->
-    <div class="mb-4">
-      <h2 class="text-h4 font-weight-bold indigo--text mb-6">
-        Hottest pools <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
-      </h2>
-    </div>
+      <!-- Loading State -->
+      <div v-if="isLoading" class="text-center py-8">
+        <v-progress-circular indeterminate color="primary" size="64" />
+        <p class="mt-4 text-body-1">Loading...</p>
+      </div>
 
-    <!-- Products -->
-    <v-row>
-      <v-col
-        v-for="product in products"
-        :key="product.id"
-        cols="12" sm="6" md="4"
-      >
-        <ProductCard :product="product" />
-      </v-col>
-    </v-row>
-  </v-container>
+      <!-- Hottest Pools Section -->
+      <div v-if="hasHotPools" class="mb-8">
+        <div class="d-flex align-center mb-4">
+          <h2 class="text-h4 font-weight-bold text-primary">
+            {{ $t('hottest_pools') }}
+          </h2>
+          <router-link 
+            to="/pools" 
+            class="ml-2 text-decoration-none text-primary"
+          >
+            <v-icon color="primary">mdi-chevron-right</v-icon>
+          </router-link>
+        </div>
+        <v-divider class="mb-4" />
+        
+        <v-row v-if="hotPools && hotPools.length">
+          <v-col
+            v-for="pool in hotPools"
+            :key="pool.id"
+            cols="12" md="6" lg="4"
+            class="pb-3 pt-2"
+          >
+            <PoolCard 
+              :pool="pool" 
+              :category="getCategoryById(pool.categoryId)"
+            />
+          </v-col>
+        </v-row>
+          
+        <!-- Empty state for hot pools -->
+        <div v-else class="text-center py-8">
+          <v-img
+            src="@/assets/empty.svg"
+            alt="Empty list"
+            max-width="400"
+            class="mx-auto mb-4"
+          />
+          <p class="text-body-1 text-grey-darken-1">No hot pools available</p>
+        </div>
+      </div>
+
+      <!-- Pools Near You Section -->
+      <div v-if="hasNearPools" class="mb-8">
+        <div class="d-flex align-center mb-4">
+          <h2 class="text-h4 font-weight-bold text-primary">
+            {{ $t('pools_near_you') }}
+          </h2>
+          <router-link 
+            :to="nearYouLink" 
+            class="ml-2 text-decoration-none text-primary"
+          >
+            <v-icon color="primary">mdi-chevron-right</v-icon>
+          </router-link>
+        </div>
+        <v-divider class="mb-4" />
+        
+        <v-row v-if="nearPools && nearPools.length">
+          <v-col
+            v-for="pool in nearPools"
+            :key="pool.id"
+            cols="12" md="6" lg="4"
+            class="pb-3 pt-2"
+          >
+            <PoolCard 
+              :pool="pool" 
+              :category="getCategoryById(pool.categoryId)"
+            />
+          </v-col>
+        </v-row>
+      </div>
+    </v-container>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import SearchBar from '@/components/SearchBar.vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import CategoryList from '@/components/CategoryList.vue'
-import ProductCard from '@/components/ProductCard.vue'
+import PoolCard from '@/components/PoolCard.vue'
+import { useLandingPage } from '@/composables/useLandingPage'
+import { useUserStore } from '@/stores/user'
+import type { Category } from '@/models'
+
+// Composables
+const router = useRouter()
+const userStore = useUserStore()
+const landingData = useLandingPage()
+
+// Template refs
+const searchForm = ref()
+
+// Destructure from composable
+const {
+  isLoading,
+  categories,
+  hotPools,
+  nearPools,
+  searchQuery,
+  hasHotPools,
+  hasNearPools,
+  handleSearch,
+  loadAll
+} = landingData
 
 // State
-const searchQuery = ref('')
-const selectedCategory = ref('')
+const selectedCategoryId = ref<number | undefined>()
 
-// Demo data
-const categories = ref([
-  { name: 'Food', icon: 'mdi-hamburger' },
-  { name: 'Hygiene', icon: 'mdi-spray-bottle' },
-  { name: 'Pet', icon: 'mdi-paw' },
-  { name: 'Electro', icon: 'mdi-monitor' },
-  { name: 'Alcohol', icon: 'mdi-glass-wine' },
-  { name: 'Beverages', icon: 'mdi-cup' }
-])
+// Computed
+const nearYouLink = computed(() => {
+  return userStore.currentUser?.location 
+    ? `/pools?location_id=${userStore.currentUser.location.id}`
+    : '/pools'
+})
 
-const products = ref([
-  {
-    id: 1,
-    name: 'Sprite 2L',
-    company: 'The Coca-Cola Company',
-    category: 'Beverages',
-    location: 'Quilmes',
-    price: 2750.0,
-    image: 'https://placeholder.svg?height=80&width=80&query=sprite+bottle',
-    current: 0,
-    target: 10032,
-    max: 3000,
-    rating: null,
-    reviewCount: 0
-  },
-  {
-    id: 2,
-    name: 'KitKat',
-    company: 'Nestlé',
-    category: 'Food',
-    location: 'Núñez, Belgrano, Colegiales',
-    price: 846.0,
-    image: 'https://placeholder.svg?height=80&width=80&query=kitkat+chocolate',
-    current: 0,
-    target: 10000,
-    max: 10000,
-    rating: null,
-    reviewCount: 0
-  },
-  {
-    id: 3,
-    name: 'Coca-Cola Light 2.25L',
-    company: 'The Coca-Cola Company',
-    category: 'Beverages',
-    location: 'Caballito',
-    price: 1580.0,
-    image: 'https://placeholder.svg?height=80&width=80&query=coca+cola+light+bottle',
-    current: 5000,
-    target: 6000,
-    max: 5000,
-    rating: 1,
-    reviewCount: 1
-  },
-  {
-    id: 4,
-    name: 'Dog Chow Adult 15kg',
-    company: 'Purina',
-    category: 'Pet',
-    location: 'Palermo',
-    price: 21500.0,
-    image: 'https://placeholder.svg?height=80&width=80&query=dog+chow+bag',
-    current: 7500,
-    target: 10000,
-    max: 15000,
-    rating: 4,
-    reviewCount: 58
-  },
-  {
-    id: 5,
-    name: 'Shampoo Herbal Essences 400ml',
-    company: 'Procter & Gamble',
-    category: 'Hygiene',
-    location: 'Recoleta',
-    price: 1890.0,
-    image: 'https://placeholder.svg?height=80&width=80&query=shampoo+bottle',
-    current: 300,
-    target: 5000,
-    max: 5000,
-    rating: 5,
-    reviewCount: 12
-  }
-])
 // Methods
-const search = () => console.log('Searching:', searchQuery.value)
+const onSearchSubmit = () => {
+  handleSearch(searchQuery.value)
+}
+
+const getCategoryById = (categoryId: number): Category | undefined => {
+  return categories.value?.find(cat => cat.id === categoryId)
+}
+
+// Simple translation fallback
+const $t = (key: string) => {
+  const translations: Record<string, string> = {
+    'hottest_pools': 'Hottest Pools',
+    'pools_near_you': 'Pools Near You',
+  }
+  return translations[key] || key
+}
+
+// Lifecycle
+onMounted(async () => {
+  // Load user data first
+  if (userStore.isAuthenticated) {
+    await userStore.fetchCurrentUser()
+  }
+  
+  // Load landing page data
+  const userId = userStore.getUserId
+  await loadAll(userId)
+})
 </script>
+
+<style scoped>
+.landing-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+
+
+.text-primary {
+  color: rgb(var(--v-theme-primary)) !important;
+}
+
+.text-primary:hover {
+  color: rgb(var(--v-theme-secondary)) !important;
+  transition: color 0.2s ease;
+}
+
+/* Section headers */
+h2.text-primary {
+  position: relative;
+  display: inline-block;
+}
+
+h2.text-primary::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
+  border-radius: 2px;
+}
+
+/* Enhance dividers */
+.v-divider {
+  opacity: 0.3;
+  margin: 16px 0;
+}
+
+/* Card hover effects */
+.v-col:hover {
+  transform: translateY(-2px);
+  transition: transform 0.3s ease;
+}
+
+/* Loading states */
+.v-progress-circular {
+  margin: 20px auto;
+}
+
+/* Alert improvements */
+.v-alert {
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+/* Link improvements */
+router-link {
+  transition: all 0.2s ease;
+}
+
+router-link:hover {
+  text-decoration: none !important;
+}
+
+/* Empty state styling */
+.text-grey-darken-1 {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Search container styling */
+.search-container {
+  align-items: stretch;
+}
+
+.search-input :deep(.v-field) {
+  height: 56px !important;
+  background: rgb(var(--v-theme-surface)) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(var(--v-theme-primary), 0.2) !important;
+  border-radius: 12px !important;
+}
+
+.search-input :deep(.v-field--focused) {
+  border: 2px solid rgb(var(--v-theme-primary)) !important;
+  box-shadow: 0 8px 25px rgba(127, 0, 255, 0.3) !important;
+}
+
+.search-input :deep(.v-field__outline) {
+  display: none !important;
+}
+
+.search-input :deep(.v-field__input) {
+  min-height: 54px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.search-input :deep(.v-field__prepend-inner) {
+  padding-top: 0 !important;
+  align-items: center !important;
+}
+
+.search-input :deep(.v-field__append-inner) {
+  padding-top: 0 !important;
+  align-items: center !important;
+}
+
+.search-input :deep(.v-field__prepend-inner .v-icon) {
+  color: rgb(var(--v-theme-primary)) !important;
+}
+
+.search-btn {
+  background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%) !important;
+  color: white !important;
+  width: 56px;
+  height: 56px;
+  transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(127, 0, 255, 0.4) !important;
+}
+
+</style>
