@@ -75,9 +75,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and().authorizeRequests()
 
                 // USERS
+                .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
-                .antMatchers(HttpMethod.POST, "/api/users").permitAll()
 
                 // COMPANIES
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
