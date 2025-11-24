@@ -2,7 +2,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useTheme as useVuetifyTheme } from 'vuetify'
 
 export function useTheme() {
-  const vuetifyTheme = useVuetifyTheme()
+  const theme = useVuetifyTheme()
   const systemTheme = ref<'light' | 'dark'>('light')
   const isAutoTheme = ref(true)
   
@@ -13,18 +13,18 @@ export function useTheme() {
   }
   
   // Update the theme
-  const updateTheme = (theme: 'light' | 'dark' | 'auto') => {
-    if (theme === 'auto') {
+  const updateTheme = (themeName: 'light' | 'dark' | 'auto') => {
+    if (themeName === 'auto') {
       isAutoTheme.value = true
       systemTheme.value = getSystemTheme()
-      vuetifyTheme.global.name.value = systemTheme.value
+      theme.global.name.value = systemTheme.value
       // Store preference in localStorage
       localStorage.setItem('theme-preference', 'auto')
     } else {
       isAutoTheme.value = false
-      vuetifyTheme.global.name.value = theme
+      theme.global.name.value = themeName
       // Store preference in localStorage
-      localStorage.setItem('theme-preference', theme)
+      localStorage.setItem('theme-preference', themeName)
     }
   }
   
@@ -32,7 +32,7 @@ export function useTheme() {
   const handleSystemThemeChange = (e: MediaQueryListEvent) => {
     if (isAutoTheme.value) {
       systemTheme.value = e.matches ? 'dark' : 'light'
-      vuetifyTheme.global.name.value = systemTheme.value
+      theme.global.name.value = systemTheme.value
     }
   }
   
@@ -57,18 +57,18 @@ export function useTheme() {
   const toggleTheme = () => {
     if (isAutoTheme.value) {
       // If currently auto, switch to the opposite of current system theme
-      const currentTheme = vuetifyTheme.global.name.value
+      const currentTheme = theme.global.name.value as string
       updateTheme(currentTheme === 'dark' ? 'light' : 'dark')
     } else {
       // If manually set, toggle between light and dark
-      const currentTheme = vuetifyTheme.global.name.value
+      const currentTheme = theme.global.name.value as string
       updateTheme(currentTheme === 'dark' ? 'light' : 'dark')
     }
   }
   
   // Get current theme info
   const getCurrentTheme = () => ({
-    current: vuetifyTheme.global.name.value,
+    current: theme.global.name.value as string,
     isAuto: isAutoTheme.value,
     system: systemTheme.value
   })

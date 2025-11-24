@@ -86,7 +86,10 @@
                     density="compact"
                     hide-details
                     color="primary"
-                    :class="['flex-grow-0 mr-2 remember-checkbox', { 'checkbox-checked': rememberMe }]"
+                    :class="[
+                      'flex-grow-0 mr-2 remember-checkbox',
+                      { 'checkbox-checked': rememberMe },
+                    ]"
                   />
                   <span
                     class="text-caption cursor-pointer remember-text"
@@ -463,7 +466,7 @@ import type { LoginCredentials } from "@/services/UserService";
 const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();
-const { showSuccess, showError, handleApiError } = useNotifications();
+const { showError, handleApiError } = useNotifications();
 
 // Refs
 const loginForm = ref();
@@ -499,10 +502,7 @@ const emailRules = [
   (v: string) => /.+@.+\..+/.test(v) || $t("email_invalid"),
 ];
 
-const passwordRules = [
-  (v: string) => !!v || $t("password_required"),
-  (v: string) => v.length >= 6 || $t("password_min_length"),
-];
+const passwordRules = [(v: string) => !!v || $t("password_required")];
 
 // Methods
 const handleLogin = async () => {
@@ -515,33 +515,17 @@ const handleLogin = async () => {
     // Clear previous errors
     fieldErrors.value = { email: "", password: "" };
 
-    // Attempt login
-    const user = await userStore.login(credentials.value);
+    await userStore.login(credentials.value);
 
-    // Show success notification
-    showSuccess($t("login_success"));
-
-    // Redirect to intended page or home
     const redirect = (route.query.redirect as string) || "/";
-    setTimeout(() => {
-      router.push(redirect);
-    }, 1500);
+    router.push(redirect);
   } catch (err) {
-    console.error("Login failed:", err);
-
-    // Handle specific field errors if returned by API
     const error = err as any;
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors;
     }
-
-    // Show error notification
-    handleApiError(err);
+    showError($t("invalid_login"));
   }
-};
-
-const clearError = () => {
-  userStore.error = null;
 };
 
 // Translation helper
@@ -559,7 +543,6 @@ const $t = (key: string) => {
     email_required: "Email is required",
     email_invalid: "Email must be valid",
     password_required: "Password is required",
-    password_min_length: "Password must be at least 6 characters",
   };
   return translations[key] || key;
 };
