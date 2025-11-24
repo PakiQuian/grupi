@@ -186,6 +186,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 "Authorization",
                 "X-Grupi-Access-Token",
                 "X-Grupi-Refresh-Token",
+                "X-Grupi-User-Id",
                 "Content-Disposition",
                 "Content-Language",
                 "Location",
