@@ -78,6 +78,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+                .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
 
                 // COMPANIES
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
