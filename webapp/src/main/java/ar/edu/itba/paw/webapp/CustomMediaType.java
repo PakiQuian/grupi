@@ -34,4 +34,10 @@ public abstract class CustomMediaType {
     public static final String APPLICATION_REQUEST_REJECT_JSON = "application/vnd.grupi.request.reject.v1+json";
     public static final String APPLICATION_REQUEST_DELIVER_JSON = "application/vnd.grupi.request.deliver.v1+json";
 
+    // CATEGORIES
+    public static final String APPLICATION_CATEGORY_JSON = "application/vnd.grupi.category.v1+json";
+
+    // LOCATIONS
+    public static final String APPLICATION_LOCATION_JSON = "application/vnd.grupi.location.v1+json";
+
 }
