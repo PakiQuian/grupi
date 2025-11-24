@@ -3,7 +3,7 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="11" md="10" lg="8" xl="7">
-          
+
           <!-- Back Button -->
           <v-btn
             variant="text"
@@ -41,7 +41,7 @@
             <v-card-text class="pa-6">
               <!-- Registration Form -->
               <v-form @submit.prevent="handleRegister" ref="registerForm">
-                
+
                 <!-- Personal Information Section -->
                 <h3 class="text-h6 font-weight-bold text-primary mb-4">
                   <v-icon class="me-2">mdi-account</v-icon>
@@ -291,7 +291,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useNotifications } from '@/composables/useNotifications'
-import { locationService } from '@/services'
+import { locationService, userService, documentService, companyService } from '@/services'
 import type { Location } from '@/models'
 
 // Composables
@@ -341,10 +341,10 @@ const fieldErrors = ref({
 const isLoading = computed(() => userStore.isLoading)
 
 const isFormValid = computed(() => {
-  return form.value.firstName && 
+  return form.value.firstName &&
          form.value.lastName &&
-         form.value.email && 
-         form.value.password && 
+         form.value.email &&
+         form.value.password &&
          form.value.passwordConfirmation &&
          form.value.locationId &&
          form.value.companyName &&
@@ -412,45 +412,53 @@ const handleRegister = async () => {
       cbu: '',
       companyImage: ''
     }
-    
-    // Create FormData for file upload
-    const formData = new FormData()
-    formData.append('firstName', form.value.firstName)
-    formData.append('lastName', form.value.lastName)
-    formData.append('email', form.value.email)
-    formData.append('password', form.value.password)
-    formData.append('passwordConfirmation', form.value.passwordConfirmation)
-    formData.append('locationId', form.value.locationId!.toString())
-    formData.append('companyName', form.value.companyName)
-    formData.append('companyAddress', form.value.companyAddress)
-    formData.append('companyEmail', form.value.companyEmail)
-    formData.append('companyPhone', form.value.companyPhone)
-    formData.append('cbu', form.value.cbu)
-    
-    if (form.value.companyImage.length > 0) {
-      formData.append('companyImage', form.value.companyImage[0])
+
+    // First, create the user account
+    const userData = {
+      email: form.value.email,
+      password: form.value.password,
+      firstName: form.value.firstName,
+      lastName: form.value.lastName,
+      locationId: form.value.locationId!,
+      isCompany: true
     }
-    
-    // Attempt registration - This will need to be implemented in UserService
-    // await userStore.registerCompany(formData)
-    
-    // For now, show success message
+
+    // Create user account
+    const user = await userService.create(userData)
+
+    // Then, upload company image if provided
+    let documentId: number | undefined
+    if (form.value.companyImage.length > 0) {
+      const document = await documentService.upload(form.value.companyImage[0])
+      documentId = document.id
+    }
+
+    // Finally, create the company
+    await companyService.create({
+      name: form.value.companyName,
+      address: form.value.companyAddress,
+      email: form.value.companyEmail,
+      phone: form.value.companyPhone,
+      cbu: form.value.cbu,
+      documentId: documentId?.toString() || ''
+    })
+
     showSuccess($t('register_success'))
-    
+
     // Redirect to login or dashboard
     setTimeout(() => {
       router.push('/login')
     }, 2000)
-    
+
   } catch (err) {
     console.error('Registration failed:', err)
-    
+
     // Handle specific field errors if returned by API
     const error = err as any
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors
     }
-    
+
     // Show error notification
     handleApiError(err)
   }
@@ -526,7 +534,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: 
+  background:
     radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%),
     radial-gradient(circle at 70% 30%, rgba(255,255,255,0.1) 0%, transparent 50%);
 }
@@ -652,11 +660,11 @@ h3.text-primary::after {
   .register-card {
     margin: 16px;
   }
-  
+
   .register-header {
     padding: 20px 16px !important;
   }
-  
+
   .v-card-text {
     padding: 20px 16px !important;
   }

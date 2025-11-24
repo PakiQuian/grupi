@@ -176,7 +176,7 @@ const handleSubmit = async () => {
 
   try {
     // Call password recovery API
-    await userService.requestPasswordReset(form.email)
+    await userService.requestPasswordRecovery({ email: form.email })
     
     emailSent.value = true
     showSuccess('Password recovery email sent successfully!')

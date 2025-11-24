@@ -1,10 +1,6 @@
 import type { User } from './User'
 import type { Category } from './Category'
-
-export interface Location {
-  id: number
-  name: string
-}
+import type { Location } from './Location'
 
 export interface PoolStatus {
   id: number
@@ -27,13 +23,34 @@ export interface PoolProduct {
   reviews: any[]
 }
 
+// Raw Pool from API (with URIs)
+export interface PoolApiResponse {
+  id: number
+  price: number
+  productId: number
+  locationId: number
+  status: PoolStatus | string
+  downPayment: number
+  minQuantity: number
+  pendingRequestsSum: number
+  acceptedRequestsSum: number
+  acceptedRequestsCount: number
+  deliveredRequestsSum: number
+  createdAt: string | Date
+  product: string // URI
+  location: string // URI
+  self?: string // URI
+  requests?: string // URI
+}
+
+// Enriched Pool (with fetched data)
 export interface Pool {
   id: number
   title?: string
   description?: string
   imageUrl?: string
   price: number
-  owner: User
+  owner?: User
   categoryId: number
   locationId?: number
   location: Location

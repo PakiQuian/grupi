@@ -26,7 +26,74 @@ export interface PasswordResetData {
   recoveryToken: string
 }
 
+export interface CreateUserData {
+  email: string
+  password: string
+  firstName: string
+  lastName: string
+  locationId: number
+  isCompany: boolean
+}
+
+export interface EditUserData {
+  firstName: string
+  lastName: string
+  locationId: number
+}
+
+export interface RecoverPasswordEmailData {
+  email: string
+}
+
+export interface RecoverPasswordData {
+  password: string
+}
+
 export class UserService {
+  // UserController endpoints
+  async getById(id: number): Promise<User> {
+    const response = await api.get(`/users/${id}`, {
+      headers: {
+        'Accept': 'application/vnd.grupi.user.v1+json'
+      }
+    })
+    return response.data
+  }
+
+  async create(data: CreateUserData): Promise<User> {
+    const response = await api.post('/users', data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json'
+      }
+    })
+    return response.data
+  }
+
+  async update(id: number, data: EditUserData): Promise<void> {
+    await api.patch(`/users/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json'
+      }
+    })
+  }
+
+  async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
+    await api.post('/users', data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.password.v1+json'
+      }
+    })
+  }
+
+  async recoverPassword(userId: number, data: RecoverPasswordData): Promise<void> {
+    await api.patch(`/users/${userId}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.password.v1+json'
+      }
+    })
+  }
+
+  // Legacy/auth methods (may be handled by separate auth system)
   async getCurrentUser(): Promise<User> {
     const response = await api.get('/user/me')
     return response.data

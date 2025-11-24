@@ -13,12 +13,14 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -48,8 +50,25 @@ public class ProductController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listProducts(@QueryParam("page") @DefaultValue("0") final int page) {
-        Paginator<Product> paginator = productService.filter(new QueryArguments(), page, null, false);
+    public Response listProducts(
+            @QueryParam("search") final String search,
+            @QueryParam("category_id") final Integer categoryId,
+            @QueryParam("company_id") final Integer companyId,
+            @QueryParam("price_min") final Double priceMin,
+            @QueryParam("price_max") final Double priceMax,
+            @QueryParam("page") @DefaultValue("0") final int page,
+            @QueryParam("order_by") @DefaultValue("price") final String orderBy,
+            @QueryParam("desc") @DefaultValue("true") final Boolean desc
+    ) {
+        QueryArguments productsConditions = new QueryArguments();
+        productsConditions.put("name", search, QueryCondition.ILIKE, false);
+        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
+        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
+        productsConditions.put("price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
+        productsConditions.put("price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
+        productsConditions.put("active", true, QueryCondition.EQUALS, false);
+
+        Paginator<Product> paginator = productService.filter(productsConditions, page, orderBy, desc);
         List<ProductDto> products = paginator.getList().stream().map(ProductDto.mapper(uriInfo)).toList();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(products) {
                 })

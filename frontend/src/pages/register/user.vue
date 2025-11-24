@@ -3,7 +3,7 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="6" xl="5">
-          
+
           <!-- Back Button -->
           <v-btn
             variant="text"
@@ -41,7 +41,7 @@
             <v-card-text class="pa-6">
               <!-- Registration Form -->
               <v-form @submit.prevent="handleRegister" ref="registerForm">
-                
+
                 <!-- Name Fields -->
                 <v-row class="mb-2">
                   <v-col cols="12" sm="6">
@@ -223,10 +223,10 @@ const fieldErrors = ref({
 const isLoading = computed(() => userStore.isLoading)
 
 const isFormValid = computed(() => {
-  return form.value.firstName && 
+  return form.value.firstName &&
          form.value.lastName &&
-         form.value.email && 
-         form.value.password && 
+         form.value.email &&
+         form.value.password &&
          form.value.passwordConfirmation &&
          form.value.locationId &&
          form.value.email.includes('@') &&
@@ -270,36 +270,40 @@ const handleRegister = async () => {
       passwordConfirmation: '',
       locationId: ''
     }
-    
-    // Prepare registration data
+
+    // Prepare registration data for UserController
     const registerData = {
-      name: form.value.firstName + ' ' + form.value.lastName,
       email: form.value.email,
       password: form.value.password,
-      confirmPassword: form.value.passwordConfirmation,
-      locationId: form.value.locationId!
+      firstName: form.value.firstName,
+      lastName: form.value.lastName,
+      locationId: form.value.locationId!,
+      isCompany: false
     }
-    
-    // Attempt registration
-    await userStore.register(registerData)
-    
+
+    // Attempt registration using UserService
+    await userService.create(registerData)
+
+    // After successful registration, user needs to login
+    // Redirect to login page with success message
+
     // Show success notification
     showSuccess($t('register_success'))
-    
+
     // Redirect to login or dashboard
     setTimeout(() => {
       router.push('/')
     }, 1500)
-    
+
   } catch (err) {
     console.error('Registration failed:', err)
-    
+
     // Handle specific field errors if returned by API
     const error = err as any
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors
     }
-    
+
     // Show error notification
     handleApiError(err)
   }
@@ -369,7 +373,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: 
+  background:
     radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%),
     radial-gradient(circle at 70% 30%, rgba(255,255,255,0.1) 0%, transparent 50%);
 }
@@ -480,11 +484,11 @@ onMounted(() => {
   .register-card {
     margin: 16px;
   }
-  
+
   .register-header {
     padding: 20px 16px !important;
   }
-  
+
   .v-card-text {
     padding: 20px 16px !important;
   }

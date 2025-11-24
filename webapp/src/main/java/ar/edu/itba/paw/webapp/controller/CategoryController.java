@@ -37,5 +37,13 @@ public class CategoryController {
         }).build();
     }
 
+    @GET
+    @Produces(CustomMediaType.APPLICATION_CATEGORY_JSON)
+    @Path("/{category_id:\\d+}")
+    public Response getCategory(@PathParam("category_id") final int categoryId, @Context final Request request) {
+        final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
+        return ControllerUtils.buildUsingETag(request, category.hashCode(), () -> CategoryDto.fromCategory(uriInfo, category));
+    }
+
 }
 

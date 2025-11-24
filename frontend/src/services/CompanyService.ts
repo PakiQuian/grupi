@@ -1,0 +1,61 @@
+import api from './api'
+import type { Company } from '@/models'
+
+export interface CompanyListParams {
+  page?: number
+}
+
+export interface CreateCompanyData {
+  name: string
+  address: string
+  email: string
+  phone: string
+  cbu: string
+  documentId: string
+}
+
+export interface EditCompanyData {
+  address: string
+  email: string
+  phone: string
+  cbu: string
+}
+
+export class CompanyService {
+  async list(params?: CompanyListParams): Promise<{ data: Company[]; totalCount: number }> {
+    const response = await api.get('/companies', { params })
+    return {
+      data: response.data,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10)
+    }
+  }
+
+  async getById(id: number): Promise<Company> {
+    const response = await api.get(`/companies/${id}`, {
+      headers: {
+        'Accept': 'application/vnd.grupi.company.v1+json'
+      }
+    })
+    return response.data
+  }
+
+  async create(data: CreateCompanyData): Promise<Company> {
+    const response = await api.post('/companies', data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.company.v1+json'
+      }
+    })
+    return response.data
+  }
+
+  async update(id: number, data: EditCompanyData): Promise<void> {
+    await api.patch(`/companies/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.company.v1+json'
+      }
+    })
+  }
+}
+
+export const companyService = new CompanyService()
+

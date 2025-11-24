@@ -1,8 +1,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useNotifications } from '@/composables/useNotifications'
 import { useBaseSearch } from '@/composables/useBaseSearch'
-import { mockPools, mockCompanies, mockCategories, mockLocations } from '@/mocks'
-import type { Pool, Company, CategoryWithCount, Location } from '@/models'
+import { poolService, companyService, categoryService, locationService } from '@/services'
+import { enrichPools } from '@/utils/poolEnricher'
+import type { Pool, PoolApiResponse, Company, CategoryWithCount, Location } from '@/models'
 
 interface PoolFilters {
   search: string
@@ -99,27 +100,29 @@ export function usePoolsPage() {
   const loadPools = async () => {
     baseSearch.isLoading.value = true
     try {
-      // TODO: Replace with actual API call
-      const params = new URLSearchParams()
+      const params: any = {
+        page: baseSearch.pagination.currentPage,
+        order_by: baseSearch.filters.orderBy,
+        desc: baseSearch.filters.desc
+      }
       
-      if (baseSearch.filters.search) params.append('search', baseSearch.filters.search)
-      if (baseSearch.filters.companyId) params.append('companyId', baseSearch.filters.companyId.toString())
-      if (baseSearch.filters.categoryId) params.append('categoryId', baseSearch.filters.categoryId.toString())
-      if (baseSearch.filters.locationId) params.append('locationId', baseSearch.filters.locationId.toString())
-      if (baseSearch.filters.priceMin) params.append('priceMin', baseSearch.filters.priceMin.toString())
-      if (baseSearch.filters.priceMax) params.append('priceMax', baseSearch.filters.priceMax.toString())
-      params.append('orderBy', baseSearch.filters.orderBy)
-      params.append('desc', baseSearch.filters.desc.toString())
-      params.append('page', baseSearch.pagination.currentPage.toString())
+      if (baseSearch.filters.search) params.search = baseSearch.filters.search
+      if (baseSearch.filters.companyId) params.company_id = baseSearch.filters.companyId
+      if (baseSearch.filters.categoryId) params.category_id = baseSearch.filters.categoryId
+      if (baseSearch.filters.locationId) params.location_id = baseSearch.filters.locationId
+      if (baseSearch.filters.priceMin) params.price_min = baseSearch.filters.priceMin
+      if (baseSearch.filters.priceMax) params.price_max = baseSearch.filters.priceMax
       
-      // Mock API call
-      await new Promise(resolve => setTimeout(resolve, 500))
+      const response = await poolService.list(params)
       
-      // Mock data - replace with actual API call
-      pools.value = mockPools
+      // Enrich pools by fetching product and location data from URIs
+      const enrichedPools = await enrichPools(response.data as PoolApiResponse[])
+      pools.value = enrichedPools
       
-      baseSearch.pagination.totalItems = mockPools.length
-      baseSearch.pagination.totalPages = 1
+      // Calculate total pages from total count (assuming page size, adjust if needed)
+      const pageSize = response.data.length || 10 // Default page size
+      baseSearch.pagination.totalItems = response.totalCount
+      baseSearch.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1
       
     } catch (error) {
       showError('Failed to load pools')
@@ -135,28 +138,40 @@ export function usePoolsPage() {
   // Load supporting data
   const loadCompanies = async () => {
     try {
-      // TODO: Replace with actual API call
-      companies.value = mockCompanies
+      const response = await companyService.list()
+      companies.value = response.data
     } catch (error) {
       console.error('Error loading companies:', error)
+      showError('Failed to load companies')
     }
   }
 
   const loadCategories = async () => {
     try {
-      // TODO: Replace with actual API call
-      categories.value = mockCategories
+      const categoryList = await categoryService.getAll()
+      // Transform to CategoryWithCount (assuming count is 0 for now, adjust if API provides it)
+      categories.value = categoryList.map(cat => ({
+        id: cat.id,
+        name: cat.name,
+        poolsCount: 0 // API doesn't provide count, set to 0 or fetch separately
+      }))
     } catch (error) {
       console.error('Error loading categories:', error)
+      showError('Failed to load categories')
     }
   }
 
   const loadLocations = async () => {
     try {
-      // TODO: Replace with actual API call
-      locations.value = mockLocations
+      const locationList = await locationService.getAll()
+      // Transform to Location with poolsCount (assuming count is 0 for now, adjust if API provides it)
+      locations.value = locationList.map(loc => ({
+        ...loc,
+        poolsCount: 0 // API doesn't provide count, set to 0 or fetch separately
+      }))
     } catch (error) {
       console.error('Error loading locations:', error)
+      showError('Failed to load locations')
     }
   }
 

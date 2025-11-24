@@ -1,68 +1,117 @@
 import api from './api'
-import type { Pool, PaginatedPools } from '@/models'
+import type { Pool, PoolApiResponse } from '@/models'
+import { enrichPool } from '@/utils/poolEnricher'
 
-export interface PoolSearchParams {
+export interface PoolListParams {
+  product_id?: number
   search?: string
-  category_id?: number
-  location_id?: number
-  page?: number
-  size?: number
-  sort?: string
+  company_id?: number
   price_min?: number
   price_max?: number
+  location_id?: number
+  category_id?: number
+  page?: number
+  order_by?: string
+  desc?: boolean
+}
+
+export interface CreatePoolData {
+  minQuantity: number
+  downPayment: number
+  productId: number
+  locationId: number
+}
+
+export interface EditPoolData {
+  minQuantity: number
 }
 
 export class PoolService {
-  async search(params?: PoolSearchParams): Promise<PaginatedPools> {
+  async list(params?: PoolListParams): Promise<{ data: PoolApiResponse[]; totalCount: number }> {
     const response = await api.get('/pools', { params })
-    return response.data
+    return {
+      data: response.data,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10)
+    }
   }
 
   async getById(id: number): Promise<Pool> {
-    const response = await api.get(`/pools/${id}`)
-    return response.data
+    const response = await api.get(`/pools/${id}`, {
+      headers: {
+        'Accept': 'application/vnd.grupi.pool.v1+json'
+      }
+    })
+    const enriched = await enrichPool(response.data as PoolApiResponse)
+    if (!enriched) {
+      throw new Error('Failed to enrich pool data')
+    }
+    return enriched
   }
 
-  async getHottest(limit: number = 6): Promise<PaginatedPools> {
-    const response = await api.get('/pools', { 
-      params: {
-        size: limit,
-        sort: 'hottest'
+  async create(data: CreatePoolData): Promise<Pool> {
+    const response = await api.post('/pools', data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json'
       }
     })
     return response.data
   }
 
-  async getNearUser(userId: number, limit: number = 6): Promise<PaginatedPools> {
-    const response = await api.get('/pools', {
-      params: {
-        size: limit,
-        near_user: userId
+  async update(id: number, data: EditPoolData): Promise<void> {
+    await api.patch(`/pools/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json'
+      }
+    })
+  }
+
+  async copy(id: number): Promise<Pool> {
+    const response = await api.post(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.copy.v1+json'
       }
     })
     return response.data
   }
 
-  async create(pool: Omit<Pool, 'id' | 'createdAt'>): Promise<Pool> {
-    const response = await api.post('/pools', pool)
-    return response.data
+  async await(id: number): Promise<void> {
+    await api.patch(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.await.v1+json'
+      }
+    })
   }
 
-  async update(id: number, pool: Partial<Pool>): Promise<Pool> {
-    const response = await api.put(`/pools/${id}`, pool)
-    return response.data
+  async pause(id: number): Promise<void> {
+    await api.patch(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.pause.v1+json'
+      }
+    })
   }
 
-  async delete(id: number): Promise<void> {
-    await api.delete(`/pools/${id}`)
+  async cancel(id: number): Promise<void> {
+    await api.patch(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.cancel.v1+json'
+      }
+    })
   }
 
-  async joinPool(poolId: number): Promise<void> {
-    await api.post(`/pools/${poolId}/join`)
+  async deliver(id: number): Promise<void> {
+    await api.patch(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.deliver.v1+json'
+      }
+    })
   }
 
-  async leavePool(poolId: number): Promise<void> {
-    await api.post(`/pools/${poolId}/leave`)
+  async finish(id: number): Promise<void> {
+    await api.patch(`/pools/${id}`, {}, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.finish.v1+json'
+      }
+    })
   }
 }
 

@@ -36,5 +36,13 @@ public class LocationController {
         }).build();
     }
 
+    @GET
+    @Produces(CustomMediaType.APPLICATION_LOCATION_JSON)
+    @Path("/{location_id:\\d+}")
+    public Response getLocation(@PathParam("location_id") final int locationId, @Context final Request request) {
+        final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
+        return ControllerUtils.buildUsingETag(request, location.hashCode(), () -> LocationDto.fromLocation(uriInfo, location));
+    }
+
 }
 

@@ -3,7 +3,7 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          
+
           <!-- Back to Login Button -->
           <v-btn
             variant="text"
@@ -53,7 +53,7 @@
 
               <!-- Reset Form -->
               <v-form @submit.prevent="handleSubmit" ref="resetForm" class="reset-password-form">
-                
+
                 <!-- New Password Field -->
                 <v-text-field
                   v-model="form.password"
@@ -170,7 +170,8 @@ const { showSuccess, showError } = useNotifications()
 const form = reactive({
   password: '',
   passwordConfirmation: '',
-  recoveryToken: ''
+  recoveryToken: '',
+  userId: null as number | null
 })
 
 // Form state
@@ -189,25 +190,25 @@ const formErrors = reactive({
 const passwordStrength = computed(() => {
   const password = form.password
   if (!password) return { score: 0, color: 'grey', text: 'Enter a password' }
-  
+
   let score = 0
-  
+
   // Length check
   if (password.length >= 8) score++
   if (password.length >= 12) score++
-  
+
   // Character variety checks
   if (/[a-z]/.test(password)) score++
   if (/[A-Z]/.test(password)) score++
   if (/[0-9]/.test(password)) score++
   if (/[^A-Za-z0-9]/.test(password)) score++
-  
+
   // Reduce score for common patterns
   if (/(.)\1{2,}/.test(password)) score--
   if (/123|abc|password|qwerty/i.test(password)) score--
-  
+
   score = Math.max(0, Math.min(4, score))
-  
+
   const levels = [
     { color: 'error', text: 'Very Weak' },
     { color: 'warning', text: 'Weak' },
@@ -215,15 +216,15 @@ const passwordStrength = computed(() => {
     { color: 'success', text: 'Good' },
     { color: 'success', text: 'Strong' }
   ]
-  
+
   return { score, ...levels[score] }
 })
 
 // Form validation
 const isFormValid = computed(() => {
-  return form.password && 
-         form.passwordConfirmation && 
-         !formErrors.password && 
+  return form.password &&
+         form.passwordConfirmation &&
+         !formErrors.password &&
          !formErrors.passwordConfirmation &&
          passwordStrength.value.score >= 2
 })
@@ -265,15 +266,31 @@ const confirmPasswordRules = [
 
 // Initialize component
 onMounted(() => {
-  // Get recovery token from URL params
+  // Get recovery token and userId from URL params
   const token = route.query.token as string
+  const userIdParam = route.query.userId as string
+
   if (!token) {
     showError('Invalid or missing recovery token')
     router.push('/forgot-password')
     return
   }
-  
+
+  if (!userIdParam) {
+    showError('Invalid or missing user ID')
+    router.push('/forgot-password')
+    return
+  }
+
   form.recoveryToken = token
+  const userId = parseInt(userIdParam)
+  if (isNaN(userId)) {
+    showError('Invalid user ID format')
+    router.push('/forgot-password')
+    return
+  }
+
+  form.userId = userId
 })
 
 // Handle form submission
@@ -288,18 +305,19 @@ const handleSubmit = async () => {
     return
   }
 
+  if (!form.userId) {
+    showError('Invalid user ID')
+    return
+  }
+
   isLoading.value = true
 
   try {
     // Call password reset API
-    await userService.resetPassword({
-      password: form.password,
-      passwordConfirmation: form.passwordConfirmation,
-      recoveryToken: form.recoveryToken
-    })
-    
+    await userService.recoverPassword(form.userId, { password: form.password })
+
     showSuccess('Password updated successfully! You can now log in with your new password.')
-    
+
     // Redirect to login after successful reset
     setTimeout(() => {
       router.push('/login')
@@ -307,7 +325,7 @@ const handleSubmit = async () => {
 
   } catch (error: any) {
     console.error('Password reset failed:', error)
-    
+
     if (error.response?.status === 400) {
       showError('Invalid or expired recovery token. Please request a new password reset.')
     } else if (error.response?.data?.message) {
@@ -469,7 +487,7 @@ const handleSubmit = async () => {
   .reset-password-header {
     padding: 1.5rem 1rem !important;
   }
-  
+
   .reset-password-card {
     margin: 0 0.5rem;
   }

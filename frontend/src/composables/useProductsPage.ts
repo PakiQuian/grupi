@@ -1,8 +1,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useNotifications } from '@/composables/useNotifications'
 import { useBaseSearch } from '@/composables/useBaseSearch'
-import { mockProducts, mockCompanies, mockCategories } from '@/mocks'
-import type { Product, Company, CategoryWithCount } from '@/models'
+import { productService, companyService, categoryService } from '@/services'
+import { enrichProducts } from '@/utils/productEnricher'
+import type { Product, ProductApiResponse, Company, CategoryWithCount } from '@/models'
 
 interface ProductFilters {
   search: string
@@ -82,26 +83,30 @@ export function useProductsPage() {
   const loadProducts = async () => {
     baseSearch.isLoading.value = true
     try {
-      // TODO: Replace with actual API call
-      const params = new URLSearchParams()
+      const params: any = {
+        // Convert from 1-based (frontend) to 0-based (API)
+        page: baseSearch.pagination.currentPage - 1,
+        order_by: baseSearch.filters.orderBy,
+        desc: baseSearch.filters.desc
+      }
       
-      if (baseSearch.filters.search) params.append('search', baseSearch.filters.search)
-      if (baseSearch.filters.companyId) params.append('companyId', baseSearch.filters.companyId.toString())
-      if (baseSearch.filters.categoryId) params.append('categoryId', baseSearch.filters.categoryId.toString())
-      if (baseSearch.filters.priceMin) params.append('priceMin', baseSearch.filters.priceMin.toString())
-      if (baseSearch.filters.priceMax) params.append('priceMax', baseSearch.filters.priceMax.toString())
-      params.append('orderBy', baseSearch.filters.orderBy)
-      params.append('desc', baseSearch.filters.desc.toString())
-      params.append('page', baseSearch.pagination.currentPage.toString())
+      // Apply filters
+      if (baseSearch.filters.search) params.search = baseSearch.filters.search
+      if (baseSearch.filters.companyId) params.company_id = baseSearch.filters.companyId
+      if (baseSearch.filters.categoryId) params.category_id = baseSearch.filters.categoryId
+      if (baseSearch.filters.priceMin) params.price_min = baseSearch.filters.priceMin
+      if (baseSearch.filters.priceMax) params.price_max = baseSearch.filters.priceMax
       
-      // Mock API call
-      await new Promise(resolve => setTimeout(resolve, 500))
+      const response = await productService.list(params)
+      const productApis = response.data as ProductApiResponse[]
       
-      // Mock data - replace with actual API call
-      products.value = mockProducts
+      // Enrich products by fetching company and category data from URIs
+      products.value = await enrichProducts(productApis)
       
-      baseSearch.pagination.totalItems = mockProducts.length
-      baseSearch.pagination.totalPages = 1
+      // Calculate total pages from total count
+      const pageSize = response.data.length || 10 // Default page size
+      baseSearch.pagination.totalItems = response.totalCount
+      baseSearch.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1
       
     } catch (error) {
       showError('Failed to load products')
@@ -117,19 +122,26 @@ export function useProductsPage() {
   // Load supporting data
   const loadCompanies = async () => {
     try {
-      // TODO: Replace with actual API call
-      companies.value = mockCompanies
+      const response = await companyService.list()
+      companies.value = response.data
     } catch (error) {
       console.error('Error loading companies:', error)
+      showError('Failed to load companies')
     }
   }
 
   const loadCategories = async () => {
     try {
-      // TODO: Replace with actual API call
-      categories.value = mockCategories
+      const categoryList = await categoryService.getAll()
+      // Transform to CategoryWithCount (assuming count is 0 for now, adjust if API provides it)
+      categories.value = categoryList.map(cat => ({
+        id: cat.id,
+        name: cat.name,
+        productsCount: 0 // API doesn't provide count, set to 0 or fetch separately
+      }))
     } catch (error) {
       console.error('Error loading categories:', error)
+      showError('Failed to load categories')
     }
   }
 
