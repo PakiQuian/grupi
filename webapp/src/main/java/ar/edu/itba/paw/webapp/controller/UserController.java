@@ -5,6 +5,8 @@ import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
@@ -21,6 +23,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.util.List;
 
 @Path("/api/users")
 @Component
@@ -41,6 +44,31 @@ public class UserController {
     ) {
         this.userService = userService;
         this.locationService = locationService;
+    }
+
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listUsers() {
+        Paginator<User> paginator = userService.filter(new QueryArguments(), 0);
+        List<UserDto> users = paginator.getList().stream().map(UserDto.mapper(uriInfo)).toList();
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(users) {
+
+        }).header("X-Total-Count", paginator.getTotalItems())
+                .link(uriInfo.getBaseUriBuilder().path("users").queryParam("page", 0).build(), "first")
+                .link(uriInfo.getBaseUriBuilder().path("users").queryParam("page", String.valueOf(paginator.getLastPage())).build(), "last");
+
+        if (paginator.getPage() > 0)
+            r.link(uriInfo.getBaseUriBuilder().path("users").queryParam("page", String.valueOf(paginator.getPage() - 1)).build(), "prev");
+        if (paginator.getPage() < paginator.getLastPage())
+            r.link(uriInfo.getBaseUriBuilder().path("users").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
+
+        return r.build();
+    }
+
+    @HEAD
+    @Produces(CustomMediaType.APPLICATION_USER_JSON)
+    public Response headUsers() {
+        return Response.noContent().build();
     }
 
     @GET

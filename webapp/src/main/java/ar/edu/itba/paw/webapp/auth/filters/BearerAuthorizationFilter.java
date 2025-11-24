@@ -20,13 +20,13 @@ import java.io.IOException;
 
 @Component
 @Order(2)
-public class BearerAuthenticationFilter extends OncePerRequestFilter {
+public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailService;
 
     @Autowired
-    public BearerAuthenticationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
+    public BearerAuthorizationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
         this.jwtService = jwtService;
         this.userDetailService = userDetailService;
     }
@@ -67,6 +67,7 @@ public class BearerAuthenticationFilter extends OncePerRequestFilter {
 
                 response.setHeader("X-Grupi-Access-Token", newAccessToken);
                 response.setHeader("X-Grupi-Refresh-Token", newRefreshToken);
+                response.setHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
                 return;
             } catch (Exception e2) {
                 throw new JwtException("Invalid token");

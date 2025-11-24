@@ -29,7 +29,7 @@ import java.util.Optional;
 
 @Component
 @Order(1)
-public class BasicAuthenticationFilter extends OncePerRequestFilter {
+public class BasicAuthorizationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -37,7 +37,7 @@ public class BasicAuthenticationFilter extends OncePerRequestFilter {
     private final UserService userService;
 
     @Autowired
-    public BasicAuthenticationFilter(
+    public BasicAuthorizationFilter(
             final JwtService jwtService,
             final AuthenticationManager authenticationManager,
             final UserDetailsService userDetailService,
@@ -114,6 +114,7 @@ public class BasicAuthenticationFilter extends OncePerRequestFilter {
 
             response.addHeader("X-Grupi-Access-Token", accessToken);
             response.addHeader("X-Grupi-Refresh-Token", refreshToken);
+            response.addHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
         }
     }
 

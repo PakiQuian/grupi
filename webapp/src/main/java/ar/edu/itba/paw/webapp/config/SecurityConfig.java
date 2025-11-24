@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.filters.BasicAuthenticationFilter;
-import ar.edu.itba.paw.webapp.auth.filters.BearerAuthenticationFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BasicAuthorizationFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BearerAuthorizationFilter;
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -38,10 +38,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private UserDetailsService userDetails;
 
     @Autowired
-    private BasicAuthenticationFilter basicAuthenticationFilter;
+    private BasicAuthorizationFilter basicAuthorizationFilter;
 
     @Autowired
-    private BearerAuthenticationFilter bearerAuthenticationFilter;
+    private BearerAuthorizationFilter bearerAuthorizationFilter;
 
     @Qualifier("corsBasePath")
     private final String corsBasePath;
@@ -119,8 +119,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .accessDeniedHandler(accessDeniedHandler())
                 .and().headers().cacheControl().disable()
                 .and()
-                .addFilterBefore(basicAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(bearerAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(basicAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(bearerAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
                 .cors().and().csrf().disable();
     }
 
