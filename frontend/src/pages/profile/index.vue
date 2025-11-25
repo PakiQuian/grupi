@@ -1,0 +1,255 @@
+<template>
+  <v-container class="py-8">
+    <v-row justify="center">
+      <v-col cols="12" md="8" lg="6">
+        <!-- User Profile Card -->
+        <v-card v-if="user" class="elevation-4">
+          <!-- Header with gradient -->
+          <v-card-title class="profile-header pa-6 text-center">
+            <div class="profile-avatar mb-4">
+              <v-avatar size="120" color="primary">
+                <span class="text-h3 text-white">
+                  {{ getInitials(user) }}
+                </span>
+              </v-avatar>
+            </div>
+            <h1 class="text-h4 font-weight-bold text-white mb-2">
+              {{ user.displayName || user.firstName || user.name || "User" }}
+              {{ user.lastName || "" }}
+            </h1>
+            <p class="text-subtitle-1 text-white opacity-90">
+              {{ user.email }}
+            </p>
+          </v-card-title>
+
+          <v-divider />
+
+          <!-- User Information -->
+          <v-card-text class="pa-6">
+            <v-list class="bg-transparent">
+              <!-- User ID -->
+              <v-list-item>
+                <template v-slot:prepend>
+                  <v-icon color="primary">mdi-identifier</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >User ID</v-list-item-title
+                >
+                <v-list-item-subtitle>{{ user.id }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" />
+
+              <!-- Email -->
+              <v-list-item>
+                <template v-slot:prepend>
+                  <v-icon color="primary">mdi-email</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Email</v-list-item-title
+                >
+                <v-list-item-subtitle>{{ user.email }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" />
+
+              <!-- Name -->
+              <v-list-item v-if="user.firstName || user.name">
+                <template v-slot:prepend>
+                  <v-icon color="primary">mdi-account</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Name</v-list-item-title
+                >
+                <v-list-item-subtitle>
+                  {{ user.firstName || user.name }} {{ user.lastName || "" }}
+                </v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" v-if="user.firstName || user.name" />
+
+              <!-- Location -->
+              <v-list-item v-if="user.location">
+                <template v-slot:prepend>
+                  <v-icon color="primary">mdi-map-marker</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Location</v-list-item-title
+                >
+                <v-list-item-subtitle>{{
+                  user.location.name
+                }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" v-if="user.location" />
+
+              <!-- Company -->
+              <v-list-item v-if="user.company">
+                <template v-slot:prepend>
+                  <v-icon color="primary">mdi-domain</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Company</v-list-item-title
+                >
+                <v-list-item-subtitle>{{
+                  user.company.name
+                }}</v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" v-if="user.company" />
+
+              <!-- Verification Status -->
+              <v-list-item>
+                <template v-slot:prepend>
+                  <v-icon :color="user.validated ? 'success' : 'warning'">
+                    {{
+                      user.validated ? "mdi-check-circle" : "mdi-clock-alert"
+                    }}
+                  </v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Account Status</v-list-item-title
+                >
+                <v-list-item-subtitle>
+                  <v-chip
+                    :color="user.validated ? 'success' : 'warning'"
+                    size="small"
+                    variant="flat"
+                  >
+                    {{ user.validated ? "Verified" : "Pending Verification" }}
+                  </v-chip>
+                </v-list-item-subtitle>
+              </v-list-item>
+
+              <v-divider class="my-2" />
+
+              <!-- Admin Badge -->
+              <v-list-item v-if="user.admin">
+                <template v-slot:prepend>
+                  <v-icon color="error">mdi-shield-crown</v-icon>
+                </template>
+                <v-list-item-title class="font-weight-medium"
+                  >Role</v-list-item-title
+                >
+                <v-list-item-subtitle>
+                  <v-chip color="error" size="small" variant="flat">
+                    Administrator
+                  </v-chip>
+                </v-list-item-subtitle>
+              </v-list-item>
+            </v-list>
+          </v-card-text>
+
+          <!-- Actions -->
+          <v-card-actions class="pa-6 pt-0" v-if="isCurrentUser">
+            <v-btn
+              color="primary"
+              variant="flat"
+              size="large"
+              block
+              prepend-icon="mdi-pencil"
+            >
+              Edit Profile
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+
+        <!-- Loading State -->
+        <v-card v-else-if="isLoading" class="elevation-4">
+          <v-card-text class="text-center py-12">
+            <v-progress-circular indeterminate color="primary" size="64" />
+            <p class="mt-4 text-body-1">Loading user profile...</p>
+          </v-card-text>
+        </v-card>
+
+        <!-- Error State -->
+        <v-card v-else class="elevation-4">
+          <v-card-text class="text-center py-12">
+            <v-icon size="64" color="error" class="mb-4"
+              >mdi-alert-circle</v-icon
+            >
+            <p class="text-h6 text-error mb-2">User Not Found</p>
+            <p class="text-body-2 text-medium-emphasis">
+              The user you're looking for doesn't exist or you don't have
+              permission to view it.
+            </p>
+            <v-btn color="primary" variant="flat" class="mt-4" to="/">
+              Go Home
+            </v-btn>
+          </v-card-text>
+        </v-card>
+      </v-col>
+    </v-row>
+  </v-container>
+</template>
+
+<style scoped>
+.profile-header {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--v-theme-primary)) 0%,
+    rgb(var(--v-theme-secondary)) 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(
+      circle at 30% 70%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 30%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    );
+}
+
+.profile-avatar {
+  position: relative;
+  z-index: 2;
+}
+
+.v-list-item {
+  min-height: 60px;
+}
+
+.v-theme--dark .v-card {
+  background: #1e1e1e !important;
+}
+</style>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { useUserStore } from "@/stores/user";
+import type { User } from "@/models";
+
+const userStore = useUserStore();
+
+const user = computed(() => userStore.currentUser);
+const isLoading = computed(() => userStore.isLoading);
+
+const isCurrentUser = computed(() => true);
+
+const getInitials = (user: User): string => {
+  if (user.firstName && user.lastName) {
+    return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
+  }
+  if (user.firstName || user.name) {
+    const name = user.firstName || user.name || "";
+    return name.substring(0, 2).toUpperCase();
+  }
+  if (user.email) {
+    return user.email.substring(0, 2).toUpperCase();
+  }
+  return "U";
+};
+</script>

@@ -1,6 +1,8 @@
 <template>
   <div class="categories-horizontal-scroll mb-6">
-    <div class="categories-container">
+    <div
+      :class="['categories-container', { centered: shouldCenterCategories }]"
+    >
       <v-card
         v-for="category in filteredCategories"
         :key="category.id"
@@ -10,12 +12,11 @@
         width="140"
         height="140"
         hover
-        
       >
         <div class="d-flex flex-column align-center h-100 justify-center">
           <div class="icon-container mb-2">
             <v-icon size="56" color="primary">
-              {{ category.iconName }}
+              {{ "mdi-" + category.iconName }}
             </v-icon>
           </div>
           <div class="text-body-2 font-weight-medium text-center">
@@ -28,44 +29,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import type { Category } from '@/models'
+import { ref, computed, onMounted } from "vue";
+import { useRouter, useRoute } from "vue-router";
+import { categoryService } from "@/services";
+import type { Category } from "@/models";
 
-interface Props {
-  categories: Category[]
-  selectedCategoryId?: number
-}
+const categories = ref<Category[]>([]);
+const selectedCategoryId = ref<number | undefined>(undefined);
+const router = useRouter();
+const route = useRoute();
 
-const props = defineProps<Props>()
-const router = useRouter()
-const route = useRoute()
+const fetchCategories = async () => {
+  categories.value = await categoryService.getAll();
+};
 
-// Filter out 'Otros' category as per JSP logic
+onMounted(() => {
+  fetchCategories();
+});
+
 const filteredCategories = computed(() => {
-  return props.categories.filter(category => category.name !== 'Otros')
-})
+  return categories.value.filter((category) => category.name !== "Otros");
+});
+
+const shouldCenterCategories = computed(
+  () => filteredCategories.value.length <= 6
+);
 
 const navigateToCategory = (categoryId: number) => {
   router.push({
-    path: '/pools',
-    query: { category_id: categoryId }
-  })
-}
+    path: "/pools",
+    query: { category_id: categoryId },
+  });
+};
 
 // Simple fallback for translations until i18n is set up
 const $t = (key: string) => {
   // You can implement proper i18n later
-  const translations: Record<string, string> = {
-    'category.Food': 'Food',
-    'category.Hygiene': 'Hygiene', 
-    'category.Pet': 'Pet',
-    'category.Electro': 'Electronics',
-    'category.Alcohol': 'Alcohol',
-    'category.Beverages': 'Beverages',
-  }
-  return translations[key] || key.split('.').pop() || key
-}
+  const translations: Record<string, string> = {};
+  // fallback: show the category name
+  return translations[key] || key.split(".").pop() || key;
+};
 </script>
 
 <style scoped>
@@ -83,11 +86,13 @@ const $t = (key: string) => {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 16px 40px 32px 40px; /* Add more padding on left and right for shadows */
-  /* Show scrollbar for testing */
   scrollbar-width: thin; /* Firefox - show thin scrollbar */
-  /* -ms-overflow-style: none; Internet Explorer 10+ - commented out */
   justify-content: flex-start;
   align-items: center;
+}
+
+.categories-container.centered {
+  justify-content: center;
 }
 
 /* Show scrollbar for testing */

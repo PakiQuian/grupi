@@ -31,6 +31,7 @@ public class UserDto {
         dto.firstName = user.getFirstName();
         dto.lastName = user.getLastName();
         dto.admin = user.isAdmin();
+        dto.validated = user.isValidated();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();

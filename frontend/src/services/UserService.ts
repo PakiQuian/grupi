@@ -49,11 +49,37 @@ export interface RecoverPasswordData {
   password: string;
 }
 
+interface JwtPayload {
+  userId: number;
+  role: string | string[];
+  sub: string;
+  iat: number;
+  exp: number;
+}
+
 export class UserService {
+  private decodeJwt(token: string): JwtPayload {
+    try {
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      throw new Error("Invalid JWT token format");
+    }
+  }
+
   async authenticate(credentials: LoginCredentials): Promise<{
     accessToken: string;
     refreshToken: string;
     userId: number;
+    email: string;
+    role: string;
   }> {
     const encodedCredentials = btoa(
       `${credentials.email}:${credentials.password}`
@@ -68,20 +94,28 @@ export class UserService {
 
     const accessToken = response.headers["x-grupi-access-token"];
     const refreshToken = response.headers["x-grupi-refresh-token"];
-    const userId = response.headers["x-grupi-user-id"];
 
-    if (!accessToken || !refreshToken || !userId) {
+    if (!accessToken || !refreshToken) {
       throw new Error("Authentication failed: Missing required headers");
     }
 
+    const payload = this.decodeJwt(accessToken);
+
+    let role: string;
+    if (Array.isArray(payload.role)) {
+      role = payload.role[0];
+    } else {
+      role = payload.role;
+    }
     return {
       accessToken,
       refreshToken,
-      userId: parseInt(userId),
+      userId: payload.userId,
+      email: payload.sub,
+      role,
     };
   }
 
-  // UserController endpoints
   async getById(id: number): Promise<User> {
     const response = await api.get(`/users/${id}`, {
       headers: {
@@ -196,15 +230,6 @@ export class UserService {
     }
 
     return response.data;
-  }
-
-  async logout(): Promise<void> {
-    try {
-      await api.post("/auth/logout");
-    } finally {
-      // Clear token regardless of API response
-      localStorage.removeItem("auth_token");
-    }
   }
 
   async updateProfile(userData: Partial<User>): Promise<User> {
