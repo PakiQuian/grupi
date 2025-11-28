@@ -94,12 +94,16 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                         final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                        addTokensToResponse(response, userDetails);
+                        response.addHeader("X-Grupi-Account-Validated", "true");
                         return;
                     }
                 }
 
                 throw new BadCredentialsException("Token expired");
             } else if (!user.isValidated()) {
+                // TODO: revisar, acá no tendría que mandarse el mail
                 userService.resendValidationEmail(user.getId());
                 throw new UserNotVerifiedException();
             } else {
@@ -109,13 +113,17 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
 
-            String accessToken = jwtService.generateAccessToken(userDetails);
-            String refreshToken = jwtService.generateRefreshToken(userDetails);
-
-            response.addHeader("X-Grupi-Access-Token", accessToken);
-            response.addHeader("X-Grupi-Refresh-Token", refreshToken);
-            response.addHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
+            addTokensToResponse(response, userDetails);
         }
+    }
+
+    private void addTokensToResponse(final HttpServletResponse response, final AuthUser userDetails) {
+        final String accessToken = jwtService.generateAccessToken(userDetails);
+        final String refreshToken = jwtService.generateRefreshToken(userDetails);
+
+        response.addHeader("X-Grupi-Access-Token", accessToken);
+        response.addHeader("X-Grupi-Refresh-Token", refreshToken);
+        response.addHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
     }
 
     static class TokenPair {

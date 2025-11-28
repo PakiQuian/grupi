@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.auth;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -43,11 +44,17 @@ public class JwtService {
     }
 
     private Claims verifyToken(String token, SecretKey key) {
-        return Jwts.parserBuilder()
+        Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+
+        if (claims.getExpiration() != null && claims.getExpiration().before(new Date())) {
+            throw new ExpiredJwtException(null, claims, "JWT token expired");
+        }
+
+        return claims;
     }
 
     public Claims verifyAccessToken(String token) {

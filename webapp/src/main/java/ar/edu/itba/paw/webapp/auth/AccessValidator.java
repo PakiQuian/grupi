@@ -131,7 +131,7 @@ public class AccessValidator {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
         if (!(auth.getPrincipal() instanceof AuthUser u))
             return false;
-        return u.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_USER_REQUEST_CREATE")) &&
+        return u.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CLIENT")) &&
                 pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
     }
 
