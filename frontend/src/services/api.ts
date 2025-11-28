@@ -20,6 +20,12 @@ api.interceptors.request.use(
         config.headers.Authorization = `Bearer ${authStore.accessToken}`;
       }
     }
+
+    // Don't set Content-Type for FormData - let the browser set it with boundary
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+
     return config;
   },
   (error) => {

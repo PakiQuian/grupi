@@ -10,12 +10,22 @@ export class DocumentService {
   }
 
   async upload(file: File): Promise<Document> {
+    // Validate file
+    if (!(file instanceof File)) {
+      throw new Error('Invalid file object')
+    }
+
+    if (file.size === 0) {
+      throw new Error('File is empty')
+    }
+
     const formData = new FormData()
-    formData.append('document', file)
+    // Append the file with its original name
+    formData.append('document', file, file.name)
 
     const response = await api.post('/documents', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        // Don't set Content-Type - let axios/browser set it automatically with boundary
         'Accept': 'application/vnd.grupi.document.v1+json'
       }
     })

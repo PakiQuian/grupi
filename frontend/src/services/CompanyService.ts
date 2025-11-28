@@ -11,7 +11,7 @@ export interface CreateCompanyData {
   email: string
   phone: string
   cbu: string
-  documentId: string
+  imageId: number
 }
 
 export interface EditCompanyData {
