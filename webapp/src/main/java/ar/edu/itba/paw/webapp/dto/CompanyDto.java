@@ -8,18 +8,18 @@ import java.util.function.Function;
 
 public class CompanyDto {
 
+    private int id;
     private String name;
     private String address;
     private String email;
     private String phone;
     private boolean validated;
     private String cbu;
-    private Integer documentId;
-    private int ownerId;
 
     private URI self;
     private URI products;
     private URI owner;
+    private URI imageId;
 
     public static Function<Company, CompanyDto> mapper(UriInfo uriInfo) {
         return c -> fromCompany(uriInfo, c);
@@ -28,21 +28,29 @@ public class CompanyDto {
     public static CompanyDto fromCompany(UriInfo uriInfo, Company company) {
         final CompanyDto dto = new CompanyDto();
 
+        dto.id = company.getId();
         dto.name = company.getName();
         dto.address = company.getAddress();
         dto.email = company.getEmail();
         dto.phone = company.getPhone();
         dto.validated = company.isValidated();
         dto.cbu = company.getCbu();
-        dto.documentId = company.getDocumentId();
-        dto.ownerId = company.getOwner().getId();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
         dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("company_id", String.valueOf(company.getId())).build();
         dto.owner = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();
+        dto.imageId = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(company.getDocumentId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -93,22 +101,6 @@ public class CompanyDto {
         this.cbu = cbu;
     }
 
-    public Integer getDocumentId() {
-        return documentId;
-    }
-
-    public void setDocumentId(Integer documentId) {
-        this.documentId = documentId;
-    }
-
-    public int getOwnerId() {
-        return ownerId;
-    }
-
-    public void setOwnerId(int ownerId) {
-        this.ownerId = ownerId;
-    }
-
     public URI getSelf() {
         return self;
     }
@@ -131,6 +123,14 @@ public class CompanyDto {
 
     public void setOwner(URI owner) {
         this.owner = owner;
+    }
+
+    public URI getImageId() {
+        return imageId;
+    }
+
+    public void setImageId(URI imageId) {
+        this.imageId = imageId;
     }
 
 }

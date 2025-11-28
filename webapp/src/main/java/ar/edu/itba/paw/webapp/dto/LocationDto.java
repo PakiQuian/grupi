@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 public class LocationDto {
 
+    private int id;
     private String name;
     private int poolsCount;
 
@@ -22,6 +23,7 @@ public class LocationDto {
     public static LocationDto fromLocation(UriInfo uriInfo, Location location) {
         final LocationDto dto = new LocationDto();
 
+        dto.id = location.getId();
         dto.name = location.getName();
         dto.poolsCount = location.getPoolsCount();
 
@@ -31,6 +33,14 @@ public class LocationDto {
         dto.users = uriInfo.getBaseUriBuilder().path("api/users").queryParam("location_id", String.valueOf(location.getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {

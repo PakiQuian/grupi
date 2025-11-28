@@ -9,11 +9,10 @@ import java.util.function.Function;
 
 public class ReviewDto {
 
+    private int id;
     private double rating;
     private String description;
     private Date createdAt;
-    private int reviewerId;
-    private int productId;
 
     private URI self;
     private URI reviewer;
@@ -26,11 +25,10 @@ public class ReviewDto {
     public static ReviewDto fromReview(UriInfo uriInfo, int productId, Review review) {
         final ReviewDto dto = new ReviewDto();
 
+        dto.id = review.getId();
         dto.rating = review.getRating();
         dto.description = review.getDescription();
         dto.createdAt = review.getCreatedAt();
-        dto.reviewerId = review.getReviewer().getId();
-        dto.productId = review.getProduct().getId();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder()
@@ -43,6 +41,14 @@ public class ReviewDto {
         dto.product = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(review.getProduct().getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public double getRating() {
@@ -67,22 +73,6 @@ public class ReviewDto {
 
     public void setCreatedAt(Date createdAt) {
         this.createdAt = createdAt;
-    }
-
-    public int getReviewerId() {
-        return reviewerId;
-    }
-
-    public void setReviewerId(int reviewerId) {
-        this.reviewerId = reviewerId;
-    }
-
-    public int getProductId() {
-        return productId;
-    }
-
-    public void setProductId(int productId) {
-        this.productId = productId;
     }
 
     public URI getSelf() {

@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 public class ProductDto {
 
+    private int id;
     private String name;
     private String description;
     private double price;
@@ -17,8 +18,6 @@ public class ProductDto {
     private int threeStars;
     private int twoStars;
     private int oneStar;
-    private int documentId;
-    private String imageUrl;
 
     private URI self;
     private URI pools;
@@ -34,6 +33,7 @@ public class ProductDto {
     public static ProductDto fromProduct(UriInfo uriInfo, Product product) {
         final ProductDto dto = new ProductDto();
 
+        dto.id = product.getId();
         dto.name = product.getName();
         dto.description = product.getDescription();
         dto.price = product.getPrice();
@@ -43,18 +43,24 @@ public class ProductDto {
         dto.threeStars = product.getThreeStars();
         dto.twoStars = product.getTwoStars();
         dto.oneStar = product.getOneStar();
-        dto.documentId = product.getDocumentId();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id",  String.valueOf(product.getId())).build();
         dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
         dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getDocumentId())).build();
-        dto.imageUrl = dto.image.toString();
         dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();
         dto.category = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(product.getCategory().getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -153,14 +159,6 @@ public class ProductDto {
         this.reviews = reviews;
     }
 
-    public int getDocumentId() {
-        return documentId;
-    }
-
-    public void setDocumentId(int documentId) {
-        this.documentId = documentId;
-    }
-
     public URI getCompany() {
         return company;
     }
@@ -183,14 +181,6 @@ public class ProductDto {
 
     public void setImage(URI image) {
         this.image = image;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
     }
 
 }

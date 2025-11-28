@@ -9,6 +9,7 @@ export interface Company {
   phone: string;
 
   ownerId: number;
+  documentId?: number;
 
   validated: boolean;
 

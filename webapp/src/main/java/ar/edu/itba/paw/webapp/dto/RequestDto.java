@@ -8,12 +8,11 @@ import java.util.function.Function;
 
 public class RequestDto {
 
+    private int id;
     private Request.Status status;
     private int quantity;
     private Integer downPaymentDocumentId;
     private Integer finalPaymentDocumentId;
-    private int userId;
-    private int poolId;
     private Double total;
 
     private URI self;
@@ -27,12 +26,11 @@ public class RequestDto {
     public static RequestDto fromRequest(UriInfo uriInfo, Request request) {
         final RequestDto dto = new RequestDto();
 
+        dto.id = request.getId();
         dto.status = request.getStatus();
         dto.quantity = request.getQuantity();
         dto.downPaymentDocumentId = request.getDownPaymentDocumentId();
         dto.finalPaymentDocumentId = request.getFinalPaymentDocumentId();
-        dto.userId = request.getUser().getId();
-        dto.poolId = request.getPool().getId();
         dto.total = request.getTotal();
 
         // URIs
@@ -41,6 +39,14 @@ public class RequestDto {
         dto.pool = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(request.getPool().getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public Request.Status getStatus() {
@@ -73,22 +79,6 @@ public class RequestDto {
 
     public void setFinalPaymentDocumentId(Integer finalPaymentDocumentId) {
         this.finalPaymentDocumentId = finalPaymentDocumentId;
-    }
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public void setUserId(int userId) {
-        this.userId = userId;
-    }
-
-    public int getPoolId() {
-        return poolId;
-    }
-
-    public void setPoolId(int poolId) {
-        this.poolId = poolId;
     }
 
     public Double getTotal() {

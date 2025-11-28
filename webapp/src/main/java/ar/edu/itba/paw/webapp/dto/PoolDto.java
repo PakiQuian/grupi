@@ -9,13 +9,12 @@ import java.util.function.Function;
 
 public class PoolDto {
 
+    private int id;
     private int minQuantity;
     private Pool.Status status;
     private Date createdAt;
     private int downPayment;
     private double price;
-    private int productId;
-    private int locationId;
     private int acceptedOrDeliveredRequestsSum;
     private int productsRequestedCount;
     private int pendingRequestsCount;
@@ -38,13 +37,12 @@ public class PoolDto {
     public static PoolDto fromPool(UriInfo uriInfo, Pool pool) {
         final PoolDto dto = new PoolDto();
 
+        dto.id = pool.getId();
         dto.minQuantity = pool.getMinQuantity();
         dto.status = pool.getStatus();
         dto.createdAt = pool.getCreatedAt();
         dto.downPayment = pool.getDownPayment();
         dto.price = pool.getPrice();
-        dto.productId = pool.getProduct().getId();
-        dto.locationId = pool.getLocation().getId();
         dto.acceptedOrDeliveredRequestsSum = pool.getAcceptedOrDeliveredRequestsSum();
         dto.productsRequestedCount = pool.getProductsRequestedCount();
         dto.pendingRequestsCount = pool.getPendingRequestsCount();
@@ -62,6 +60,14 @@ public class PoolDto {
         dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("pool_id", String.valueOf(pool.getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getMinQuantity() {
@@ -102,22 +108,6 @@ public class PoolDto {
 
     public void setPrice(double price) {
         this.price = price;
-    }
-
-    public int getProductId() {
-        return productId;
-    }
-
-    public void setProductId(int productId) {
-        this.productId = productId;
-    }
-
-    public int getLocationId() {
-        return locationId;
-    }
-
-    public void setLocationId(int locationId) {
-        this.locationId = locationId;
     }
 
     public int getAcceptedOrDeliveredRequestsSum() {

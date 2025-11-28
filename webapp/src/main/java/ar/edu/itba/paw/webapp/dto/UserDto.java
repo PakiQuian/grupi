@@ -8,14 +8,16 @@ import java.util.function.Function;
 
 public class UserDto {
 
+    private int id;
     private String email;
-    private String password; // write only
+    private String password;
     private String firstName;
     private String lastName;
-    private int locationId;
     private boolean validated;
     private boolean admin;
+
     private URI self;
+    private URI location;
     private URI companies;
     private URI requests;
     private URI reports;
@@ -27,6 +29,7 @@ public class UserDto {
     public static UserDto fromUser(UriInfo uriInfo, User user) {
         final UserDto dto = new UserDto();
 
+        dto.id = user.getId();
         dto.email = user.getEmail();
         dto.firstName = user.getFirstName();
         dto.lastName = user.getLastName();
@@ -35,11 +38,20 @@ public class UserDto {
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
+        dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
         dto.companies = uriInfo.getBaseUriBuilder().path("api/companies").queryParam("owner_id", String.valueOf(user.getId())).build();
         dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id", String.valueOf(user.getId())).build();
         dto.reports = uriInfo.getBaseUriBuilder().path("api/reports").queryParam("user_id", String.valueOf(user.getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getEmail() {
@@ -74,14 +86,6 @@ public class UserDto {
         this.lastName = lastName;
     }
 
-    public int getLocationId() {
-        return locationId;
-    }
-
-    public void setLocationId(int locationId) {
-        this.locationId = locationId;
-    }
-
     public boolean isValidated() {
         return validated;
     }
@@ -96,6 +100,14 @@ public class UserDto {
 
     public void setAdmin(boolean admin) {
         this.admin = admin;
+    }
+
+    public URI getLocation() {
+        return location;
+    }
+
+    public void setLocation(URI location) {
+        this.location = location;
     }
 
     public URI getSelf() {
