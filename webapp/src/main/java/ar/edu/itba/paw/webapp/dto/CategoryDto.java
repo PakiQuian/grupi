@@ -8,7 +8,6 @@ import java.util.function.Function;
 
 public class CategoryDto {
 
-    private int id;
     private String name;
     private String iconName;
     private int productsCount;
@@ -24,7 +23,6 @@ public class CategoryDto {
     public static CategoryDto fromCategory(UriInfo uriInfo, Category category) {
         final CategoryDto dto = new CategoryDto();
 
-        dto.id = category.getId();
         dto.name = category.getName();
         dto.iconName = category.getIconName();
         dto.productsCount = category.getProductsCount();
@@ -35,14 +33,6 @@ public class CategoryDto {
         dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("category_id", String.valueOf(category.getId())).build();
 
         return dto;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getName() {

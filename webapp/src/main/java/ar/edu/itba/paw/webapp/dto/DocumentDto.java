@@ -7,7 +7,6 @@ import java.net.URI;
 
 public class DocumentDto {
 
-    private int id;
     private String name;
     private String fileType;
     private URI self;
@@ -15,7 +14,6 @@ public class DocumentDto {
     public static DocumentDto fromDocument(UriInfo uriInfo, Document document) {
         final DocumentDto dto = new DocumentDto();
 
-        dto.id = document.getId();
         dto.name = document.getName();
         dto.fileType = document.getFileType();
 
@@ -23,14 +21,6 @@ public class DocumentDto {
         dto.self = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build();
 
         return dto;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getName() {

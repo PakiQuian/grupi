@@ -9,7 +9,6 @@ import java.util.function.Function;
 
 public class ReviewDto {
 
-    private int id;
     private double rating;
     private String description;
     private Date createdAt;
@@ -27,7 +26,6 @@ public class ReviewDto {
     public static ReviewDto fromReview(UriInfo uriInfo, int productId, Review review) {
         final ReviewDto dto = new ReviewDto();
 
-        dto.id = review.getId();
         dto.rating = review.getRating();
         dto.description = review.getDescription();
         dto.createdAt = review.getCreatedAt();
@@ -45,14 +43,6 @@ public class ReviewDto {
         dto.product = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(review.getProduct().getId())).build();
 
         return dto;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public double getRating() {

@@ -9,7 +9,6 @@ import java.util.function.Function;
 
 public class PoolDto {
 
-    private int id;
     private int minQuantity;
     private Pool.Status status;
     private Date createdAt;
@@ -39,7 +38,6 @@ public class PoolDto {
     public static PoolDto fromPool(UriInfo uriInfo, Pool pool) {
         final PoolDto dto = new PoolDto();
 
-        dto.id = pool.getId();
         dto.minQuantity = pool.getMinQuantity();
         dto.status = pool.getStatus();
         dto.createdAt = pool.getCreatedAt();
@@ -200,14 +198,6 @@ public class PoolDto {
 
     public void setSelf(URI self) {
         this.self = self;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public URI getProduct() {

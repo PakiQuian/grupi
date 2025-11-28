@@ -8,7 +8,6 @@ import java.util.function.Function;
 
 public class ProductDto {
 
-    private int id;
     private String name;
     private String description;
     private double price;
@@ -35,7 +34,6 @@ public class ProductDto {
     public static ProductDto fromProduct(UriInfo uriInfo, Product product) {
         final ProductDto dto = new ProductDto();
 
-        dto.id = product.getId();
         dto.name = product.getName();
         dto.description = product.getDescription();
         dto.price = product.getPrice();
@@ -153,14 +151,6 @@ public class ProductDto {
 
     public void setReviews(URI reviews) {
         this.reviews = reviews;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public int getDocumentId() {
