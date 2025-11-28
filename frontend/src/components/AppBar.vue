@@ -79,6 +79,53 @@
           </v-btn>
         </template>
 
+        <!-- Language Toggle -->
+        <v-menu offset-y>
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              variant="text"
+              icon
+              class="mx-1"
+              :title="$t('language')"
+            >
+              <v-icon>mdi-translate</v-icon>
+            </v-btn>
+          </template>
+          <v-list>
+            <v-list-item
+              @click="changeLocale('en')"
+              :class="{ 'bg-primary': currentLocale === 'en' }"
+            >
+              <template #prepend>
+                <v-icon :color="currentLocale === 'en' ? 'white' : ''">
+                  {{ currentLocale === 'en' ? 'mdi-check' : '' }}
+                </v-icon>
+              </template>
+              <v-list-item-title
+                :class="{ 'text-white': currentLocale === 'en' }"
+              >
+                {{ $t('language.english') }}
+              </v-list-item-title>
+            </v-list-item>
+            <v-list-item
+              @click="changeLocale('es')"
+              :class="{ 'bg-primary': currentLocale === 'es' }"
+            >
+              <template #prepend>
+                <v-icon :color="currentLocale === 'es' ? 'white' : ''">
+                  {{ currentLocale === 'es' ? 'mdi-check' : '' }}
+                </v-icon>
+              </template>
+              <v-list-item-title
+                :class="{ 'text-white': currentLocale === 'es' }"
+              >
+                {{ $t('language.spanish') }}
+              </v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
         <!-- Theme Toggle -->
         <v-btn
           variant="text"
@@ -228,12 +275,15 @@
 </template>
 
 <script setup lang="ts">
+import { ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
 import { useCompanyStore } from "@/stores/company";
 import { useRouter } from "vue-router";
 import { useTheme } from "@/composables/useTheme";
 import { useTheme as useVuetifyTheme } from "vuetify";
+import { setLocale, type Locale } from "@/i18n";
 
 const authStore = useAuthStore();
 const userStore = useUserStore();
@@ -241,6 +291,14 @@ const companyStore = useCompanyStore();
 const router = useRouter();
 const { toggleTheme, getCurrentTheme } = useTheme();
 const vuetifyTheme = useVuetifyTheme();
+const { locale } = useI18n();
+
+// Language toggle - use computed to stay in sync with i18n
+const currentLocale = computed<Locale>(() => locale.value as Locale);
+
+const changeLocale = (newLocale: Locale) => {
+  setLocale(newLocale);
+};
 
 const getThemeIcon = () => {
   const currentTheme = vuetifyTheme.global.name.value;
@@ -290,29 +348,6 @@ const getUserInitials = () => {
     return user.email.substring(0, 2).toUpperCase();
   }
   return "U";
-};
-
-// Simple translation fallback until i18n is set up
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    grupi: "Grupi",
-    "navbar.pools": "Pools",
-    "navbar.products": "Products",
-    "navbar.company_pools": "My Pools",
-    "navbar.company_products": "My Products",
-    "navbar.user_requests": "My Requests",
-    "navbar.users": "Users",
-    "navbar.companies": "Companies",
-    not_validated: "Not Validated",
-    waiting_admin_verification: "Waiting admin verification",
-    company_info_yet_to_add: "Company info yet to add",
-    account_not_validated: "Account Not Validated",
-    company_not_validated: "Company Not Validated",
-    profile: "Profile",
-    logout: "Logout",
-    login: "Login",
-  };
-  return translations[key] || key;
 };
 </script>
 

@@ -62,14 +62,6 @@ const navigateToCategory = (categoryId: number) => {
     query: { category_id: categoryId },
   });
 };
-
-// Simple fallback for translations until i18n is set up
-const $t = (key: string) => {
-  // You can implement proper i18n later
-  const translations: Record<string, string> = {};
-  // fallback: show the category name
-  return translations[key] || key.split(".").pop() || key;
-};
 </script>
 
 <style scoped>

@@ -6,20 +6,7 @@
     >
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="6" xl="5">
-          <!-- Back Button -->
-          <v-btn
-            variant="text"
-            color="primary"
-            class="mb-4"
-            to="/login"
-            prepend-icon="mdi-chevron-left"
-          >
-            {{ $t("back") }}
-          </v-btn>
-
-          <!-- Registration Card -->
           <v-card class="register-card elevation-12 rounded-xl overflow-hidden">
-            <!-- Header -->
             <v-card-title class="register-header pa-6 text-center">
               <div class="logo-section">
                 <div class="logo-wrapper mb-3">
@@ -41,9 +28,7 @@
             </v-card-title>
 
             <v-card-text class="pa-6">
-              <!-- Registration Form -->
               <v-form @submit.prevent="handleRegister" ref="registerForm">
-                <!-- Account Type Selection -->
                 <div class="mb-6">
                   <h3 class="text-h6 font-weight-bold mb-3">
                     {{ $t("account_type") }}
@@ -97,12 +82,10 @@
 
                 <v-divider class="mb-4" />
 
-                <!-- Personal Information -->
                 <h3 class="text-h6 font-weight-bold mb-4">
                   {{ $t("personal_information") }}
                 </h3>
 
-                <!-- Name Fields -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -112,6 +95,7 @@
                       density="comfortable"
                       prepend-inner-icon="mdi-account"
                       color="primary"
+                      class="mb-2"
                       :rules="[rules.required]"
                       :error-messages="fieldErrors.firstName"
                       required
@@ -125,6 +109,7 @@
                       density="comfortable"
                       prepend-inner-icon="mdi-account"
                       color="primary"
+                      class="mb-2"
                       :rules="[rules.required]"
                       :error-messages="fieldErrors.lastName"
                       required
@@ -141,6 +126,7 @@
                   density="comfortable"
                   prepend-inner-icon="mdi-email"
                   color="primary"
+                  class="mb-2"
                   :rules="emailRules"
                   :error-messages="fieldErrors.email"
                   required
@@ -161,6 +147,7 @@
                       "
                       @click:append-inner="showPassword = !showPassword"
                       color="primary"
+                      class="mb-2"
                       :rules="passwordRules"
                       :error-messages="fieldErrors.password"
                       required
@@ -181,6 +168,7 @@
                         showPasswordConfirm = !showPasswordConfirm
                       "
                       color="primary"
+                      class="mb-2"
                       :rules="passwordConfirmRules"
                       :error-messages="fieldErrors.passwordConfirmation"
                       required
@@ -259,6 +247,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useUserStore } from "@/stores/user";
 import { useNotifications } from "@/composables/useNotifications";
 import { locationService, userService } from "@/services";
@@ -266,6 +255,7 @@ import type { Location } from "@/models";
 
 // Composables
 const router = useRouter();
+const { t } = useI18n();
 const userStore = useUserStore();
 const { showSuccess, handleApiError } = useNotifications();
 
@@ -314,22 +304,22 @@ const isFormValid = computed(() => {
 
 // Validation rules
 const rules = {
-  required: (v: string) => !!v || "This field is required",
+  required: (v: string) => !!v || t("field_required"),
 };
 
 const emailRules = [
-  (v: string) => !!v || $t("email_required"),
-  (v: string) => /.+@.+\..+/.test(v) || $t("email_invalid"),
+  (v: string) => !!v || t("email_required"),
+  (v: string) => /.+@.+\..+/.test(v) || t("email_invalid"),
 ];
 
 const passwordRules = [
-  (v: string) => !!v || $t("password_required"),
-  (v: string) => v.length >= 6 || $t("password_min_length"),
+  (v: string) => !!v || t("password_required"),
+  (v: string) => v.length >= 6 || t("password_min_length"),
 ];
 
 const passwordConfirmRules = [
-  (v: string) => !!v || $t("password_confirm_required"),
-  (v: string) => v === form.value.password || $t("passwords_must_match"),
+  (v: string) => !!v || t("password_confirm_required"),
+  (v: string) => v === form.value.password || t("passwords_must_match"),
 ];
 
 // Methods
@@ -367,8 +357,8 @@ const handleRegister = async () => {
     // Show success notification
     showSuccess(
       form.value.isCompany
-        ? $t("register_success_company")
-        : $t("register_success"),
+        ? t("register_success_company")
+        : t("register_success"),
     );
 
     // Redirect to login or OTP validation page
@@ -396,43 +386,6 @@ const loadLocations = async () => {
     console.error("Failed to load locations:", error);
     handleApiError(error);
   }
-};
-
-// Translation helper
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    grupi: "Grupi",
-    back: "Back",
-    create_account: "Create Your Account",
-    account_type: "Account Type",
-    client: "Client",
-    company: "Company",
-    client_description: "Participate in pools and purchase products",
-    company_description: "Create pools and sell products",
-    personal_information: "Personal Information",
-    first_name: "First Name",
-    last_name: "Last Name",
-    email: "Email",
-    password: "Password",
-    repeat_password: "Confirm Password",
-    preferred_location: "Preferred Location",
-    company_info_message:
-      "After validating your account, you'll be able to complete your company information.",
-    register: "Register",
-    register_success:
-      "Registration successful! Please check your email to validate your account.",
-    register_success_company:
-      "Registration successful! After validating your account, you can complete your company profile.",
-    already_have_account: "Already have an account?",
-    sign_in: "Sign In",
-    email_required: "Email is required",
-    email_invalid: "Email must be valid",
-    password_required: "Password is required",
-    password_min_length: "Password must be at least 6 characters",
-    password_confirm_required: "Password confirmation is required",
-    passwords_must_match: "Passwords must match",
-  };
-  return translations[key] || key;
 };
 
 // Lifecycle

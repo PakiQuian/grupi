@@ -56,14 +56,6 @@ const handleSearch = () => {
     query: { search: model.value || undefined }
   })
 }
-
-// Simple fallback for translations until i18n is set up
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    'product.search.placeholder': 'Search for products...',
-  }
-  return translations[key] || key
-}
 </script>
 
 <style scoped>

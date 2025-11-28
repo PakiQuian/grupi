@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth";
+import i18n from "@/i18n";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
@@ -20,6 +21,11 @@ api.interceptors.request.use(
         config.headers.Authorization = `Bearer ${authStore.accessToken}`;
       }
     }
+
+    // Add Accept-Language header with current locale
+    const currentLocale = i18n.global.locale.value;
+    config.headers = config.headers || {};
+    config.headers["Accept-Language"] = currentLocale;
 
     // Don't set Content-Type for FormData - let the browser set it with boundary
     if (config.data instanceof FormData) {
@@ -44,10 +50,16 @@ api.interceptors.response.use(
 
       if (authStore.refreshToken) {
         try {
+          const currentLocale = i18n.global.locale.value;
           const response = await axios.post(
             `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
             {
               refreshToken: authStore.refreshToken,
+            },
+            {
+              headers: {
+                "Accept-Language": currentLocale,
+              },
             }
           );
 

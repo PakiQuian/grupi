@@ -191,12 +191,14 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useUserStore } from "@/stores/user";
 import { useAuthStore } from "@/stores/auth";
 import { userService } from "@/services";
 import { useRouter } from "vue-router";
 import { useNotifications } from "@/composables/useNotifications";
 
+const { t } = useI18n();
 const userStore = useUserStore();
 const authStore = useAuthStore();
 const router = useRouter();
@@ -210,12 +212,12 @@ const validationSuccess = ref(false);
 const error = ref<string | null>(null);
 
 const rules = {
-  required: (value: string) => !!value || $t("field_required"),
+  required: (value: string) => !!value || t("field_required"),
 };
 
 const requestToken = async () => {
   if (!authStore.userId) {
-    error.value = $t("user_not_logged_in");
+    error.value = t("user_not_logged_in");
     return;
   }
 
@@ -225,11 +227,11 @@ const requestToken = async () => {
   try {
     await userService.requestValidationEmail(authStore.userId);
     tokenRequested.value = true;
-    showSuccess($t("token_sent_success"));
+    showSuccess(t("token_sent_success"));
   } catch (err) {
     error.value =
-      err instanceof Error ? err.message : $t("token_request_failed");
-    showError($t("token_request_failed"));
+      err instanceof Error ? err.message : t("token_request_failed");
+    showError(t("token_request_failed"));
   } finally {
     requestingToken.value = false;
   }
@@ -237,7 +239,7 @@ const requestToken = async () => {
 
 const validateAccount = async () => {
   if (!validationToken.value || !authStore.email) {
-    error.value = $t("missing_token_or_email");
+    error.value = t("missing_token_or_email");
     return;
   }
 
@@ -256,7 +258,7 @@ const validateAccount = async () => {
     await authStore.fetchUserAndCompany(authData.userId, authData.role);
 
     validationSuccess.value = true;
-    showSuccess($t("validation_success"));
+    showSuccess(t("validation_success"));
 
     // Redirect after a short delay
     setTimeout(() => {
@@ -264,8 +266,8 @@ const validateAccount = async () => {
     }, 3000);
   } catch (err) {
     error.value =
-      err instanceof Error ? err.message : $t("validation_failed");
-    showError($t("validation_failed"));
+      err instanceof Error ? err.message : t("validation_failed");
+    showError(t("validation_failed"));
   } finally {
     validating.value = false;
   }
@@ -273,40 +275,6 @@ const validateAccount = async () => {
 
 const goToDashboard = () => {
   router.push("/");
-};
-
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    validate_account_title: "Validate Your Account",
-    validation_subtitle:
-      "Complete these two simple steps to activate your account",
-    step: "Step",
-    then: "THEN",
-    step_request_token: "Request Validation Token",
-    step_request_token_description:
-      "We'll send a secure validation code to your email address. Check your inbox and spam folder.",
-    request_validation_email: "Send Validation Email",
-    token_sent_success:
-      "Email sent successfully! Check your inbox for the validation code.",
-    step_enter_token: "Enter Validation Token",
-    step_enter_token_description:
-      "Copy the validation code from the email and paste it here to activate your account.",
-    validation_token_label: "Validation Token",
-    validation_token_placeholder: "e.g., ABC123XYZ",
-    validate_account_button: "Validate My Account",
-    success_title: "Success!",
-    validation_success:
-      "Your account has been validated successfully. Redirecting you to the dashboard...",
-    validation_failed:
-      "Validation failed. Please check your token and try again.",
-    token_request_failed:
-      "Failed to send validation email. Please try again later.",
-    user_not_logged_in: "You must be logged in to validate your account.",
-    missing_token_or_email: "Missing validation token or email.",
-    field_required: "This field is required",
-    go_to_dashboard: "Go to Dashboard",
-  };
-  return translations[key] || key;
 };
 </script>
 

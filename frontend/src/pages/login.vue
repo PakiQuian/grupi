@@ -6,9 +6,7 @@
     >
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          <!-- Login Card -->
           <v-card class="login-card elevation-12 rounded-xl overflow-hidden">
-            <!-- Header with gradient -->
             <v-card-title class="login-header pa-8 text-center">
               <div class="logo-section mb-4">
                 <div class="logo-wrapper mb-4">
@@ -24,19 +22,17 @@
                   {{ $t("grupi") }}
                 </h1>
                 <p class="text-subtitle-1 text-white opacity-90">
-                  Welcome back! Please sign in to continue.
+                  {{ $t("welcome_back") }}
                 </p>
               </div>
             </v-card-title>
 
             <v-card-text class="pa-8">
-              <!-- Login Form -->
               <v-form
                 @submit.prevent="handleLogin"
                 ref="loginForm"
                 class="login-form"
               >
-                <!-- Email Field -->
                 <v-text-field
                   v-model="credentials.email"
                   :label="$t('email')"
@@ -52,7 +48,6 @@
                   required
                 />
 
-                <!-- Password Field -->
                 <v-text-field
                   v-model="credentials.password"
                   :label="$t('password')"
@@ -70,7 +65,6 @@
                   required
                 />
 
-                <!-- Forgot Password Link -->
                 <div class="text-right mb-6">
                   <router-link
                     to="/forgot-password"
@@ -80,26 +74,6 @@
                   </router-link>
                 </div>
 
-                <div class="d-flex align-center mb-4 remember-simple">
-                  <v-checkbox
-                    v-model="rememberMe"
-                    density="compact"
-                    hide-details
-                    color="primary"
-                    :class="[
-                      'flex-grow-0 mr-2 remember-checkbox',
-                      { 'checkbox-checked': rememberMe },
-                    ]"
-                  />
-                  <span
-                    class="text-caption cursor-pointer remember-text"
-                    @click="rememberMe = !rememberMe"
-                  >
-                    {{ $t("remember_me") }}
-                  </span>
-                </div>
-
-                <!-- Login Button -->
                 <v-btn
                   type="submit"
                   color="primary"
@@ -116,12 +90,6 @@
                   {{ $t("login") }}
                 </v-btn>
 
-                <!-- Divider -->
-                <v-divider class="my-6">
-                  <span class="divider-text px-4">or</span>
-                </v-divider>
-
-                <!-- Register Button -->
                 <v-btn
                   variant="outlined"
                   color="primary"
@@ -177,7 +145,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       circle at 30% 70%,
       rgba(255, 255, 255, 0.1) 0%,
       transparent 50%
@@ -458,6 +427,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useAuthStore } from "@/stores/auth";
 import { useNotifications } from "@/composables/useNotifications";
 import type { LoginCredentials } from "@/services/UserService";
@@ -465,13 +435,13 @@ import type { LoginCredentials } from "@/services/UserService";
 // Composables
 const router = useRouter();
 const route = useRoute();
+const { t } = useI18n();
 const authStore = useAuthStore();
-const { showError, handleApiError } = useNotifications();
+const { showError } = useNotifications();
 
 // Refs
 const loginForm = ref();
 const showPassword = ref(false);
-const rememberMe = ref(false);
 
 // Form data
 const credentials = ref<LoginCredentials>({
@@ -498,11 +468,11 @@ const isFormValid = computed(() => {
 
 // Validation rules
 const emailRules = [
-  (v: string) => !!v || $t("email_required"),
-  (v: string) => /.+@.+\..+/.test(v) || $t("email_invalid"),
+  (v: string) => !!v || t("email_required"),
+  (v: string) => /.+@.+\..+/.test(v) || t("email_invalid"),
 ];
 
-const passwordRules = [(v: string) => !!v || $t("password_required")];
+const passwordRules = [(v: string) => !!v || t("password_required")];
 
 // Methods
 const handleLogin = async () => {
@@ -524,27 +494,8 @@ const handleLogin = async () => {
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors;
     }
-    showError($t("invalid_login"));
+    showError(t("invalid_login"));
   }
-};
-
-// Translation helper
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    grupi: "Grupi",
-    email: "Email",
-    password: "Password",
-    remember_me: "Remember me",
-    login: "Login",
-    forgot_password: "Forgot password?",
-    dont_have_account: "Don't have an account?",
-    invalid_login: "Invalid email or password",
-    login_success: "Login successful! Redirecting...",
-    email_required: "Email is required",
-    email_invalid: "Email must be valid",
-    password_required: "Password is required",
-  };
-  return translations[key] || key;
 };
 
 onMounted(() => {
@@ -556,7 +507,7 @@ onMounted(() => {
   }
 
   if (route.query.error) {
-    showError($t("invalid_login"));
+    showError(t("invalid_login"));
   }
 });
 </script>

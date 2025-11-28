@@ -172,15 +172,6 @@ const getCategoryById = (categoryId: number): Category | undefined => {
   return categories.value?.find(cat => cat.id === categoryId)
 }
 
-// Simple translation fallback
-const $t = (key: string) => {
-  const translations: Record<string, string> = {
-    'hottest_pools': 'Hottest Pools',
-    'pools_near_you': 'Pools Near You',
-  }
-  return translations[key] || key
-}
-
 // Lifecycle
 onMounted(async () => {
   // Load user data first
