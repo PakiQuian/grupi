@@ -140,6 +140,39 @@
             </v-list>
           </v-card-text>
 
+          <!-- Validation Alert -->
+          <v-card-text v-if="isCurrentUser && user && !user.validated" class="pa-6 pt-0">
+            <v-alert
+              type="warning"
+              variant="tonal"
+              prominent
+              class="mb-0"
+            >
+              <template #prepend>
+                <v-icon size="32">mdi-shield-alert</v-icon>
+              </template>
+              <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between">
+                <div class="mb-3 mb-sm-0">
+                  <div class="text-subtitle-1 font-weight-bold mb-1">
+                    Account Validation Required
+                  </div>
+                  <div class="text-body-2">
+                    Please validate your account to access all features.
+                  </div>
+                </div>
+                <v-btn
+                  color="warning"
+                  variant="elevated"
+                  to="/validate-account"
+                  prepend-icon="mdi-check-decagram"
+                  class="text-none"
+                >
+                  Validate Now
+                </v-btn>
+              </div>
+            </v-alert>
+          </v-card-text>
+
           <!-- Actions -->
           <v-card-actions class="pa-6 pt-0" v-if="isCurrentUser">
             <v-btn

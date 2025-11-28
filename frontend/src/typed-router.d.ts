@@ -27,5 +27,6 @@ declare module 'vue-router/auto-routes' {
     '/profile/': RouteRecordInfo<'/profile/', '/profile', Record<never, never>, Record<never, never>>,
     '/register': RouteRecordInfo<'/register', '/register', Record<never, never>, Record<never, never>>,
     '/reset-password': RouteRecordInfo<'/reset-password', '/reset-password', Record<never, never>, Record<never, never>>,
+    '/validate-account': RouteRecordInfo<'/validate-account', '/validate-account', Record<never, never>, Record<never, never>>,
   }
 }

@@ -101,16 +101,30 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                     }
                 }
 
-                throw new BadCredentialsException("Token expired");
-            } else if (!user.isValidated()) {
-                // TODO: revisar, acá no tendría que mandarse el mail
-                userService.resendValidationEmail(user.getId());
-                throw new UserNotVerifiedException();
+                try {
+                    final Authentication authentication = authenticationManager.authenticate(
+                            new UsernamePasswordAuthenticationToken(values[0], values[1])
+                    );
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    if (!user.isValidated()) {
+                        response.addHeader("X-Grupi-Account-Validated", "false");
+                    }
+
+                    addTokensToResponse(response, userDetails);
+                    return;
+                } catch (Exception e) {
+                    throw new BadCredentialsException("Invalid credentials");
+                }
             } else {
                 final Authentication authentication = authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(values[0], values[1])
                 );
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                if (!user.isValidated()) {
+                    response.addHeader("X-Grupi-Account-Validated", "false");
+                }
             }
 
             addTokensToResponse(response, userDetails);

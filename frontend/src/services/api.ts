@@ -11,10 +11,14 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const authStore = useAuthStore();
-    if (authStore.accessToken) {
-      config.headers = config.headers || {};
-      config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+    // Only add Bearer token if Authorization header is not already set
+    // This allows Basic Auth and other authorization methods to work
+    if (!config.headers.Authorization) {
+      const authStore = useAuthStore();
+      if (authStore.accessToken) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${authStore.accessToken}`;
+      }
     }
     return config;
   },

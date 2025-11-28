@@ -113,4 +113,12 @@ public class UserController {
         return Response.noContent().build();
     }
 
+    @PATCH
+    @Path("/{user_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_VALIDATION_JSON)
+    public Response resendValidationEmail(@PathParam("user_id") final int userId) {
+        userService.resendValidationEmail(userId);
+        return Response.noContent().build();
+    }
+
 }

@@ -1,13 +1,26 @@
 import { defineStore } from "pinia";
 import { userService } from "@/services";
 import type { User } from "@/models";
-import type { RegisterData, CompanyRegisterData } from "@/services/UserService";
+
+import type {
+  RegisterData,
+  CompanyRegisterData,
+} from "@/services/UserService";
+
+export enum UserRole {
+  ADMIN = "ROLE_ADMIN",
+  COMPANY_VERIFIED = "ROLE_COMPANY_VERIFIED",
+  COMPANY_UNVERIFIED = "ROLE_COMPANY_UNVERIFIED",
+  COMPANY_PENDING = "ROLE_COMPANY_PENDING",
+  CLIENT = "ROLE_CLIENT",
+}
 
 export const useUserStore = defineStore("user", {
   state: () => ({
     currentUser: null as User | null,
     isLoading: false,
     error: null as string | null,
+    accountValidated: true as boolean,
   }),
 
   getters: {

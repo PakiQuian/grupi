@@ -81,6 +81,7 @@ export class UserService {
     userId: number;
     email: string;
     role: string;
+    accountValidated?: boolean;
   }> {
     const encodedCredentials = btoa(
       `${credentials.email}:${credentials.password}`
@@ -95,6 +96,7 @@ export class UserService {
 
     const accessToken = response.headers["x-grupi-access-token"];
     const refreshToken = response.headers["x-grupi-refresh-token"];
+    const accountValidatedHeader = response.headers["x-grupi-account-validated"];
 
     if (!accessToken || !refreshToken) {
       throw new Error("Authentication failed: Missing required headers");
@@ -108,12 +110,22 @@ export class UserService {
     } else {
       role = payload.role;
     }
+
+    // Check if account validation header is present
+    let accountValidated: boolean | undefined = undefined;
+    if (accountValidatedHeader === "true") {
+      accountValidated = true;
+    } else if (accountValidatedHeader === "false") {
+      accountValidated = false;
+    }
+
     return {
       accessToken,
       refreshToken,
       userId: payload.userId,
       email: payload.sub,
       role,
+      accountValidated,
     };
   }
 
@@ -257,6 +269,23 @@ export class UserService {
 
   async resetPassword(data: PasswordResetData): Promise<void> {
     await api.post("/auth/reset-password", data);
+  }
+
+  async requestValidationEmail(userId: number): Promise<void> {
+    await api.patch(`/users/${userId}`, {}, {
+      headers: {
+        "Content-Type": "application/vnd.grupi.user.validation.v1+json",
+      },
+    });
+  }
+
+  // Initialize auth token from localStorage on app start
+  initializeAuth(): void {
+    const token = localStorage.getItem("auth_token");
+    if (token) {
+      // Token will be added by the interceptor
+      console.log("Auth token initialized");
+    }
   }
 }
 
