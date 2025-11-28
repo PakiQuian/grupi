@@ -1,15 +1,20 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
+
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 public class ReviewForm {
 
+    @NotNull
     @Min(value = 1)
     @Max(value = 5)
-    private double rating;
+    private Double rating;
 
+    @NotNull
     @Size(min = 1, max = 1024)
     private String description;
 

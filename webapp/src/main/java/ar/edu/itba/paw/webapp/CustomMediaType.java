@@ -40,4 +40,7 @@ public abstract class CustomMediaType {
     // LOCATIONS
     public static final String APPLICATION_LOCATION_JSON = "application/vnd.grupi.location.v1+json";
 
+    // REVIEWS
+    public static final String APPLICATION_REVIEW_JSON = "application/vnd.grupi.review.v1+json";
+
 }
