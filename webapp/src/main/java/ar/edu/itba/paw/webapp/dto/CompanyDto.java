@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 public class CompanyDto {
 
+    private int id;
     private String name;
     private String address;
     private String email;
@@ -28,6 +29,7 @@ public class CompanyDto {
     public static CompanyDto fromCompany(UriInfo uriInfo, Company company) {
         final CompanyDto dto = new CompanyDto();
 
+        dto.id = company.getId();
         dto.name = company.getName();
         dto.address = company.getAddress();
         dto.email = company.getEmail();
@@ -43,6 +45,14 @@ public class CompanyDto {
         dto.owner = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();
 
         return dto;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {

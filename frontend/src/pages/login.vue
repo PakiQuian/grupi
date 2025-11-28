@@ -458,14 +458,14 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
-import { useUserStore } from "@/stores/user";
+import { useAuthStore } from "@/stores/auth";
 import { useNotifications } from "@/composables/useNotifications";
 import type { LoginCredentials } from "@/services/UserService";
 
 // Composables
 const router = useRouter();
 const route = useRoute();
-const userStore = useUserStore();
+const authStore = useAuthStore();
 const { showError, handleApiError } = useNotifications();
 
 // Refs
@@ -486,7 +486,7 @@ const fieldErrors = ref({
 });
 
 // Computed
-const isLoading = computed(() => userStore.isLoading);
+const isLoading = computed(() => authStore.isLoading);
 
 const isFormValid = computed(() => {
   return (
@@ -515,7 +515,7 @@ const handleLogin = async () => {
     // Clear previous errors
     fieldErrors.value = { email: "", password: "" };
 
-    await userStore.login(credentials.value);
+    await authStore.login(credentials.value);
 
     const redirect = (route.query.redirect as string) || "/";
     router.push(redirect);
@@ -547,18 +547,14 @@ const $t = (key: string) => {
   return translations[key] || key;
 };
 
-// Lifecycle
 onMounted(() => {
-  // Initialize auth token check
-  userStore.initializeAuth();
+  authStore.initializeAuth();
 
-  // If user is already logged in, redirect to home
-  if (userStore.isAuthenticated) {
+  if (authStore.isAuthenticated) {
     router.push("/");
     return;
   }
 
-  // Show error message if login failed from query params
   if (route.query.error) {
     showError($t("invalid_login"));
   }

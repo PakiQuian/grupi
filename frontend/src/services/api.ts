@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useAuthStore } from "@/stores/auth";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
@@ -10,9 +11,10 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("auth_token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const authStore = useAuthStore();
+    if (authStore.accessToken) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${authStore.accessToken}`;
     }
     return config;
   },
@@ -23,16 +25,47 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (
-      error.response?.status === 401 &&
-      window.location.pathname !== "/login"
-    ) {
-      localStorage.removeItem("auth_token");
-      window.location.href = "/login";
+  async (error) => {
+    const originalRequest = error.config;
+    const authStore = useAuthStore();
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      if (authStore.refreshToken) {
+        try {
+          const response = await axios.post(
+            `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
+            {
+              refreshToken: authStore.refreshToken,
+            }
+          );
+
+          const { accessToken, refreshToken } = response.data;
+
+          authStore.setTokens(accessToken, refreshToken);
+
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+
+          return api(originalRequest);
+        } catch (refreshError) {
+          handleLogout(authStore);
+          return Promise.reject(refreshError);
+        }
+      } else {
+        handleLogout(authStore);
+      }
     }
+
     return Promise.reject(error);
   }
 );
+
+function handleLogout(authStore: ReturnType<typeof useAuthStore>) {
+  authStore.logout();
+  if (window.location.pathname !== "/login") {
+    window.location.href = "/login";
+  }
+}
 
 export default api;

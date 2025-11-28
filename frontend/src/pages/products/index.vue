@@ -6,7 +6,11 @@
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
             <!-- Search Input -->
-            <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
+            <v-form
+              @submit.prevent="handleSearch"
+              ref="searchForm"
+              class="flex-grow-1"
+            >
               <v-text-field
                 v-model="filters.search"
                 placeholder="Search products..."
@@ -21,7 +25,7 @@
                 flat
               />
             </v-form>
-            
+
             <!-- Action Buttons -->
             <v-btn
               type="submit"
@@ -34,7 +38,7 @@
             >
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
-            
+
             <v-btn
               v-if="hasActiveFilters"
               color="error"
@@ -63,7 +67,10 @@
               <!-- Total Results -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
-                  Total: <span class="text-medium-emphasis">{{ totalProducts }} products</span>
+                  Total:
+                  <span class="text-medium-emphasis"
+                    >{{ totalProducts }} products</span
+                  >
                 </h6>
               </div>
 
@@ -87,7 +94,9 @@
 
               <!-- Price Range -->
               <div class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Price Range</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">
+                  Price Range
+                </h6>
                 <v-row>
                   <v-col cols="6">
                     <v-text-field
@@ -118,12 +127,17 @@
 
               <!-- Category Filter -->
               <div v-if="categories.length > 0" class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Categories</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">
+                  Categories
+                </h6>
                 <v-list class="pa-0" density="compact">
                   <v-list-item
                     v-for="category in categories"
                     :key="category.id"
-                    :class="{ 'bg-primary-lighten-5': filters.categoryId === category.id }"
+                    :class="{
+                      'bg-primary-lighten-5':
+                        filters.categoryId === category.id,
+                    }"
                     class="px-2 py-1 rounded cursor-pointer"
                     @click="toggleCategory(category.id)"
                   >
@@ -167,7 +181,9 @@
                 <v-list-item
                   v-for="option in sortOptions"
                   :key="option.value"
-                  :class="{ 'bg-primary-lighten-4': currentSort === option.value }"
+                  :class="{
+                    'bg-primary-lighten-4': currentSort === option.value,
+                  }"
                   @click="setSortOrder(option.orderBy, option.desc)"
                 >
                   <template #prepend>
@@ -180,7 +196,10 @@
           </div>
 
           <!-- Empty State -->
-          <div v-if="products.length === 0 && !isLoading" class="text-center py-8">
+          <div
+            v-if="products.length === 0 && !isLoading"
+            class="text-center py-8"
+          >
             <v-img
               src="@/assets/empty.svg"
               alt="No products found"
@@ -248,15 +267,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import ProductCard from '@/components/ProductCard.vue'
-import { useProductsPage } from '@/composables/useProductsPage'
+import { ref, computed, onMounted } from "vue";
+import ProductCard from "@/components/ProductCard.vue";
+import { useProductsPage } from "@/composables/useProductsPage";
 
 // Composables
-const productsPage = useProductsPage()
+const productsPage = useProductsPage();
 
 // Template refs
-const searchForm = ref()
+const searchForm = ref();
 
 // Destructure for template usage
 const {
@@ -265,18 +284,18 @@ const {
   companies,
   categories,
   sortOptions,
-  
+
   // State
   isLoading,
   isSearching,
   filters,
   pagination,
-  
+
   // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
-  
+
   // Methods
   handleSearch,
   applyFilters,
@@ -284,18 +303,18 @@ const {
   handlePageChange,
   toggleCategory,
   setSortOrder,
-  initialize
-} = productsPage
+  initialize,
+} = productsPage;
 
 // Computed for template compatibility
-const totalProducts = computed(() => pagination.totalItems)
-const currentPage = computed(() => pagination.currentPage)
-const totalPages = computed(() => pagination.totalPages)
+const totalProducts = computed(() => pagination.totalItems);
+const currentPage = computed(() => pagination.currentPage);
+const totalPages = computed(() => pagination.totalPages);
 
 // Lifecycle
 onMounted(() => {
-  initialize()
-})
+  initialize();
+});
 </script>
 
 <style scoped>
@@ -382,7 +401,8 @@ onMounted(() => {
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-.sticky-filters::-webkit-scrollbar { /* WebKit */
+.sticky-filters::-webkit-scrollbar {
+  /* WebKit */
   width: 0;
   height: 0;
 }

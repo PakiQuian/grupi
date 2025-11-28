@@ -8,6 +8,7 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
@@ -47,8 +48,14 @@ public class CompanyController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listCompanies(@QueryParam("page") @DefaultValue("0") final int page) {
-        Paginator<Company> paginator = companyService.filter(new QueryArguments(), page);
+    public Response listCompanies(
+            @QueryParam("owner_id") final Integer ownerId,
+            @QueryParam("page") @DefaultValue("0") final int page
+    ) {
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
+
+        Paginator<Company> paginator = companyService.filter(conditions, page);
         List<CompanyDto> companies = paginator.getList().stream().map(CompanyDto.mapper(uriInfo)).toList();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(companies) {
                 })

@@ -1,5 +1,8 @@
 export interface Location {
-  id: number
-  name: string
-  // Add other location properties as needed
+  id: number;
+  name: string;
+  pools: string;
+  poolsCount: number;
+  self: string;
+  users: string;
 }

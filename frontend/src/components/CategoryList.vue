@@ -40,7 +40,8 @@ const router = useRouter();
 const route = useRoute();
 
 const fetchCategories = async () => {
-  categories.value = await categoryService.getAll();
+  const response = await categoryService.list();
+  categories.value = response.data;
 };
 
 onMounted(() => {

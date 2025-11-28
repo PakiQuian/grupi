@@ -258,15 +258,6 @@ export class UserService {
   async resetPassword(data: PasswordResetData): Promise<void> {
     await api.post("/auth/reset-password", data);
   }
-
-  // Initialize auth token from localStorage on app start
-  initializeAuth(): void {
-    const token = localStorage.getItem("auth_token");
-    if (token) {
-      // Token will be added by the interceptor
-      console.log("Auth token initialized");
-    }
-  }
 }
 
 export const userService = new UserService();

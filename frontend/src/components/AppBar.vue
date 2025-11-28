@@ -40,7 +40,7 @@
 
       <div class="d-flex align-center">
         <v-btn
-          v-if="userStore.role === 'ROLE_CLIENT'"
+          v-if="authStore.role === 'ROLE_CLIENT'"
           variant="text"
           class="mx-1 nav-link-btn"
           to="/my_requests"
@@ -52,23 +52,23 @@
         <!-- Company: My Pools, My Requests -->
         <template
           v-if="
-            userStore.role === 'ROLE_COMPANY_VERIFIED' ||
-            userStore.role === 'ROLE_COMPANY_UNVERIFIED' ||
-            userStore.role === 'ROLE_COMPANY_PENDING'
+            authStore.role === 'ROLE_COMPANY_VERIFIED' ||
+            authStore.role === 'ROLE_COMPANY_UNVERIFIED' ||
+            authStore.role === 'ROLE_COMPANY_PENDING'
           "
         >
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_pools">
             <v-icon start>mdi-gavel</v-icon>
             {{ $t("navbar.company_pools") }}
           </v-btn>
-          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_requests">
+          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_products">
             <v-icon start>mdi-package-variant</v-icon>
             {{ $t("navbar.company_products") }}
           </v-btn>
         </template>
 
         <!-- Admin: Users, Companies -->
-        <template v-if="userStore.role === 'ROLE_ADMIN'">
+        <template v-if="authStore.role === 'ROLE_ADMIN'">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/admin/users">
             <v-icon start>mdi-account-group</v-icon>
             {{ $t("navbar.users") }}
@@ -91,7 +91,7 @@
         </v-btn>
 
         <!-- User Menu -->
-        <template v-if="userStore.isAuthenticated && userStore.currentUser">
+        <template v-if="authStore.isAuthenticated && userStore.currentUser">
           <v-menu offset-y>
             <template #activator="{ props }">
               <v-btn v-bind="props" variant="text" class="ml-2 user-menu-btn">
@@ -114,7 +114,7 @@
                     {{ $t("not_validated") }}
                   </v-chip>
                   <v-chip
-                    v-if="userStore.role === 'ROLE_COMPANY_UNVERIFIED'"
+                    v-if="authStore.role === 'ROLE_COMPANY_UNVERIFIED'"
                     color="warning"
                     size="x-small"
                     class="mt-1"
@@ -123,7 +123,7 @@
                     {{ $t("waiting_admin_verification") }}
                   </v-chip>
                   <v-chip
-                    v-if="userStore.role === 'ROLE_COMPANY_PENDING'"
+                    v-if="authStore.role === 'ROLE_COMPANY_PENDING'"
                     color="info"
                     size="x-small"
                     class="mt-1"
@@ -173,8 +173,8 @@
               <v-list-item
                 v-if="
                   userStore.currentUser.validated &&
-                  userStore.currentUser.company &&
-                  !userStore.currentUser.company.validated
+                  companyStore.currentCompany &&
+                  !companyStore.currentCompany.validated
                 "
                 class="validation-warning"
                 disabled
@@ -190,8 +190,8 @@
               <v-divider
                 v-if="
                   !userStore.currentUser.validated ||
-                  (userStore.currentUser.company &&
-                    !userStore.currentUser.company.validated)
+                  (companyStore.currentCompany &&
+                    !companyStore.currentCompany.validated)
                 "
               />
 
@@ -228,18 +228,20 @@
 </template>
 
 <script setup lang="ts">
+import { useAuthStore } from "@/stores/auth";
 import { useUserStore } from "@/stores/user";
+import { useCompanyStore } from "@/stores/company";
 import { useRouter } from "vue-router";
 import { useTheme } from "@/composables/useTheme";
 import { useTheme as useVuetifyTheme } from "vuetify";
-import { useNotifications } from "@/composables/useNotifications";
 
+const authStore = useAuthStore();
 const userStore = useUserStore();
+const companyStore = useCompanyStore();
 const router = useRouter();
 const { toggleTheme, getCurrentTheme } = useTheme();
 const vuetifyTheme = useVuetifyTheme();
 
-// Theme functions
 const getThemeIcon = () => {
   const currentTheme = vuetifyTheme.global.name.value;
   return currentTheme === "dark" ? "mdi-weather-sunny" : "mdi-weather-night";
@@ -258,7 +260,7 @@ const getThemeTooltip = () => {
 };
 
 const handleLogout = async () => {
-  await userStore.logout();
+  await authStore.logout();
   router.push("/");
 };
 
@@ -266,9 +268,7 @@ const handleLogout = async () => {
 const getUserDisplayName = () => {
   if (!userStore.currentUser) return "User";
   return (
-    userStore.currentUser.displayName ||
     userStore.currentUser.firstName ||
-    userStore.currentUser.name ||
     userStore.currentUser.email?.split("@")[0] ||
     "User"
   );
@@ -282,8 +282,8 @@ const getUserInitials = () => {
   if (user.firstName && user.lastName) {
     return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
   }
-  if (user.firstName || user.name) {
-    const name = user.firstName || user.name || "";
+  if (user.firstName || user.lastName) {
+    const name = user.firstName || user.lastName || "";
     return name.substring(0, 2).toUpperCase();
   }
   if (user.email) {

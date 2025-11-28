@@ -1,6 +1,6 @@
 <template>
-  <v-card 
-    class="product-card elevation-2 h-100" 
+  <v-card
+    class="product-card elevation-2 h-100"
     rounded="xl"
     hover
     @click="goToProduct"
@@ -9,7 +9,9 @@
     <v-card-title class="px-4 py-3 company-header">
       <div class="d-flex align-center text-white">
         <v-icon class="mr-2" color="white">mdi-domain</v-icon>
-        <span class="text-body-1 font-weight-medium">{{ product.companyName }}</span>
+        <span class="text-body-1 font-weight-medium">{{
+          product.companyData ? product.companyData.name : "Unknown Company"
+        }}</span>
       </div>
     </v-card-title>
 
@@ -19,19 +21,26 @@
         <!-- Left side - Product Info -->
         <v-col cols="8">
           <!-- Product Name -->
-          <h5 class="text-h6 font-weight-bold text-primary mb-2" :title="product.name">
+          <h5
+            class="text-h6 font-weight-bold text-primary mb-2"
+            :title="product.name"
+          >
             {{ truncateText(product.name, 40) }}
           </h5>
-          
+
           <!-- Category -->
           <div class="d-flex align-center mb-2">
-            <v-chip 
-              size="small" 
-              color="primary" 
+            <v-chip
+              size="small"
+              color="primary"
               variant="tonal"
               prepend-icon="mdi-tag"
             >
-              {{ product.category }}
+              {{
+                product.categoryData
+                  ? product.categoryData.name
+                  : "Uncategorized"
+              }}
             </v-chip>
           </div>
 
@@ -41,12 +50,18 @@
           </div>
 
           <!-- Description -->
-          <p class="text-body-2 text-medium-emphasis mb-3" :title="product.description">
+          <p
+            class="text-body-2 text-medium-emphasis mb-3"
+            :title="product.description"
+          >
             {{ truncateText(product.description, 80) }}
           </p>
 
           <!-- Rating -->
-          <div v-if="product.rating && product.rating > 0" class="d-flex align-center">
+          <div
+            v-if="product.rating && product.rating > 0"
+            class="d-flex align-center"
+          >
             <v-rating
               :model-value="product.rating"
               color="warning"
@@ -82,40 +97,30 @@
     </v-card-text>
   </v-card>
 </template>
+
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRouter } from "vue-router";
+import type { Product } from "@/models/Product";
 
-// Interface matching the product structure from products page
-interface Product {
-  id: number
-  name: string
-  description: string
-  price: number
-  imageUrl: string
-  rating: number
-  companyName: string
-  category: string
-}
-
-const props = defineProps<{ product: Product }>()
-const router = useRouter()
+const props = defineProps<{ product: Product }>();
+const router = useRouter();
 
 // Helper functions
 const truncateText = (text: string, maxLength: number): string => {
-  if (text.length <= maxLength) return text
-  return text.substring(0, maxLength) + '...'
-}
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength) + "...";
+};
 
 const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD'
-  }).format(price)
-}
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(price);
+};
 
 const goToProduct = () => {
-  router.push(`/products/${props.product.id}`)
-}
+  router.push(`/products/${props.product.id}`);
+};
 </script>
 
 <style scoped>
