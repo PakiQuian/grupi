@@ -30,7 +30,8 @@ public class CompanyForm {
     @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
-    private Integer documentId;
+    @NotNull
+    private Integer imageId;
 
     public String getName() {
         return name;
@@ -72,12 +73,12 @@ public class CompanyForm {
         this.cbu = cbu;
     }
 
-    public Integer getDocumentId() {
-        return documentId;
+    public Integer getImageId() {
+        return imageId;
     }
 
-    public void setDocumentId(Integer documentId) {
-        this.documentId = documentId;
+    public void setImageId(Integer imageId) {
+        this.imageId = imageId;
     }
 
 }

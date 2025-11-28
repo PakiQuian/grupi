@@ -1,16 +1,11 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Category;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
@@ -99,14 +94,14 @@ public class ProductController {
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         final Document image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        final Product product = productService.create(
-                form.getName(),
-                form.getDescription(),
-                form.getPrice(),
-                image,
-                user.getCompany(),
-                category
-        );
+        final Company company = user.getCompany();
+
+        if (company == null)
+            throw new CompanyInfoNotFilledException();
+        if (!company.isValidated())
+            throw new CompanyNotValidatedException();
+
+        final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), image, company, category);
         return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
     }
 

@@ -1,14 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.EditRequestForm;
+import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
 import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
@@ -27,6 +34,8 @@ import java.util.List;
 public class RequestController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestController.class);
+    private final UserService userService;
+    private final PoolService poolService;
 
     @Context
     private UriInfo uriInfo;
@@ -34,8 +43,10 @@ public class RequestController {
     private final RequestService requestService;
 
     @Autowired
-    public RequestController(final RequestService requestService) {
+    public RequestController(final RequestService requestService, UserService userService, PoolService poolService) {
         this.requestService = requestService;
+        this.userService = userService;
+        this.poolService = poolService;
     }
 
     @GET
@@ -77,13 +88,21 @@ public class RequestController {
         return ControllerUtils.buildUsingETag(request, requestEntity.hashCode(), () -> RequestDto.fromRequest(uriInfo, requestEntity));
     }
 
+    @POST
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
+    public Response createRequest(@Valid @NotNull final RequestForm form) {
+        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
+        final Pool pool = poolService.findById(form.getPoolId()).orElseThrow(PoolNotFoundException::new);
+        final Request request = requestService.create(form.getQuantity(), user, pool);
+        LOGGER.info("Request created: {}", request.getId());
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build()).build();
+    }
+
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
-    public Response editRequest(
-            @PathParam("request_id") final int requestId,
-            @Valid @NotNull final EditRequestForm form) {
-        final Request requestEntity = requestService.edit(requestId, form.getQuantity());
+    public Response editRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final EditRequestForm form) {
+        requestService.edit(requestId, form.getQuantity());
         LOGGER.info("Request edited: {}", requestId);
         return Response.noContent().build();
     }
@@ -91,10 +110,8 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
-    public Response uploadDownPaymentRequest(
-            @PathParam("request_id") final int requestId,
-            @Valid @NotNull final UploadDocumentForm form) {
-        final Request requestEntity = requestService.uploadDownPaymentReceipt(
+    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final UploadDocumentForm form) {
+        requestService.uploadDownPaymentReceipt(
                 requestId,
                 form.getReceipt(),
                 form.getContentType(),
@@ -110,7 +127,7 @@ public class RequestController {
     public Response uploadFinalPaymentRequest(
             @PathParam("request_id") final int requestId,
             @Valid @NotNull final UploadDocumentForm form) {
-        final Request requestEntity = requestService.uploadFinalPaymentReceipt(
+        requestService.uploadFinalPaymentReceipt(
                 requestId,
                 form.getReceipt(),
                 form.getContentType(),
@@ -123,7 +140,7 @@ public class RequestController {
     @DELETE
     @Path("/{request_id:\\d+}")
     public Response deleteRequest(@PathParam("request_id") final int requestId) {
-        final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
+        requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         requestService.delete(requestId);
         LOGGER.info("Request deleted: {}", requestId);
         return Response.noContent().build();

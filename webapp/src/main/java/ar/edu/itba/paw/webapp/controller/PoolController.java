@@ -127,6 +127,7 @@ public class PoolController {
         return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(copyPool.getId())).build()).build();
     }
 
+    // TODO: en todos los metodos de abajo, actualizar en el service los requests asociados a ese pool
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_AWAIT_JSON)

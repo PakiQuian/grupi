@@ -6,22 +6,27 @@ import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 
 public class PoolForm {
 
+    @NotNull
     @ProductIdExists
     @IsUserOwnerOfProduct
-    private int productId;
+    private Integer productId;
 
+    @NotNull
     @LocationIdExists
-    private int locationId;
+    private Integer locationId;
 
+    @NotNull
     @Min(value = 1)
-    private int minQuantity;
+    private Integer minQuantity;
 
+    @NotNull
     @Min(value = 0)
     @Max(value = 100)
-    private int downPayment;
+    private Integer downPayment;
 
     public int getProductId() {
         return productId;

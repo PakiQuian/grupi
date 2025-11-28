@@ -80,7 +80,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
-                .antMatchers(HttpMethod.POST, "/api/users").permitAll()
 
                 // COMPANIES
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
@@ -89,7 +88,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").access("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
 
                 // PRODUCTS
-                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}").hasRole("COMPANY_VERIFIED")
+                .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
                 .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id)")
                 .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
@@ -100,13 +99,15 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
 
                 // REQUESTS
-                .antMatchers(HttpMethod.POST,"/api/requests").access("hasRole('ROLE_CLIENT') and @accessValidator.canCreatePool(principal)") // TODO: chequear en el body que el pool existe y se puede anotar
+                .antMatchers(HttpMethod.GET, "/api/requests").authenticated()
+                .antMatchers(HttpMethod.POST,"/api/requests").hasRole("CLIENT") // TODO: chequear en el body que el pool existe y se puede anotar
+                .antMatchers(HttpMethod.GET, "/api/requests/{request_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated() // TODO: chequear en cada endpoint para user USER_REQUEST_EDIT + isRequestOwner + canEditRequest y para company COMPANY_REQUEST_EDIT + isRequestPoolOwner + canAwaitRequest, canAcceptRequest, canRejectRequest, canDeliverRequest
 
                 // REVIEWS
-                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('ROLE_CLIENT') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
-                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('ROLE_CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
-                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('ROLE_CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('CLIENT') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
 
                 // IMAGES
@@ -188,6 +189,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 "X-Grupi-Access-Token",
                 "X-Grupi-Refresh-Token",
                 "X-Grupi-User-Id",
+                "X-Grupi-Account-Validated",
                 "Content-Disposition",
                 "Content-Language",
                 "Location",

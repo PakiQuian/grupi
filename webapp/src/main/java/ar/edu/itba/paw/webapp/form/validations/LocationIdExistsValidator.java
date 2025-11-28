@@ -19,7 +19,7 @@ public class LocationIdExistsValidator implements ConstraintValidator<LocationId
 
     @Override
     public boolean isValid(Integer locationId, ConstraintValidatorContext constraintValidatorContext) {
-        if (locationId == null)
+        if (locationId == null || locationService == null)
             return false;
 
         Optional<Location> location = locationService.findById(locationId);

@@ -82,7 +82,7 @@ public class CompanyController {
                 form.getEmail(),
                 form.getPhone(),
                 form.getCbu(),
-                form.getDocumentId(),
+                form.getImageId(),
                 user
         );
         LOGGER.info("Company created: {}", company.getId());

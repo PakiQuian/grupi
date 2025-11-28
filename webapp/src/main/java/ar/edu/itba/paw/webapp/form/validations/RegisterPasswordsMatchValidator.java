@@ -9,6 +9,8 @@ public class RegisterPasswordsMatchValidator implements ConstraintValidator<Pass
 
     @Override
     public boolean isValid(UserRegisterForm form, ConstraintValidatorContext context) {
+        if (form == null || form.getPassword() == null || form.getPasswordConfirmation() == null)
+            return false;
         return form.getPassword().equals(form.getPasswordConfirmation());
     }
 

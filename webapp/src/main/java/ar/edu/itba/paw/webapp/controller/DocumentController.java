@@ -42,7 +42,7 @@ public class DocumentController {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(CustomMediaType.APPLICATION_DOCUMENT_JSON)
-    public Response uploadReceipt(@Valid @BeanParam final DocumentForm form) {
+    public Response uploadDocument(@Valid @BeanParam final DocumentForm form) {
         final String fileName = form.getFormDataBodyPart().getContentDisposition().getFileName();
         final String fileType = form.getFormDataBodyPart().getMediaType().toString();
         final Document document = documentService.create(fileName, fileType, form.getBytes());

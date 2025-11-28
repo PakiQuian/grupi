@@ -1,39 +1,38 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
-import ar.edu.itba.paw.webapp.form.validations.AllowedSize;
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
-import java.io.IOException;
 
 public class ProductForm {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ProductForm.class);
-
+    @NotNull
     @Size(min = 1, max = 31)
     private String name;
 
+    @NotNull
     @Size(min = 1, max = 1024)
     private String description;
 
+    @NotNull
     @Min(value = 1)
     @Digits(integer = 8, fraction = 2)
-    private double price;
+    private Double price;
 
+    @NotNull
     @CategoryIdExists
-    private int categoryId;
+    private Integer categoryId;
 
     // TODO: documentIdExists validation
+    @NotNull
 //    @DocumentIdExists
 //    @DocumentIsImage
-    private int imageId;
+    private Integer imageId;
 
     public String getName() {
         return name;
