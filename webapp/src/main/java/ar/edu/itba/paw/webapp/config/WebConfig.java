@@ -32,7 +32,8 @@ import java.util.Properties;
         "ar.edu.itba.paw.webapp.controller",
         "ar.edu.itba.paw.webapp.mapper",
         "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence"
+        "ar.edu.itba.paw.persistence",
+        "ar.edu.itba.paw.webapp.filters"
 })
 @PropertySource("classpath:/config/development.properties")
 //@PropertySource("classpath:/config/production.properties")

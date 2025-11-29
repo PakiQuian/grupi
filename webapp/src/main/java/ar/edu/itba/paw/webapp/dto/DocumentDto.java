@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Document;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 
 public class DocumentDto {
 
@@ -56,6 +57,11 @@ public class DocumentDto {
 
     public void setSelf(URI self) {
         this.self = self;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, fileType, self);
     }
 
 }

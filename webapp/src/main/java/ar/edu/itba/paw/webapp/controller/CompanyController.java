@@ -13,7 +13,6 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
 import ar.edu.itba.paw.webapp.form.EditCompanyForm;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,9 +73,9 @@ public class CompanyController {
     @GET
     @Path("/{company_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_COMPANY_JSON)
-    public Response getCompany(@PathParam("company_id") final int companyId, @Context final Request request) {
+    public Response getCompany(@PathParam("company_id") final int companyId) {
         final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, company.hashCode(), () -> CompanyDto.fromCompany(uriInfo, company));
+        return Response.ok(CompanyDto.fromCompany(uriInfo, company)).build();
     }
 
     @POST

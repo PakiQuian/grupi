@@ -1,30 +1,28 @@
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from 'vue';
 
-import { useCompanyStore } from "@/stores/company";
-import { useAuthStore } from "@/stores/auth";
-import { productService } from "@/services/ProductService";
-import { categoryService } from "@/services/CategoryService";
-import type { Product } from "@/models/Product";
-import type { CategoryWithCount } from "@/models/CategoryWithCount";
+import { useCompanyStore } from '@/stores/companies';
+import { useAuthStore } from '@/stores/auth';
+import { productService } from '@/services/ProductService';
+import { categoryService } from '@/services/CategoryService';
+import type { Product } from '@/models/Product';
+import type { CategoryWithCount } from '@/models/CategoryWithCount';
 
 export function useMyProductsPage() {
   const companyStore = useCompanyStore?.() ?? null;
   const authStore = useAuthStore?.() ?? null;
   const currentCompanyId = computed(() => {
-    if (companyStore && companyStore.currentCompany?.id)
-      return companyStore.currentCompany.id;
-    if (authStore && typeof authStore.userId === "number")
-      return authStore.userId;
+    if (companyStore && companyStore.currentCompany?.id) return companyStore.currentCompany.id;
+    if (authStore && typeof authStore.userId === 'number') return authStore.userId;
     return null;
   });
 
   // Filters
   const filters = ref({
-    search: "",
+    search: '',
     priceMin: null,
     priceMax: null,
     categoryId: null,
-    orderBy: "createdAt",
+    orderBy: 'createdAt',
     desc: true,
   });
 
@@ -40,73 +38,67 @@ export function useMyProductsPage() {
   // Sorting
   const sortOptions = [
     {
-      value: "createdAt_desc",
-      text: "Newest",
-      orderBy: "createdAt",
+      value: 'createdAt_desc',
+      text: 'Newest',
+      orderBy: 'createdAt',
       desc: true,
-      icon: "mdi-calendar",
+      icon: 'mdi-calendar',
     },
     {
-      value: "createdAt_asc",
-      text: "Oldest",
-      orderBy: "createdAt",
+      value: 'createdAt_asc',
+      text: 'Oldest',
+      orderBy: 'createdAt',
       desc: false,
-      icon: "mdi-calendar-outline",
+      icon: 'mdi-calendar-outline',
     },
     {
-      value: "price_desc",
-      text: "Price: High to Low",
-      orderBy: "price",
+      value: 'price_desc',
+      text: 'Price: High to Low',
+      orderBy: 'price',
       desc: true,
-      icon: "mdi-currency-usd",
+      icon: 'mdi-currency-usd',
     },
     {
-      value: "price_asc",
-      text: "Price: Low to High",
-      orderBy: "price",
+      value: 'price_asc',
+      text: 'Price: Low to High',
+      orderBy: 'price',
       desc: false,
-      icon: "mdi-currency-usd",
+      icon: 'mdi-currency-usd',
     },
     {
-      value: "name_asc",
-      text: "Name: A-Z",
-      orderBy: "name",
+      value: 'name_asc',
+      text: 'Name: A-Z',
+      orderBy: 'name',
       desc: false,
-      icon: "mdi-sort-alphabetical-variant",
+      icon: 'mdi-sort-alphabetical-variant',
     },
     {
-      value: "name_desc",
-      text: "Name: Z-A",
-      orderBy: "name",
+      value: 'name_desc',
+      text: 'Name: Z-A',
+      orderBy: 'name',
       desc: true,
-      icon: "mdi-sort-alphabetical-variant",
+      icon: 'mdi-sort-alphabetical-variant',
     },
   ];
   const currentSort = computed(() => {
     const { orderBy, desc } = filters.value;
-    return `${orderBy}_${desc ? "desc" : "asc"}`;
+    return `${orderBy}_${desc ? 'desc' : 'asc'}`;
   });
   const currentSortText = computed(() => {
     const found = sortOptions.find((opt) => opt.value === currentSort.value);
-    return found ? found.text : "Sort";
+    return found ? found.text : 'Sort';
   });
 
   // Filters active?
   const hasActiveFilters = computed(() => {
-    return (
-      !!filters.value.search ||
-      !!filters.value.priceMin ||
-      !!filters.value.priceMax ||
-      !!filters.value.categoryId
-    );
+    return !!filters.value.search || !!filters.value.priceMin || !!filters.value.priceMax || !!filters.value.categoryId;
   });
 
   // Fetch categories
   async function fetchCategories() {
     try {
       // Fallback: just get all categories, no count
-      categories.value =
-        (await categoryService.list()) as unknown as CategoryWithCount[];
+      categories.value = (await categoryService.list()) as unknown as CategoryWithCount[];
     } catch (e) {
       categories.value = [];
     }
@@ -124,12 +116,9 @@ export function useMyProductsPage() {
         order_by: filters.value.orderBy,
         desc: filters.value.desc,
       };
-      if (filters.value.priceMin != null)
-        (params as any)["price_min"] = filters.value.priceMin;
-      if (filters.value.priceMax != null)
-        (params as any)["price_max"] = filters.value.priceMax;
-      if (filters.value.categoryId != null)
-        (params as any)["category_id"] = filters.value.categoryId;
+      if (filters.value.priceMin != null) (params as any)['price_min'] = filters.value.priceMin;
+      if (filters.value.priceMax != null) (params as any)['price_max'] = filters.value.priceMax;
+      if (filters.value.categoryId != null) (params as any)['category_id'] = filters.value.categoryId;
       const res = await productService.list(params as any);
       products.value = res.data || [];
       totalProducts.value = res.totalCount || 0;
@@ -154,11 +143,11 @@ export function useMyProductsPage() {
   // Clear filters
   function clearFilters() {
     filters.value = {
-      search: "",
+      search: '',
       priceMin: null,
       priceMax: null,
       categoryId: null,
-      orderBy: "price",
+      orderBy: 'price',
       desc: true,
     };
     currentPage.value = 1;
@@ -173,8 +162,7 @@ export function useMyProductsPage() {
 
   // Toggle category
   function toggleCategory(categoryId: number) {
-    filters.value.categoryId =
-      filters.value.categoryId === categoryId ? null : (categoryId as any);
+    filters.value.categoryId = filters.value.categoryId === categoryId ? null : (categoryId as any);
     currentPage.value = 1;
     fetchProducts();
   }

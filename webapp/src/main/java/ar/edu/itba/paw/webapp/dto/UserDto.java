@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class UserDto {
@@ -140,6 +141,11 @@ public class UserDto {
 
     public void setReports(URI reports) {
         this.reports = reports;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, self, location, companies, requests, reports);
     }
 
 }

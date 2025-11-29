@@ -13,7 +13,6 @@ import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
 import ar.edu.itba.paw.webapp.form.RecoverPasswordForm;
 import ar.edu.itba.paw.webapp.form.UserEditForm;
 import ar.edu.itba.paw.webapp.form.UserRegisterForm;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,7 +75,7 @@ public class UserController {
     @Produces(CustomMediaType.APPLICATION_USER_JSON)
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, user.hashCode(), () -> UserDto.fromUser(uriInfo, user));
+        return Response.ok(UserDto.fromUser(uriInfo, user)).build();
     }
 
     @POST

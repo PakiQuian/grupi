@@ -1,10 +1,30 @@
-import api from "./api";
-import type { Category } from "@/models";
+import type { CachedListResponse } from '@/models/Http';
+import api from './api';
+import type { Category } from '@/models';
 
 export class CategoryService {
-  async list(): Promise<Category[]> {
-    const response = await api.get("/categories");
-    return response.data;
+  async list(currentEtag?: string | null): Promise<CachedListResponse<Category[]>> {
+    const headers: Record<string, string> = {};
+    if (currentEtag) {
+      headers['If-None-Match'] = currentEtag;
+    }
+    const response = await api.get('/categories', { headers });
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag || null,
+        totalCount: 0,
+      };
+    }
+    const rawEtag = response.headers['etag'];
+    const cleanEtag = rawEtag ? rawEtag.replace(/"/g, '') : null;
+    return {
+      data: response.data,
+      notModified: false,
+      etag: cleanEtag,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+    };
   }
 
   async getById(id: number): Promise<Category> {
@@ -12,8 +32,8 @@ export class CategoryService {
     return response.data;
   }
 
-  async create(category: Omit<Category, "id">): Promise<Category> {
-    const response = await api.post("/categories", category);
+  async create(category: Omit<Category, 'id'>): Promise<Category> {
+    const response = await api.post('/categories', category);
     return response.data;
   }
 

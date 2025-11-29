@@ -1,16 +1,9 @@
-import type { Category } from "./Category";
-import type { Company } from "./Company";
-
 export interface Product {
   id: number;
 
   name: string;
   description: string;
   price: number;
-
-  documentId: number;
-  imageUrl: string;
-  image?: string;
 
   rating: number;
   oneStar: number;
@@ -25,6 +18,5 @@ export interface Product {
 
   category: string;
   company: string;
-  categoryData?: Category;
-  companyData?: Company;
+  image: string;
 }

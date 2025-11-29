@@ -14,5 +14,15 @@ UPDATE categories SET icon_name = 'paw' WHERE id = 5;
 UPDATE categories SET icon_name = 'spray-bottle' WHERE id = 6;
 UPDATE categories SET icon_name = 'hamburger' WHERE id = 7;
 
+ALTER TABLE documents
+    ADD COLUMN is_public BOOLEAN NOT NULL DEFAULT FALSE;
+
+UPDATE documents
+SET is_public = TRUE
+WHERE id NOT IN (
+    SELECT down_payment_document_id FROM requests WHERE down_payment_document_id IS NOT NULL
+    UNION
+    SELECT final_payment_document_id FROM requests WHERE final_payment_document_id IS NOT NULL
+);
 
 INSERT INTO migrations (id) VALUES (7);

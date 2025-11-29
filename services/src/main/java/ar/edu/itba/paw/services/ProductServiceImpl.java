@@ -14,8 +14,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.*;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -57,15 +55,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes) {
-        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        documentService.delete(product.getDocumentId());
-        final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        productDao.edit(id, product.getName(), product.getDescription(), product.getPrice(), document.getId(), product.getCategory());
-    }
-
-    @Transactional
-    @Override
     public void delete(final int id) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         product.getPools().forEach(pool -> poolService.delete(pool.getId()));
@@ -77,18 +66,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Optional<Product> findById(final int id) {
         return productDao.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Product> getAllFromCompany(final int companyId) {
-        return productDao.getAllFromCompany(companyId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Product> getAllFromRequest(final Integer userId) {
-        return productDao.getAllFromRequest(userId);
     }
 
     @Transactional(readOnly = true)

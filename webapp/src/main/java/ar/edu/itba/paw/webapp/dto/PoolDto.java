@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.db.Pool;
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.Date;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class PoolDto {
@@ -212,6 +213,11 @@ public class PoolDto {
 
     public void setRequests(URI requests) {
         this.requests = requests;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, acceptedOrDeliveredRequestsSum, productsRequestedCount, pendingRequestsCount, pendingRequestsSum, acceptedRequestsCount, acceptedRequestsSum, rejectedRequestsCount, deliveredRequestsCount, deliveredRequestsSum, self, product, location, requests);
     }
 
 }

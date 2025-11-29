@@ -110,9 +110,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
 
-                // IMAGES
+                // DOCUMENTS
                 .antMatchers(HttpMethod.POST, "/api/documents").authenticated() // TODO: chequear según el endpoint si es una imágen que tenga permiso de subirlo para PRODUCT o COMPANY o RECIBO
-                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("@accessValidator.isNotReceipt(authentication, #document_id)")
+                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') || @accessValidator.isNotReceipt(authentication, #document_id)")
 
                 // TODO: chequear como manejar los my_pools, my_requests, my_products
 

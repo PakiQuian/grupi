@@ -1,12 +1,9 @@
-import type { Product } from "./Product";
-import type { Location } from "./Location";
-
 export enum PoolStatus {
-  AVAILABLE = "AVAILABLE",
-  DELIVERING = "DELIVERING",
-  PAUSED = "PAUSED",
-  CANCELLED = "CANCELLED",
-  FINISHED = "FINISHED",
+  AVAILABLE = 'AVAILABLE',
+  DELIVERING = 'DELIVERING',
+  PAUSED = 'PAUSED',
+  CANCELLED = 'CANCELLED',
+  FINISHED = 'FINISHED',
 }
 
 export interface Pool {
@@ -14,25 +11,23 @@ export interface Pool {
   price: number;
   productId: number;
   locationId: number;
-  status: PoolStatus | string;
+  status: PoolStatus;
   downPayment: number;
   minQuantity: number;
 
   pendingRequestsSum: number;
   acceptedRequestsSum: number;
   acceptedRequestsCount: number;
-  acceptedOrDeliveredRequestsSum?: number;
-  deliveredRequestsSum?: number;
-  deliveredRequestsCount?: number;
-  pendingRequestsCount?: number;
-  productsRequestedCount?: number;
-  rejectedRequestsCount?: number;
+  acceptedOrDeliveredRequestsSum: number;
+  deliveredRequestsSum: number;
+  deliveredRequestsCount: number;
+  pendingRequestsCount: number;
+  productsRequestedCount: number;
+  rejectedRequestsCount: number;
 
   createdAt: string;
   product: string;
-  productData?: Product;
   location: string;
-  locationData?: Location;
-  self?: string;
-  requests?: string;
+  self: string;
+  requests: string;
 }

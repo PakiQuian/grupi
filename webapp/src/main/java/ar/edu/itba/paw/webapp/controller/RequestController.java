@@ -17,7 +17,6 @@ import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.EditRequestForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,7 +84,7 @@ public class RequestController {
     @Produces(CustomMediaType.APPLICATION_REQUEST_JSON)
     public Response getRequest(@PathParam("request_id") final int requestId, @Context final javax.ws.rs.core.Request request) {
         final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, requestEntity.hashCode(), () -> RequestDto.fromRequest(uriInfo, requestEntity));
+        return Response.ok(RequestDto.fromRequest(uriInfo, requestEntity)).build();
     }
 
     @POST

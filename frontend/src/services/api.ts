@@ -1,19 +1,21 @@
-import axios from "axios";
-import { useAuthStore } from "@/stores/auth";
-import i18n from "@/i18n";
+import axios from 'axios';
+import { useAuthStore } from '@/stores/auth';
+import i18n from '@/i18n';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
+  },
+  validateStatus: (status) => {
+    return (status >= 200 && status < 300) || status === 304;
   },
 });
 
 api.interceptors.request.use(
   (config) => {
-    // Only add Bearer token if Authorization header is not already set
-    // This allows Basic Auth and other authorization methods to work
+    // Authentication logic
     if (!config.headers.Authorization) {
       const authStore = useAuthStore();
       if (authStore.accessToken) {
@@ -22,12 +24,11 @@ api.interceptors.request.use(
       }
     }
 
-    // Add Accept-Language header with current locale
+    // Locale logic
     const currentLocale = i18n.global.locale.value;
     config.headers = config.headers || {};
-    config.headers["Accept-Language"] = currentLocale;
+    config.headers['Accept-Language'] = currentLocale;
 
-    // Don't set Content-Type for FormData - let the browser set it with boundary
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
     }
@@ -39,6 +40,7 @@ api.interceptors.request.use(
   }
 );
 
+// Refresh token logic
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -58,7 +60,7 @@ api.interceptors.response.use(
             },
             {
               headers: {
-                "Accept-Language": currentLocale,
+                'Accept-Language': currentLocale,
               },
             }
           );
@@ -85,8 +87,8 @@ api.interceptors.response.use(
 
 function handleLogout(authStore: ReturnType<typeof useAuthStore>) {
   authStore.logout();
-  if (window.location.pathname !== "/login") {
-    window.location.href = "/login";
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login';
   }
 }
 

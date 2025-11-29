@@ -1,24 +1,12 @@
 <template>
   <v-app-bar color="primary" dark elevation="2" height="64" class="px-4">
     <!-- Brand -->
-    <router-link
-      to="/"
-      class="text-decoration-none d-flex align-center navbar-brand ml-2 mr-5"
-    >
+    <router-link to="/" class="text-decoration-none d-flex align-center navbar-brand ml-2 mr-5">
       <div class="logo-container">
-        <v-img
-          src="@/assets/logo.png"
-          alt="logo"
-          width="30"
-          height="30"
-          class="shake"
-        />
+        <v-img src="@/assets/logo.png" alt="logo" width="30" height="30" class="shake" />
       </div>
-      <div
-        class="text-h6 font-weight-bold text-white ml-2"
-        style="white-space: nowrap; min-width: max-content"
-      >
-        {{ $t("grupi") }}
+      <div class="text-h6 font-weight-bold text-white ml-2" style="white-space: nowrap; min-width: max-content">
+        {{ $t('grupi') }}
       </div>
     </router-link>
 
@@ -30,40 +18,29 @@
       <div class="d-flex align-center">
         <v-btn variant="text" class="mx-1 nav-link-btn" to="/pools">
           <v-icon start>mdi-gavel</v-icon>
-          {{ $t("navbar.pools") }}
+          {{ $t('navbar.pools') }}
         </v-btn>
         <v-btn variant="text" class="mx-1 nav-link-btn" to="/products">
           <v-icon start>mdi-package-variant</v-icon>
-          {{ $t("navbar.products") }}
+          {{ $t('navbar.products') }}
         </v-btn>
       </div>
 
       <div class="d-flex align-center">
-        <v-btn
-          v-if="authStore.role === 'ROLE_CLIENT'"
-          variant="text"
-          class="mx-1 nav-link-btn"
-          to="/my_requests"
-        >
+        <v-btn v-if="authStore.role === 'ROLE_CLIENT'" variant="text" class="mx-1 nav-link-btn" to="/my_requests">
           <v-icon start>mdi-hand-pointing-up</v-icon>
-          {{ $t("navbar.user_requests") }}
+          {{ $t('navbar.user_requests') }}
         </v-btn>
 
         <!-- Company: My Pools, My Requests -->
-        <template
-          v-if="
-            authStore.role === 'ROLE_COMPANY_VERIFIED' ||
-            authStore.role === 'ROLE_COMPANY_UNVERIFIED' ||
-            authStore.role === 'ROLE_COMPANY_PENDING'
-          "
-        >
+        <template v-if="authStore.role === 'ROLE_COMPANY_VERIFIED' || authStore.role === 'ROLE_COMPANY_UNVERIFIED' || authStore.role === 'ROLE_COMPANY_PENDING'">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_pools">
             <v-icon start>mdi-gavel</v-icon>
-            {{ $t("navbar.company_pools") }}
+            {{ $t('navbar.company_pools') }}
           </v-btn>
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_products">
             <v-icon start>mdi-package-variant</v-icon>
-            {{ $t("navbar.company_products") }}
+            {{ $t('navbar.company_products') }}
           </v-btn>
         </template>
 
@@ -71,55 +48,39 @@
         <template v-if="authStore.role === 'ROLE_ADMIN'">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/admin/users">
             <v-icon start>mdi-account-group</v-icon>
-            {{ $t("navbar.users") }}
+            {{ $t('navbar.users') }}
           </v-btn>
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/admin/companies">
             <v-icon start>mdi-office-building</v-icon>
-            {{ $t("navbar.companies") }}
+            {{ $t('navbar.companies') }}
           </v-btn>
         </template>
 
         <!-- Language Toggle -->
         <v-menu offset-y>
           <template #activator="{ props }">
-            <v-btn
-              v-bind="props"
-              variant="text"
-              icon
-              class="mx-1"
-              :title="$t('language')"
-            >
+            <v-btn v-bind="props" variant="text" icon class="mx-1" :title="$t('language')">
               <v-icon>mdi-translate</v-icon>
             </v-btn>
           </template>
           <v-list>
-            <v-list-item
-              @click="changeLocale('en')"
-              :class="{ 'bg-primary': currentLocale === 'en' }"
-            >
+            <v-list-item @click="changeLocale('en')" :class="{ 'bg-primary': currentLocale === 'en' }">
               <template #prepend>
                 <v-icon :color="currentLocale === 'en' ? 'white' : ''">
                   {{ currentLocale === 'en' ? 'mdi-check' : '' }}
                 </v-icon>
               </template>
-              <v-list-item-title
-                :class="{ 'text-white': currentLocale === 'en' }"
-              >
+              <v-list-item-title :class="{ 'text-white': currentLocale === 'en' }">
                 {{ $t('language.english') }}
               </v-list-item-title>
             </v-list-item>
-            <v-list-item
-              @click="changeLocale('es')"
-              :class="{ 'bg-primary': currentLocale === 'es' }"
-            >
+            <v-list-item @click="changeLocale('es')" :class="{ 'bg-primary': currentLocale === 'es' }">
               <template #prepend>
                 <v-icon :color="currentLocale === 'es' ? 'white' : ''">
                   {{ currentLocale === 'es' ? 'mdi-check' : '' }}
                 </v-icon>
               </template>
-              <v-list-item-title
-                :class="{ 'text-white': currentLocale === 'es' }"
-              >
+              <v-list-item-title :class="{ 'text-white': currentLocale === 'es' }">
                 {{ $t('language.spanish') }}
               </v-list-item-title>
             </v-list-item>
@@ -127,18 +88,12 @@
         </v-menu>
 
         <!-- Theme Toggle -->
-        <v-btn
-          variant="text"
-          icon
-          class="mx-1"
-          @click="toggleTheme"
-          :title="getThemeTooltip()"
-        >
+        <v-btn variant="text" icon class="mx-1" @click="toggleTheme" :title="getThemeTooltip()">
           <v-icon>{{ getThemeIcon() }}</v-icon>
         </v-btn>
 
         <!-- User Menu -->
-        <template v-if="authStore.isAuthenticated && userStore.currentUser">
+        <template v-if="authStore.isAuthenticated && authStore.currentUser">
           <v-menu offset-y>
             <template #activator="{ props }">
               <v-btn v-bind="props" variant="text" class="ml-2 user-menu-btn">
@@ -151,32 +106,14 @@
                   <span class="text-body-2 font-weight-medium">
                     {{ getUserDisplayName() }}
                   </span>
-                  <v-chip
-                    v-if="!userStore.currentUser.validated"
-                    color="error"
-                    size="x-small"
-                    class="mt-1"
-                    density="compact"
-                  >
-                    {{ $t("not_validated") }}
+                  <v-chip v-if="!authStore.currentUser.validated" color="error" size="x-small" class="mt-1" density="compact">
+                    {{ $t('not_validated') }}
                   </v-chip>
-                  <v-chip
-                    v-if="authStore.role === 'ROLE_COMPANY_UNVERIFIED'"
-                    color="warning"
-                    size="x-small"
-                    class="mt-1"
-                    density="compact"
-                  >
-                    {{ $t("waiting_admin_verification") }}
+                  <v-chip v-if="authStore.role === 'ROLE_COMPANY_UNVERIFIED'" color="warning" size="x-small" class="mt-1" density="compact">
+                    {{ $t('waiting_admin_verification') }}
                   </v-chip>
-                  <v-chip
-                    v-if="authStore.role === 'ROLE_COMPANY_PENDING'"
-                    color="info"
-                    size="x-small"
-                    class="mt-1"
-                    density="compact"
-                  >
-                    {{ $t("company_info_yet_to_add") }}
+                  <v-chip v-if="authStore.role === 'ROLE_COMPANY_PENDING'" color="info" size="x-small" class="mt-1" density="compact">
+                    {{ $t('company_info_yet_to_add') }}
                   </v-chip>
                 </div>
                 <v-icon end size="small" class="ml-1">mdi-chevron-down</v-icon>
@@ -197,57 +134,39 @@
                   {{ getUserDisplayName() }}
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  {{ userStore.currentUser.email }}
+                  {{ authStore.currentUser.email }}
                 </v-list-item-subtitle>
               </v-list-item>
 
               <v-divider />
 
               <!-- Validation Warning -->
-              <v-list-item
-                v-if="!userStore.currentUser.validated"
-                class="validation-warning"
-                disabled
-              >
+              <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" disabled>
                 <template #prepend>
                   <v-icon color="error">mdi-alert-circle</v-icon>
                 </template>
                 <v-list-item-title class="text-error text-caption">
-                  {{ $t("account_not_validated") }}
+                  {{ $t('account_not_validated') }}
                 </v-list-item-title>
               </v-list-item>
 
-              <v-list-item
-                v-if="
-                  userStore.currentUser.validated &&
-                  companyStore.currentCompany &&
-                  !companyStore.currentCompany.validated
-                "
-                class="validation-warning"
-                disabled
-              >
+              <v-list-item v-if="authStore.currentUser.validated && authStore.currentCompany && !authStore.currentCompany.validated" class="validation-warning" disabled>
                 <template #prepend>
                   <v-icon color="warning">mdi-alert</v-icon>
                 </template>
                 <v-list-item-title class="text-warning text-caption">
-                  {{ $t("company_not_validated") }}
+                  {{ $t('company_not_validated') }}
                 </v-list-item-title>
               </v-list-item>
 
-              <v-divider
-                v-if="
-                  !userStore.currentUser.validated ||
-                  (companyStore.currentCompany &&
-                    !companyStore.currentCompany.validated)
-                "
-              />
+              <v-divider v-if="!authStore.currentUser.validated || (authStore.currentCompany && !authStore.currentCompany.validated)" />
 
               <!-- Menu Items -->
               <v-list-item to="/profile">
                 <template #prepend>
                   <v-icon>mdi-account-circle</v-icon>
                 </template>
-                <v-list-item-title>{{ $t("profile") }}</v-list-item-title>
+                <v-list-item-title>{{ $t('profile') }}</v-list-item-title>
               </v-list-item>
 
               <v-divider />
@@ -256,7 +175,7 @@
                 <template #prepend>
                   <v-icon color="error">mdi-logout</v-icon>
                 </template>
-                <v-list-item-title>{{ $t("logout") }}</v-list-item-title>
+                <v-list-item-title>{{ $t('logout') }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -266,7 +185,7 @@
         <template v-else>
           <v-btn variant="text" to="/login" class="mx-1 nav-link-btn">
             <v-icon start>mdi-login</v-icon>
-            {{ $t("login") }}
+            {{ $t('login') }}
           </v-btn>
         </template>
       </div>
@@ -275,19 +194,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useAuthStore } from "@/stores/auth";
-import { useUserStore } from "@/stores/user";
-import { useCompanyStore } from "@/stores/company";
-import { useRouter } from "vue-router";
-import { useTheme } from "@/composables/useTheme";
-import { useTheme as useVuetifyTheme } from "vuetify";
-import { setLocale, type Locale } from "@/i18n";
+import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
+import { useRouter } from 'vue-router';
+import { useTheme } from '@/composables/useTheme';
+import { useTheme as useVuetifyTheme } from 'vuetify';
+import { setLocale, type Locale } from '@/i18n';
 
 const authStore = useAuthStore();
-const userStore = useUserStore();
-const companyStore = useCompanyStore();
 const router = useRouter();
 const { toggleTheme, getCurrentTheme } = useTheme();
 const vuetifyTheme = useVuetifyTheme();
@@ -302,7 +217,7 @@ const changeLocale = (newLocale: Locale) => {
 
 const getThemeIcon = () => {
   const currentTheme = vuetifyTheme.global.name.value;
-  return currentTheme === "dark" ? "mdi-weather-sunny" : "mdi-weather-night";
+  return currentTheme === 'dark' ? 'mdi-weather-sunny' : 'mdi-weather-night';
 };
 
 const getThemeTooltip = () => {
@@ -310,44 +225,38 @@ const getThemeTooltip = () => {
   const themeInfo = getCurrentTheme();
 
   if (themeInfo.isAuto) {
-    return `Auto (${
-      currentTheme === "dark" ? "Dark" : "Light"
-    }) - Click to override`;
+    return `Auto (${currentTheme === 'dark' ? 'Dark' : 'Light'}) - Click to override`;
   }
-  return `Switch to ${currentTheme === "dark" ? "Light" : "Dark"} theme`;
+  return `Switch to ${currentTheme === 'dark' ? 'Light' : 'Dark'} theme`;
 };
 
 const handleLogout = async () => {
   await authStore.logout();
-  router.push("/");
+  router.push('/');
 };
 
 // Get user display name
 const getUserDisplayName = () => {
-  if (!userStore.currentUser) return "User";
-  return (
-    userStore.currentUser.firstName ||
-    userStore.currentUser.email?.split("@")[0] ||
-    "User"
-  );
+  if (!authStore.currentUser) return 'User';
+  return authStore.currentUser.firstName || authStore.currentUser.email?.split('@')[0] || 'User';
 };
 
 // Get user initials
 const getUserInitials = () => {
-  if (!userStore.currentUser) return "U";
+  if (!authStore.currentUser) return 'U';
 
-  const user = userStore.currentUser;
+  const user = authStore.currentUser;
   if (user.firstName && user.lastName) {
     return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
   }
   if (user.firstName || user.lastName) {
-    const name = user.firstName || user.lastName || "";
+    const name = user.firstName || user.lastName || '';
     return name.substring(0, 2).toUpperCase();
   }
   if (user.email) {
     return user.email.substring(0, 2).toUpperCase();
   }
-  return "U";
+  return 'U';
 };
 </script>
 

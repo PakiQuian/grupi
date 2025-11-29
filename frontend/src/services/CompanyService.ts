@@ -1,61 +1,86 @@
-import api from './api'
-import type { Company } from '@/models'
+import type { CachedListResponse } from '@/models/Http';
+import api from './api';
+import type { Company } from '@/models';
 
 export interface CompanyListParams {
-  page?: number
+  page?: number;
 }
 
 export interface CreateCompanyData {
-  name: string
-  address: string
-  email: string
-  phone: string
-  cbu: string
-  imageId: number
+  name: string;
+  address: string;
+  email: string;
+  phone: string;
+  cbu: string;
+  imageId: number;
 }
 
 export interface EditCompanyData {
-  address: string
-  email: string
-  phone: string
-  cbu: string
+  address: string;
+  email: string;
+  phone: string;
+  cbu: string;
 }
 
 export class CompanyService {
-  async list(params?: CompanyListParams): Promise<{ data: Company[]; totalCount: number }> {
-    const response = await api.get('/companies', { params })
+  async list(params?: CompanyListParams, currentEtag?: string | null): Promise<CachedListResponse<Company[]>> {
+    const headers: Record<string, string> = {};
+
+    if (currentEtag) {
+      headers['If-None-Match'] = currentEtag;
+    }
+
+    const response = await api.get('/companies', {
+      params,
+      headers,
+    });
+
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag || null,
+        totalCount: 0,
+      };
+    }
+
+    const rawEtag = response.headers['etag'];
+    const cleanEtag = rawEtag ? rawEtag.replace(/"/g, '') : null;
+
     return {
       data: response.data,
-      totalCount: parseInt(response.headers['x-total-count'] || '0', 10)
-    }
+      notModified: false,
+      etag: cleanEtag,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+    };
   }
 
   async getById(id: number): Promise<Company> {
     const response = await api.get(`/companies/${id}`, {
       headers: {
-        'Accept': 'application/vnd.grupi.company.v1+json'
-      }
-    })
-    return response.data
+        // Explicitly requesting the specific version/format
+        Accept: 'application/vnd.grupi.company.v1+json',
+      },
+    });
+    return response.data;
   }
 
   async create(data: CreateCompanyData): Promise<Company> {
     const response = await api.post('/companies', data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.company.v1+json'
-      }
-    })
-    return response.data
+        'Content-Type': 'application/vnd.grupi.company.v1+json',
+      },
+    });
+    return response.data;
   }
 
   async update(id: number, data: EditCompanyData): Promise<void> {
     await api.patch(`/companies/${id}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.company.v1+json'
-      }
-    })
+        'Content-Type': 'application/vnd.grupi.company.v1+json',
+      },
+    });
   }
 }
 
-export const companyService = new CompanyService()
-
+export const companyService = new CompanyService();

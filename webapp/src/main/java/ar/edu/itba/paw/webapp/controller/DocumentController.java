@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
 import javax.ws.rs.*;
+import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.core.*;
 
 @Path("/api/documents")
@@ -29,23 +30,36 @@ public class DocumentController {
 
     @GET
     @Path("/{document_id:\\d+}")
-    @Produces({"image/png", "image/png", "image/jpeg", "application/pdf"})
-    public Response getDocument(@PathParam("document_id") final int documentId) {
+    @Produces({"image/png", "image/jpg", "image/jpeg", "application/pdf"})
+    public Response getDocument(@PathParam("document_id") final int documentId, @Context ContainerRequestContext requestContext) {
         final Document document = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+
+        requestContext.setProperty("isPublicDocument", document.isPublic());
+
         final Response.ResponseBuilder builder = Response.ok(document.getBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION, String.format("inline; filename=\"%s\"", document.getName()))
                 .header(HttpHeaders.CONTENT_TYPE, document.getFileType());
-        // TODO: eTag + MaxAge
         return builder.build();
     }
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(CustomMediaType.APPLICATION_DOCUMENT_JSON)
-    public Response uploadDocument(@Valid @BeanParam final DocumentForm form) {
+    @Produces(CustomMediaType.APPLICATION_DOCUMENT_PICTURE_JSON)
+    public Response uploadPicture(@Valid @BeanParam final DocumentForm form) {
+        return uploadDocument(form, true);
+    }
+
+    @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(CustomMediaType.APPLICATION_DOCUMENT_RECEIPT_JSON)
+    public Response uploadReceipt(@Valid @BeanParam final DocumentForm form) {
+        return uploadDocument(form, false);
+    }
+
+    private Response uploadDocument(@Valid @BeanParam final DocumentForm form, boolean isPublic) {
         final String fileName = form.getFormDataBodyPart().getContentDisposition().getFileName();
         final String fileType = form.getFormDataBodyPart().getMediaType().toString();
-        final Document document = documentService.create(fileName, fileType, form.getBytes());
+        final Document document = documentService.create(fileName, fileType, form.getBytes(), isPublic);
         final DocumentDto dto = DocumentDto.fromDocument(uriInfo, document);
         return Response.created(uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build()).entity(dto).build();
     }

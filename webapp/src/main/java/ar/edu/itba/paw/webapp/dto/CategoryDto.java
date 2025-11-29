@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Category;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class CategoryDto {
@@ -93,5 +94,9 @@ public class CategoryDto {
         this.products = products;
     }
 
-}
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, iconName, productsCount, poolsCount, self, products);
+    }
 
+}

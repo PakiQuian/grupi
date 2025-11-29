@@ -3,25 +3,17 @@
     <v-row justify="center">
       <v-col cols="12" sm="10" md="8" lg="6">
         <v-fade-transition>
-          <v-card
-            v-if="!validationSuccess"
-            elevation="12"
-            class="validation-card"
-          >
+          <v-card v-if="!validationSuccess" elevation="12" class="validation-card">
             <!-- Header Section -->
             <div class="card-header pa-6 text-center">
-              <v-avatar
-                color="primary"
-                size="80"
-                class="mb-4 elevation-4"
-              >
+              <v-avatar color="primary" size="80" class="mb-4 elevation-4">
                 <v-icon size="48" color="white">mdi-shield-check</v-icon>
               </v-avatar>
               <h1 class="text-h4 font-weight-bold mb-2">
-                {{ $t("validate_account_title") }}
+                {{ $t('validate_account_title') }}
               </h1>
               <p class="text-body-1 text-medium-emphasis">
-                {{ $t("validation_subtitle") }}
+                {{ $t('validation_subtitle') }}
               </p>
             </div>
 
@@ -29,15 +21,7 @@
 
             <!-- Error Message -->
             <v-expand-transition>
-              <v-alert
-                v-if="error"
-                type="error"
-                variant="tonal"
-                class="ma-6 mb-0"
-                closable
-                prominent
-                @click:close="error = null"
-              >
+              <v-alert v-if="error" type="error" variant="tonal" class="ma-6 mb-0" closable prominent @click:close="error = null">
                 <template #prepend>
                   <v-icon size="32">mdi-alert-circle</v-icon>
                 </template>
@@ -49,44 +33,23 @@
               <!-- Step 1: Request Token -->
               <div class="mb-6">
                 <div class="step-header mb-4">
-                  <v-chip
-                    color="primary"
-                    size="small"
-                    class="mr-3 font-weight-bold"
-                  >
-                    {{ $t("step") }} 1
-                  </v-chip>
+                  <v-chip color="primary" size="small" class="mr-3 font-weight-bold"> {{ $t('step') }} 1 </v-chip>
                   <h2 class="text-h6 font-weight-bold d-inline">
-                    {{ $t("step_request_token") }}
+                    {{ $t('step_request_token') }}
                   </h2>
                 </div>
                 <p class="text-body-2 text-medium-emphasis mb-4">
-                  {{ $t("step_request_token_description") }}
+                  {{ $t('step_request_token_description') }}
                 </p>
-                <v-btn
-                  color="primary"
-                  size="large"
-                  block
-                  :loading="requestingToken"
-                  :disabled="tokenRequested || validationSuccess"
-                  @click="requestToken"
-                  class="elevation-2"
-                  prepend-icon="mdi-email-fast"
-                >
-                  {{ $t("request_validation_email") }}
+                <v-btn color="primary" size="large" block :loading="requestingToken" :disabled="tokenRequested || validationSuccess" @click="requestToken" class="elevation-2" prepend-icon="mdi-email-fast">
+                  {{ $t('request_validation_email') }}
                 </v-btn>
                 <v-expand-transition>
-                  <v-alert
-                    v-if="tokenRequested"
-                    type="success"
-                    variant="tonal"
-                    class="mt-4"
-                    prominent
-                  >
+                  <v-alert v-if="tokenRequested" type="success" variant="tonal" class="mt-4" prominent>
                     <template #prepend>
                       <v-icon>mdi-check-circle</v-icon>
                     </template>
-                    {{ $t("token_sent_success") }}
+                    {{ $t('token_sent_success') }}
                   </v-alert>
                 </v-expand-transition>
               </div>
@@ -94,26 +57,20 @@
               <v-divider class="my-8">
                 <v-chip size="small">
                   <v-icon start size="small">mdi-arrow-down</v-icon>
-                  {{ $t("then") }}
+                  {{ $t('then') }}
                 </v-chip>
               </v-divider>
 
               <!-- Step 2: Enter Token -->
               <div>
                 <div class="step-header mb-4">
-                  <v-chip
-                    color="success"
-                    size="small"
-                    class="mr-3 font-weight-bold"
-                  >
-                    {{ $t("step") }} 2
-                  </v-chip>
+                  <v-chip color="success" size="small" class="mr-3 font-weight-bold"> {{ $t('step') }} 2 </v-chip>
                   <h2 class="text-h6 font-weight-bold d-inline">
-                    {{ $t("step_enter_token") }}
+                    {{ $t('step_enter_token') }}
                   </h2>
                 </div>
                 <p class="text-body-2 text-medium-emphasis mb-4">
-                  {{ $t("step_enter_token_description") }}
+                  {{ $t('step_enter_token_description') }}
                 </p>
                 <v-form @submit.prevent="validateAccount">
                   <v-text-field
@@ -127,17 +84,8 @@
                     class="mb-4"
                     density="comfortable"
                   />
-                  <v-btn
-                    type="submit"
-                    color="success"
-                    size="large"
-                    block
-                    :loading="validating"
-                    :disabled="!validationToken || validationSuccess"
-                    class="elevation-2"
-                    prepend-icon="mdi-check-decagram"
-                  >
-                    {{ $t("validate_account_button") }}
+                  <v-btn type="submit" color="success" size="large" block :loading="validating" :disabled="!validationToken || validationSuccess" class="elevation-2" prepend-icon="mdi-check-decagram">
+                    {{ $t('validate_account_button') }}
                   </v-btn>
                 </v-form>
               </div>
@@ -147,40 +95,19 @@
 
         <!-- Success Card -->
         <v-fade-transition>
-          <v-card
-            v-if="validationSuccess"
-            elevation="12"
-            class="validation-card text-center pa-8"
-          >
-            <v-avatar
-              color="success"
-              size="120"
-              class="mb-6 elevation-8"
-            >
+          <v-card v-if="validationSuccess" elevation="12" class="validation-card text-center pa-8">
+            <v-avatar color="success" size="120" class="mb-6 elevation-8">
               <v-icon size="72" color="white">mdi-check-circle</v-icon>
             </v-avatar>
             <h1 class="text-h3 font-weight-bold mb-4 text-success">
-              {{ $t("success_title") }}
+              {{ $t('success_title') }}
             </h1>
             <p class="text-h6 text-medium-emphasis mb-6">
-              {{ $t("validation_success") }}
+              {{ $t('validation_success') }}
             </p>
-            <v-progress-linear
-              color="success"
-              height="6"
-              indeterminate
-              rounded
-              class="mb-6"
-            />
-            <v-btn
-              color="success"
-              variant="elevated"
-              size="x-large"
-              @click="goToDashboard"
-              prepend-icon="mdi-home"
-              class="px-8"
-            >
-              {{ $t("go_to_dashboard") }}
+            <v-progress-linear color="success" height="6" indeterminate rounded class="mb-6" />
+            <v-btn color="success" variant="elevated" size="x-large" @click="goToDashboard" prepend-icon="mdi-home" class="px-8">
+              {{ $t('go_to_dashboard') }}
             </v-btn>
           </v-card>
         </v-fade-transition>
@@ -190,13 +117,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useUserStore } from "@/stores/user";
-import { useAuthStore } from "@/stores/auth";
-import { userService } from "@/services";
-import { useRouter } from "vue-router";
-import { useNotifications } from "@/composables/useNotifications";
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useUserStore } from '@/stores/users';
+import { useAuthStore } from '@/stores/auth';
+import { userService } from '@/services';
+import { useRouter } from 'vue-router';
+import { useNotifications } from '@/composables/useNotifications';
 
 const { t } = useI18n();
 const userStore = useUserStore();
@@ -204,7 +131,7 @@ const authStore = useAuthStore();
 const router = useRouter();
 const { showSuccess, showError } = useNotifications();
 
-const validationToken = ref("");
+const validationToken = ref('');
 const requestingToken = ref(false);
 const tokenRequested = ref(false);
 const validating = ref(false);
@@ -212,12 +139,12 @@ const validationSuccess = ref(false);
 const error = ref<string | null>(null);
 
 const rules = {
-  required: (value: string) => !!value || t("field_required"),
+  required: (value: string) => !!value || t('field_required'),
 };
 
 const requestToken = async () => {
   if (!authStore.userId) {
-    error.value = t("user_not_logged_in");
+    error.value = t('user_not_logged_in');
     return;
   }
 
@@ -227,11 +154,10 @@ const requestToken = async () => {
   try {
     await userService.requestValidationEmail(authStore.userId);
     tokenRequested.value = true;
-    showSuccess(t("token_sent_success"));
+    showSuccess(t('token_sent_success'));
   } catch (err) {
-    error.value =
-      err instanceof Error ? err.message : t("token_request_failed");
-    showError(t("token_request_failed"));
+    error.value = err instanceof Error ? err.message : t('token_request_failed');
+    showError(t('token_request_failed'));
   } finally {
     requestingToken.value = false;
   }
@@ -239,7 +165,7 @@ const requestToken = async () => {
 
 const validateAccount = async () => {
   if (!validationToken.value || !authStore.email) {
-    error.value = t("missing_token_or_email");
+    error.value = t('missing_token_or_email');
     return;
   }
 
@@ -258,23 +184,22 @@ const validateAccount = async () => {
     await authStore.fetchUserAndCompany(authData.userId, authData.role);
 
     validationSuccess.value = true;
-    showSuccess(t("validation_success"));
+    showSuccess(t('validation_success'));
 
     // Redirect after a short delay
     setTimeout(() => {
-      router.push("/");
+      router.push('/');
     }, 3000);
   } catch (err) {
-    error.value =
-      err instanceof Error ? err.message : t("validation_failed");
-    showError(t("validation_failed"));
+    error.value = err instanceof Error ? err.message : t('validation_failed');
+    showError(t('validation_failed'));
   } finally {
     validating.value = false;
   }
 };
 
 const goToDashboard = () => {
-  router.push("/");
+  router.push('/');
 };
 </script>
 
@@ -332,7 +257,8 @@ const goToDashboard = () => {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -340,4 +266,3 @@ const goToDashboard = () => {
   }
 }
 </style>
-

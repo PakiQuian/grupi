@@ -9,17 +9,13 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AppBar: typeof import('./components/AppBar.vue')['default']
-    AppFooter: typeof import('./components/AppFooter.vue')['default']
     CategoryList: typeof import('./components/CategoryList.vue')['default']
     FabCreateProduct: typeof import('./components/FabCreateProduct.vue')['default']
-    HelloWorld: typeof import('./components/HelloWorld.vue')['default']
     NotificationContainer: typeof import('./components/NotificationContainer.vue')['default']
     PoolCard: typeof import('./components/PoolCard.vue')['default']
     ProductCard: typeof import('./components/ProductCard.vue')['default']
-    ProductSearchBar: typeof import('./components/ProductSearchBar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchBar: typeof import('./components/SearchBar.vue')['default']
-    ValidationBanner: typeof import('./components/ValidationBanner.vue')['default']
   }
 }

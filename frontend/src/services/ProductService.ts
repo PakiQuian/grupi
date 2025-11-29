@@ -1,15 +1,16 @@
-export interface MyProductsParams {
-  company_id: number;
-  search?: string;
-  page?: number;
-  order_by?: string;
-  desc?: boolean;
-}
-import api from "./api";
-import type { Product } from "@/models";
+import api from './api';
+import type { Product } from '@/models';
+import type { CachedListResponse } from '@/models/Http';
 
 export interface ProductListParams {
   page?: number;
+  company_id?: number;
+  category_id?: number;
+  search?: string;
+  price_min?: number;
+  price_max?: number;
+  order_by?: string;
+  desc?: boolean;
 }
 
 export interface CreateProductData {
@@ -28,29 +29,54 @@ export interface EditProductData {
 }
 
 export class ProductService {
-  async list(
-    params?: ProductListParams
-  ): Promise<{ data: Product[]; totalCount: number }> {
-    const response = await api.get("/products", { params });
+  /**
+   * Fetches products with Conditional GET support.
+   */
+  async list(params?: ProductListParams, currentEtag?: string | null): Promise<CachedListResponse<Product[]>> {
+    const headers: Record<string, string> = {};
+
+    if (currentEtag) {
+      headers['If-None-Match'] = currentEtag;
+    }
+
+    const response = await api.get('/products', {
+      params,
+      headers,
+    });
+
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag ? currentEtag : null,
+        totalCount: 0,
+      };
+    }
+
+    const newEtag = response.headers['etag'] || null;
+    const cleanEtag = newEtag ? newEtag.replace(/"/g, '') : null;
+
     return {
       data: response.data,
-      totalCount: parseInt(response.headers["x-total-count"] || "0", 10),
+      notModified: false,
+      etag: cleanEtag,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
     };
   }
 
   async getById(id: number): Promise<Product> {
     const response = await api.get(`/products/${id}`, {
       headers: {
-        Accept: "application/vnd.grupi.product.v1+json",
+        Accept: 'application/vnd.grupi.product.v1+json',
       },
     });
     return response.data;
   }
 
   async create(data: CreateProductData): Promise<Product> {
-    const response = await api.post("/products", data, {
+    const response = await api.post('/products', data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.product.v1+json",
+        'Content-Type': 'application/vnd.grupi.product.v1+json',
       },
     });
     return response.data;
@@ -59,7 +85,7 @@ export class ProductService {
   async update(id: number, data: EditProductData): Promise<void> {
     await api.patch(`/products/${id}`, data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.product.v1+json",
+        'Content-Type': 'application/vnd.grupi.product.v1+json',
       },
     });
   }

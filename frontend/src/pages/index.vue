@@ -21,16 +21,9 @@
                 flat
               />
             </v-form>
-            
+
             <!-- Search Button -->
-            <v-btn
-              type="submit"
-              color="primary"
-              size="x-large"
-              class="search-btn elevation-6 rounded-xl"
-              @click="onSearchSubmit"
-              icon
-            >
+            <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" @click="onSearchSubmit" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
           </div>
@@ -38,10 +31,7 @@
       </v-row>
 
       <!-- Categories -->
-      <CategoryList 
-        :categories="categories || []"
-        :selected-category-id="selectedCategoryId"
-      />
+      <CategoryList :categories="categories || []" :selected-category-id="selectedCategoryId" />
 
       <!-- Loading State -->
       <div v-if="isLoading" class="text-center py-8">
@@ -55,37 +45,21 @@
           <h2 class="text-h4 font-weight-bold text-primary">
             {{ $t('hottest_pools') }}
           </h2>
-          <router-link 
-            to="/pools" 
-            class="ml-2 text-decoration-none text-primary"
-          >
+          <router-link to="/pools" class="ml-2 text-decoration-none text-primary">
             <v-icon color="primary">mdi-chevron-right</v-icon>
           </router-link>
         </div>
         <v-divider class="mb-4" />
-        
+
         <v-row v-if="hotPools && hotPools.length">
-          <v-col
-            v-for="pool in hotPools"
-            :key="pool.id"
-            cols="12" md="6" lg="4"
-            class="pb-3 pt-2"
-          >
-            <PoolCard 
-              :pool="pool" 
-              :category="getCategoryById(pool.categoryId)"
-            />
+          <v-col v-for="pool in hotPools" :key="pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+            <PoolCard :pool="pool" :category="getCategoryById(pool.categoryId)" />
           </v-col>
         </v-row>
-          
+
         <!-- Empty state for hot pools -->
         <div v-else class="text-center py-8">
-          <v-img
-            src="@/assets/empty.svg"
-            alt="Empty list"
-            max-width="400"
-            class="mx-auto mb-4"
-          />
+          <v-img src="@/assets/empty.svg" alt="Empty list" max-width="400" class="mx-auto mb-4" />
           <p class="text-body-1 text-grey-darken-1">No hot pools available</p>
         </div>
       </div>
@@ -96,26 +70,15 @@
           <h2 class="text-h4 font-weight-bold text-primary">
             {{ $t('pools_near_you') }}
           </h2>
-          <router-link 
-            :to="nearYouLink" 
-            class="ml-2 text-decoration-none text-primary"
-          >
+          <router-link :to="nearYouLink" class="ml-2 text-decoration-none text-primary">
             <v-icon color="primary">mdi-chevron-right</v-icon>
           </router-link>
         </div>
         <v-divider class="mb-4" />
-        
+
         <v-row v-if="nearPools && nearPools.length">
-          <v-col
-            v-for="pool in nearPools"
-            :key="pool.id"
-            cols="12" md="6" lg="4"
-            class="pb-3 pt-2"
-          >
-            <PoolCard 
-              :pool="pool" 
-              :category="getCategoryById(pool.categoryId)"
-            />
+          <v-col v-for="pool in nearPools" :key="pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+            <PoolCard :pool="pool" :category="getCategoryById(pool.categoryId)" />
           </v-col>
         </v-row>
       </div>
@@ -124,65 +87,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import CategoryList from '@/components/CategoryList.vue'
-import PoolCard from '@/components/PoolCard.vue'
-import { useLandingPage } from '@/composables/useLandingPage'
-import { useUserStore } from '@/stores/user'
-import type { Category } from '@/models'
+import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import CategoryList from '@/components/CategoryList.vue';
+import PoolCard from '@/components/PoolCard.vue';
+import { useLandingPage } from '@/composables/useLandingPage';
+import { useUserStore } from '@/stores/users';
+import type { Category } from '@/models';
 
 // Composables
-const router = useRouter()
-const userStore = useUserStore()
-const landingData = useLandingPage()
+const router = useRouter();
+const userStore = useUserStore();
+const landingData = useLandingPage();
 
 // Template refs
-const searchForm = ref()
+const searchForm = ref();
 
 // Destructure from composable
-const {
-  isLoading,
-  categories,
-  hotPools,
-  nearPools,
-  searchQuery,
-  hasHotPools,
-  hasNearPools,
-  handleSearch,
-  loadAll
-} = landingData
+const { isLoading, categories, hotPools, nearPools, searchQuery, hasHotPools, hasNearPools, handleSearch, loadAll } = landingData;
 
 // State
-const selectedCategoryId = ref<number | undefined>()
+const selectedCategoryId = ref<number | undefined>();
 
 // Computed
 const nearYouLink = computed(() => {
-  return userStore.currentUser?.location 
-    ? `/pools?location_id=${userStore.currentUser.location.id}`
-    : '/pools'
-})
+  return userStore.currentUser?.location ? `/pools?location_id=${userStore.currentUser.location.id}` : '/pools';
+});
 
 // Methods
 const onSearchSubmit = () => {
-  handleSearch(searchQuery.value)
-}
+  handleSearch(searchQuery.value);
+};
 
 const getCategoryById = (categoryId: number): Category | undefined => {
-  return categories.value?.find(cat => cat.id === categoryId)
-}
+  return categories.value?.find((cat) => cat.id === categoryId);
+};
 
 // Lifecycle
 onMounted(async () => {
   // Load user data first
   if (userStore.isAuthenticated) {
-    await userStore.fetchCurrentUser()
+    await userStore.fetchCurrentUser();
   }
-  
+
   // Load landing page data
-  const userId = userStore.getUserId
-  await loadAll(userId)
-})
+  const userId = userStore.getUserId;
+  await loadAll(userId);
+});
 </script>
 
 <style scoped>
@@ -190,8 +141,6 @@ onMounted(async () => {
   min-height: 100vh;
   background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
 }
-
-
 
 .text-primary {
   color: rgb(var(--v-theme-primary)) !important;
@@ -311,5 +260,4 @@ router-link:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(127, 0, 255, 0.4) !important;
 }
-
 </style>

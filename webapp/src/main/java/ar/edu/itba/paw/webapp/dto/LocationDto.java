@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Location;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class LocationDto {
@@ -83,5 +84,9 @@ public class LocationDto {
         this.users = users;
     }
 
-}
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, poolsCount, self, pools, users);
+    }
 
+}

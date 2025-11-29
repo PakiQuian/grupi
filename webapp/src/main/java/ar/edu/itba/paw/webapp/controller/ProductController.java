@@ -84,7 +84,6 @@ public class ProductController {
     @Produces(CustomMediaType.APPLICATION_PRODUCT_JSON)
     public Response getProduct(@PathParam("product_id") final int productId) {
         final Product product = productService.findById(productId).orElseThrow(NotFoundException::new);
-        // TODO: eTag
         return Response.ok(ProductDto.fromProduct(uriInfo, product)).build();
     }
 

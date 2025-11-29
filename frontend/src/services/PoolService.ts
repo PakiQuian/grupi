@@ -1,5 +1,6 @@
-import api from "./api";
-import type { Pool, PoolApiResponse } from "@/models";
+import type { CachedListResponse } from '@/models/Http';
+import api from './api';
+import type { Pool } from '@/models';
 
 export interface PoolListParams {
   product_id?: number;
@@ -26,33 +27,39 @@ export interface EditPoolData {
 }
 
 export class PoolService {
-  async list(
-    params?: PoolListParams
-  ): Promise<{ data: PoolApiResponse[]; totalCount: number }> {
-    const response = await api.get("/pools", { params });
+  async list(params?: PoolListParams, currentEtag?: string | null): Promise<CachedListResponse<Pool[]>> {
+    const headers: Record<string, string> = {};
+    if (currentEtag) {
+      headers['If-None-Match'] = currentEtag;
+    }
+    const response = await api.get('/pools', { params, headers });
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag || null,
+        totalCount: 0,
+      };
+    }
+    const rawEtag = response.headers['etag'];
+    const cleanEtag = rawEtag ? rawEtag.replace(/"/g, '') : null;
     return {
       data: response.data,
-      totalCount: parseInt(response.headers["x-total-count"] || "0", 10),
+      notModified: false,
+      etag: cleanEtag,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
     };
   }
 
   async getById(id: number): Promise<Pool> {
-    const response = await api.get(`/pools/${id}`, {
-      headers: {
-        Accept: "application/vnd.grupi.pool.v1+json",
-      },
-    });
-    const enriched = await enrichPool(response.data as PoolApiResponse);
-    if (!enriched) {
-      throw new Error("Failed to enrich pool data");
-    }
-    return enriched;
+    const response = await api.get(`/pools/${id}`);
+    return response.data;
   }
 
   async create(data: CreatePoolData): Promise<Pool> {
-    const response = await api.post("/pools", data, {
+    const response = await api.post('/pools', data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.pool.v1+json",
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
       },
     });
     return response.data;
@@ -61,7 +68,7 @@ export class PoolService {
   async update(id: number, data: EditPoolData): Promise<void> {
     await api.patch(`/pools/${id}`, data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.pool.v1+json",
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
       },
     });
   }
@@ -72,7 +79,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.copy.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.copy.v1+json',
         },
       }
     );
@@ -85,7 +92,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.await.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.await.v1+json',
         },
       }
     );
@@ -97,7 +104,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.pause.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.pause.v1+json',
         },
       }
     );
@@ -109,7 +116,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.cancel.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.cancel.v1+json',
         },
       }
     );
@@ -121,7 +128,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.deliver.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.deliver.v1+json',
         },
       }
     );
@@ -133,7 +140,7 @@ export class PoolService {
       {},
       {
         headers: {
-          "Content-Type": "application/vnd.grupi.pool.finish.v1+json",
+          'Content-Type': 'application/vnd.grupi.pool.finish.v1+json',
         },
       }
     );

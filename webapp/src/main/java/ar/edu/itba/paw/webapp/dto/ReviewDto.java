@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.db.Review;
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.Date;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ReviewDto {
@@ -99,5 +100,9 @@ public class ReviewDto {
         this.product = product;
     }
 
-}
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, rating, description, createdAt, self, reviewer, product);
+    }
 
+}

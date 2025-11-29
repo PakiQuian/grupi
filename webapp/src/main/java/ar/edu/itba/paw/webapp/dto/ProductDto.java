@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Product;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ProductDto {
@@ -181,6 +182,11 @@ public class ProductDto {
 
     public void setImage(URI image) {
         this.image = image;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, description, price, rating, fiveStars, fourStars, threeStars, twoStars, oneStar, self, pools, reviews, image, company, category);
     }
 
 }

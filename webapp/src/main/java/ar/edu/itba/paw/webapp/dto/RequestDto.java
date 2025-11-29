@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Request;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class RequestDto {
@@ -111,6 +112,11 @@ public class RequestDto {
 
     public void setPool(URI pool) {
         this.pool = pool;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, status, quantity, downPaymentDocumentId, finalPaymentDocumentId, total, self, user, pool);
     }
 
 }

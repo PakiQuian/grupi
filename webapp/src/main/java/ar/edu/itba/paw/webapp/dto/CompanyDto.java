@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.Company;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class CompanyDto {
@@ -133,5 +134,9 @@ public class CompanyDto {
         this.imageId = imageId;
     }
 
-}
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, address, email, phone, validated, cbu, self, products, owner, imageId);
+    }
 
+}

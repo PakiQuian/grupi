@@ -14,8 +14,8 @@
               </v-avatar>
             </div>
             <h1 class="text-h4 font-weight-bold text-white mb-2">
-              {{ user.displayName || user.firstName || user.name || "User" }}
-              {{ user.lastName || "" }}
+              {{ user.displayName || user.firstName || user.name || 'User' }}
+              {{ user.lastName || '' }}
             </h1>
             <p class="text-subtitle-1 text-white opacity-90">
               {{ user.email }}
@@ -35,9 +35,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-identifier</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >User ID</v-list-item-title
-                    >
+                    <v-list-item-title class="font-weight-medium">User ID</v-list-item-title>
                     <v-list-item-subtitle>{{ user.id }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -48,9 +46,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-email</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Email</v-list-item-title
-                    >
+                    <v-list-item-title class="font-weight-medium">Email</v-list-item-title>
                     <v-list-item-subtitle>{{ user.email }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -61,12 +57,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-account</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Name</v-list-item-title
-                    >
-                    <v-list-item-subtitle>
-                      {{ user.firstName || user.name }} {{ user.lastName || "" }}
-                    </v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Name</v-list-item-title>
+                    <v-list-item-subtitle> {{ user.firstName || user.name }} {{ user.lastName || '' }} </v-list-item-subtitle>
                   </v-list-item>
 
                   <v-divider class="my-2" v-if="user.firstName || user.name" />
@@ -76,12 +68,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-map-marker</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Location</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      user.location.name
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Location</v-list-item-title>
+                    <v-list-item-subtitle>{{ user.location.name }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
               </v-col>
@@ -94,12 +82,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-domain</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Company</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      user.company.name
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Company</v-list-item-title>
+                    <v-list-item-subtitle>{{ user.company.name }}</v-list-item-subtitle>
                   </v-list-item>
 
                   <v-divider class="my-2" v-if="user.company" />
@@ -108,21 +92,13 @@
                   <v-list-item>
                     <template v-slot:prepend>
                       <v-icon :color="user.validated ? 'success' : 'warning'">
-                        {{
-                          user.validated ? "mdi-check-circle" : "mdi-clock-alert"
-                        }}
+                        {{ user.validated ? 'mdi-check-circle' : 'mdi-clock-alert' }}
                       </v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Account Status</v-list-item-title
-                    >
+                    <v-list-item-title class="font-weight-medium">Account Status</v-list-item-title>
                     <v-list-item-subtitle>
-                      <v-chip
-                        :color="user.validated ? 'success' : 'warning'"
-                        size="small"
-                        variant="flat"
-                      >
-                        {{ user.validated ? "Verified" : "Pending Verification" }}
+                      <v-chip :color="user.validated ? 'success' : 'warning'" size="small" variant="flat">
+                        {{ user.validated ? 'Verified' : 'Pending Verification' }}
                       </v-chip>
                     </v-list-item-subtitle>
                   </v-list-item>
@@ -134,13 +110,9 @@
                     <template v-slot:prepend>
                       <v-icon color="error">mdi-shield-crown</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Role</v-list-item-title
-                    >
+                    <v-list-item-title class="font-weight-medium">Role</v-list-item-title>
                     <v-list-item-subtitle>
-                      <v-chip color="error" size="small" variant="flat">
-                        Administrator
-                      </v-chip>
+                      <v-chip color="error" size="small" variant="flat"> Administrator </v-chip>
                     </v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
@@ -149,49 +121,24 @@
           </v-card-text>
 
           <!-- Validation Alert -->
-          <v-card-text
-            v-if="isCurrentUser && user && !user.validated"
-            class="pa-6 pt-0"
-          >
+          <v-card-text v-if="isCurrentUser && user && !user.validated" class="pa-6 pt-0">
             <v-alert type="warning" variant="tonal" prominent class="mb-0">
               <template #prepend>
                 <v-icon size="32">mdi-shield-alert</v-icon>
               </template>
-              <div
-                class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between"
-              >
+              <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between">
                 <div class="mb-3 mb-sm-0">
-                  <div class="text-subtitle-1 font-weight-bold mb-1">
-                    Account Validation Required
-                  </div>
-                  <div class="text-body-2">
-                    Please validate your account to access all features.
-                  </div>
+                  <div class="text-subtitle-1 font-weight-bold mb-1">Account Validation Required</div>
+                  <div class="text-body-2">Please validate your account to access all features.</div>
                 </div>
-                <v-btn
-                  color="warning"
-                  variant="elevated"
-                  to="/validate-account"
-                  prepend-icon="mdi-check-decagram"
-                  class="text-none"
-                >
-                  Validate Now
-                </v-btn>
+                <v-btn color="warning" variant="elevated" to="/validate-account" prepend-icon="mdi-check-decagram" class="text-none"> Validate Now </v-btn>
               </div>
             </v-alert>
           </v-card-text>
 
           <!-- Actions -->
           <v-card-actions class="pa-6 pt-0" v-if="isCurrentUser">
-            <v-btn
-              color="primary"
-              variant="flat"
-              size="large"
-              block
-              prepend-icon="mdi-pencil"
-            >
-              Edit Profile
-            </v-btn>
+            <v-btn color="primary" variant="flat" size="large" block prepend-icon="mdi-pencil"> Edit Profile </v-btn>
           </v-card-actions>
         </v-card>
 
@@ -206,61 +153,31 @@
         <!-- Error State -->
         <v-card v-else class="elevation-4">
           <v-card-text class="text-center py-12">
-            <v-icon size="64" color="error" class="mb-4"
-              >mdi-alert-circle</v-icon
-            >
+            <v-icon size="64" color="error" class="mb-4">mdi-alert-circle</v-icon>
             <p class="text-h6 text-error mb-2">User Not Found</p>
-            <p class="text-body-2 text-medium-emphasis">
-              The user you're looking for doesn't exist or you don't have
-              permission to view it.
-            </p>
-            <v-btn color="primary" variant="flat" class="mt-4" to="/">
-              Go Home
-            </v-btn>
+            <p class="text-body-2 text-medium-emphasis">The user you're looking for doesn't exist or you don't have permission to view it.</p>
+            <v-btn color="primary" variant="flat" class="mt-4" to="/"> Go Home </v-btn>
           </v-card-text>
         </v-card>
 
         <!-- Company Status Card -->
-        <v-card
-          v-if="isCurrentUser && isCompanyUser"
-          class="elevation-4 company-status-card"
-        >
+        <v-card v-if="isCurrentUser && isCompanyUser" class="elevation-4 company-status-card">
           <!-- Header with gradient -->
-          <v-card-title
-            :class="`company-header ${companyStatusColor} pa-6 text-center`"
-          >
+          <v-card-title :class="`company-header ${companyStatusColor} pa-6 text-center`">
             <div class="company-avatar mb-4">
-              <v-avatar
-                v-if="currentCompany && companyImageUrl"
-                size="120"
-                class="elevation-4"
-              >
-                <v-img
-                  :src="companyImageUrl"
-                  :alt="currentCompany?.name || 'Company'"
-                  cover
-                />
+              <v-avatar v-if="currentCompany && companyImageUrl" size="120" class="elevation-4">
+                <v-img :src="companyImageUrl" :alt="currentCompany?.name || 'Company'" cover />
               </v-avatar>
-              <v-avatar
-                v-else
-                :color="companyStatusColor"
-                size="120"
-                class="elevation-4"
-              >
+              <v-avatar v-else :color="companyStatusColor" size="120" class="elevation-4">
                 <v-icon size="60" color="white">
                   {{ companyStatusIcon }}
                 </v-icon>
               </v-avatar>
             </div>
             <h1 class="text-h4 font-weight-bold text-white mb-2">
-              {{ currentCompany?.name || "Company Information" }}
+              {{ currentCompany?.name || 'Company Information' }}
             </h1>
-            <v-chip
-              :color="companyStatusColor"
-              size="small"
-              variant="flat"
-              class="mt-1"
-            >
+            <v-chip :color="companyStatusColor" size="small" variant="flat" class="mt-1">
               {{ companyStatusChip }}
             </v-chip>
           </v-card-title>
@@ -281,12 +198,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-domain</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Company Name</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      currentCompany.name
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Company Name</v-list-item-title>
+                    <v-list-item-subtitle>{{ currentCompany.name }}</v-list-item-subtitle>
                   </v-list-item>
 
                   <v-divider class="my-2" />
@@ -295,12 +208,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-email</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Email</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      currentCompany.email
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Email</v-list-item-title>
+                    <v-list-item-subtitle>{{ currentCompany.email }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
               </v-col>
@@ -312,12 +221,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-map-marker</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Address</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      currentCompany.address
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Address</v-list-item-title>
+                    <v-list-item-subtitle>{{ currentCompany.address }}</v-list-item-subtitle>
                   </v-list-item>
 
                   <v-divider class="my-2" />
@@ -326,12 +231,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-phone</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >Phone</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      currentCompany.phone
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">Phone</v-list-item-title>
+                    <v-list-item-subtitle>{{ currentCompany.phone }}</v-list-item-subtitle>
                   </v-list-item>
 
                   <v-divider class="my-2" v-if="currentCompany.phone" />
@@ -340,42 +241,16 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-bank</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium"
-                      >CBU</v-list-item-title
-                    >
-                    <v-list-item-subtitle>{{
-                      currentCompany.cbu
-                    }}</v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">CBU</v-list-item-title>
+                    <v-list-item-subtitle>{{ currentCompany.cbu }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
               </v-col>
             </v-row>
 
             <v-card-actions class="pa-0 mt-4">
-              <v-btn
-                v-if="!currentCompany"
-                color="primary"
-                variant="elevated"
-                size="large"
-                block
-                to="/add-company"
-                prepend-icon="mdi-plus-circle"
-                class="text-none"
-              >
-                Add Company Information
-              </v-btn>
-              <v-btn
-                v-else
-                color="primary"
-                variant="elevated"
-                size="large"
-                block
-                to="/add-company"
-                prepend-icon="mdi-pencil"
-                class="text-none"
-              >
-                Edit Company Information
-              </v-btn>
+              <v-btn v-if="!currentCompany" color="primary" variant="elevated" size="large" block to="/add-company" prepend-icon="mdi-plus-circle" class="text-none"> Add Company Information </v-btn>
+              <v-btn v-else color="primary" variant="elevated" size="large" block to="/add-company" prepend-icon="mdi-pencil" class="text-none"> Edit Company Information </v-btn>
             </v-card-actions>
           </v-card-text>
         </v-card>
@@ -386,33 +261,19 @@
 
 <style scoped>
 .profile-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
 
 .profile-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .profile-avatar {
@@ -429,11 +290,7 @@
 }
 
 .company-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
@@ -451,23 +308,13 @@
 }
 
 .company-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .company-avatar {
@@ -494,11 +341,11 @@
 </style>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { useUserStore } from "@/stores/user";
-import { useAuthStore } from "@/stores/auth";
-import { useCompanyStore } from "@/stores/company";
-import type { User } from "@/models";
+import { computed } from 'vue';
+import { useUserStore } from '@/stores/users';
+import { useAuthStore } from '@/stores/auth';
+import { useCompanyStore } from '@/stores/companies';
+import type { User } from '@/models';
 
 const userStore = useUserStore();
 const authStore = useAuthStore();
@@ -514,49 +361,49 @@ const isCompanyUser = computed(() => authStore.isCompany);
 // Company status computed properties
 const companyStatusColor = computed(() => {
   if (!currentCompany.value) {
-    return "info"; // Company info not yet added
+    return 'info'; // Company info not yet added
   }
   if (!currentCompany.value.validated) {
-    return "warning"; // Company not validated
+    return 'warning'; // Company not validated
   }
-  return "success"; // Company validated
+  return 'success'; // Company validated
 });
 
 const companyStatusIcon = computed(() => {
   if (!currentCompany.value) {
-    return "mdi-information";
+    return 'mdi-information';
   }
   if (!currentCompany.value.validated) {
-    return "mdi-clock-alert";
+    return 'mdi-clock-alert';
   }
-  return "mdi-check-circle";
+  return 'mdi-check-circle';
 });
 
 const companyStatusMessage = computed(() => {
   if (!currentCompany.value) {
-    return "Company information has not been added yet. Please complete your company profile to start using company features.";
+    return 'Company information has not been added yet. Please complete your company profile to start using company features.';
   }
   if (!currentCompany.value.validated) {
     return "Your company information is pending admin verification. Once verified, you'll have access to all company features.";
   }
-  return "Your company has been verified and is active. You have access to all company features.";
+  return 'Your company has been verified and is active. You have access to all company features.';
 });
 
 const companyStatusChip = computed(() => {
   if (!currentCompany.value) {
-    return "Info Pending";
+    return 'Info Pending';
   }
   if (!currentCompany.value.validated) {
-    return "Pending Verification";
+    return 'Pending Verification';
   }
-  return "Verified";
+  return 'Verified';
 });
 
 const companyImageUrl = computed(() => {
   if (!currentCompany.value?.documentId) {
     return null;
   }
-  const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
+  const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
   return `${baseURL}/documents/${currentCompany.value.documentId}`;
 });
 
@@ -565,12 +412,12 @@ const getInitials = (user: User): string => {
     return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
   }
   if (user.firstName || user.name) {
-    const name = user.firstName || user.name || "";
+    const name = user.firstName || user.name || '';
     return name.substring(0, 2).toUpperCase();
   }
   if (user.email) {
     return user.email.substring(0, 2).toUpperCase();
   }
-  return "U";
+  return 'U';
 };
 </script>

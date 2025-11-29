@@ -12,7 +12,6 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.form.ReviewForm;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,7 +77,7 @@ public class ReviewController {
             @Context final Request request
     ) {
         final Review review = reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, review.hashCode(), () -> ReviewDto.fromReview(uriInfo, productId, review));
+        return Response.ok(ReviewDto.fromReview(uriInfo, productId, review)).build();
     }
 
     @POST

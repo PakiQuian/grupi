@@ -1,8 +1,7 @@
 import { defineStore } from "pinia";
-import { useUserStore } from "./user";
-import { useCompanyStore } from "./company";
 import { userService, api } from "@/services";
-import type { LoginCredentials } from "@/services/UserService";
+import type { LoginCredentials, RegisterData, CompanyRegisterData } from "@/services/UserService";
+import type { User, Company } from "@/models";
 
 interface AuthState {
   isLoading: boolean;
@@ -12,6 +11,9 @@ interface AuthState {
   userId: number | null;
   email: string | null;
   role: string | null;
+  currentUser: User | null;
+  currentCompany: Company | null;
+  accountValidated: boolean;
 }
 
 export enum UserRole {
@@ -31,6 +33,9 @@ export const useAuthStore = defineStore("auth", {
     userId: null,
     email: null,
     role: null,
+    currentUser: null,
+    currentCompany: null,
+    accountValidated: true,
   }),
 
   getters: {
@@ -42,9 +47,126 @@ export const useAuthStore = defineStore("auth", {
       state.role === UserRole.COMPANY_PENDING,
     isUser: (state) => state.role === UserRole.CLIENT,
     hasRole: (state) => (role: UserRole | string) => state.role === role,
+
+    hasLocation: (state): boolean => {
+      const locId = state.currentUser?.locationId;
+      return locId !== undefined && locId !== null && locId !== 0;
+    },
+
+    getUserId: (state): number | undefined => {
+      return state.currentUser?.id;
+    },
+
+    companiesLink: (state): string | undefined => {
+      return state.currentUser?.companies;
+    },
   },
 
   actions: {
+    // --- User and Company logic from user.ts and company.ts ---
+    setUser(rawUser: any) {
+      let finalId = rawUser.id;
+
+      if (!finalId && rawUser.self) {
+        const parts = rawUser.self.split("/");
+        const idStr = parts[parts.length - 1] || parts[parts.length - 2];
+        finalId = parseInt(idStr);
+      }
+
+      const cleanUser: User = {
+        ...rawUser,
+        id: finalId,
+      };
+
+      this.currentUser = cleanUser;
+      this.error = null;
+    },
+
+    setCompany(company: Company) {
+      this.currentCompany = company;
+    },
+
+    clearCompany() {
+      this.currentCompany = null;
+    },
+
+    clearError() {
+      this.error = null;
+    },
+
+    // --- Registration and profile logic from user.ts ---
+    async register(userData: RegisterData) {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const response = await userService.register(userData);
+        this.setUser(response.user);
+        return response.user;
+      } catch (error) {
+        this.error =
+          error instanceof Error ? error.message : "Registration failed";
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
+    async registerCompany(userData: CompanyRegisterData) {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const response = await userService.registerCompany(userData);
+        this.setUser(response.user);
+        return response.user;
+      } catch (error) {
+        this.error =
+          error instanceof Error
+            ? error.message
+            : "Company registration failed";
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
+    async fetchCurrentUser(userId?: number) {
+      this.isLoading = true;
+      this.error = null;
+      try {
+        const id = userId || this.currentUser?.id;
+        if (!id) {
+          throw new Error("No user ID provided");
+        }
+
+        const user = await userService.getById(id);
+        this.setUser(user);
+        return user;
+      } catch (error) {
+        console.error("Failed to fetch current user:", error);
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
+    async updateProfile(userData: Partial<User>) {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const updatedUser = await userService.updateProfile(userData);
+        this.setUser(updatedUser);
+        return updatedUser;
+      } catch (error) {
+        this.error =
+          error instanceof Error ? error.message : "Profile update failed";
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
     async login(credentials: LoginCredentials) {
       this.isLoading = true;
       this.error = null;
@@ -65,13 +187,9 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async fetchUserAndCompany(userId: number, role: string) {
-      const userStore = useUserStore();
-      const companyStore = useCompanyStore();
-
       try {
         const user = await userService.getById(userId);
-
-        userStore.setUser(user);
+        this.setUser(user);
 
         const isCompanyUser = [
           "ROLE_COMPANY_VERIFIED",
@@ -85,19 +203,19 @@ export const useAuthStore = defineStore("auth", {
             const response = await api.get(companiesLink);
 
             if (Array.isArray(response.data) && response.data.length > 0) {
-              companyStore.setCompany(response.data[0]);
+              this.setCompany(response.data[0]);
             } else {
               console.warn(
                 "User has company role but API returned no companies."
               );
-              companyStore.clearCompany();
+              this.clearCompany();
             }
           } catch (companyErr) {
             console.error("Failed to fetch company via link", companyErr);
-            companyStore.clearCompany();
+            this.clearCompany();
           }
         } else {
-          companyStore.clearCompany();
+          this.clearCompany();
         }
       } catch (err) {
         console.error("Failed to fetch user profile", err);
@@ -142,11 +260,8 @@ export const useAuthStore = defineStore("auth", {
       localStorage.removeItem("user_email");
       localStorage.removeItem("user_role");
 
-      const userStore = useUserStore();
-      const companyStore = useCompanyStore();
-
-      userStore.currentUser = null;
-      companyStore.clearCompany();
+      this.currentUser = null;
+      this.clearCompany();
     },
 
     async initializeAuth() {

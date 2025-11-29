@@ -1,28 +1,19 @@
 <template>
   <div class="register-page">
-    <v-container
-      fluid
-      class="d-flex justify-center align-center min-vh-100 pa-4"
-    >
+    <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="6" xl="5">
           <v-card class="register-card elevation-12 rounded-xl overflow-hidden">
             <v-card-title class="register-header pa-6 text-center">
               <div class="logo-section">
                 <div class="logo-wrapper mb-3">
-                  <v-img
-                    src="@/assets/logo.png"
-                    alt="Logo"
-                    width="80"
-                    class="mx-auto shake rounded-circle"
-                    style="background: white; padding: 6px"
-                  />
+                  <v-img src="@/assets/logo.png" alt="Logo" width="80" class="mx-auto shake rounded-circle" style="background: white; padding: 6px" />
                 </div>
                 <h1 class="text-h4 font-weight-bold text-white mb-1">
-                  {{ $t("grupi") }}
+                  {{ $t('grupi') }}
                 </h1>
                 <p class="text-subtitle-2 text-white opacity-90">
-                  {{ $t("create_account") }}
+                  {{ $t('create_account') }}
                 </p>
               </div>
             </v-card-title>
@@ -31,48 +22,32 @@
               <v-form @submit.prevent="handleRegister" ref="registerForm">
                 <div class="mb-6">
                   <h3 class="text-h6 font-weight-bold mb-3">
-                    {{ $t("account_type") }}
+                    {{ $t('account_type') }}
                   </h3>
                   <v-row class="ma-0">
                     <v-col cols="12" sm="6" class="pa-2">
-                      <v-card
-                        :class="[
-                          'account-type-card',
-                          { selected: !form.isCompany },
-                        ]"
-                        @click="form.isCompany = false"
-                      >
+                      <v-card :class="['account-type-card', { selected: !form.isCompany }]" @click="form.isCompany = false">
                         <div class="pa-4 text-center">
-                          <v-icon size="48" color="primary" class="mb-2"
-                            >mdi-account</v-icon
-                          >
+                          <v-icon size="48" color="primary" class="mb-2">mdi-account</v-icon>
                           <h4 class="text-subtitle-1 font-weight-bold">
-                            {{ $t("client") }}
+                            {{ $t('client') }}
                           </h4>
                           <p class="text-caption text-grey-darken-1 mb-0">
-                            {{ $t("client_description") }}
+                            {{ $t('client_description') }}
                           </p>
                         </div>
                       </v-card>
                     </v-col>
 
                     <v-col cols="12" sm="6" class="pa-2">
-                      <v-card
-                        :class="[
-                          'account-type-card',
-                          { selected: form.isCompany },
-                        ]"
-                        @click="form.isCompany = true"
-                      >
+                      <v-card :class="['account-type-card', { selected: form.isCompany }]" @click="form.isCompany = true">
                         <div class="pa-4 text-center">
-                          <v-icon size="48" color="primary" class="mb-2"
-                            >mdi-office-building</v-icon
-                          >
+                          <v-icon size="48" color="primary" class="mb-2">mdi-office-building</v-icon>
                           <h4 class="text-subtitle-1 font-weight-bold">
-                            {{ $t("company") }}
+                            {{ $t('company') }}
                           </h4>
                           <p class="text-caption text-grey-darken-1 mb-0">
-                            {{ $t("company_description") }}
+                            {{ $t('company_description') }}
                           </p>
                         </div>
                       </v-card>
@@ -83,7 +58,7 @@
                 <v-divider class="mb-4" />
 
                 <h3 class="text-h6 font-weight-bold mb-4">
-                  {{ $t("personal_information") }}
+                  {{ $t('personal_information') }}
                 </h3>
 
                 <v-row>
@@ -142,9 +117,7 @@
                       variant="outlined"
                       density="comfortable"
                       prepend-inner-icon="mdi-lock"
-                      :append-inner-icon="
-                        showPassword ? 'mdi-eye' : 'mdi-eye-off'
-                      "
+                      :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                       @click:append-inner="showPassword = !showPassword"
                       color="primary"
                       class="mb-2"
@@ -161,12 +134,8 @@
                       variant="outlined"
                       density="comfortable"
                       prepend-inner-icon="mdi-lock"
-                      :append-inner-icon="
-                        showPasswordConfirm ? 'mdi-eye' : 'mdi-eye-off'
-                      "
-                      @click:append-inner="
-                        showPasswordConfirm = !showPasswordConfirm
-                      "
+                      :append-inner-icon="showPasswordConfirm ? 'mdi-eye' : 'mdi-eye-off'"
+                      @click:append-inner="showPasswordConfirm = !showPasswordConfirm"
                       color="primary"
                       class="mb-2"
                       :rules="passwordConfirmRules"
@@ -194,45 +163,25 @@
                 />
 
                 <!-- Info Alert for Company Users -->
-                <v-alert
-                  v-if="form.isCompany"
-                  type="info"
-                  variant="tonal"
-                  density="compact"
-                  class="mb-4"
-                  icon="mdi-information"
-                >
-                  {{ $t("company_info_message") }}
+                <v-alert v-if="form.isCompany" type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
+                  {{ $t('company_info_message') }}
                 </v-alert>
 
                 <!-- Register Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="register-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="register-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
-                    <v-icon>{{
-                      form.isCompany
-                        ? "mdi-office-building-plus"
-                        : "mdi-account-plus"
-                    }}</v-icon>
+                    <v-icon>{{ form.isCompany ? 'mdi-office-building-plus' : 'mdi-account-plus' }}</v-icon>
                   </template>
-                  {{ $t("register") }}
+                  {{ $t('register') }}
                 </v-btn>
 
                 <!-- Login Link -->
                 <div class="text-center">
                   <p class="text-body-2 text-grey-darken-1 mb-2">
-                    {{ $t("already_have_account") }}
+                    {{ $t('already_have_account') }}
                   </p>
                   <v-btn variant="text" color="primary" to="/login">
-                    {{ $t("sign_in") }}
+                    {{ $t('sign_in') }}
                   </v-btn>
                 </div>
               </v-form>
@@ -245,18 +194,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
-import { useUserStore } from "@/stores/user";
-import { useNotifications } from "@/composables/useNotifications";
-import { locationService, userService } from "@/services";
-import type { Location } from "@/models";
+import { ref, computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
+import { useNotifications } from '@/composables/useNotifications';
+import { locationService, userService } from '@/services';
+import type { Location } from '@/models';
 
 // Composables
 const router = useRouter();
 const { t } = useI18n();
-const userStore = useUserStore();
+const authStore = useAuthStore();
 const { showSuccess, handleApiError } = useNotifications();
 
 // Refs
@@ -268,26 +217,26 @@ const locations = ref<Location[]>([]);
 // Form data
 const form = ref({
   isCompany: false,
-  firstName: "",
-  lastName: "",
-  email: "",
-  password: "",
-  passwordConfirmation: "",
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+  passwordConfirmation: '',
   locationId: null as number | null,
 });
 
 // Field-specific errors
 const fieldErrors = ref({
-  firstName: "",
-  lastName: "",
-  email: "",
-  password: "",
-  passwordConfirmation: "",
-  locationId: "",
+  firstName: '',
+  lastName: '',
+  email: '',
+  password: '',
+  passwordConfirmation: '',
+  locationId: '',
 });
 
 // Computed
-const isLoading = computed(() => userStore.isLoading);
+const isLoading = computed(() => authStore.isLoading);
 
 const isFormValid = computed(() => {
   return (
@@ -297,30 +246,21 @@ const isFormValid = computed(() => {
     form.value.password &&
     form.value.passwordConfirmation &&
     form.value.locationId &&
-    form.value.email.includes("@") &&
+    form.value.email.includes('@') &&
     form.value.password === form.value.passwordConfirmation
   );
 });
 
 // Validation rules
 const rules = {
-  required: (v: string) => !!v || t("field_required"),
+  required: (v: string) => !!v || t('field_required'),
 };
 
-const emailRules = [
-  (v: string) => !!v || t("email_required"),
-  (v: string) => /.+@.+\..+/.test(v) || t("email_invalid"),
-];
+const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
-const passwordRules = [
-  (v: string) => !!v || t("password_required"),
-  (v: string) => v.length >= 6 || t("password_min_length"),
-];
+const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 6 || t('password_min_length')];
 
-const passwordConfirmRules = [
-  (v: string) => !!v || t("password_confirm_required"),
-  (v: string) => v === form.value.password || t("passwords_must_match"),
-];
+const passwordConfirmRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.value.password || t('passwords_must_match')];
 
 // Methods
 const handleRegister = async () => {
@@ -332,12 +272,12 @@ const handleRegister = async () => {
   try {
     // Clear previous errors
     fieldErrors.value = {
-      firstName: "",
-      lastName: "",
-      email: "",
-      password: "",
-      passwordConfirmation: "",
-      locationId: "",
+      firstName: '',
+      lastName: '',
+      email: '',
+      password: '',
+      passwordConfirmation: '',
+      locationId: '',
     };
 
     // Prepare registration data for UserController
@@ -355,18 +295,14 @@ const handleRegister = async () => {
     await userService.create(registerData);
 
     // Show success notification
-    showSuccess(
-      form.value.isCompany
-        ? t("register_success_company")
-        : t("register_success"),
-    );
+    showSuccess(form.value.isCompany ? t('register_success_company') : t('register_success'));
 
     // Redirect to login or OTP validation page
     setTimeout(() => {
-      router.push("/login");
+      router.push('/login');
     }, 1500);
   } catch (err) {
-    console.error("Registration failed:", err);
+    console.error('Registration failed:', err);
 
     // Handle specific field errors if returned by API
     const error = err as any;
@@ -383,7 +319,7 @@ const loadLocations = async () => {
   try {
     locations.value = await locationService.getAll();
   } catch (error) {
-    console.error("Failed to load locations:", error);
+    console.error('Failed to load locations:', error);
     handleApiError(error);
   }
 };
@@ -408,33 +344,19 @@ onMounted(() => {
 }
 
 .register-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
 
 .register-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .logo-section {
@@ -501,11 +423,7 @@ onMounted(() => {
   text-transform: none;
   letter-spacing: 0.5px;
   border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   transition: all 0.3s ease;
 }
 

@@ -12,7 +12,6 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,7 +93,7 @@ public class PoolController {
     @Produces(CustomMediaType.APPLICATION_POOL_JSON)
     public Response getPool(@PathParam("pool_id") final int poolId, @Context final Request request) {
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, pool.hashCode(), () -> PoolDto.fromPool(uriInfo, pool));
+        return Response.ok(PoolDto.fromPool(uriInfo, pool)).build();
     }
 
     @POST

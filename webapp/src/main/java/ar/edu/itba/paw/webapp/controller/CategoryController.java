@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CategoryDto;
-import ar.edu.itba.paw.webapp.utils.ControllerUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -40,10 +39,9 @@ public class CategoryController {
     @GET
     @Produces(CustomMediaType.APPLICATION_CATEGORY_JSON)
     @Path("/{category_id:\\d+}")
-    public Response getCategory(@PathParam("category_id") final int categoryId, @Context final Request request) {
+    public Response getCategory(@PathParam("category_id") final int categoryId) {
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
-        return ControllerUtils.buildUsingETag(request, category.hashCode(), () -> CategoryDto.fromCategory(uriInfo, category));
+        return Response.ok(CategoryDto.fromCategory(uriInfo, category)).build();
     }
 
 }
-
