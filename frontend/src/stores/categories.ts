@@ -7,9 +7,7 @@ import { ResourceCache } from '@/utils/ResourceCache';
 export const useCategoriesStore = defineStore('categories', () => {
   const cache = new ResourceCache<Category>(300);
   const listEtag = ref<string | null>(null);
-
   const list = ref<Category[]>([]);
-
   const items = computed(() => list.value);
 
   async function fetch(uri: string): Promise<Category> {
@@ -21,16 +19,12 @@ export const useCategoriesStore = defineStore('categories', () => {
     if (listEtag.value) {
       headers['If-None-Match'] = listEtag.value;
     }
-
     const response = await api.get('/categories', { headers });
-
     if (response.status === 304) {
       return;
     }
-
     list.value = response.data;
     listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
-
     if (Array.isArray(response.data)) {
       for (const category of response.data) {
         if (category.self) {
@@ -45,10 +39,7 @@ export const useCategoriesStore = defineStore('categories', () => {
   }
 
   return {
-    // State
     items,
-
-    // Methods
     fetch,
     fetchAll,
     getEntry,
