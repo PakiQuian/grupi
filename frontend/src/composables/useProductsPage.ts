@@ -43,26 +43,37 @@ export function useProductsPage() {
 
   const rawProducts = ref<Product[]>([]);
   const productsEtag = ref<string | null>(null);
+  const data = ref<any[]>([]);
 
-  const data = computed(() => {
-    return rawProducts.value.map((product: Product) => ({
-      product,
-      company: companiesStore.fetch(product.company),
-      category: categoriesStore.fetch(product.category),
-    }));
-  });
+  // TODO: esto no tendría que estar así. es un provisiempre nomas
+  let baseSearch: any = null;
 
   watch(
     rawProducts,
     async (newProducts) => {
-      if (newProducts.length === 0) return;
+      if (newProducts.length === 0) {
+        data.value = [];
+        if (baseSearch) baseSearch.isLoading.value = false;
+        return;
+      }
 
-      const companyUris = new Set(newProducts.map((p) => p.company).filter(Boolean));
-      const categoryUris = new Set(newProducts.map((p) => p.category).filter(Boolean));
+      const resolvedData = await Promise.all(
+        newProducts.map(async (product: Product) => {
+          const company = await companiesStore.fetch(product.company);
+          const category = await categoriesStore.fetch(product.category);
 
-      await Promise.allSettled([...Array.from(companyUris).map((uri) => companiesStore.fetch(uri)), ...Array.from(categoryUris).map((uri) => categoriesStore.fetch(uri))]);
+          return {
+            product,
+            company,
+            category,
+          };
+        })
+      );
+
+      data.value = resolvedData;
+      baseSearch.isLoading.value = false;
     },
-    { deep: true }
+    { deep: true, immediate: true }
   );
 
   const loadProducts = async () => {
@@ -99,7 +110,7 @@ export function useProductsPage() {
     }
   };
 
-  const baseSearch = useBaseSearch(initialFilters, loadProducts);
+  baseSearch = useBaseSearch(initialFilters, loadProducts);
 
   const resetCacheAndApply = () => {
     productsEtag.value = null;
