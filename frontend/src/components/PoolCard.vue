@@ -12,15 +12,15 @@
           <!-- Product details (when showProductDetails is true) -->
           <div v-if="showProductDetails">
             <!-- Product Name -->
-            <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="pool.product.name">
-              {{ pool.product.name }}
+            <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="product?.name">
+              {{ product?.name || 'Unknown Product' }}
             </h4>
 
             <!-- Company -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-domain</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate" :title="pool.product.company.name">
-                {{ pool.product.company.name }}
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="company?.name">
+                {{ company?.name || 'Unknown Company' }}
               </span>
             </div>
 
@@ -28,7 +28,7 @@
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate">
-                {{ pool.product.category.name }}
+                {{ category?.name || 'Uncategorized' }}
               </span>
             </div>
 
@@ -44,7 +44,7 @@
           <!-- Location only (when showProductDetails is false) -->
           <div v-else class="mb-2">
             <h4 class="text-h6 font-weight-bold logo-color pb-1">
-              Pool in {{ pool.location.name }}
+              Pool in {{ location?.name || 'Unknown Location' }}
             </h4>
           </div>
 
@@ -55,9 +55,9 @@
 
           <!-- Product Rating (when showProductDetails is true) -->
           <div v-if="showProductDetails" class="mb-2">
-            <div v-if="pool.product.rating && pool.product.rating > 0" class="pb-2 d-flex align-center" :title="pool.product.rating.toFixed(1)">
+            <div v-if="product?.rating && product.rating > 0" class="pb-2 d-flex align-center" :title="product.rating.toFixed(1)">
               <v-rating
-                :model-value="pool.product.rating"
+                :model-value="product.rating"
                 color="warning"
                 density="compact"
                 half-increments
@@ -69,7 +69,7 @@
                 class="mr-2"
               />
               <span class="text-caption text-medium-emphasis">
-                ({{ pool.product.rating.toFixed(1) }})
+                ({{ product.rating.toFixed(1) }})
               </span>
             </div>
             <div v-else class="pb-2">
@@ -91,8 +91,8 @@
         <!-- Right side - Product image (when showProductDetails is true) -->
         <v-col v-if="showProductDetails" cols="4" class="d-flex align-center">
           <v-img
-            :src="pool.product.imageUrl"
-            :alt="pool.product.name"
+            :src="product?.image || ''"
+            :alt="product?.name || 'Product'"
             height="150"
             class="rounded"
             cover
@@ -163,7 +163,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import type { Pool, Category } from '@/models'
+import type { Pool, Category, Company, Location, Product } from '@/models'
 
 interface UserRequest {
   id: number
@@ -175,6 +175,9 @@ interface UserRequest {
 
 interface Props {
   pool: Pool
+  product?: Product
+  location?: Location
+  company?: Company
   category?: Category
   showProductDetails?: boolean
   showUserRequest?: boolean
@@ -190,10 +193,10 @@ const router = useRouter()
 
 // Computed properties
 const locationText = computed(() => {
-  if (!props.pool.location || props.pool.location.id === null || props.pool.location.id === 1) {
+  if (!props.location || props.location.id === null || props.location.id === 1) {
     return 'No location'
   }
-  return props.pool.location.name
+  return props.location.name
 })
 
 const acceptedPercentage = computed(() => {

@@ -8,26 +8,23 @@ export enum PoolStatus {
 
 export interface Pool {
   id: number;
-  price: number;
-  productId: number;
-  locationId: number;
-  status: PoolStatus;
-  downPayment: number;
   minQuantity: number;
-
-  pendingRequestsSum: number;
-  acceptedRequestsSum: number;
-  acceptedRequestsCount: number;
-  acceptedOrDeliveredRequestsSum: number;
-  deliveredRequestsSum: number;
-  deliveredRequestsCount: number;
-  pendingRequestsCount: number;
-  productsRequestedCount: number;
-  rejectedRequestsCount: number;
-
+  status: PoolStatus;
   createdAt: string;
+  downPayment: number;
+  price: number;
+  acceptedOrDeliveredRequestsSum: number;
+  productsRequestedCount: number;
+  pendingRequestsCount: number;
+  pendingRequestsSum: number;
+  acceptedRequestsCount: number;
+  acceptedRequestsSum: number;
+  rejectedRequestsCount: number;
+  deliveredRequestsCount: number;
+  deliveredRequestsSum: number;
+
+  self: string;
   product: string;
   location: string;
-  self: string;
   requests: string;
 }

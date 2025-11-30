@@ -1,3 +1,4 @@
+// TODO: revisar si no queremos sacar este archivo y listo
 import { ref, reactive, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -17,14 +18,19 @@ export interface PaginationState {
   totalItems: number
 }
 
+export interface BaseSearchOptions<T extends BaseFilters> {
+  customURLBuilder?: (filters: T, initialFilters: T, query: Record<string, string>) => void
+  customURLParser?: (filters: T, query: Record<string, any>) => void
+}
+
 export function useBaseSearch<T extends BaseFilters>(
   initialFilters: T,
-  loadDataFn: () => Promise<void>
+  loadDataFn: () => Promise<void>,
+  options?: BaseSearchOptions<T>
 ) {
   const route = useRoute()
   const router = useRouter()
 
-  // State
   const isLoading = ref(false)
   const isSearching = ref(false)
   const filters = reactive<T>({ ...initialFilters })
@@ -34,19 +40,33 @@ export function useBaseSearch<T extends BaseFilters>(
     totalItems: 0
   })
 
-  // Computed
   const hasActiveFilters = computed(() => {
-    return filters.search ||
+    const baseHasFilters = filters.search ||
            filters.companyId ||
            filters.categoryId ||
            filters.priceMin ||
            filters.priceMax ||
            filters.orderBy !== initialFilters.orderBy ||
            filters.desc !== initialFilters.desc
+    
+    // Check additional filters for extended types
+    const extraKeys = Object.keys(filters).filter(
+      key => !['search', 'companyId', 'categoryId', 'priceMin', 'priceMax', 'orderBy', 'desc'].includes(key)
+    ) as (keyof T)[]
+    
+    // Cast reactive and initial filters to indexable records for runtime key checks
+    const _filters = filters as unknown as Record<string, any>
+    const _initial = initialFilters as unknown as Record<string, any>
+    
+    const hasExtraFilters = extraKeys.some(key => {
+      const value = _filters[key as string]
+      const initialValue = _initial[key as string]
+      return value !== initialValue && value !== null && value !== undefined && value !== ''
+    })
+    
+    return baseHasFilters || hasExtraFilters
   })
 
-  // Methods
-  // All handlers only update URL; the watcher handles data loading
   const handleSearch = () => {
     isSearching.value = true
     pagination.currentPage = 1
@@ -81,6 +101,10 @@ export function useBaseSearch<T extends BaseFilters>(
     if (filters.desc !== initialFilters.desc) query.desc = filters.desc.toString()
     if (pagination.currentPage > 1) query.page = pagination.currentPage.toString()
     
+    if (options?.customURLBuilder) {
+      options.customURLBuilder(filters, initialFilters, query)
+    }
+    
     router.replace({ query })
   }
 
@@ -95,14 +119,15 @@ export function useBaseSearch<T extends BaseFilters>(
     filters.orderBy = (query.orderBy as string) || initialFilters.orderBy
     filters.desc = query.desc ? query.desc === 'true' : initialFilters.desc
     pagination.currentPage = query.page ? parseInt(query.page as string) : 1
+    
+    if (options?.customURLParser) {
+      options.customURLParser(filters, query)
+    }
   }
 
-  // Watch route changes - URL is the single source of truth
-  // This handles: filter changes, pagination, browser back/forward, and deep linking
   watch(() => route.query, async () => {
     initializeFromURL()
     await loadDataFn()
-    // Reset searching flag after load completes
     isSearching.value = false
   })
 

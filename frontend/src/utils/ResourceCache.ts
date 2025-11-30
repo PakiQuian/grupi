@@ -96,10 +96,6 @@ export class ResourceCache<T> {
     });
   }
 
-  /**
-   * Permite obtener el mapa completo si necesitamos iterarlo en la UI (Reactividad)
-   * Nota: Para reactividad en Vue, es mejor exponer getters específicos en el Store.
-   */
   getAll(): T[] {
     return Array.from(this.cache.values()).map((e) => e.data);
   }

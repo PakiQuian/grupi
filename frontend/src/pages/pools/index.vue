@@ -247,15 +247,19 @@
             <!-- Pools -->
             <template v-else>
               <v-col
-                v-for="pool in pools"
-                :key="pool.id"
+                v-for="data in pools"
+                :key="data.pool.id"
                 cols="12"
                 sm="6"
                 lg="6"
                 xl="6"
               >
                 <PoolCard 
-                  :pool="pool"
+                  :pool="data.pool"
+                  :product="data.product"
+                  :location="data.location"
+                  :company="data.company"
+                  :category="data.category"
                   :show-product-details="true"
                   :show-user-request="false"
                 />

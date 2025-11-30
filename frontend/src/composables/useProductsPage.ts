@@ -47,8 +47,8 @@ export function useProductsPage() {
   const data = computed(() => {
     return rawProducts.value.map((product: Product) => ({
       product,
-      company: companiesStore.getEntry(product.company),
-      category: categoriesStore.getEntry(product.category),
+      company: companiesStore.fetch(product.company),
+      category: categoriesStore.fetch(product.category),
     }));
   });
 
