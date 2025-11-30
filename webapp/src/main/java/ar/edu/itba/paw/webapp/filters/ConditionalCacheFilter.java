@@ -12,7 +12,6 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
 
-
 @Provider
 @Component
 @Priority(2)
@@ -42,4 +41,5 @@ public class ConditionalCacheFilter implements ContainerResponseFilter {
         responseContext.getHeaders().add(HttpHeaders.ETAG, etag);
         responseContext.getHeaders().add(HttpHeaders.CACHE_CONTROL, "no-cache");
     }
+
 }

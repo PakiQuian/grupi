@@ -24,7 +24,7 @@ export const useLocationsStore = defineStore('locations', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const location of response.data) {
         if (location.self) {

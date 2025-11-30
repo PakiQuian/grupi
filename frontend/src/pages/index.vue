@@ -92,13 +92,15 @@ import { useRouter } from 'vue-router';
 import CategoryList from '@/components/CategoryList.vue';
 import PoolCard from '@/components/PoolCard.vue';
 import { useLandingPage } from '@/composables/useLandingPage';
-import { useUserStore } from '@/stores/users';
+import { useUsersStore } from '@/stores/users';
 import type { Category } from '@/models';
+import { useAuthStore } from '@/stores/auth';
 
 // Composables
 const router = useRouter();
-const userStore = useUserStore();
+const userStore = useUsersStore();
 const landingData = useLandingPage();
+const authStore = useAuthStore();
 
 // Template refs
 const searchForm = ref();
@@ -111,7 +113,7 @@ const selectedCategoryId = ref<number | undefined>();
 
 // Computed
 const nearYouLink = computed(() => {
-  return userStore.currentUser?.location ? `/pools?location_id=${userStore.currentUser.location.id}` : '/pools';
+  return authStore.preferredLocation ? `/pools?location_id=${authStore.preferredLocation.id}` : '/pools';
 });
 
 // Methods
@@ -126,12 +128,12 @@ const getCategoryById = (categoryId: number): Category | undefined => {
 // Lifecycle
 onMounted(async () => {
   // Load user data first
-  if (userStore.isAuthenticated) {
-    await userStore.fetchCurrentUser();
+  if (authStore.isAuthenticated) {
+    await authStore.fetchCurrentUser();
   }
 
   // Load landing page data
-  const userId = userStore.getUserId;
+  const userId = authStore.getUserId;
   await loadAll(userId);
 });
 </script>

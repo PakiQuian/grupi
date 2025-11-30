@@ -53,13 +53,12 @@ export class ProductService {
       };
     }
 
-    const newEtag = response.headers['etag'] || null;
-    const cleanEtag = newEtag ? newEtag.replace(/"/g, '') : null;
+    const etag = response.headers['etag'] || null;
 
     return {
       data: response.data,
       notModified: false,
-      etag: cleanEtag,
+      etag: etag,
       totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
     };
   }

@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { userService, api } from "@/services";
 import type { LoginCredentials, RegisterData, CompanyRegisterData } from "@/services/UserService";
-import type { User, Company } from "@/models";
+import type { User, Company, Location } from "@/models";
 
 interface AuthState {
   isLoading: boolean;
@@ -13,6 +13,7 @@ interface AuthState {
   role: string | null;
   currentUser: User | null;
   currentCompany: Company | null;
+  preferredLocation: Location | null;
   accountValidated: boolean;
 }
 
@@ -35,6 +36,7 @@ export const useAuthStore = defineStore("auth", {
     role: null,
     currentUser: null,
     currentCompany: null,
+    preferredLocation: null,
     accountValidated: true,
   }),
 
@@ -49,7 +51,7 @@ export const useAuthStore = defineStore("auth", {
     hasRole: (state) => (role: UserRole | string) => state.role === role,
 
     hasLocation: (state): boolean => {
-      const locId = state.currentUser?.locationId;
+      const locId = state.preferredLocation?.id;
       return locId !== undefined && locId !== null && locId !== 0;
     },
 
@@ -88,6 +90,14 @@ export const useAuthStore = defineStore("auth", {
 
     clearCompany() {
       this.currentCompany = null;
+    },
+
+    setPreferredLocation(location: Location) {
+      this.preferredLocation = location;
+    },
+
+    clearPreferredLocation() {
+      this.preferredLocation = null;
     },
 
     clearError() {
@@ -167,16 +177,15 @@ export const useAuthStore = defineStore("auth", {
         this.isLoading = false;
       }
     },
+
     async login(credentials: LoginCredentials) {
       this.isLoading = true;
       this.error = null;
 
       try {
         const authData = await userService.authenticate(credentials);
-
         this.setAuthData(authData);
-
-        await this.fetchUserAndCompany(authData.userId, authData.role);
+        await this.fetchUserCompanyAndLocation(authData.userId, authData.role);
       } catch (err: any) {
         this.error = err?.message || "Login failed";
         this.logout();
@@ -186,7 +195,7 @@ export const useAuthStore = defineStore("auth", {
       }
     },
 
-    async fetchUserAndCompany(userId: number, role: string) {
+    async fetchUserCompanyAndLocation(userId: number, role: string) {
       try {
         const user = await userService.getById(userId);
         this.setUser(user);
@@ -196,7 +205,8 @@ export const useAuthStore = defineStore("auth", {
           "ROLE_COMPANY_UNVERIFIED",
         ].includes(role);
 
-        const companiesLink = (user as any).companies;
+        const companiesLink = user.companies;
+        const locationLink = user.location;
 
         if (isCompanyUser && companiesLink) {
           try {
@@ -216,6 +226,16 @@ export const useAuthStore = defineStore("auth", {
           }
         } else {
           this.clearCompany();
+        }
+
+        if (locationLink) {
+          try {
+            const response = await api.get(locationLink);
+            this.setPreferredLocation(response.data);
+          } catch (locationErr) {
+            console.error("Failed to fetch location via link", locationErr);
+            this.clearPreferredLocation();
+          }
         }
       } catch (err) {
         console.error("Failed to fetch user profile", err);
@@ -277,7 +297,7 @@ export const useAuthStore = defineStore("auth", {
         this.role = role;
 
         try {
-          await this.fetchUserAndCompany(this.userId, this.role);
+          await this.fetchUserCompanyAndLocation(this.userId, this.role);
         } catch (error) {
           console.error("Session invalid", error);
           this.logout();

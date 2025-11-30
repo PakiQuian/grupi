@@ -77,7 +77,7 @@ export class ResourceCache<T> {
       }
 
       // Caso 200: New Data
-      const newEtag = (response.headers['etag'] || '').replace(/"/g, '') || null;
+      const newEtag = response.headers['etag'] || null;
       this.updateCache(uri, response.data, newEtag);
       return response.data;
     } catch (error) {

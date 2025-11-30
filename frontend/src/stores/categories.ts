@@ -24,7 +24,7 @@ export const useCategoriesStore = defineStore('categories', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const category of response.data) {
         if (category.self) {

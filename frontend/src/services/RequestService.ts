@@ -36,12 +36,11 @@ export class RequestService {
         totalCount: 0,
       };
     }
-    const rawEtag = response.headers['etag'];
-    const cleanEtag = rawEtag ? rawEtag.replace(/"/g, '') : null;
+    const etag = response.headers['etag'] || null;
     return {
       data: response.data,
       notModified: false,
-      etag: cleanEtag,
+      etag: etag,
       totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
     };
   }

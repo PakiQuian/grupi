@@ -238,14 +238,14 @@
             <!-- Products -->
             <template v-else>
               <v-col
-                v-for="product in products"
-                :key="product.id"
+                v-for="data in products"
+                :key="data.product.id"
                 cols="12"
                 sm="6"
                 lg="6"
                 xl="4"
               >
-                <ProductCard :product="product" />
+                <ProductCard :product="data.product" :company="data.company" :category="data.category" />
               </v-col>
             </template>
           </v-row>

@@ -24,7 +24,7 @@ export const useRequestsStore = defineStore('requests', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const request of response.data) {
         if (request.self) {

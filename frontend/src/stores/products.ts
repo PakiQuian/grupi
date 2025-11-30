@@ -24,7 +24,7 @@ export const useProductsStore = defineStore('products', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const product of response.data) {
         if (product.self) {

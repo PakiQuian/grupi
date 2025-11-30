@@ -290,7 +290,7 @@ const handleSubmit = async () => {
       await companyService.update(companyId.value, editData);
 
       // Refresh user and company data
-      await authStore.fetchUserAndCompany(authStore.userId!, authStore.role!);
+      await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
       showSuccess('Company information updated successfully!');
     } else {
@@ -309,7 +309,7 @@ const handleSubmit = async () => {
       await companyService.create(companyData);
 
       // Refresh user and company data
-      await authStore.fetchUserAndCompany(authStore.userId!, authStore.role!);
+      await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
       showSuccess('Company information added successfully!');
     }

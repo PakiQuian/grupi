@@ -24,7 +24,7 @@ export const usePoolsStore = defineStore('pools', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const pool of response.data) {
         if (pool.self) {

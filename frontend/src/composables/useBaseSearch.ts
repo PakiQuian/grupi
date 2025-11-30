@@ -27,7 +27,7 @@ export function useBaseSearch<T extends BaseFilters>(
   // State
   const isLoading = ref(false)
   const isSearching = ref(false)
-  const filters = reactive<T>(initialFilters)
+  const filters = reactive<T>({ ...initialFilters })
   const pagination = reactive<PaginationState>({
     currentPage: 1,
     totalPages: 1,
@@ -46,34 +46,27 @@ export function useBaseSearch<T extends BaseFilters>(
   })
 
   // Methods
-  const handleSearch = async () => {
+  // All handlers only update URL; the watcher handles data loading
+  const handleSearch = () => {
     isSearching.value = true
     pagination.currentPage = 1
     updateURL()
-    try {
-      await loadDataFn()
-    } finally {
-      isSearching.value = false
-    }
   }
 
-  const applyFilters = async () => {
+  const applyFilters = () => {
     pagination.currentPage = 1
     updateURL()
-    await loadDataFn()
   }
 
-  const clearFilters = async () => {
+  const clearFilters = () => {
     Object.assign(filters, initialFilters)
     pagination.currentPage = 1
     updateURL()
-    await loadDataFn()
   }
 
-  const handlePageChange = async (page: number) => {
+  const handlePageChange = (page: number) => {
     pagination.currentPage = page
     updateURL()
-    await loadDataFn()
   }
 
   const updateURL = () => {
@@ -104,10 +97,13 @@ export function useBaseSearch<T extends BaseFilters>(
     pagination.currentPage = query.page ? parseInt(query.page as string) : 1
   }
 
-  // Watch route changes
-  watch(() => route.query, () => {
+  // Watch route changes - URL is the single source of truth
+  // This handles: filter changes, pagination, browser back/forward, and deep linking
+  watch(() => route.query, async () => {
     initializeFromURL()
-    loadDataFn()
+    await loadDataFn()
+    // Reset searching flag after load completes
+    isSearching.value = false
   })
 
   return {

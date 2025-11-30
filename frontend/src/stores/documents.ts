@@ -24,7 +24,7 @@ export const useDocumentsStore = defineStore('documents', () => {
       return;
     }
     list.value = response.data;
-    listEtag.value = (response.headers['etag'] || '').replace(/"/g, '') || null;
+    listEtag.value = response.headers['etag'] || null;
     if (Array.isArray(response.data)) {
       for (const document of response.data) {
         if (document.self) {

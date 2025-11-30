@@ -4,7 +4,7 @@
     <v-card-title class="px-4 py-3 company-header">
       <div class="d-flex align-center text-white">
         <v-icon class="mr-2" color="white">mdi-domain</v-icon>
-        <span class="text-body-1 font-weight-medium">{{ product.companyData ? product.companyData.name : 'Unknown Company' }}</span>
+        <span class="text-body-1 font-weight-medium">{{ company ? company.name : 'Unknown Company' }}</span>
       </div>
     </v-card-title>
 
@@ -21,7 +21,7 @@
           <!-- Category -->
           <div class="d-flex align-center mb-2">
             <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
-              {{ product.categoryData ? product.categoryData.name : 'Uncategorized' }}
+              {{ category ? category.name : 'Uncategorized' }}
             </v-chip>
           </div>
 
@@ -55,8 +55,9 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import type { Product } from '@/models/Product';
+import type { Category, Company } from '@/models';
 
-const props = defineProps<{ product: Product }>();
+const props = defineProps<{ product: Product; company: Company | undefined; category: Category | undefined }>();
 const router = useRouter();
 
 // Helper functions

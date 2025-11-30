@@ -181,7 +181,7 @@ const validateAccount = async () => {
 
     // Update auth data in store and fetch user/company
     authStore.setAuthData(authData);
-    await authStore.fetchUserAndCompany(authData.userId, authData.role);
+    await authStore.fetchUserCompanyAndLocation(authData.userId, authData.role);
 
     validationSuccess.value = true;
     showSuccess(t('validation_success'));

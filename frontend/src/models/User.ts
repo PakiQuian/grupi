@@ -8,9 +8,8 @@ export interface User {
   validated: boolean;
   admin: boolean;
 
-  locationId: number;
-
   self: string;
+  location: string;
   companies: string;
   reports: string;
   requests: string;
