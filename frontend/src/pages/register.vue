@@ -298,9 +298,10 @@ const handleRegister = async () => {
     showSuccess(form.value.isCompany ? t('register_success_company') : t('register_success'));
 
     // Redirect to login or OTP validation page
-    setTimeout(() => {
-      router.push('/login');
-    }, 1500);
+    // TODO: revisar y sacar
+    // setTimeout(() => {
+    router.push('/login');
+    // }, 1500);
   } catch (err) {
     console.error('Registration failed:', err);
 

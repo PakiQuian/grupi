@@ -13,7 +13,7 @@ public interface ProductService {
 
     Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category);
 
-    void edit(final int id, final String name, final String description, final double price, final Category category);
+    void edit(final int id, final String name, final String description, final double price, final Document document, final Category category);
 
     void delete(final int id);
 

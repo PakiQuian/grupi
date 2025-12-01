@@ -27,7 +27,7 @@ export class DocumentService {
     const response = await api.post('/documents', formData, {
       headers: {
         // Don't set Content-Type - let axios/browser set it automatically with boundary
-        Accept: 'application/vnd.grupi.document.v1+json',
+        Accept: 'application/vnd.grupi.document.picture.v1+json',
       },
     });
     return response.data;

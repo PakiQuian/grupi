@@ -26,6 +26,7 @@ export interface EditProductData {
   description: string;
   price: number;
   categoryId: number;
+  imageId: number;
 }
 
 export class ProductService {

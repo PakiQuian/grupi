@@ -3,17 +3,8 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          
           <!-- Back to Login Button -->
-          <v-btn
-            variant="text"
-            color="primary"
-            class="mb-4"
-            to="/login"
-            prepend-icon="mdi-chevron-left"
-          >
-            Back to Login
-          </v-btn>
+          <v-btn variant="text" color="primary" class="mb-4" to="/login" prepend-icon="mdi-chevron-left"> Back to Login </v-btn>
 
           <!-- Password Recovery Card -->
           <v-card class="forgot-password-card elevation-12 rounded-xl overflow-hidden">
@@ -21,39 +12,21 @@
             <v-card-title class="forgot-password-header pa-8 text-center">
               <div class="logo-section mb-4">
                 <div class="logo-wrapper mb-4">
-                  <v-img
-                    src="@/assets/logo.png"
-                    alt="Logo"
-                    width="100"
-                    class="mx-auto shake rounded-circle"
-                    style="background: white; padding: 8px;"
-                  />
+                  <v-img src="@/assets/logo.png" alt="Logo" width="100" class="mx-auto shake rounded-circle" style="background: white; padding: 8px" />
                 </div>
-                <h1 class="text-h3 font-weight-bold text-white mb-2">
-                  Grupi
-                </h1>
-                <p class="text-subtitle-1 text-white opacity-90">
-                  Recover Your Password
-                </p>
+                <h1 class="text-h3 font-weight-bold text-white mb-2">Grupi</h1>
+                <p class="text-subtitle-1 text-white opacity-90">Recover Your Password</p>
               </div>
             </v-card-title>
 
             <v-card-text class="pa-8">
               <!-- Instructions -->
-              <v-alert
-                type="info"
-                variant="tonal"
-                class="mb-6"
-                icon="mdi-information-outline"
-              >
-                <div class="text-body-2">
-                  Enter your email address and we'll send you a link to reset your password.
-                </div>
+              <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-information-outline">
+                <div class="text-body-2">Enter your email address and we'll send you a link to reset your password.</div>
               </v-alert>
 
               <!-- Email Form -->
               <v-form @submit.prevent="handleSubmit" ref="emailForm" class="forgot-password-form">
-                
                 <!-- Email Field -->
                 <v-text-field
                   v-model="form.email"
@@ -73,34 +46,18 @@
                 />
 
                 <!-- Submit Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!form.email"
-                  class="forgot-btn mb-6"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!form.email" class="forgot-btn mb-6" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-email-send</v-icon>
                   </template>
                   Send Recovery Email
                 </v-btn>
-
               </v-form>
 
               <!-- Success Message -->
-              <v-alert
-                v-if="emailSent"
-                type="success"
-                variant="tonal"
-                class="mb-4"
-                icon="mdi-check-circle"
-              >
+              <v-alert v-if="emailSent" type="success" variant="tonal" class="mb-4" icon="mdi-check-circle">
                 <div class="text-subtitle-2">
-                  <strong>Email sent successfully!</strong><br>
+                  <strong>Email sent successfully!</strong><br />
                   Check your inbox and follow the instructions to reset your password.
                 </div>
               </v-alert>
@@ -111,23 +68,14 @@
               </v-divider>
 
               <!-- Back to Login Button -->
-              <v-btn
-                variant="outlined"
-                color="primary"
-                size="large"
-                block
-                to="/login"
-                class="back-btn"
-              >
+              <v-btn variant="outlined" color="primary" size="large" block to="/login" class="back-btn">
                 <template #prepend>
                   <v-icon>mdi-chevron-left</v-icon>
                 </template>
                 Remember your password? Sign In
               </v-btn>
-
             </v-card-text>
           </v-card>
-
         </v-col>
       </v-row>
     </v-container>
@@ -135,71 +83,68 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { useNotifications } from '@/composables/useNotifications'
-import { userService } from '@/services'
+import { ref, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { useNotifications } from '@/composables/useNotifications';
+import { userService } from '@/services';
 
 // Composables
-const router = useRouter()
-const { showSuccess, showError } = useNotifications()
+const router = useRouter();
+const { showSuccess, showError } = useNotifications();
 
 // Form data
 const form = reactive({
-  email: ''
-})
+  email: '',
+});
 
 // Form state
-const emailForm = ref()
-const isLoading = ref(false)
-const emailSent = ref(false)
+const emailForm = ref();
+const isLoading = ref(false);
+const emailSent = ref(false);
 
 // Form errors
 const formErrors = reactive({
-  email: null as string | null
-})
+  email: null as string | null,
+});
 
 // Validation rules
-const emailRules = [
-  (v: string) => !!v || 'Email is required',
-  (v: string) => /.+@.+\..+/.test(v) || 'Please enter a valid email address',
-]
+const emailRules = [(v: string) => !!v || 'Email is required', (v: string) => /.+@.+\..+/.test(v) || 'Please enter a valid email address'];
 
 // Handle form submission
 const handleSubmit = async () => {
-  if (!emailForm.value) return
+  if (!emailForm.value) return;
 
-  const { valid } = await emailForm.value.validate()
-  if (!valid) return
+  const { valid } = await emailForm.value.validate();
+  if (!valid) return;
 
-  isLoading.value = true
+  isLoading.value = true;
 
   try {
     // Call password recovery API
-    await userService.requestPasswordRecovery({ email: form.email })
-    
-    emailSent.value = true
-    showSuccess('Password recovery email sent successfully!')
-    
-    // Reset form after successful submission
-    setTimeout(() => {
-      router.push('/login')
-    }, 3000)
+    await userService.requestPasswordRecovery({ email: form.email });
 
+    emailSent.value = true;
+    showSuccess('Password recovery email sent successfully!');
+
+    // Reset form after successful submission
+    // TODO: revisar y sacar
+    // setTimeout(() => {
+    router.push('/login');
+    // }, 3000)
   } catch (error: any) {
-    console.error('Password recovery request failed:', error)
-    
+    console.error('Password recovery request failed:', error);
+
     if (error.response?.status === 404) {
-      showError('No account found with this email address')
+      showError('No account found with this email address');
     } else if (error.response?.data?.message) {
-      showError(error.response.data.message)
+      showError(error.response.data.message);
     } else {
-      showError('Failed to send recovery email. Please try again.')
+      showError('Failed to send recovery email. Please try again.');
     }
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -219,32 +164,19 @@ const handleSubmit = async () => {
 }
 
 .forgot-password-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
 
 .forgot-password-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .logo-section {
@@ -268,9 +200,16 @@ const handleSubmit = async () => {
 }
 
 @keyframes shake {
-  0%, 100% { transform: scale(1.05) rotate(0deg); }
-  25% { transform: scale(1.05) rotate(-5deg); }
-  75% { transform: scale(1.05) rotate(5deg); }
+  0%,
+  100% {
+    transform: scale(1.05) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.05) rotate(-5deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(5deg);
+  }
 }
 
 .forgot-password-form {
@@ -292,11 +231,7 @@ const handleSubmit = async () => {
   text-transform: none;
   letter-spacing: 0.5px;
   border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   transition: all 0.3s ease;
 }
 
@@ -364,7 +299,7 @@ const handleSubmit = async () => {
   .forgot-password-header {
     padding: 1.5rem 1rem !important;
   }
-  
+
   .forgot-password-card {
     margin: 0 0.5rem;
   }

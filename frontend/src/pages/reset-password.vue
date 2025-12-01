@@ -3,17 +3,8 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-
           <!-- Back to Login Button -->
-          <v-btn
-            variant="text"
-            color="primary"
-            class="mb-4"
-            to="/login"
-            prepend-icon="mdi-chevron-left"
-          >
-            Back to Login
-          </v-btn>
+          <v-btn variant="text" color="primary" class="mb-4" to="/login" prepend-icon="mdi-chevron-left"> Back to Login </v-btn>
 
           <!-- Password Reset Card -->
           <v-card class="reset-password-card elevation-12 rounded-xl overflow-hidden">
@@ -21,39 +12,21 @@
             <v-card-title class="reset-password-header pa-8 text-center">
               <div class="logo-section mb-4">
                 <div class="logo-wrapper mb-4">
-                  <v-img
-                    src="@/assets/logo.png"
-                    alt="Logo"
-                    width="100"
-                    class="mx-auto shake rounded-circle"
-                    style="background: white; padding: 8px;"
-                  />
+                  <v-img src="@/assets/logo.png" alt="Logo" width="100" class="mx-auto shake rounded-circle" style="background: white; padding: 8px" />
                 </div>
-                <h1 class="text-h3 font-weight-bold text-white mb-2">
-                  Grupi
-                </h1>
-                <p class="text-subtitle-1 text-white opacity-90">
-                  Reset Your Password
-                </p>
+                <h1 class="text-h3 font-weight-bold text-white mb-2">Grupi</h1>
+                <p class="text-subtitle-1 text-white opacity-90">Reset Your Password</p>
               </div>
             </v-card-title>
 
             <v-card-text class="pa-8">
               <!-- Instructions -->
-              <v-alert
-                type="info"
-                variant="tonal"
-                class="mb-6"
-                icon="mdi-lock-reset"
-              >
-                <div class="text-body-2">
-                  Enter your new password below. Make sure it's strong and secure.
-                </div>
+              <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-lock-reset">
+                <div class="text-body-2">Enter your new password below. Make sure it's strong and secure.</div>
               </v-alert>
 
               <!-- Reset Form -->
               <v-form @submit.prevent="handleSubmit" ref="resetForm" class="reset-password-form">
-
                 <!-- New Password Field -->
                 <v-text-field
                   v-model="form.password"
@@ -95,35 +68,19 @@
                 <!-- Password Strength Indicator -->
                 <div v-if="form.password" class="mb-6">
                   <div class="text-body-2 mb-2 font-weight-medium">Password Strength:</div>
-                  <v-progress-linear
-                    :model-value="passwordStrength.score * 25"
-                    :color="passwordStrength.color"
-                    height="8"
-                    rounded
-                    class="mb-2"
-                  />
+                  <v-progress-linear :model-value="passwordStrength.score * 25" :color="passwordStrength.color" height="8" rounded class="mb-2" />
                   <div class="text-caption" :class="`text-${passwordStrength.color}`">
                     {{ passwordStrength.text }}
                   </div>
                 </div>
 
                 <!-- Submit Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="reset-btn mb-6"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="reset-btn mb-6" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
                   </template>
                   Update Password
                 </v-btn>
-
               </v-form>
 
               <!-- Divider -->
@@ -132,23 +89,14 @@
               </v-divider>
 
               <!-- Help Button -->
-              <v-btn
-                variant="outlined"
-                color="primary"
-                size="large"
-                block
-                to="/forgot-password"
-                class="help-btn"
-              >
+              <v-btn variant="outlined" color="primary" size="large" block to="/forgot-password" class="help-btn">
                 <template #prepend>
                   <v-icon>mdi-refresh</v-icon>
                 </template>
                 Request New Reset Link
               </v-btn>
-
             </v-card-text>
           </v-card>
-
         </v-col>
       </v-row>
     </v-container>
@@ -156,187 +104,183 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { useNotifications } from '@/composables/useNotifications'
-import { userService } from '@/services'
+import { ref, reactive, computed, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useNotifications } from '@/composables/useNotifications';
+import { userService } from '@/services';
 
 // Composables
-const router = useRouter()
-const route = useRoute()
-const { showSuccess, showError } = useNotifications()
+const router = useRouter();
+const route = useRoute();
+const { showSuccess, showError } = useNotifications();
 
 // Form data
 const form = reactive({
   password: '',
   passwordConfirmation: '',
   recoveryToken: '',
-  userId: null as number | null
-})
+  userId: null as number | null,
+});
 
 // Form state
-const resetForm = ref()
-const isLoading = ref(false)
-const showPassword = ref(false)
-const showConfirmPassword = ref(false)
+const resetForm = ref();
+const isLoading = ref(false);
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
 
 // Form errors
 const formErrors = reactive({
   password: null as string | null,
-  passwordConfirmation: null as string | null
-})
+  passwordConfirmation: null as string | null,
+});
 
 // Password strength calculation
 const passwordStrength = computed(() => {
-  const password = form.password
-  if (!password) return { score: 0, color: 'grey', text: 'Enter a password' }
+  const password = form.password;
+  if (!password) return { score: 0, color: 'grey', text: 'Enter a password' };
 
-  let score = 0
+  let score = 0;
 
   // Length check
-  if (password.length >= 8) score++
-  if (password.length >= 12) score++
+  if (password.length >= 8) score++;
+  if (password.length >= 12) score++;
 
   // Character variety checks
-  if (/[a-z]/.test(password)) score++
-  if (/[A-Z]/.test(password)) score++
-  if (/[0-9]/.test(password)) score++
-  if (/[^A-Za-z0-9]/.test(password)) score++
+  if (/[a-z]/.test(password)) score++;
+  if (/[A-Z]/.test(password)) score++;
+  if (/[0-9]/.test(password)) score++;
+  if (/[^A-Za-z0-9]/.test(password)) score++;
 
   // Reduce score for common patterns
-  if (/(.)\1{2,}/.test(password)) score--
-  if (/123|abc|password|qwerty/i.test(password)) score--
+  if (/(.)\1{2,}/.test(password)) score--;
+  if (/123|abc|password|qwerty/i.test(password)) score--;
 
-  score = Math.max(0, Math.min(4, score))
+  score = Math.max(0, Math.min(4, score));
 
   const levels = [
     { color: 'error', text: 'Very Weak' },
     { color: 'warning', text: 'Weak' },
     { color: 'info', text: 'Fair' },
     { color: 'success', text: 'Good' },
-    { color: 'success', text: 'Strong' }
-  ]
+    { color: 'success', text: 'Strong' },
+  ];
 
-  return { score, ...levels[score] }
-})
+  return { score, ...levels[score] };
+});
 
 // Form validation
 const isFormValid = computed(() => {
-  return form.password &&
-         form.passwordConfirmation &&
-         !formErrors.password &&
-         !formErrors.passwordConfirmation &&
-         passwordStrength.value.score >= 2
-})
+  return form.password && form.passwordConfirmation && !formErrors.password && !formErrors.passwordConfirmation && passwordStrength.value.score >= 2;
+});
 
 // Validation rules
 const passwordRules = [
   (v: string) => {
     if (!v) {
-      formErrors.password = 'Password is required'
-      return 'Password is required'
+      formErrors.password = 'Password is required';
+      return 'Password is required';
     }
     if (v.length < 8) {
-      formErrors.password = 'Password must be at least 8 characters'
-      return 'Password must be at least 8 characters'
+      formErrors.password = 'Password must be at least 8 characters';
+      return 'Password must be at least 8 characters';
     }
     if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])/.test(v)) {
-      formErrors.password = 'Password must contain uppercase, lowercase, and numbers'
-      return 'Password must contain uppercase, lowercase, and numbers'
+      formErrors.password = 'Password must contain uppercase, lowercase, and numbers';
+      return 'Password must contain uppercase, lowercase, and numbers';
     }
-    formErrors.password = null
-    return true
-  }
-]
+    formErrors.password = null;
+    return true;
+  },
+];
 
 const confirmPasswordRules = [
   (v: string) => {
     if (!v) {
-      formErrors.passwordConfirmation = 'Password confirmation is required'
-      return 'Password confirmation is required'
+      formErrors.passwordConfirmation = 'Password confirmation is required';
+      return 'Password confirmation is required';
     }
     if (v !== form.password) {
-      formErrors.passwordConfirmation = 'Passwords do not match'
-      return 'Passwords do not match'
+      formErrors.passwordConfirmation = 'Passwords do not match';
+      return 'Passwords do not match';
     }
-    formErrors.passwordConfirmation = null
-    return true
-  }
-]
+    formErrors.passwordConfirmation = null;
+    return true;
+  },
+];
 
 // Initialize component
 onMounted(() => {
   // Get recovery token and userId from URL params
-  const token = route.query.token as string
-  const userIdParam = route.query.userId as string
+  const token = route.query.token as string;
+  const userIdParam = route.query.userId as string;
 
   if (!token) {
-    showError('Invalid or missing recovery token')
-    router.push('/forgot-password')
-    return
+    showError('Invalid or missing recovery token');
+    router.push('/forgot-password');
+    return;
   }
 
   if (!userIdParam) {
-    showError('Invalid or missing user ID')
-    router.push('/forgot-password')
-    return
+    showError('Invalid or missing user ID');
+    router.push('/forgot-password');
+    return;
   }
 
-  form.recoveryToken = token
-  const userId = parseInt(userIdParam)
+  form.recoveryToken = token;
+  const userId = parseInt(userIdParam);
   if (isNaN(userId)) {
-    showError('Invalid user ID format')
-    router.push('/forgot-password')
-    return
+    showError('Invalid user ID format');
+    router.push('/forgot-password');
+    return;
   }
 
-  form.userId = userId
-})
+  form.userId = userId;
+});
 
 // Handle form submission
 const handleSubmit = async () => {
-  if (!resetForm.value) return
+  if (!resetForm.value) return;
 
-  const { valid } = await resetForm.value.validate()
-  if (!valid) return
+  const { valid } = await resetForm.value.validate();
+  if (!valid) return;
 
   if (!form.recoveryToken) {
-    showError('Invalid recovery token')
-    return
+    showError('Invalid recovery token');
+    return;
   }
 
   if (!form.userId) {
-    showError('Invalid user ID')
-    return
+    showError('Invalid user ID');
+    return;
   }
 
-  isLoading.value = true
+  isLoading.value = true;
 
   try {
     // Call password reset API
-    await userService.recoverPassword(form.userId, { password: form.password })
+    await userService.recoverPassword(form.userId, { password: form.password });
 
-    showSuccess('Password updated successfully! You can now log in with your new password.')
+    showSuccess('Password updated successfully! You can now log in with your new password.');
 
     // Redirect to login after successful reset
-    setTimeout(() => {
-      router.push('/login')
-    }, 2000)
-
+    // TODO: revisar y sacar
+    // setTimeout(() => {
+    router.push('/login');
+    // }, 2000)
   } catch (error: any) {
-    console.error('Password reset failed:', error)
+    console.error('Password reset failed:', error);
 
     if (error.response?.status === 400) {
-      showError('Invalid or expired recovery token. Please request a new password reset.')
+      showError('Invalid or expired recovery token. Please request a new password reset.');
     } else if (error.response?.data?.message) {
-      showError(error.response.data.message)
+      showError(error.response.data.message);
     } else {
-      showError('Failed to reset password. Please try again.')
+      showError('Failed to reset password. Please try again.');
     }
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style scoped>
@@ -356,32 +300,19 @@ const handleSubmit = async () => {
 }
 
 .reset-password-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
 
 .reset-password-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .logo-section {
@@ -405,9 +336,16 @@ const handleSubmit = async () => {
 }
 
 @keyframes shake {
-  0%, 100% { transform: scale(1.05) rotate(0deg); }
-  25% { transform: scale(1.05) rotate(-5deg); }
-  75% { transform: scale(1.05) rotate(5deg); }
+  0%,
+  100% {
+    transform: scale(1.05) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.05) rotate(-5deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(5deg);
+  }
 }
 
 .reset-password-form {

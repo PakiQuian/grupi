@@ -32,4 +32,3 @@ public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFil
     }
 
 }
-

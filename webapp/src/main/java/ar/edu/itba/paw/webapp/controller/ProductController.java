@@ -11,11 +11,9 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
-import ar.edu.itba.paw.webapp.form.EditProductForm;
 import ar.edu.itba.paw.webapp.form.ProductForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -107,9 +105,10 @@ public class ProductController {
     @PATCH
     @Path("/{product_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
-    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull EditProductForm form) {
+    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull ProductForm form) {
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), category);
+        final Document image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
+        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), image, category);
         return Response.noContent().build();
     }
 
