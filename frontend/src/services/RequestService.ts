@@ -25,7 +25,7 @@ export class RequestService {
   async list(params?: RequestListParams, currentEtag?: string | null): Promise<CachedListResponse<Request[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
     const response = await api.get('/requests', { params, headers });
     if (response.status === 304) {

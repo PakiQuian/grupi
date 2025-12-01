@@ -8,6 +8,7 @@ import { useProductsStore } from '@/stores/products';
 import { useLocationsStore } from '@/stores/locations';
 import { useCompaniesStore } from '@/stores/companies';
 import type { Pool, EnrichedPool } from '@/models';
+import { PoolStatus } from '@/models';
 
 export function useLandingPage() {
   const router = useRouter();
@@ -104,6 +105,7 @@ export function useLandingPage() {
           page: 0,
           order_by: 'p.productsRequestedCount',
           desc: true,
+          status: PoolStatus.AVAILABLE,
         },
         hotPoolsEtag.value
       );
@@ -127,6 +129,7 @@ export function useLandingPage() {
         page: 0,
         order_by: 'p.productsRequestedCount',
         desc: true,
+        status: PoolStatus.AVAILABLE,
       };
       if (preferredLocation && preferredLocation.id) {
         params.locationId = preferredLocation.id;

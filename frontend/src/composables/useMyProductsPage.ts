@@ -15,6 +15,7 @@ interface MyProductFilters extends BaseFilters {
   priceMax: null;
   orderBy: string;
   desc: boolean;
+  status: null;
 }
 
 const initialFilters: MyProductFilters = {
@@ -25,6 +26,7 @@ const initialFilters: MyProductFilters = {
   priceMax: null,
   orderBy: 'price',
   desc: false,
+  status: null,
 };
 
 const sortOptions = [
@@ -160,12 +162,17 @@ export function useMyProductsPage() {
     await loadProducts();
   };
 
+  const hasActiveFilters = computed(() => {
+    return baseSearch.value.filters.search !== '' || baseSearch.value.filters.orderBy !== initialFilters.orderBy || baseSearch.value.filters.desc !== initialFilters.desc;
+  });
+
   return {
     products: data,
 
     sortOptions,
 
     ...baseSearch.value,
+    hasActiveFilters,
     handleSearch,
 
     isLoading,

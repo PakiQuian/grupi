@@ -13,6 +13,7 @@ export interface PoolListParams {
   page?: number;
   order_by?: string;
   desc?: boolean;
+  status?: string;
 }
 
 export interface CreatePoolData {
@@ -30,7 +31,7 @@ export class PoolService {
   async list(params?: PoolListParams, currentEtag?: string | null): Promise<CachedListResponse<Pool[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
     const response = await api.get('/pools', { params, headers });
     if (response.status === 304) {

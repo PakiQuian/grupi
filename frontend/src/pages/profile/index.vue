@@ -342,12 +342,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useUserStore } from '@/stores/users';
+import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { useCompanyStore } from '@/stores/companies';
 import type { User } from '@/models';
 
-const userStore = useUserStore();
+const userStore = useUsersStore();
 const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 

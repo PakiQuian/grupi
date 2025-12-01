@@ -27,7 +27,7 @@ export class CompanyService {
     const headers: Record<string, string> = {};
 
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
 
     const response = await api.get('/companies', {

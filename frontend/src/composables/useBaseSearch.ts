@@ -9,6 +9,7 @@ export interface BaseFilters {
   priceMax: number | null;
   orderBy: string;
   desc: boolean;
+  status: number | null;
 }
 
 export interface PaginationState {

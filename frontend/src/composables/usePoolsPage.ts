@@ -6,7 +6,7 @@ import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
 import { useProductsStore } from '@/stores/products';
-import type { EnrichedPool, Pool } from '@/models';
+import { PoolStatus, type EnrichedPool, type Pool } from '@/models';
 
 interface PoolFilters {
   search: string;
@@ -17,6 +17,7 @@ interface PoolFilters {
   priceMax: number | null;
   orderBy: string;
   desc: boolean;
+  status: number | null;
 }
 
 const initialFilters: PoolFilters = {
@@ -28,6 +29,7 @@ const initialFilters: PoolFilters = {
   priceMax: null,
   orderBy: 'p.productsRequestedCount',
   desc: true,
+  status: null,
 };
 
 // Sort options
@@ -161,6 +163,7 @@ export function usePoolsPage() {
         location_id: baseSearch.value.filters.locationId || undefined,
         price_min: baseSearch.value.filters.priceMin || undefined,
         price_max: baseSearch.value.filters.priceMax || undefined,
+        status: PoolStatus.AVAILABLE,
       };
 
       const response = await poolService.list(params, poolsEtag.value);

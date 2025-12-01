@@ -275,6 +275,9 @@ export const useAuthStore = defineStore('auth', {
 
       this.currentUser = null;
       this.clearCompany();
+      this.clearPreferredLocation();
+
+      window.location.href = '/';
     },
 
     async initializeAuth() {

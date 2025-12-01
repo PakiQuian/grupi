@@ -238,7 +238,7 @@ const handleLogout = async () => {
 // Get user display name
 const getUserDisplayName = () => {
   if (!authStore.currentUser) return 'User';
-  return authStore.currentUser.firstName || authStore.currentUser.email?.split('@')[0] || 'User';
+  return `${authStore.currentUser.firstName} ${authStore.currentUser.lastName}`.trim() || authStore.currentUser.email?.split('@')[0] || 'User';
 };
 
 // Get user initials

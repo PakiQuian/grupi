@@ -6,7 +6,7 @@ export class LocationService {
   async list(currentEtag?: string | null): Promise<CachedListResponse<Location[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
     const response = await api.get('/locations', { headers });
     if (response.status === 304) {

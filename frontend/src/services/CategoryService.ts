@@ -6,7 +6,7 @@ export class CategoryService {
   async list(currentEtag?: string | null): Promise<CachedListResponse<Category[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
     const response = await api.get('/categories', { headers });
     if (response.status === 304) {

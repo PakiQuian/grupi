@@ -56,7 +56,7 @@ export class ResourceCache<T> {
   private async fetchResource(uri: string, etag?: string | null, oldData?: T): Promise<T> {
     try {
       const headers: Record<string, string> = {};
-      if (etag) headers['If-None-Match'] = etag;
+      if (etag) headers['If-None-Match'] = `"${etag}"`;
 
       const response = await api.get(uri, { headers });
 
@@ -65,7 +65,7 @@ export class ResourceCache<T> {
         return oldData;
       }
 
-      const newEtag = (response.headers['etag'] || '').replace(/"/g, '') || null;
+      const newEtag = response.headers['etag'] || '';
 
       this.setData(uri, response.data);
 

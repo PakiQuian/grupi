@@ -54,6 +54,7 @@ public class PoolController {
     public Response listPools(
             @QueryParam("product_id") final Integer productId,
             @QueryParam("search") final String search,
+            @QueryParam("status") final String statusStr,
             @QueryParam("company_id") final Integer companyId,
             @QueryParam("price_min") final Double priceMin,
             @QueryParam("price_max") final Double priceMax,
@@ -71,8 +72,19 @@ public class PoolController {
         poolsConditions.put("p.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
-        poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
+        if (statusStr != null && !statusStr.isEmpty()) {
+            try {
+                Pool.Status statusEnum = Pool.Status.valueOf(statusStr);
+                int statusInt = statusEnum.ordinal();
 
+                poolsConditions.put("p.status", statusInt, QueryCondition.EQUALS, false);
+
+            } catch (IllegalArgumentException e) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid status value provided")
+                        .build();
+            }
+        }
         Paginator<Pool> paginator = poolService.filter(poolsConditions, page, orderBy, desc);
         List<PoolDto> pools = paginator.getList().stream().map(PoolDto.mapper(uriInfo)).toList();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(pools) {

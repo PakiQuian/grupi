@@ -131,7 +131,7 @@ export class UserService {
   async list(currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
-      headers['If-None-Match'] = currentEtag;
+      headers['If-None-Match'] = `"${currentEtag}"`;
     }
     const response = await api.get('/users', { headers });
     if (response.status === 304) {
