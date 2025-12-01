@@ -117,7 +117,7 @@
             {{ t("product_detail.active_pools_section") }}
           </h2>
         </div>
-        <v-slide-group show-arrows class="section-scroller">
+        <v-slide-group :show-arrows="showArrows" class="section-scroller">
           <v-slide-group-item v-for="pool in activePools" :key="pool.pool.id">
             <div class="card-frame mr-4" style="width: 360px">
               <PoolCard :enriched-pool="pool" />
@@ -229,7 +229,7 @@
             {{ t("product_detail.similar_products") }}
           </h2>
         </div>
-        <v-slide-group show-arrows class="section-scroller">
+        <v-slide-group :show-arrows="showArrows" class="section-scroller">
           <v-slide-group-item v-for="item in similarProducts" :key="item.product.id">
             <div class="card-frame mr-4" style="width: 300px">
               <ProductCard :product="item.product" :company="item.company" :category="item.category" />
@@ -245,7 +245,7 @@
             {{ t("product_detail.other_pools") }}
           </h2>
         </div>
-        <v-slide-group show-arrows class="section-scroller">
+        <v-slide-group :show-arrows="showArrows" class="section-scroller">
           <v-slide-group-item v-for="pool in otherPools" :key="pool.pool.id">
             <div class="card-frame mr-4" style="width: 360px">
               <PoolCard :enriched-pool="pool" />
@@ -261,6 +261,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useDisplay } from "vuetify";
 import type { Product } from "@/models/Product";
 import type { EnrichedPool, Pool } from "@/models";
 import type { Company, Category } from "@/models";
@@ -280,6 +281,8 @@ const categoriesStore = useCategoriesStore();
 const locationsStore = useLocationsStore();
 const productsStore = useProductsStore();
 const { t } = useI18n();
+const { smAndUp } = useDisplay();
+const showArrows = computed(() => smAndUp.value);
 
 const product = ref<Product | null>(null);
 const isLoading = ref(true);
