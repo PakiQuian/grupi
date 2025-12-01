@@ -135,6 +135,54 @@
             {{ t("product_detail.reviews_title") }}
           </h2>
         </div>
+
+        <v-row v-if="product" class="mb-4">
+          <v-col cols="12" sm="6" xl="4">
+            <v-card class="pa-4 elevation-1">
+              <div class="d-flex flex-column flex-sm-row ga-4">
+                <div class="d-flex align-center">
+                  <div class="text-h3 font-weight-bold mr-3">{{ (product.rating || 0).toFixed(1) }}</div>
+                  <div>
+                    <v-rating
+                      :model-value="product.rating || 0"
+                      color="warning"
+                      density="comfortable"
+                      half-increments
+                      readonly
+                      size="large"
+                      empty-icon="mdi-star-outline"
+                      full-icon="mdi-star"
+                      half-icon="mdi-star-half-full"
+                      class="mb-1"
+                    />
+                    <div class="text-body-2 text-medium-emphasis">
+                      {{ t("product_detail.total_ratings", { count: totalRatings }) }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex-grow-1">
+                  <div
+                    v-for="star in [5,4,3,2,1]"
+                    :key="star"
+                    class="d-flex align-center mb-1"
+                  >
+                    <span class="text-caption text-medium-emphasis mr-2" style="width: 12px;">{{ star }}</span>
+                    <v-progress-linear
+                      :model-value="ratingPercents[star] || 0"
+                      height="8"
+                      color="primary"
+                      bg-color="grey-lighten-3"
+                      class="flex-grow-1 mr-2"
+                    />
+                    <v-icon size="x-small" color="warning">mdi-star</v-icon>
+                  </div>
+                </div>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
+
         <div v-if="reviews.length">
           <v-card
             v-for="review in reviews"
@@ -256,6 +304,27 @@ const totalPoolsCount = computed(() => activePools.value.length + otherPools.val
 const finishedPoolsCount = computed(() =>
   [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === "FINISHED").length
 );
+
+const totalRatings = computed(() => {
+  if (!product.value) return 0;
+  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value as any;
+  return oneStar + twoStars + threeStars + fourStars + fiveStars;
+});
+
+const ratingPercents = computed<Record<number, number>>(() => {
+  const total = totalRatings.value;
+  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = (product.value || {}) as any;
+  if (!total) {
+    return { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  }
+  return {
+    5: (fiveStars * 100) / total,
+    4: (fourStars * 100) / total,
+    3: (threeStars * 100) / total,
+    2: (twoStars * 100) / total,
+    1: (oneStar * 100) / total,
+  };
+});
 
 const ratingLabel = computed(() => {
   if (!product.value) return "";

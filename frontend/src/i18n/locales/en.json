@@ -101,6 +101,7 @@
     "total_pools_count": "Total pools: {count}",
     "finished_pools_count": "Finished pools: {count}",
     "reviews_count": "Reviews: {count}",
+    "total_ratings": "Total ratings: {count}",
     "no_reviews": "No reviews yet.",
     "no_comment": "No comment provided.",
     "unknown_date": "Unknown date"

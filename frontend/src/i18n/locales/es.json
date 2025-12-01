@@ -10,7 +10,7 @@
     "companies": "Empresas"
   },
   "not_validated": "No Validado",
-  "waiting_admin_verification": "Esperando verificacion del administrador",
+  "waiting_admin_verificacion": "Esperando verificacion del administrador",
   "company_info_yet_to_add": "Informacion de la empresa aun por agregar",
   "account_not_validated": "Cuenta No Validada",
   "company_not_validated": "Empresa No Validada",
@@ -101,7 +101,8 @@
     "total_pools_count": "Pools totales: {count}",
     "finished_pools_count": "Pools finalizados: {count}",
     "reviews_count": "Reseñas: {count}",
-    "no_reviews": "Aun no hay Reseñas.",
+    "total_ratings": "Calificaciones totales: {count}",
+    "no_reviews": "Aun no hay reseñas.",
     "no_comment": "Sin comentario.",
     "unknown_date": "Fecha desconocida"
   },
