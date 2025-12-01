@@ -199,20 +199,20 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { useNotifications } from '@/composables/useNotifications';
-import { locationService, userService } from '@/services';
-import type { Location } from '@/models';
+import { useLocationsStore } from '@/stores/locations';
+import { userService } from '@/services';
 
 // Composables
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 const { showSuccess, handleApiError } = useNotifications();
+const locationsStore = useLocationsStore();
 
 // Refs
 const registerForm = ref();
 const showPassword = ref(false);
 const showPasswordConfirm = ref(false);
-const locations = ref<Location[]>([]);
 
 // Form data
 const form = ref({
@@ -236,6 +236,8 @@ const fieldErrors = ref({
 });
 
 // Computed
+const locations = computed(() => locationsStore.items);
+
 const isLoading = computed(() => authStore.isLoading);
 
 const isFormValid = computed(() => {
@@ -318,7 +320,7 @@ const handleRegister = async () => {
 
 const loadLocations = async () => {
   try {
-    locations.value = await locationService.getAll();
+    await locationsStore.fetchAll();
   } catch (error) {
     console.error('Failed to load locations:', error);
     handleApiError(error);
