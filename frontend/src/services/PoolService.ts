@@ -42,11 +42,12 @@ export class PoolService {
       };
     }
     const etag = response.headers['etag'] || null;
+    const total = parseInt(response.headers['x-total-count'] || '0', 10);
     return {
       data: response.data,
       notModified: false,
       etag: etag,
-      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+      totalCount: total,
     };
   }
 

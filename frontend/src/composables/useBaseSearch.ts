@@ -52,7 +52,7 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   });
 
   const handleSearch = () => {
-    isSearching.value = true; // Activa spinner del botón
+    isSearching.value = true;
     pagination.currentPage = 1;
     updateURL();
   };
