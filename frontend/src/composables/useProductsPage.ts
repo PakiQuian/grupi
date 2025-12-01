@@ -46,53 +46,60 @@ export function useProductsPage() {
   const data = ref<any[]>([]);
 
   // TODO: esto no tendría que estar así. es un provisiempre nomas
-  let baseSearch: any = null;
+  const baseSearch = ref<any>(null);
+  const isLoading = ref(true);
 
   watch(
     rawProducts,
     async (newProducts) => {
       if (newProducts.length === 0) {
         data.value = [];
-        if (baseSearch) baseSearch.isLoading.value = false;
+        isLoading.value = false;
         return;
       }
 
-      const resolvedData = await Promise.all(
-        newProducts.map(async (product: Product) => {
-          const company = await companiesStore.fetch(product.company);
-          const category = await categoriesStore.fetch(product.category);
+      try {
+        const resolvedData = await Promise.all(
+          newProducts.map(async (product: Product) => {
+            const company = await companiesStore.fetch(product.company);
+            const category = await categoriesStore.fetch(product.category);
 
-          return {
-            product,
-            company,
-            category,
-          };
-        })
-      );
+            return {
+              product,
+              company,
+              category,
+            };
+          })
+        );
 
-      data.value = resolvedData;
-      baseSearch.isLoading.value = false;
+        data.value = resolvedData;
+      } catch (e) {
+        console.error('Error enriching products', e);
+      } finally {
+        isLoading.value = false;
+      }
     },
     { deep: true, immediate: true }
   );
 
   const loadProducts = async () => {
-    baseSearch.isLoading.value = true;
+    isLoading.value = true;
     try {
       const params = {
-        page: baseSearch.pagination.currentPage - 1,
-        order_by: baseSearch.filters.orderBy,
-        desc: baseSearch.filters.desc,
-        search: baseSearch.filters.search || undefined,
-        company_id: baseSearch.filters.companyId || undefined,
-        category_id: baseSearch.filters.categoryId || undefined,
-        price_min: baseSearch.filters.priceMin || undefined,
-        price_max: baseSearch.filters.priceMax || undefined,
+        page: baseSearch.value.pagination.currentPage - 1,
+        order_by: baseSearch.value.filters.orderBy,
+        desc: baseSearch.value.filters.desc,
+        search: baseSearch.value.filters.search || undefined,
+        company_id: baseSearch.value.filters.companyId || undefined,
+        category_id: baseSearch.value.filters.categoryId || undefined,
+        price_min: baseSearch.value.filters.priceMin || undefined,
+        price_max: baseSearch.value.filters.priceMax || undefined,
       };
 
       const response = await productService.list(params, productsEtag.value);
 
       if (response.notModified) {
+        isLoading.value = false;
         return;
       }
 
@@ -100,41 +107,39 @@ export function useProductsPage() {
       productsEtag.value = response.etag;
 
       const pageSize = 12;
-      baseSearch.pagination.totalItems = response.totalCount;
-      baseSearch.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
+      baseSearch.value.pagination.totalItems = response.totalCount;
+      baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
     } catch (error) {
       showError('Failed to load products');
       console.error(error);
-    } finally {
-      baseSearch.isLoading.value = false;
+      isLoading.value = false;
     }
   };
 
-  baseSearch = useBaseSearch(initialFilters, loadProducts);
-
+  baseSearch.value = useBaseSearch(initialFilters, loadProducts);
   const resetCacheAndApply = () => {
     productsEtag.value = null;
-    baseSearch.applyFilters();
+    baseSearch.value.applyFilters();
   };
 
   const toggleCategory = (categoryId: number) => {
-    baseSearch.filters.categoryId = baseSearch.filters.categoryId === categoryId ? null : categoryId;
+    baseSearch.value.filters.categoryId = baseSearch.value.filters.categoryId === categoryId ? null : categoryId;
     resetCacheAndApply();
   };
 
   const setSortOrder = (orderBy: string, desc: boolean) => {
-    baseSearch.filters.orderBy = orderBy;
-    baseSearch.filters.desc = desc;
+    baseSearch.value.filters.orderBy = orderBy;
+    baseSearch.value.filters.desc = desc;
     resetCacheAndApply();
   };
 
   const handleSearch = () => {
     productsEtag.value = null;
-    baseSearch.handleSearch();
+    baseSearch.value.handleSearch();
   };
 
   const currentSort = computed(() => {
-    return `${baseSearch.filters.orderBy}-${baseSearch.filters.desc ? 'desc' : 'asc'}`;
+    return `${baseSearch.value.filters.orderBy}-${baseSearch.value.filters.desc ? 'desc' : 'asc'}`;
   });
 
   const currentSortText = computed(() => {
@@ -143,8 +148,9 @@ export function useProductsPage() {
   });
 
   const initialize = async () => {
-    baseSearch.initializeFromURL();
+    baseSearch.value.initializeFromURL();
 
+    isLoading.value = true;
     await Promise.all([companiesStore.fetchAll(), categoriesStore.fetchAll()]);
 
     await loadProducts();
@@ -158,9 +164,10 @@ export function useProductsPage() {
 
     sortOptions,
 
-    ...baseSearch,
+    ...baseSearch.value,
     handleSearch,
-    isSearching: baseSearch.isLoading,
+
+    isLoading,
 
     currentSort,
     currentSortText,

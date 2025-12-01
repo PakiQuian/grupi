@@ -20,7 +20,9 @@ export function useLandingPage() {
   const locationsStore = useLocationsStore();
   const companiesStore = useCompaniesStore();
 
-  const isLoading = ref(false);
+  const isLoadingHotPools = ref(false);
+  const isLoadingNearPools = ref(false);
+  const isLoadingCategories = ref(false);
   const searchQuery = ref('');
 
   const rawHotPools = ref<Pool[]>([]);
@@ -35,10 +37,13 @@ export function useLandingPage() {
   const hasNearPools = computed(() => enrichedNearPools.value.length > 0);
 
   const loadCategories = async () => {
+    isLoadingCategories.value = true;
     try {
       await categoriesStore.fetchAll();
     } catch (error) {
       showError('Failed to load categories');
+    } finally {
+      isLoadingCategories.value = false;
     }
   };
 
@@ -56,10 +61,17 @@ export function useLandingPage() {
     async (newPools) => {
       if (newPools.length === 0) {
         enrichedHotPools.value = [];
+        isLoadingHotPools.value = false;
         return;
       }
-      const enriched = (await Promise.all(newPools.map(enrichPool))).filter(Boolean) as EnrichedPool[];
-      enrichedHotPools.value = enriched;
+      try {
+        const enriched = (await Promise.all(newPools.map(enrichPool))).filter(Boolean) as EnrichedPool[];
+        enrichedHotPools.value = enriched;
+      } catch (e) {
+        console.error('Error enriching hot pools', e);
+      } finally {
+        isLoadingHotPools.value = false;
+      }
     },
     { deep: true, immediate: true }
   );
@@ -69,15 +81,23 @@ export function useLandingPage() {
     async (newPools) => {
       if (newPools.length === 0) {
         enrichedNearPools.value = [];
+        isLoadingNearPools.value = false;
         return;
       }
-      const enriched = (await Promise.all(newPools.map(enrichPool))).filter(Boolean) as EnrichedPool[];
-      enrichedNearPools.value = enriched;
+      try {
+        const enriched = (await Promise.all(newPools.map(enrichPool))).filter(Boolean) as EnrichedPool[];
+        enrichedNearPools.value = enriched;
+      } catch (e) {
+        console.error('Error enriching near pools', e);
+      } finally {
+        isLoadingNearPools.value = false;
+      }
     },
     { deep: true, immediate: true }
   );
 
   const loadHotPools = async (limit: number = 6) => {
+    isLoadingHotPools.value = true;
     try {
       const response = await poolService.list(
         {
@@ -90,33 +110,38 @@ export function useLandingPage() {
       if (!response.notModified) {
         rawHotPools.value = response.data.slice(0, limit);
         hotPoolsEtag.value = response.etag;
+      } else {
+        isLoadingHotPools.value = false;
       }
     } catch (error) {
       showError('Failed to load hot pools');
+      isLoadingHotPools.value = false;
     }
   };
 
   const loadNearPools = async (limit: number = 6) => {
-    if (!authStore.hasRole(UserRole.CLIENT)) {
-      rawNearPools.value = [];
-      return;
-    }
+    isLoadingNearPools.value = true;
     try {
-      const response = await poolService.list(
-        {
-          page: 0,
-          order_by: 'p.productsRequestedCount',
-          desc: true,
-        },
-        nearPoolsEtag.value
-      );
+      const preferredLocation = authStore.preferredLocation;
+      const params: any = {
+        page: 0,
+        order_by: 'p.productsRequestedCount',
+        desc: true,
+      };
+      if (preferredLocation && preferredLocation.id) {
+        params.location_id = preferredLocation.id;
+      }
+      const response = await poolService.list(params, nearPoolsEtag.value);
       if (!response.notModified) {
         const filtered = response.data.filter((pool) => !rawHotPools.value.find((hp) => hp.id === pool.id));
         rawNearPools.value = filtered.slice(0, limit);
         nearPoolsEtag.value = response.etag;
+      } else {
+        isLoadingNearPools.value = false;
       }
     } catch (error) {
       showError('Failed to load pools near you');
+      isLoadingNearPools.value = false;
     }
   };
 
@@ -127,23 +152,28 @@ export function useLandingPage() {
     }
   };
 
-  const loadAll = async (userId?: number) => {
-    isLoading.value = true;
+  const loadAll = async () => {
+    isLoadingHotPools.value = true;
+    isLoadingNearPools.value = true;
     try {
       await loadCategories();
       await loadHotPools();
-      if (userId && authStore.hasRole(UserRole.CLIENT)) {
-        await loadNearPools(userId);
+
+      if (authStore.hasRole(UserRole.CLIENT) && authStore.hasLocation) {
+        await loadNearPools();
       } else {
         rawNearPools.value = [];
+        isLoadingNearPools.value = false;
       }
     } finally {
-      isLoading.value = false;
+      // Both loading refs are handled in their respective functions and watchers
     }
   };
 
   return {
-    isLoading: computed(() => isLoading.value),
+    isLoadingHotPools: computed(() => isLoadingHotPools.value),
+    isLoadingNearPools: computed(() => isLoadingNearPools.value),
+    isLoadingCategories: computed(() => isLoadingCategories.value),
     categories: computed(() => categoriesStore.items),
     hotPools: computed(() => enrichedHotPools.value),
     nearPools: computed(() => enrichedNearPools.value),
@@ -152,8 +182,6 @@ export function useLandingPage() {
     hasNearPools,
     loadAll,
     loadCategories,
-    loadHotPools,
-    loadNearPools,
     handleSearch,
   };
 }

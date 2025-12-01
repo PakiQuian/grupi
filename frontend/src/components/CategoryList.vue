@@ -1,73 +1,84 @@
 <template>
   <div class="categories-horizontal-scroll mb-6">
-    <div
-      :class="['categories-container', { centered: shouldCenterCategories }]"
-    >
-      <v-card
-        v-for="category in filteredCategories"
-        :key="category.id"
-        @click="navigateToCategory(category.id)"
-        class="category-card text-center pa-4 elevation-2 rounded-xl flex-shrink-0"
-        :class="{ selected: selectedCategoryId === category.id }"
-        width="140"
-        height="140"
-        hover
-      >
-        <div class="d-flex flex-column align-center h-100 justify-center">
-          <div class="icon-container mb-2">
-            <v-icon size="56" color="primary">
-              {{ "mdi-" + category.iconName }}
-            </v-icon>
+    <div :class="['categories-container', { centered: shouldCenterCategories }]">
+      <template v-if="props.isLoadingCategories">
+        <v-card v-for="n in 6" :key="`cat-skeleton-${n}`" class="category-card text-center pa-4 elevation-2 rounded-xl flex-shrink-0" width="140" height="140">
+          <div class="d-flex flex-column align-center h-100 justify-center">
+            <div class="icon-container mb-2">
+              <v-skeleton-loader type="avatar" width="56" height="56" class="skeleton-avatar" />
+            </div>
+            <v-skeleton-loader type="text" width="80" height="20" />
           </div>
-          <div class="text-body-2 font-weight-medium text-center">
-            {{ $t(`category.${category.name}`) }}
+        </v-card>
+      </template>
+      <template v-else>
+        <v-card
+          v-for="category in filteredCategories"
+          :key="category.id"
+          @click="navigateToCategory(category.id)"
+          class="category-card text-center pa-4 elevation-2 rounded-xl flex-shrink-0"
+          :class="{ selected: props.selectedCategoryId === category.id }"
+          width="140"
+          height="140"
+          hover
+        >
+          <div class="d-flex flex-column align-center h-100 justify-center">
+            <div class="icon-container mb-2">
+              <v-icon size="56" color="primary">
+                {{ 'mdi-' + category.iconName }}
+              </v-icon>
+            </div>
+            <div class="text-body-2 font-weight-medium text-center">
+              {{ $t(`category.${category.name}`) }}
+            </div>
           </div>
-        </div>
-      </v-card>
+        </v-card>
+      </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { categoryService } from "@/services";
-import type { Category } from "@/models";
+import { ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import type { Category } from '@/models';
 
-const categories = ref<Category[]>([]);
-const selectedCategoryId = ref<number | undefined>(undefined);
+const props = defineProps<{
+  categories: Category[];
+  selectedCategoryId?: number;
+  isLoadingCategories?: boolean;
+}>();
+
 const router = useRouter();
-const route = useRoute();
-
-const fetchCategories = async () => {
-  const response = await categoryService.list();
-  categories.value = response.data;
-};
-
-onMounted(() => {
-  fetchCategories();
-});
 
 const filteredCategories = computed(() => {
-  return categories.value.filter((category) => category.name !== "Otros");
+  return (props.categories || []).filter((category) => category.name !== 'Otros');
 });
 
-const shouldCenterCategories = computed(
-  () => filteredCategories.value.length <= 6
-);
+const shouldCenterCategories = computed(() => filteredCategories.value.length <= 6);
 
 const navigateToCategory = (categoryId: number) => {
   router.push({
-    path: "/pools",
+    path: '/pools',
     query: { category_id: categoryId },
   });
 };
 </script>
 
 <style scoped>
+.skeleton-avatar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.skeleton-avatar :deep(.v-skeleton-loader__avatar) {
+  margin: 0 !important;
+}
+
 .categories-horizontal-scroll {
   width: 100%;
-  overflow: visible; /* Allow shadows to show outside container */
+  overflow: visible;
   z-index: 1;
   position: relative;
   margin-bottom: 2rem;

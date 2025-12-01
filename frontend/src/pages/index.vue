@@ -31,56 +31,55 @@
       </v-row>
 
       <!-- Categories -->
-      <CategoryList :categories="categories || []" :selected-category-id="selectedCategoryId" />
+      <CategoryList :categories="categories || []" :selected-category-id="selectedCategoryId" :isLoadingCategories="isLoadingCategories" />
 
-      <!-- Loading State -->
-      <div v-if="isLoading" class="text-center py-8">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-body-1">Loading...</p>
-      </div>
-
-      <!-- Hottest Pools Section -->
-      <div v-if="hasHotPools" class="mb-8">
-        <div class="d-flex align-center mb-4">
-          <h2 class="text-h4 font-weight-bold text-primary">
+      <!-- Hottest Pools Section (always shown) -->
+      <div class="mb-8">
+        <router-link to="/pools" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
+          <h2 class="text-h4 font-weight-bold text-primary mb-0">
             {{ $t('hottest_pools') }}
           </h2>
-          <router-link to="/pools" class="ml-2 text-decoration-none text-primary">
-            <v-icon color="primary">mdi-chevron-right</v-icon>
-          </router-link>
-        </div>
+          <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
+        </router-link>
         <v-divider class="mb-4" />
-
-        <v-row v-if="hotPools && hotPools.length">
-          <v-col v-for="enrichedPool in hotPools" :key="enrichedPool.pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+        <div v-if="isLoadingHotPools" class="horizontal-scroll-pools">
+          <div v-for="n in 6" :key="`hot-skeleton-${n}`" class="pool-card-scroll">
+            <v-skeleton-loader :loading="true" type="image, heading, text" height="300" width="100%" />
+          </div>
+        </div>
+        <div v-else-if="hotPools && hotPools.length" class="horizontal-scroll-pools">
+          <div v-for="enrichedPool in hotPools" :key="enrichedPool.pool.id" class="pool-card-scroll">
             <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
-          </v-col>
-        </v-row>
-
-        <!-- Empty state for hot pools -->
+          </div>
+        </div>
         <div v-else class="text-center py-8">
-          <v-img src="@/assets/empty.svg" alt="Empty list" max-width="400" class="mx-auto mb-4" />
+          <v-img src="@/assets/empty.svg" alt="Empty list" max-width="150" class="mx-auto mb-4" />
           <p class="text-body-1 text-grey-darken-1">No hot pools available</p>
         </div>
       </div>
 
-      <!-- Pools Near You Section -->
-      <div v-if="hasNearPools" class="mb-8">
-        <div class="d-flex align-center mb-4">
-          <h2 class="text-h4 font-weight-bold text-primary">
+      <div v-if="authStore.hasRole('ROLE_CLIENT')" class="mb-8">
+        <router-link :to="nearYouLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
+          <h2 class="text-h4 font-weight-bold text-primary mb-0">
             {{ $t('pools_near_you') }}
           </h2>
-          <router-link :to="nearYouLink" class="ml-2 text-decoration-none text-primary">
-            <v-icon color="primary">mdi-chevron-right</v-icon>
-          </router-link>
-        </div>
+          <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
+        </router-link>
         <v-divider class="mb-4" />
-
-        <v-row v-if="nearPools && nearPools.length">
-          <v-col v-for="enrichedPool in nearPools" :key="enrichedPool.pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+        <div v-if="isLoadingNearPools" class="horizontal-scroll-pools">
+          <div v-for="n in 6" :key="`near-skeleton-${n}`" class="pool-card-scroll">
+            <v-skeleton-loader :loading="true" type="image, heading, text" height="300" width="100%" />
+          </div>
+        </div>
+        <div v-else-if="nearPools && nearPools.length" class="horizontal-scroll-pools">
+          <div v-for="enrichedPool in nearPools" :key="enrichedPool.pool.id" class="pool-card-scroll">
             <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
-          </v-col>
-        </v-row>
+          </div>
+        </div>
+        <div v-else class="text-center py-8">
+          <v-img src="@/assets/empty.svg" alt="Empty list" max-width="150" class="mx-auto mb-4" />
+          <p class="text-body-1 text-grey-darken-1">No pools near you available</p>
+        </div>
       </div>
     </v-container>
   </div>
@@ -98,7 +97,7 @@ const authStore = useAuthStore();
 
 // Composables
 const landingData = useLandingPage();
-const { isLoading, categories, hotPools, nearPools, searchQuery, hasHotPools, hasNearPools, handleSearch, loadAll } = landingData;
+const { isLoadingHotPools, isLoadingNearPools, isLoadingCategories, categories, hotPools, nearPools, searchQuery, handleSearch, loadAll } = landingData;
 
 // Template refs
 const searchForm = ref();
@@ -112,8 +111,7 @@ const onSearchSubmit = () => {
 };
 
 onMounted(async () => {
-  const userId = authStore.isAuthenticated ? authStore.getUserId : undefined;
-  await loadAll(userId);
+  await loadAll();
 });
 
 // Computed
@@ -123,6 +121,41 @@ const nearYouLink = computed(() => {
 </script>
 
 <style scoped>
+/* Horizontally scrollable pools row */
+.horizontal-scroll-pools {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--v-theme-primary)) #eee;
+}
+.horizontal-scroll-pools::-webkit-scrollbar {
+  height: 8px;
+}
+.horizontal-scroll-pools::-webkit-scrollbar-thumb {
+  background: rgb(var(--v-theme-primary));
+  border-radius: 4px;
+}
+.pool-card-scroll {
+  min-width: 320px;
+  max-width: 340px;
+  flex: 0 0 auto;
+  /* Match card padding */
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.pools-header-link {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.pools-header-link:hover .text-primary,
+.pools-header-link:hover .v-icon {
+  color: rgb(var(--v-theme-secondary)) !important;
+}
 .landing-page {
   min-height: 100vh;
   background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);

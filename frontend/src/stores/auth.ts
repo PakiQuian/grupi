@@ -1,7 +1,7 @@
-import { defineStore } from "pinia";
-import { userService, api } from "@/services";
-import type { LoginCredentials, RegisterData, CompanyRegisterData } from "@/services/UserService";
-import type { User, Company, Location } from "@/models";
+import { defineStore } from 'pinia';
+import { userService, api } from '@/services';
+import type { LoginCredentials, RegisterData, CompanyRegisterData } from '@/services/UserService';
+import type { User, Company, Location } from '@/models';
 
 interface AuthState {
   isLoading: boolean;
@@ -18,14 +18,14 @@ interface AuthState {
 }
 
 export enum UserRole {
-  ADMIN = "ROLE_ADMIN",
-  COMPANY_VERIFIED = "ROLE_COMPANY_VERIFIED",
-  COMPANY_UNVERIFIED = "ROLE_COMPANY_UNVERIFIED",
-  COMPANY_PENDING = "ROLE_COMPANY_PENDING",
-  CLIENT = "ROLE_CLIENT",
+  ADMIN = 'ROLE_ADMIN',
+  COMPANY_VERIFIED = 'ROLE_COMPANY_VERIFIED',
+  COMPANY_UNVERIFIED = 'ROLE_COMPANY_UNVERIFIED',
+  COMPANY_PENDING = 'ROLE_COMPANY_PENDING',
+  CLIENT = 'ROLE_CLIENT',
 }
 
-export const useAuthStore = defineStore("auth", {
+export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     isLoading: false,
     error: null,
@@ -43,10 +43,7 @@ export const useAuthStore = defineStore("auth", {
   getters: {
     isAuthenticated: (state) => !!state.accessToken,
     isAdmin: (state) => state.role === UserRole.ADMIN,
-    isCompany: (state) =>
-      state.role === UserRole.COMPANY_VERIFIED ||
-      state.role === UserRole.COMPANY_UNVERIFIED ||
-      state.role === UserRole.COMPANY_PENDING,
+    isCompany: (state) => state.role === UserRole.COMPANY_VERIFIED || state.role === UserRole.COMPANY_UNVERIFIED || state.role === UserRole.COMPANY_PENDING,
     isUser: (state) => state.role === UserRole.CLIENT,
     hasRole: (state) => (role: UserRole | string) => state.role === role,
 
@@ -65,12 +62,11 @@ export const useAuthStore = defineStore("auth", {
   },
 
   actions: {
-    // --- User and Company logic from user.ts and company.ts ---
     setUser(rawUser: any) {
       let finalId = rawUser.id;
 
       if (!finalId && rawUser.self) {
-        const parts = rawUser.self.split("/");
+        const parts = rawUser.self.split('/');
         const idStr = parts[parts.length - 1] || parts[parts.length - 2];
         finalId = parseInt(idStr);
       }
@@ -104,7 +100,6 @@ export const useAuthStore = defineStore("auth", {
       this.error = null;
     },
 
-    // --- Registration and profile logic from user.ts ---
     async register(userData: RegisterData) {
       this.isLoading = true;
       this.error = null;
@@ -114,8 +109,7 @@ export const useAuthStore = defineStore("auth", {
         this.setUser(response.user);
         return response.user;
       } catch (error) {
-        this.error =
-          error instanceof Error ? error.message : "Registration failed";
+        this.error = error instanceof Error ? error.message : 'Registration failed';
         throw error;
       } finally {
         this.isLoading = false;
@@ -131,10 +125,7 @@ export const useAuthStore = defineStore("auth", {
         this.setUser(response.user);
         return response.user;
       } catch (error) {
-        this.error =
-          error instanceof Error
-            ? error.message
-            : "Company registration failed";
+        this.error = error instanceof Error ? error.message : 'Company registration failed';
         throw error;
       } finally {
         this.isLoading = false;
@@ -147,14 +138,14 @@ export const useAuthStore = defineStore("auth", {
       try {
         const id = userId || this.currentUser?.id;
         if (!id) {
-          throw new Error("No user ID provided");
+          throw new Error('No user ID provided');
         }
 
         const user = await userService.getById(id);
         this.setUser(user);
         return user;
       } catch (error) {
-        console.error("Failed to fetch current user:", error);
+        console.error('Failed to fetch current user:', error);
         throw error;
       } finally {
         this.isLoading = false;
@@ -170,8 +161,7 @@ export const useAuthStore = defineStore("auth", {
         this.setUser(updatedUser);
         return updatedUser;
       } catch (error) {
-        this.error =
-          error instanceof Error ? error.message : "Profile update failed";
+        this.error = error instanceof Error ? error.message : 'Profile update failed';
         throw error;
       } finally {
         this.isLoading = false;
@@ -187,7 +177,7 @@ export const useAuthStore = defineStore("auth", {
         this.setAuthData(authData);
         await this.fetchUserCompanyAndLocation(authData.userId, authData.role);
       } catch (err: any) {
-        this.error = err?.message || "Login failed";
+        this.error = err?.message || 'Login failed';
         this.logout();
         throw err;
       } finally {
@@ -200,10 +190,7 @@ export const useAuthStore = defineStore("auth", {
         const user = await userService.getById(userId);
         this.setUser(user);
 
-        const isCompanyUser = [
-          "ROLE_COMPANY_VERIFIED",
-          "ROLE_COMPANY_UNVERIFIED",
-        ].includes(role);
+        const isCompanyUser = ['ROLE_COMPANY_VERIFIED', 'ROLE_COMPANY_UNVERIFIED'].includes(role);
 
         const companiesLink = user.companies;
         const locationLink = user.location;
@@ -215,13 +202,11 @@ export const useAuthStore = defineStore("auth", {
             if (Array.isArray(response.data) && response.data.length > 0) {
               this.setCompany(response.data[0]);
             } else {
-              console.warn(
-                "User has company role but API returned no companies."
-              );
+              console.warn('User has company role but API returned no companies.');
               this.clearCompany();
             }
           } catch (companyErr) {
-            console.error("Failed to fetch company via link", companyErr);
+            console.error('Failed to fetch company via link', companyErr);
             this.clearCompany();
           }
         } else {
@@ -233,73 +218,69 @@ export const useAuthStore = defineStore("auth", {
             const response = await api.get(locationLink);
             this.setPreferredLocation(response.data);
           } catch (locationErr) {
-            console.error("Failed to fetch location via link", locationErr);
+            console.error('Failed to fetch location via link', locationErr);
             this.clearPreferredLocation();
           }
         }
       } catch (err) {
-        console.error("Failed to fetch user profile", err);
+        console.error('Failed to fetch user profile', err);
         throw err;
       }
     },
 
-    setAuthData(data: {
-      accessToken: string;
-      refreshToken: string;
-      userId: number;
-      email: string;
-      role: string;
-    }) {
+    setAuthData(data: { accessToken: string; refreshToken: string; userId: number; email: string; role: string }) {
       this.accessToken = data.accessToken;
       this.refreshToken = data.refreshToken;
       this.userId = data.userId;
       this.email = data.email;
       this.role = data.role;
 
-      localStorage.setItem("auth_token", data.accessToken);
-      localStorage.setItem("refresh_token", data.refreshToken);
-      localStorage.setItem("user_id", String(data.userId));
-      localStorage.setItem("user_email", data.email);
-      localStorage.setItem("user_role", data.role);
+      localStorage.setItem('auth_token', data.accessToken);
+      localStorage.setItem('refresh_token', data.refreshToken);
+      localStorage.setItem('user_id', String(data.userId));
+      localStorage.setItem('user_email', data.email);
+      localStorage.setItem('user_role', data.role);
     },
 
     setTokens(accessToken: string, refreshToken: string) {
       this.accessToken = accessToken;
       this.refreshToken = refreshToken;
 
-      localStorage.setItem("auth_token", accessToken);
-      localStorage.setItem("refresh_token", refreshToken);
+      localStorage.setItem('auth_token', accessToken);
+      localStorage.setItem('refresh_token', refreshToken);
     },
 
     logout() {
       this.$reset();
 
-      localStorage.removeItem("auth_token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("user_id");
-      localStorage.removeItem("user_email");
-      localStorage.removeItem("user_role");
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('user_id');
+      localStorage.removeItem('user_email');
+      localStorage.removeItem('user_role');
 
       this.currentUser = null;
       this.clearCompany();
     },
 
     async initializeAuth() {
-      const token = localStorage.getItem("auth_token");
-      const userId = localStorage.getItem("user_id");
-      const role = localStorage.getItem("user_role");
+      const token = localStorage.getItem('auth_token');
+      const refreshToken = localStorage.getItem('refresh_token');
+      const userId = localStorage.getItem('user_id');
+      const role = localStorage.getItem('user_role');
+      const email = localStorage.getItem('user_email');
 
-      if (token && userId && role) {
+      if (token && refreshToken && userId && role && email) {
         this.accessToken = token;
-        this.refreshToken = localStorage.getItem("refresh_token");
+        this.refreshToken = refreshToken;
         this.userId = parseInt(userId);
-        this.email = localStorage.getItem("user_email");
+        this.email = email;
         this.role = role;
 
         try {
           await this.fetchUserCompanyAndLocation(this.userId, this.role);
         } catch (error) {
-          console.error("Session invalid", error);
+          console.error('Session invalid', error);
           this.logout();
         }
       }

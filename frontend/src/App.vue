@@ -6,11 +6,14 @@
 </template>
 
 <script lang="ts" setup>
-import { useTheme } from '@/composables/useTheme'
-import NotificationContainer from '@/components/NotificationContainer.vue'
+import { useTheme } from '@/composables/useTheme';
+import NotificationContainer from '@/components/NotificationContainer.vue';
+import { useAuthStore } from '@/stores/auth';
 
-// Initialize theme detection
-useTheme()
+useTheme();
+
+const authStore = useAuthStore();
+authStore.initializeAuth();
 </script>
 
 <style>
