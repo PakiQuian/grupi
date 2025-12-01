@@ -88,6 +88,23 @@
     "Alcohol": "Alcohol",
     "Bebidas": "Drinks"
   },
+  "product_detail": {
+    "back_to_products": "Back to products",
+    "uncategorized": "Uncategorized",
+    "unknown_company": "Unknown company",
+    "no_category": "No category",
+    "active_pools_section": "Active pools for this product",
+    "reviews_title": "Reviews",
+    "similar_products": "Similar products",
+    "other_pools": "Other pools",
+    "active_pools_count": "Active pools: {count}",
+    "total_pools_count": "Total pools: {count}",
+    "finished_pools_count": "Finished pools: {count}",
+    "reviews_count": "Reviews: {count}",
+    "no_reviews": "No reviews yet.",
+    "no_comment": "No comment provided.",
+    "unknown_date": "Unknown date"
+  },
   "create_product": "Create Product",
   "create_product_subtitle": "Add a new product to your catalog",
   "edit_product": "Edit Product",

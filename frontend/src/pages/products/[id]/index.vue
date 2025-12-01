@@ -1,22 +1,21 @@
 <template>
-<v-container class="py-8 product-detail-page" fluid>
-  <v-btn variant="text" color="primary" class="mb-4" @click="goBack">
-    <v-icon start>mdi-arrow-left</v-icon>
-    Back to products
-  </v-btn>
+  <v-container class="py-8 product-detail-page" fluid>
+    <v-btn variant="text" color="primary" class="mb-4" @click="goBack">
+      <v-icon start>mdi-arrow-left</v-icon>
+      {{ t("product_detail.back_to_products") }}
+    </v-btn>
 
-  <v-row justify="center">
-    <v-col cols="12" md="10" lg="9" xl="8">
-      <v-card class="elevation-3 rounded-xl">
-        <v-row class="ma-0" no-gutters>
+    <div class="page-wrap">
+      <v-card class="product-hero elevation-3 rounded-xl">
+        <v-row class="ma-0" no-gutters align="start">
           <!-- Image -->
-          <v-col cols="12" md="5" class="image-col">
+          <v-col cols="12" md="6" class="image-col d-flex align-center justify-center">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100" />
             <v-img
               v-else
               :src="productImage"
               :alt="product?.name"
-              max-height="300"
+              max-height="420"
               contain
               class="product-image"
             >
@@ -29,24 +28,24 @@
           </v-col>
 
           <!-- Details -->
-          <v-col cols="12" md="7" class="pa-6">
+          <v-col cols="12" md="6" class="pa-8 d-flex flex-column">
             <div v-if="isLoading">
               <v-skeleton-loader type="heading, text@3, actions"></v-skeleton-loader>
             </div>
             <div v-else-if="product">
-              <div class="d-flex align-center mb-2">
+              <div class="d-flex align-center mb-3 ga-2 flex-wrap">
                 <v-chip color="primary" variant="tonal" size="small" prepend-icon="mdi-tag" class="mr-2">
-                  {{ product.categoryData?.name ?? "Uncategorized" }}
+                  {{ product.categoryData?.name ?? t("product_detail.uncategorized") }}
                 </v-chip>
                 <v-chip color="secondary" variant="tonal" size="small" prepend-icon="mdi-domain">
-                  {{ product.companyData?.name ?? "Unknown Company" }}
+                  {{ product.companyData?.name ?? t("product_detail.unknown_company") }}
                 </v-chip>
               </div>
 
-              <h1 class="text-h5 font-weight-bold mb-2">{{ product.name }}</h1>
+              <h1 class="text-h4 font-weight-bold mb-2">{{ product.name }}</h1>
 
               <div class="d-flex align-center mb-3">
-                <div class="text-h5 font-weight-bold text-success mr-3">
+                <div class="text-h4 font-weight-bold text-success mr-4">
                   {{ formatCurrency(product.price) }}
                 </div>
                 <div class="d-flex align-center">
@@ -68,6 +67,21 @@
                 </div>
               </div>
 
+              <div class="d-flex align-center flex-wrap ga-2 mb-4">
+                <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-ray-start-arrow">
+                  {{ t("product_detail.active_pools_count", { count: activePoolsCount }) }}
+                </v-chip>
+                <v-chip size="small" color="secondary" variant="tonal" prepend-icon="mdi-finance">
+                  {{ t("product_detail.total_pools_count", { count: totalPoolsCount }) }}
+                </v-chip>
+                <v-chip size="small" color="success" variant="tonal" prepend-icon="mdi-check-decagram">
+                  {{ t("product_detail.finished_pools_count", { count: finishedPoolsCount }) }}
+                </v-chip>
+                <v-chip size="small" color="warning" variant="tonal" prepend-icon="mdi-message-text-outline">
+                  {{ t("product_detail.reviews_count", { count: reviews.length }) }}
+                </v-chip>
+              </div>
+
               <p class="text-body-1 text-medium-emphasis mb-6">
                 {{ product.description }}
               </p>
@@ -78,13 +92,13 @@
                 <div class="d-flex align-center">
                   <v-icon color="primary" class="mr-2">mdi-office-building</v-icon>
                   <span class="text-body-2 text-medium-emphasis">
-                    {{ product.companyData?.name ?? "Unknown company" }}
+                    {{ product.companyData?.name ?? t("product_detail.unknown_company") }}
                   </span>
                 </div>
                 <div class="d-flex align-center">
                   <v-icon color="primary" class="mr-2">mdi-tag-multiple</v-icon>
                   <span class="text-body-2 text-medium-emphasis">
-                    {{ product.categoryData?.name ?? "No category" }}
+                    {{ product.categoryData?.name ?? t("product_detail.no_category") }}
                   </span>
                 </div>
               </div>
@@ -95,98 +109,110 @@
           </v-col>
         </v-row>
       </v-card>
-    </v-col>
-  </v-row>
 
-  <!-- Active pools -->
-  <section v-if="activePools.length" class="mt-8">
-    <div class="section-header">
-      <h2 class="text-h6 font-weight-bold mb-2">Active pools for this product</h2>
-    </div>
-    <v-slide-group show-arrows>
-      <v-slide-group-item v-for="pool in activePools" :key="pool.pool.id">
-        <div class="mr-4" style="width: 360px">
-          <PoolCard :enriched-pool="pool" />
+      <!-- Active pools (prime focus) -->
+      <section v-if="activePools.length" class="mt-8 section-block">
+        <div class="section-header">
+          <h2 class="text-subtitle-1 section-title mb-2">
+            {{ t("product_detail.active_pools_section") }}
+          </h2>
         </div>
-      </v-slide-group-item>
-    </v-slide-group>
-  </section>
+        <v-slide-group show-arrows class="section-scroller">
+          <v-slide-group-item v-for="pool in activePools" :key="pool.pool.id">
+            <div class="card-frame mr-4" style="width: 360px">
+              <PoolCard :enriched-pool="pool" />
+            </div>
+          </v-slide-group-item>
+        </v-slide-group>
+      </section>
 
-  <!-- Similar products -->
-  <section v-if="similarProducts.length" class="mt-10">
-    <div class="section-header">
-      <h2 class="text-h6 font-weight-bold mb-2">Similar products</h2>
-    </div>
-    <v-slide-group show-arrows>
-      <v-slide-group-item v-for="item in similarProducts" :key="item.product.id">
-        <div class="mr-4" style="width: 300px">
-          <ProductCard :product="item.product" :company="item.company" :category="item.category" />
+      <v-divider class="my-8"></v-divider>
+
+      <!-- Reviews -->
+      <section class="section-block">
+        <div class="section-header">
+          <h2 class="text-subtitle-1 section-title mb-2">
+            {{ t("product_detail.reviews_title") }}
+          </h2>
         </div>
-      </v-slide-group-item>
-    </v-slide-group>
-  </section>
-
-  <!-- Other pools -->
-  <section v-if="otherPools.length" class="mt-10">
-    <div class="section-header">
-      <h2 class="text-h6 font-weight-bold mb-2">Other pools</h2>
-    </div>
-    <v-slide-group show-arrows>
-      <v-slide-group-item v-for="pool in otherPools" :key="pool.pool.id">
-        <div class="mr-4" style="width: 360px">
-          <PoolCard :enriched-pool="pool" />
+        <div v-if="reviews.length">
+          <v-card
+            v-for="review in reviews"
+            :key="review.id"
+            class="mb-3 rounded-lg elevation-1"
+          >
+            <v-card-text>
+              <div class="d-flex align-center mb-1">
+                <v-rating
+                  :model-value="review.rating"
+                  color="warning"
+                  density="compact"
+                  half-increments
+                  readonly
+                  size="small"
+                  empty-icon="mdi-star-outline"
+                  full-icon="mdi-star"
+                  half-icon="mdi-star-half-full"
+                  class="mr-2"
+                />
+                <span class="text-caption text-medium-emphasis">
+                  {{ review.rating.toFixed(1) }} / 5
+                </span>
+              </div>
+              <div class="d-flex align-center text-caption text-medium-emphasis mb-1">
+                <v-icon size="small" color="primary" class="mr-1">mdi-calendar</v-icon>
+                <span>{{ formatDate(review.createdAt) || t("product_detail.unknown_date") }}</span>
+              </div>
+              <p class="text-body-2 text-medium-emphasis mb-0">
+                {{ review.description || t("product_detail.no_comment") }}
+              </p>
+            </v-card-text>
+          </v-card>
         </div>
-      </v-slide-group-item>
-    </v-slide-group>
-  </section>
+        <div v-else class="text-medium-emphasis">{{ t("product_detail.no_reviews") }}</div>
+      </section>
 
-  <!-- Reviews -->
-  <section class="mt-10">
-    <div class="section-header">
-      <h2 class="text-h6 font-weight-bold mb-2">Reviews</h2>
+      <v-divider class="my-8"></v-divider>
+
+      <!-- Similar products -->
+      <section v-if="similarProducts.length" class="mt-10 section-block">
+        <div class="section-header">
+          <h2 class="text-subtitle-1 section-title mb-2">
+            {{ t("product_detail.similar_products") }}
+          </h2>
+        </div>
+        <v-slide-group show-arrows class="section-scroller">
+          <v-slide-group-item v-for="item in similarProducts" :key="item.product.id">
+            <div class="card-frame mr-4" style="width: 300px">
+              <ProductCard :product="item.product" :company="item.company" :category="item.category" />
+            </div>
+          </v-slide-group-item>
+        </v-slide-group>
+      </section>
+
+      <!-- Other pools -->
+      <section v-if="otherPools.length" class="mt-10 section-block">
+        <div class="section-header">
+          <h2 class="text-subtitle-1 section-title mb-2">
+            {{ t("product_detail.other_pools") }}
+          </h2>
+        </div>
+        <v-slide-group show-arrows class="section-scroller">
+          <v-slide-group-item v-for="pool in otherPools" :key="pool.pool.id">
+            <div class="card-frame mr-4" style="width: 360px">
+              <PoolCard :enriched-pool="pool" />
+            </div>
+          </v-slide-group-item>
+        </v-slide-group>
+      </section>
     </div>
-    <div v-if="reviews.length">
-      <v-card
-        v-for="review in reviews"
-        :key="review.id"
-        class="mb-3 rounded-lg elevation-1"
-      >
-        <v-card-text>
-          <div class="d-flex align-center mb-1">
-            <v-rating
-              :model-value="review.rating"
-              color="warning"
-              density="compact"
-              half-increments
-              readonly
-              size="small"
-              empty-icon="mdi-star-outline"
-              full-icon="mdi-star"
-              half-icon="mdi-star-half-full"
-              class="mr-2"
-            />
-            <span class="text-caption text-medium-emphasis">
-              {{ review.rating.toFixed(1) }} / 5
-            </span>
-          </div>
-          <div class="d-flex align-center text-caption text-medium-emphasis mb-1">
-            <v-icon size="small" color="primary" class="mr-1">mdi-calendar</v-icon>
-            <span>{{ formatDate(review.createdAt) || "Unknown date" }}</span>
-          </div>
-          <p class="text-body-2 text-medium-emphasis mb-0">
-            {{ review.description || "No comment provided." }}
-          </p>
-        </v-card-text>
-      </v-card>
-    </div>
-    <div v-else class="text-medium-emphasis">No reviews yet.</div>
-  </section>
-</v-container>
+  </v-container>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import type { Product } from "@/models/Product";
 import type { EnrichedPool, Pool } from "@/models";
 import type { Company, Category } from "@/models";
@@ -205,6 +231,7 @@ const companiesStore = useCompaniesStore();
 const categoriesStore = useCategoriesStore();
 const locationsStore = useLocationsStore();
 const productsStore = useProductsStore();
+const { t } = useI18n();
 
 const product = ref<Product | null>(null);
 const isLoading = ref(true);
@@ -224,10 +251,16 @@ const productImage = computed(() => {
   return product.value?.imageUrl || "";
 });
 
+const activePoolsCount = computed(() => activePools.value.length);
+const totalPoolsCount = computed(() => activePools.value.length + otherPools.value.length);
+const finishedPoolsCount = computed(() =>
+  [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === "FINISHED").length
+);
+
 const ratingLabel = computed(() => {
   if (!product.value) return "";
   const r = product.value.rating;
-  return r > 0 ? `${r.toFixed(1)} / 5` : "No reviews yet";
+  return r > 0 ? `${r.toFixed(1)} / 5` : t("product_detail.no_reviews");
 });
 
 const formatCurrency = (price: number): string => {
@@ -282,6 +315,21 @@ const idFromUri = (uri?: string | null): number | null => {
   return match ? Number(match[1]) : null;
 };
 
+const statusMap: Record<number, string> = {
+  0: "AVAILABLE",
+  1: "DELIVERING",
+  2: "PAUSED",
+  3: "CANCELLED",
+  4: "FINISHED",
+};
+
+const getStatusName = (status: any): string => {
+  if (typeof status === "number") {
+    return statusMap[status] || "";
+  }
+  return typeof status === "string" ? status : status?.name || "";
+};
+
 const enrichPool = async (pool: Pool, productOverride?: Product): Promise<EnrichedPool | null> => {
   try {
     const poolProduct = productOverride ?? (await productsStore.fetch(pool.product));
@@ -304,9 +352,8 @@ const enrichPool = async (pool: Pool, productOverride?: Product): Promise<Enrich
 
 const loadActivePools = async (productId: number, productData: Product) => {
   try {
-    const response = await poolService.list({ product_id: productId, order_by: "p.createdAt", desc: true });
-    const pools = response.data.filter((p) => (p as any).status === "AVAILABLE" || (p as any).status?.name === "AVAILABLE");
-    const enriched = await Promise.all(pools.map((p) => enrichPool(p, productData)));
+    const response = await poolService.list({ product_id: productId });
+    const enriched = await Promise.all(response.data.map((p) => enrichPool(p, productData)));
     activePools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
     console.error("Failed to load active pools", e);
@@ -316,7 +363,7 @@ const loadActivePools = async (productId: number, productData: Product) => {
 const loadOtherPools = async (category?: Category, productId?: number) => {
   try {
     const catId = idFromUri(category?.self) ?? category?.id;
-    const response = await poolService.list({ category_id: catId || undefined, order_by: "p.createdAt", desc: true });
+    const response = await poolService.list({ category_id: catId || undefined });
     const pools = response.data.filter((p) => idFromUri(p.product) !== productId);
     const enriched = await Promise.all(pools.map((p) => enrichPool(p)));
     otherPools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
@@ -377,14 +424,44 @@ const formatDate = (value?: string) => {
   min-height: 100vh;
 }
 
+.page-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.product-hero {
+  border-radius: 18px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
 .product-image {
   min-height: 0;
-  max-height: 300px;
+  max-height: 420px;
   object-fit: contain;
-  background-color: rgba(var(--v-theme-primary), 0.05);
+  background-color: rgba(var(--v-theme-primary), 0.03);
 }
 
 .image-col {
-  min-height: 340px;
+  min-height: 420px;
+  background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.06), rgba(var(--v-theme-primary), 0.02));
+}
+
+.section-block {
+  padding-bottom: 8px;
+}
+
+.section-title {
+  font-weight: 500;
+  color: rgba(var(--v-theme-on-background), 0.8);
+}
+
+.section-scroller {
+  padding-bottom: 12px;
+}
+
+.card-frame {
+  padding: 4px;
 }
 </style>
