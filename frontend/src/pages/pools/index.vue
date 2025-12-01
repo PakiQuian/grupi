@@ -21,30 +21,13 @@
                 flat
               />
             </v-form>
-            
+
             <!-- Action Buttons -->
-            <v-btn
-              type="submit"
-              color="primary"
-              size="x-large"
-              class="search-btn elevation-6 rounded-xl"
-              :loading="isSearching"
-              @click="handleSearch"
-              icon
-            >
+            <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
-            
-            <v-btn
-              v-if="hasActiveFilters"
-              color="error"
-              variant="elevated"
-              size="x-large"
-              class="clear-btn elevation-6 rounded-xl"
-              @click="clearFilters"
-              title="Clear filters"
-              icon
-            >
+
+            <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
               <v-icon size="large">mdi-filter-remove</v-icon>
             </v-btn>
           </div>
@@ -90,28 +73,10 @@
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">Price Range</h6>
                 <v-row>
                   <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMin"
-                      label="Min"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
+                    <v-text-field v-model.number="filters.priceMin" label="Min" type="number" variant="outlined" density="compact" min="0" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                   <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMax"
-                      label="Max"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
+                    <v-text-field v-model.number="filters.priceMax" label="Max" type="number" variant="outlined" density="compact" min="0" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                 </v-row>
               </div>
@@ -129,17 +94,9 @@
                     @click="toggleLocation(location.id)"
                   >
                     <template #prepend>
-                      <v-icon
-                        v-if="filters.locationId === location.id"
-                        color="primary"
-                        size="small"
-                      >
-                        mdi-chevron-right
-                      </v-icon>
+                      <v-icon v-if="filters.locationId === location.id" color="primary" size="small"> mdi-chevron-right </v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2">
-                      {{ location.name }} ({{ location.poolsCount }})
-                    </v-list-item-title>
+                    <v-list-item-title class="text-body-2"> {{ location.name }} ({{ location.poolsCount }}) </v-list-item-title>
                   </v-list-item>
                 </v-list>
               </div>
@@ -148,25 +105,11 @@
               <div v-if="categories.length > 0" class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">Categories</h6>
                 <v-list class="pa-0" density="compact">
-                  <v-list-item
-                    v-for="category in categories"
-                    :key="category.id"
-                    :class="{ 'bg-primary-lighten-5': filters.categoryId === category.id }"
-                    class="px-2 py-1 rounded cursor-pointer"
-                    @click="toggleCategory(category.id)"
-                  >
+                  <v-list-item v-for="category in categories" :key="category.id" :class="{ 'bg-primary-lighten-5': filters.categoryId === category.id }" class="px-2 py-1 rounded cursor-pointer" @click="toggleCategory(category.id)">
                     <template #prepend>
-                      <v-icon
-                        v-if="filters.categoryId === category.id"
-                        color="primary"
-                        size="small"
-                      >
-                        mdi-chevron-right
-                      </v-icon>
+                      <v-icon v-if="filters.categoryId === category.id" color="primary" size="small"> mdi-chevron-right </v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2">
-                      {{ category.name }} ({{ category.poolsCount }})
-                    </v-list-item-title>
+                    <v-list-item-title class="text-body-2"> {{ category.name }} ({{ category.poolsCount }}) </v-list-item-title>
                   </v-list-item>
                 </v-list>
               </div>
@@ -180,24 +123,13 @@
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  variant="outlined"
-                  color="primary"
-                  class="text-none"
-                  prepend-icon="mdi-sort"
-                >
+                <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
                   Sort: {{ currentSortText }}
                   <v-icon end>mdi-chevron-down</v-icon>
                 </v-btn>
               </template>
               <v-list>
-                <v-list-item
-                  v-for="option in sortOptions"
-                  :key="option.value"
-                  :class="{ 'bg-primary-lighten-4': currentSort === option.value }"
-                  @click="setSortOrder(option.orderBy, option.desc)"
-                >
+                <v-list-item v-for="option in sortOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': currentSort === option.value }" @click="setSortOrder(option.orderBy, option.desc)">
                   <template #prepend>
                     <v-icon :icon="option.icon" size="small" class="mr-2" />
                   </template>
@@ -208,74 +140,32 @@
           </div>
 
           <!-- Empty State -->
-          <div v-if="pools.length === 0 && !isLoading" class="text-center py-8">
-            <v-img
-              src="@/assets/empty.svg"
-              alt="No pools found"
-              max-width="300"
-              class="mx-auto mb-4"
-            />
+          <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-8">
+            <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">No pools found</h3>
-            <v-btn
-              v-if="hasActiveFilters"
-              color="error"
-              variant="outlined"
-              @click="clearFilters"
-              prepend-icon="mdi-filter-remove"
-            >
-              Clear Filters
-            </v-btn>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> Clear Filters </v-btn>
           </div>
 
           <!-- Pools Grid -->
           <v-row v-else>
             <!-- Loading Skeletons -->
             <template v-if="isLoading">
-              <v-col
-                v-for="n in 8"
-                :key="`skeleton-${n}`"
-                cols="12"
-                sm="6"
-                md="6"
-                lg="6"
-                xl="6"
-              >
+              <v-col v-for="n in 8" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="6" xl="6">
                 <v-skeleton-loader type="card" />
               </v-col>
             </template>
 
             <!-- Pools -->
             <template v-else>
-              <v-col
-                v-for="data in pools"
-                :key="data.pool.id"
-                cols="12"
-                sm="6"
-                lg="6"
-                xl="6"
-              >
-                <PoolCard 
-                  :pool="data.pool"
-                  :product="data.product"
-                  :location="data.location"
-                  :company="data.company"
-                  :category="data.category"
-                  :show-product-details="true"
-                  :show-user-request="false"
-                />
+              <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" lg="6" xl="6">
+                <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
               </v-col>
             </template>
           </v-row>
 
           <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
-            <v-pagination
-              v-model="currentPage"
-              :length="totalPages"
-              :total-visible="7"
-              color="primary"
-              @update:model-value="handlePageChange"
-            />
+            <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
           </div>
         </v-col>
       </v-row>
@@ -284,36 +174,36 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import PoolCard from '@/components/PoolCard.vue'
-import { usePoolsPage } from '@/composables/usePoolsPage'
+import { ref, computed, onMounted } from 'vue';
+import PoolCard from '@/components/PoolCard.vue';
+import { usePoolsPage } from '@/composables/usePoolsPage';
 
 // Composables
-const poolsPage = usePoolsPage()
+const poolsPage = usePoolsPage();
 
 // Template refs
-const searchForm = ref()
+const searchForm = ref();
 
 // Destructure for template usage
 const {
   // Data
-  pools,
+  enrichedPools,
   companies,
   categories,
   locations,
   sortOptions,
-  
+
   // State
   isLoading,
   isSearching,
   filters,
   pagination,
-  
+
   // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
-  
+
   // Methods
   handleSearch,
   applyFilters,
@@ -322,18 +212,18 @@ const {
   toggleCategory,
   toggleLocation,
   setSortOrder,
-  initialize
-} = poolsPage
+  initialize,
+} = poolsPage;
 
 // Computed for template compatibility
-const totalPools = computed(() => pagination.totalItems)
-const currentPage = computed(() => pagination.currentPage)
-const totalPages = computed(() => pagination.totalPages)
+const totalPools = computed(() => pagination.totalItems);
+const currentPage = computed(() => pagination.currentPage);
+const totalPages = computed(() => pagination.totalPages);
 
 // Lifecycle
 onMounted(() => {
-  initialize()
-})
+  initialize();
+});
 </script>
 
 <style scoped>
@@ -420,17 +310,14 @@ onMounted(() => {
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-.sticky-filters::-webkit-scrollbar { /* WebKit */
+.sticky-filters::-webkit-scrollbar {
+  /* WebKit */
   width: 0;
   height: 0;
 }
 
 .filters-card .v-card-title {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   border-radius: 12px 12px 0 0;
 }
 

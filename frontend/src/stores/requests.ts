@@ -1,41 +1,47 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import api from '@/services/api';
+import { ref, computed, reactive } from 'vue';
 import type { Request } from '@/models';
 import { ResourceCache } from '@/utils/ResourceCache';
+import { RequestService } from '@/services';
 
 export const useRequestsStore = defineStore('requests', () => {
-  const cache = new ResourceCache<Request>(300);
+  const requestService = new RequestService();
+
+  const itemsMap = reactive(new Map<string, Request>());
   const listEtag = ref<string | null>(null);
-  const list = ref<Request[]>([]);
-  const items = computed(() => list.value);
+
+  const cache = new ResourceCache<Request>(
+    300,
+    (uri, data) => itemsMap.set(uri, data),
+    (uri) => itemsMap.get(uri)
+  );
+
+  const items = computed(() => Array.from(itemsMap.values()));
+
+  function getEntry(uri: string): Request | undefined {
+    return itemsMap.get(uri);
+  }
 
   async function fetch(uri: string): Promise<Request> {
     return cache.get(uri);
   }
 
   async function fetchAll(): Promise<void> {
-    const headers: Record<string, string> = {};
-    if (listEtag.value) {
-      headers['If-None-Match'] = listEtag.value;
-    }
-    const response = await api.get('/requests', { headers });
-    if (response.status === 304) {
+    const response = await requestService.list(undefined, listEtag.value);
+
+    if (response.notModified) {
       return;
     }
-    list.value = response.data;
-    listEtag.value = response.headers['etag'] || null;
+
+    listEtag.value = response.etag || null;
+
     if (Array.isArray(response.data)) {
-      for (const request of response.data) {
-        if (request.self) {
-          cache['updateCache'](request.self, request, null);
+      for (const company of response.data) {
+        if (company.self) {
+          cache.seed(company.self, company, null);
         }
       }
     }
-  }
-
-  function getEntry(uri: string): Request | undefined {
-    return cache.getEntry(uri);
   }
 
   return {

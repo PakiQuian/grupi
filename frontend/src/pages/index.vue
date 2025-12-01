@@ -52,8 +52,8 @@
         <v-divider class="mb-4" />
 
         <v-row v-if="hotPools && hotPools.length">
-          <v-col v-for="pool in hotPools" :key="pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
-            <PoolCard :pool="pool" :category="getCategoryById(pool.categoryId)" />
+          <v-col v-for="enrichedPool in hotPools" :key="enrichedPool.pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+            <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
           </v-col>
         </v-row>
 
@@ -77,8 +77,8 @@
         <v-divider class="mb-4" />
 
         <v-row v-if="nearPools && nearPools.length">
-          <v-col v-for="pool in nearPools" :key="pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
-            <PoolCard :pool="pool" :category="getCategoryById(pool.categoryId)" />
+          <v-col v-for="enrichedPool in nearPools" :key="enrichedPool.pool.id" cols="12" md="6" lg="4" class="pb-3 pt-2">
+            <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
           </v-col>
         </v-row>
       </div>
@@ -87,54 +87,38 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import CategoryList from '@/components/CategoryList.vue';
 import PoolCard from '@/components/PoolCard.vue';
+
 import { useLandingPage } from '@/composables/useLandingPage';
-import { useUsersStore } from '@/stores/users';
-import type { Category } from '@/models';
-import { useAuthStore } from '@/stores/auth';
+
+const authStore = useAuthStore();
 
 // Composables
-const router = useRouter();
-const userStore = useUsersStore();
 const landingData = useLandingPage();
-const authStore = useAuthStore();
+const { isLoading, categories, hotPools, nearPools, searchQuery, hasHotPools, hasNearPools, handleSearch, loadAll } = landingData;
 
 // Template refs
 const searchForm = ref();
 
-// Destructure from composable
-const { isLoading, categories, hotPools, nearPools, searchQuery, hasHotPools, hasNearPools, handleSearch, loadAll } = landingData;
-
 // State
 const selectedCategoryId = ref<number | undefined>();
-
-// Computed
-const nearYouLink = computed(() => {
-  return authStore.preferredLocation ? `/pools?location_id=${authStore.preferredLocation.id}` : '/pools';
-});
 
 // Methods
 const onSearchSubmit = () => {
   handleSearch(searchQuery.value);
 };
 
-const getCategoryById = (categoryId: number): Category | undefined => {
-  return categories.value?.find((cat) => cat.id === categoryId);
-};
-
-// Lifecycle
 onMounted(async () => {
-  // Load user data first
-  if (authStore.isAuthenticated) {
-    await authStore.fetchCurrentUser();
-  }
-
-  // Load landing page data
-  const userId = authStore.getUserId;
+  const userId = authStore.isAuthenticated ? authStore.getUserId : undefined;
   await loadAll(userId);
+});
+
+// Computed
+const nearYouLink = computed(() => {
+  return authStore.preferredLocation ? `/pools?location_id=${authStore.preferredLocation.id}` : '/pools';
 });
 </script>
 

@@ -1,106 +1,85 @@
 import api from '@/services/api';
 
-interface CacheEntry<T> {
-  data: T;
+interface CacheMetadata {
   etag: string | null;
-  timestamp: number; // Momento en que se guardó (Date.now())
+  timestamp: number;
 }
 
 export class ResourceCache<T> {
-  // Identity Map: URI -> Datos + Metadata
-  private cache = new Map<string, CacheEntry<T>>();
+  // Guardamos SOLO metadata internamente (no necesitamos que el ETag sea reactivo en la UI)
+  private metadata = new Map<string, CacheMetadata>();
 
-  // Request Coalescing: URI -> Promesa en vuelo
+  // Promesas en vuelo (Request Coalescing)
   private inflight = new Map<string, Promise<T>>();
 
   private readonly ttl: number;
 
-  constructor(ttlSeconds: number = 300) {
-    // Default 5 minutos
+  // Hooks para acceder al almacenamiento externo (Pinia)
+  private setData: (uri: string, data: T) => void;
+  private getData: (uri: string) => T | undefined;
+
+  constructor(ttlSeconds: number, setData: (uri: string, data: T) => void, getData: (uri: string) => T | undefined) {
     this.ttl = ttlSeconds * 1000;
+    this.setData = setData;
+    this.getData = getData;
   }
 
-  /**
-   * Método principal: Obtiene el recurso intentando usar caché primero.
-   */
   async get(uri: string): Promise<T> {
-    // 1. Request Coalescing: Si ya hay una petición en curso para esta URI, únete a ella.
+    // 1. Request Coalescing
     if (this.inflight.has(uri)) {
-      // console.log(`[Cache] Coalescing request for: ${uri}`);
       return this.inflight.get(uri)!;
     }
 
-    // 2. Verificar Caché y TTL
-    const entry = this.cache.get(uri);
-    const now = Date.now();
-    const isExpired = entry ? now - entry.timestamp > this.ttl : true;
+    // 2. Verificar Datos (Externo) y Metadata (Interno)
+    const data = this.getData(uri);
+    const meta = this.metadata.get(uri);
 
-    if (entry && !isExpired) {
-      // console.log(`[Cache] Hit (Valid TTL) for: ${uri}`);
-      return entry.data;
+    const now = Date.now();
+    const isExpired = meta ? now - meta.timestamp > this.ttl : true;
+
+    // Si tenemos datos y no han expirado, devolvemos directo (Hit)
+    if (data && !isExpired) {
+      return data;
     }
 
-    // 3. Si no existe o expiró, iniciamos la petición (con ETag si existe)
-    const promise = this.fetchResource(uri, entry?.etag, entry?.data);
-
-    // Guardamos la promesa en vuelo para que otros componentes se unan
+    // 3. Fetch (Miss o Expired)
+    const promise = this.fetchResource(uri, meta?.etag, data);
     this.inflight.set(uri, promise);
 
     try {
-      const result = await promise;
-      return result;
+      return await promise;
     } finally {
-      // Importante: Al terminar (éxito o error), liberamos la "petición en vuelo"
       this.inflight.delete(uri);
     }
   }
 
-  /**
-   * Lógica interna de fetch con manejo de 304
-   */
   private async fetchResource(uri: string, etag?: string | null, oldData?: T): Promise<T> {
     try {
       const headers: Record<string, string> = {};
-      if (etag) {
-        headers['If-None-Match'] = etag;
-      }
+      if (etag) headers['If-None-Match'] = etag;
 
-      // NOTA: Asumimos que la URI es absoluta o relativa a la API base.
-      // Si tus URIs HATEOAS son completas (http...), axios las maneja bien.
       const response = await api.get(uri, { headers });
 
-      // Caso 304: Not Modified (Axios configurado para no lanzar error en 304)
       if (response.status === 304 && oldData) {
-        // console.log(`[Cache] 304 Not Modified. Renewing TTL for: ${uri}`);
-        this.updateCache(uri, oldData, etag || null); // Renovamos timestamp
+        this.metadata.set(uri, { etag: etag || null, timestamp: Date.now() });
         return oldData;
       }
 
-      // Caso 200: New Data
-      const newEtag = response.headers['etag'] || null;
-      this.updateCache(uri, response.data, newEtag);
+      const newEtag = (response.headers['etag'] || '').replace(/"/g, '') || null;
+
+      this.setData(uri, response.data);
+
+      this.metadata.set(uri, { etag: newEtag, timestamp: Date.now() });
+
       return response.data;
     } catch (error) {
-      // Si falla y teníamos datos viejos (stale), ¿queremos devolverlos?
-      // Por ahora lanzamos error, pero podrías implementar estrategia "stale-on-error".
       console.error(`[Cache] Error fetching ${uri}`, error);
       throw error;
     }
   }
 
-  private updateCache(uri: string, data: T, etag: string | null) {
-    this.cache.set(uri, {
-      data,
-      etag,
-      timestamp: Date.now(), // Reiniciamos el reloj del TTL
-    });
-  }
-
-  getAll(): T[] {
-    return Array.from(this.cache.values()).map((e) => e.data);
-  }
-
-  getEntry(uri: string): T | undefined {
-    return this.cache.get(uri)?.data;
+  seed(uri: string, data: T, etag: string | null) {
+    this.setData(uri, data);
+    this.metadata.set(uri, { etag, timestamp: Date.now() });
   }
 }

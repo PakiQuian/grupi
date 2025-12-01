@@ -1,3 +1,6 @@
+import type { Company } from './Company';
+import type { Category } from './Category';
+
 export interface Product {
   id: number;
 
@@ -19,4 +22,9 @@ export interface Product {
   category: string;
   company: string;
   image: string;
+}
+
+export interface EnrichedProduct extends Product {
+  companyData?: Company;
+  categoryData?: Category;
 }

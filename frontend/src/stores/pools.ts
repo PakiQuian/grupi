@@ -1,41 +1,47 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
-import api from '@/services/api';
+import { ref, computed, reactive } from 'vue';
 import type { Pool } from '@/models';
 import { ResourceCache } from '@/utils/ResourceCache';
+import { PoolService } from '@/services';
 
 export const usePoolsStore = defineStore('pools', () => {
-  const cache = new ResourceCache<Pool>(300);
+  const poolService = new PoolService();
+
+  const itemsMap = reactive(new Map<string, Pool>());
   const listEtag = ref<string | null>(null);
-  const list = ref<Pool[]>([]);
-  const items = computed(() => list.value);
+
+  const cache = new ResourceCache<Pool>(
+    300,
+    (uri, data) => itemsMap.set(uri, data),
+    (uri) => itemsMap.get(uri)
+  );
+
+  const items = computed(() => Array.from(itemsMap.values()));
+
+  function getEntry(uri: string): Pool | undefined {
+    return itemsMap.get(uri);
+  }
 
   async function fetch(uri: string): Promise<Pool> {
     return cache.get(uri);
   }
 
   async function fetchAll(): Promise<void> {
-    const headers: Record<string, string> = {};
-    if (listEtag.value) {
-      headers['If-None-Match'] = listEtag.value;
-    }
-    const response = await api.get('/pools', { headers });
-    if (response.status === 304) {
+    const response = await poolService.list(undefined, listEtag.value);
+
+    if (response.notModified) {
       return;
     }
-    list.value = response.data;
-    listEtag.value = response.headers['etag'] || null;
+
+    listEtag.value = response.etag || null;
+
     if (Array.isArray(response.data)) {
-      for (const pool of response.data) {
-        if (pool.self) {
-          cache['updateCache'](pool.self, pool, null);
+      for (const company of response.data) {
+        if (company.self) {
+          cache.seed(company.self, company, null);
         }
       }
     }
-  }
-
-  function getEntry(uri: string): Pool | undefined {
-    return cache.getEntry(uri);
   }
 
   return {

@@ -80,5 +80,12 @@
   "language": "Language",
   "language.english": "English",
   "language.spanish": "Español",
-  "category": {}
+  "category": {
+    "Comida": "Food",
+    "Higiene": "Hygiene",
+    "Mascotas": "Pets",
+    "Electro": "Electronics",
+    "Alcohol": "Alcohol",
+    "Bebidas": "Drinks"
+  }
 }

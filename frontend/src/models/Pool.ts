@@ -1,3 +1,8 @@
+import type { Company } from './Company';
+import type { Category } from './Category';
+import type { Location } from './Location';
+import type { Product } from './Product';
+
 export enum PoolStatus {
   AVAILABLE = 'AVAILABLE',
   DELIVERING = 'DELIVERING',
@@ -27,4 +32,12 @@ export interface Pool {
   product: string;
   location: string;
   requests: string;
+}
+
+export interface EnrichedPool {
+  pool: Pool;
+  location: Location;
+  product: Product;
+  company: Company;
+  category: Category;
 }

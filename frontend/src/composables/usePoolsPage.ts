@@ -6,7 +6,7 @@ import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
 import { useProductsStore } from '@/stores/products';
-import type { Pool } from '@/models';
+import type { EnrichedPool, Pool } from '@/models';
 
 interface PoolFilters {
   search: string;
@@ -100,61 +100,73 @@ export function usePoolsPage() {
 
   const rawPools = ref<Pool[]>([]);
   const poolsEtag = ref<string | null>(null);
-  const data = ref<any[]>([]);
 
-  // TODO: esto no tendría que estar así. es un provisiempre nomas
-  let baseSearch: any = null;
+  const enrichedPools = ref<EnrichedPool[]>([]);
+
+  //TODO: Chequear si este baseSearch se puede arreglar
+  const baseSearch = ref<any>(null);
+  const isLoading = ref(true);
 
   watch(
     rawPools,
     async (newPools) => {
       if (newPools.length === 0) {
-        data.value = [];
-        if (baseSearch) baseSearch.isLoading.value = false;
+        enrichedPools.value = [];
+        isLoading.value = false;
         return;
       }
 
-      const resolvedData = await Promise.all(
-        newPools.map(async (pool: Pool) => {
-          const product = await productsStore.fetch(pool.product);
-          const location = await locationsStore.fetch(pool.location);
-          const company = product ? await companiesStore.fetch(product.company) : undefined;
-          const category = product ? await categoriesStore.fetch(product.category) : undefined;
+      try {
+        const resolvedData: EnrichedPool[] = await Promise.all(
+          newPools.map(async (pool: Pool) => {
+            const product = await productsStore.fetch(pool.product);
+            const location = await locationsStore.fetch(pool.location);
+            const company = product ? await companiesStore.fetch(product.company) : null;
+            const category = product ? await categoriesStore.fetch(product.category) : null;
 
-          return {
-            pool,
-            product,
-            location,
-            company,
-            category,
-          };
-        })
-      );
+            if (!product || !location || !company || !category) {
+              throw new Error('Failed to fetch required data for EnrichedPool');
+            }
 
-      data.value = resolvedData;
-      baseSearch.isLoading.value = false;
+            return {
+              pool,
+              product,
+              location,
+              company,
+              category,
+            };
+          })
+        );
+
+        enrichedPools.value = resolvedData;
+      } catch (e) {
+        console.error('Error enriching pools', e);
+      } finally {
+        isLoading.value = false;
+      }
     },
     { deep: true, immediate: true }
   );
 
   const loadPools = async () => {
-    baseSearch.isLoading.value = true;
+    isLoading.value = true;
     try {
       const params = {
-        page: baseSearch.pagination.currentPage - 1,
-        order_by: baseSearch.filters.orderBy,
-        desc: baseSearch.filters.desc,
-        search: baseSearch.filters.search || undefined,
-        company_id: baseSearch.filters.companyId || undefined,
-        category_id: baseSearch.filters.categoryId || undefined,
-        location_id: baseSearch.filters.locationId || undefined,
-        price_min: baseSearch.filters.priceMin || undefined,
-        price_max: baseSearch.filters.priceMax || undefined,
+        page: baseSearch.value.pagination.currentPage - 1,
+        order_by: baseSearch.value.filters.orderBy,
+        desc: baseSearch.value.filters.desc,
+        search: baseSearch.value.filters.search || undefined,
+        company_id: baseSearch.value.filters.companyId || undefined,
+        category_id: baseSearch.value.filters.categoryId || undefined,
+        location_id: baseSearch.value.filters.locationId || undefined,
+        price_min: baseSearch.value.filters.priceMin || undefined,
+        price_max: baseSearch.value.filters.priceMax || undefined,
       };
 
       const response = await poolService.list(params, poolsEtag.value);
 
       if (response.notModified) {
+        isLoading.value = false;
         return;
       }
 
@@ -162,15 +174,16 @@ export function usePoolsPage() {
       poolsEtag.value = response.etag;
 
       const pageSize = 12;
-      baseSearch.pagination.totalItems = response.totalCount;
-      baseSearch.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
+      baseSearch.value.pagination.totalItems = response.totalCount;
+      baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
     } catch (error) {
       showError('Failed to load pools');
       console.error(error);
+      isLoading.value = false;
     }
   };
 
-  baseSearch = useBaseSearch(initialFilters, loadPools, {
+  baseSearch.value = useBaseSearch(initialFilters, loadPools, {
     customURLBuilder: (filters, initialFilters, query) => {
       if (filters.locationId) query.locationId = filters.locationId.toString();
     },
@@ -181,32 +194,32 @@ export function usePoolsPage() {
 
   const resetCacheAndApply = () => {
     poolsEtag.value = null;
-    baseSearch.applyFilters();
+    baseSearch.value.applyFilters();
   };
 
   const toggleCategory = (categoryId: number) => {
-    baseSearch.filters.categoryId = baseSearch.filters.categoryId === categoryId ? null : categoryId;
+    baseSearch.value.filters.categoryId = baseSearch.value.filters.categoryId === categoryId ? null : categoryId;
     resetCacheAndApply();
   };
 
   const toggleLocation = (locationId: number) => {
-    baseSearch.filters.locationId = baseSearch.filters.locationId === locationId ? null : locationId;
+    baseSearch.value.filters.locationId = baseSearch.value.filters.locationId === locationId ? null : locationId;
     resetCacheAndApply();
   };
 
   const setSortOrder = (orderBy: string, desc: boolean) => {
-    baseSearch.filters.orderBy = orderBy;
-    baseSearch.filters.desc = desc;
+    baseSearch.value.filters.orderBy = orderBy;
+    baseSearch.value.filters.desc = desc;
     resetCacheAndApply();
   };
 
   const handleSearch = () => {
     poolsEtag.value = null;
-    baseSearch.handleSearch();
+    baseSearch.value.handleSearch();
   };
 
   const currentSort = computed(() => {
-    return `${baseSearch.filters.orderBy}-${baseSearch.filters.desc ? 'desc' : 'asc'}`;
+    return `${baseSearch.value.filters.orderBy}-${baseSearch.value.filters.desc ? 'desc' : 'asc'}`;
   });
 
   const currentSortText = computed(() => {
@@ -215,15 +228,15 @@ export function usePoolsPage() {
   });
 
   const initialize = async () => {
-    baseSearch.initializeFromURL();
+    baseSearch.value.initializeFromURL();
 
+    isLoading.value = true;
     await Promise.all([companiesStore.fetchAll(), categoriesStore.fetchAll(), locationsStore.fetchAll()]);
-
     await loadPools();
   };
 
   return {
-    pools: data,
+    enrichedPools,
 
     companies: computed(() => companiesStore.items),
     categories: computed(() => categoriesStore.items),
@@ -231,9 +244,10 @@ export function usePoolsPage() {
 
     sortOptions,
 
-    ...baseSearch,
+    ...baseSearch.value,
     handleSearch,
-    isSearching: baseSearch.isLoading,
+
+    isLoading,
 
     currentSort,
     currentSortText,

@@ -1,5 +1,6 @@
-import api from "./api";
-import type { User } from "@/models";
+import type { CachedListResponse } from '@/models/Http';
+import api from './api';
+import type { User } from '@/models';
 
 export interface LoginCredentials {
   email: string;
@@ -61,17 +62,17 @@ interface JwtPayload {
 export class UserService {
   private decodeJwt(token: string): JwtPayload {
     try {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
       const jsonPayload = decodeURIComponent(
         atob(base64)
-          .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
       );
       return JSON.parse(jsonPayload);
     } catch (error) {
-      throw new Error("Invalid JWT token format");
+      throw new Error('Invalid JWT token format');
     }
   }
 
@@ -83,23 +84,21 @@ export class UserService {
     role: string;
     accountValidated?: boolean;
   }> {
-    const encodedCredentials = btoa(
-      `${credentials.email}:${credentials.password}`
-    );
+    const encodedCredentials = btoa(`${credentials.email}:${credentials.password}`);
 
-    const response = await api.head("/users", {
+    const response = await api.head('/users', {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
-        Accept: "application/vnd.grupi.user.v1+json",
+        Accept: 'application/vnd.grupi.user.v1+json',
       },
     });
 
-    const accessToken = response.headers["x-grupi-access-token"];
-    const refreshToken = response.headers["x-grupi-refresh-token"];
-    const accountValidatedHeader = response.headers["x-grupi-account-validated"];
+    const accessToken = response.headers['x-grupi-access-token'];
+    const refreshToken = response.headers['x-grupi-refresh-token'];
+    const accountValidatedHeader = response.headers['x-grupi-account-validated'];
 
     if (!accessToken || !refreshToken) {
-      throw new Error("Authentication failed: Missing required headers");
+      throw new Error('Authentication failed: Missing required headers');
     }
 
     const payload = this.decodeJwt(accessToken);
@@ -113,9 +112,9 @@ export class UserService {
 
     // Check if account validation header is present
     let accountValidated: boolean | undefined = undefined;
-    if (accountValidatedHeader === "true") {
+    if (accountValidatedHeader === 'true') {
       accountValidated = true;
-    } else if (accountValidatedHeader === "false") {
+    } else if (accountValidatedHeader === 'false') {
       accountValidated = false;
     }
 
@@ -129,19 +128,42 @@ export class UserService {
     };
   }
 
+  async list(currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
+    const headers: Record<string, string> = {};
+    if (currentEtag) {
+      headers['If-None-Match'] = currentEtag;
+    }
+    const response = await api.get('/users', { headers });
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag || null,
+        totalCount: 0,
+      };
+    }
+    const etag = response.headers['etag'] || null;
+    return {
+      data: response.data,
+      notModified: false,
+      etag: etag,
+      totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+    };
+  }
+
   async getById(id: number): Promise<User> {
     const response = await api.get(`/users/${id}`, {
       headers: {
-        Accept: "application/vnd.grupi.user.v1+json",
+        Accept: 'application/vnd.grupi.user.v1+json',
       },
     });
     return response.data;
   }
 
   async create(data: CreateUserData): Promise<User> {
-    const response = await api.post("/users", data, {
+    const response = await api.post('/users', data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.user.v1+json",
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
     return response.data;
@@ -150,141 +172,133 @@ export class UserService {
   async update(id: number, data: EditUserData): Promise<void> {
     await api.patch(`/users/${id}`, data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.user.v1+json",
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
-    await api.post("/users", data, {
+    await api.post('/users', data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.user.password.v1+json",
+        'Content-Type': 'application/vnd.grupi.user.password.v1+json',
       },
     });
   }
 
-  async recoverPassword(
-    userId: number,
-    data: RecoverPasswordData
-  ): Promise<void> {
+  async recoverPassword(userId: number, data: RecoverPasswordData): Promise<void> {
     await api.patch(`/users/${userId}`, data, {
       headers: {
-        "Content-Type": "application/vnd.grupi.user.password.v1+json",
+        'Content-Type': 'application/vnd.grupi.user.password.v1+json',
       },
     });
   }
 
   // Legacy/auth methods (may be handled by separate auth system)
   async getCurrentUser(): Promise<User> {
-    const response = await api.get("/user/me");
+    const response = await api.get('/user/me');
     return response.data;
   }
 
-  async login(
-    credentials: LoginCredentials
-  ): Promise<{ user: User; token: string }> {
-    const response = await api.post("/api/user", credentials);
+  async login(credentials: LoginCredentials): Promise<{ user: User; token: string }> {
+    const response = await api.post('/api/user', credentials);
 
     // Store the token for future requests
     if (response.data.token) {
-      localStorage.setItem("auth_token", response.data.token);
+      localStorage.setItem('auth_token', response.data.token);
     }
 
     return response.data;
   }
 
-  async register(
-    userData: RegisterData
-  ): Promise<{ user: User; token: string }> {
-    const response = await api.post("/auth/register", userData);
+  async register(userData: RegisterData): Promise<{ user: User; token: string }> {
+    const response = await api.post('/auth/register', userData);
 
     // Store the token for future requests
     if (response.data.token) {
-      localStorage.setItem("auth_token", response.data.token);
+      localStorage.setItem('auth_token', response.data.token);
     }
 
     return response.data;
   }
 
-  async registerCompany(
-    userData: CompanyRegisterData
-  ): Promise<{ user: User; token: string }> {
+  async registerCompany(userData: CompanyRegisterData): Promise<{ user: User; token: string }> {
     const formData = new FormData();
 
     // Add basic user data
-    formData.append("name", userData.name);
-    formData.append("email", userData.email);
-    formData.append("password", userData.password);
-    formData.append("confirmPassword", userData.confirmPassword);
+    formData.append('name', userData.name);
+    formData.append('email', userData.email);
+    formData.append('password', userData.password);
+    formData.append('confirmPassword', userData.confirmPassword);
 
     // Add company-specific data
-    formData.append("companyName", userData.companyName);
-    formData.append("cbu", userData.cbu);
+    formData.append('companyName', userData.companyName);
+    formData.append('cbu', userData.cbu);
 
     // Add location if provided
     if (userData.locationId) {
-      formData.append("locationId", userData.locationId.toString());
+      formData.append('locationId', userData.locationId.toString());
     }
 
     // Add company image if provided
     if (userData.companyImage) {
-      formData.append("companyImage", userData.companyImage);
+      formData.append('companyImage', userData.companyImage);
     }
 
-    const response = await api.post("/auth/register/company", formData, {
+    const response = await api.post('/auth/register/company', formData, {
       headers: {
-        "Content-Type": "multipart/form-data",
+        'Content-Type': 'multipart/form-data',
       },
     });
 
     // Store the token for future requests
     if (response.data.token) {
-      localStorage.setItem("auth_token", response.data.token);
+      localStorage.setItem('auth_token', response.data.token);
     }
 
     return response.data;
   }
 
   async updateProfile(userData: Partial<User>): Promise<User> {
-    const response = await api.put("/user/profile", userData);
+    const response = await api.put('/user/profile', userData);
     return response.data;
   }
 
-  async changePassword(data: {
-    currentPassword: string;
-    newPassword: string;
-  }): Promise<void> {
-    await api.put("/user/password", data);
+  async changePassword(data: { currentPassword: string; newPassword: string }): Promise<void> {
+    await api.put('/user/password', data);
   }
 
   async getUserPools(userId?: number): Promise<User[]> {
-    const endpoint = userId ? `/users/${userId}/pools` : "/user/pools";
+    const endpoint = userId ? `/users/${userId}/pools` : '/user/pools';
     const response = await api.get(endpoint);
     return response.data;
   }
 
   async requestPasswordReset(email: string): Promise<void> {
-    await api.post("/auth/forgot-password", { email });
+    await api.post('/auth/forgot-password', { email });
   }
 
   async resetPassword(data: PasswordResetData): Promise<void> {
-    await api.post("/auth/reset-password", data);
+    await api.post('/auth/reset-password', data);
   }
 
   async requestValidationEmail(userId: number): Promise<void> {
-    await api.patch(`/users/${userId}`, {}, {
-      headers: {
-        "Content-Type": "application/vnd.grupi.user.validation.v1+json",
-      },
-    });
+    await api.patch(
+      `/users/${userId}`,
+      {},
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.user.validation.v1+json',
+        },
+      }
+    );
   }
 
   // Initialize auth token from localStorage on app start
   initializeAuth(): void {
-    const token = localStorage.getItem("auth_token");
+    const token = localStorage.getItem('auth_token');
     if (token) {
       // Token will be added by the interceptor
-      console.log("Auth token initialized");
+      console.log('Auth token initialized');
     }
   }
 }

@@ -1,10 +1,5 @@
 <template>
-  <v-card 
-    class="pool-card shadow-card elevation-2" 
-    rounded="lg"
-    hover
-    @click="navigateToPool"
-  >
+  <v-card class="pool-card shadow-card elevation-2" rounded="lg" hover @click="navigateToPool">
     <v-card-text class="pa-4">
       <v-row>
         <!-- Left side - Pool information -->
@@ -12,65 +7,50 @@
           <!-- Product details (when showProductDetails is true) -->
           <div v-if="showProductDetails">
             <!-- Product Name -->
-            <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="product?.name">
-              {{ product?.name || 'Unknown Product' }}
+            <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="enrichedPool.product.name">
+              {{ enrichedPool.product.name || 'Unknown Product' }}
             </h4>
 
             <!-- Company -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-domain</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate" :title="company?.name">
-                {{ company?.name || 'Unknown Company' }}
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.company.name">
+                {{ enrichedPool.company.name || 'Unknown Company' }}
               </span>
             </div>
 
             <!-- Category -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate">
-                {{ category?.name || 'Uncategorized' }}
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.category.name">
+                {{ enrichedPool.category.name || 'Uncategorized' }}
               </span>
             </div>
 
             <!-- Location -->
             <div class="d-flex align-center mb-2">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-map-marker</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate" :title="locationText">
-                {{ locationText }}
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.location.name">
+                {{ enrichedPool.location.name || 'Unknown Location' }}
               </span>
             </div>
           </div>
 
           <!-- Location only (when showProductDetails is false) -->
           <div v-else class="mb-2">
-            <h4 class="text-h6 font-weight-bold logo-color pb-1">
-              Pool in {{ location?.name || 'Unknown Location' }}
-            </h4>
+            <h4 class="text-h6 font-weight-bold logo-color pb-1">Pool in {{ enrichedPool.location.name || 'Unknown Location' }}</h4>
           </div>
 
           <!-- Price -->
           <h5 class="text-h6 font-weight-bold pt-2 mb-2">
-            {{ formatCurrency(pool.price) }}
+            {{ formatCurrency(enrichedPool.pool.price) }}
           </h5>
 
           <!-- Product Rating (when showProductDetails is true) -->
           <div v-if="showProductDetails" class="mb-2">
-            <div v-if="product?.rating && product.rating > 0" class="pb-2 d-flex align-center" :title="product.rating.toFixed(1)">
-              <v-rating
-                :model-value="product.rating"
-                color="warning"
-                density="compact"
-                half-increments
-                readonly
-                size="small"
-                empty-icon="mdi-star-outline"
-                full-icon="mdi-star"
-                half-icon="mdi-star-half-full"
-                class="mr-2"
-              />
-              <span class="text-caption text-medium-emphasis">
-                ({{ product.rating.toFixed(1) }})
-              </span>
+            <div v-if="enrichedPool.product.rating && enrichedPool.product.rating > 0" class="pb-2 d-flex align-center" :title="enrichedPool.product.rating.toFixed(1)">
+              <v-rating :model-value="enrichedPool.product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
+              <span class="text-caption text-medium-emphasis"> ({{ enrichedPool.product.rating.toFixed(1) }}) </span>
             </div>
             <div v-else class="pb-2">
               <span class="text-caption text-medium-emphasis">No reviews yet</span>
@@ -79,24 +59,15 @@
 
           <!-- Pool Status (when not showing user requests) -->
           <div v-if="!showUserRequest" class="mt-2">
-            <p 
-              class="font-weight-bold mt-2 text-uppercase"
-              :class="getStatusClass(pool.status)"
-            >
-              {{ getStatusText(pool.status) }}
+            <p class="font-weight-bold mt-2 text-uppercase" :class="getStatusClass(enrichedPool.pool.status)">
+              {{ getStatusText(enrichedPool.pool.status) }}
             </p>
           </div>
         </v-col>
 
         <!-- Right side - Product image (when showProductDetails is true) -->
         <v-col v-if="showProductDetails" cols="4" class="d-flex align-center">
-          <v-img
-            :src="product?.image || ''"
-            :alt="product?.name || 'Product'"
-            height="150"
-            class="rounded"
-            cover
-          >
+          <v-img :src="enrichedPool.product.image || ''" :alt="enrichedPool.product.name || 'Product'" height="150" class="rounded" cover>
             <template v-slot:placeholder>
               <div class="d-flex align-center justify-center fill-height">
                 <v-progress-circular indeterminate color="grey"></v-progress-circular>
@@ -109,21 +80,14 @@
       <!-- User Request Information (when showUserRequest is true) -->
       <div v-if="showUserRequest && userRequest">
         <v-divider class="mt-0 mb-3"></v-divider>
-        
-        <h5 class="text-h6 mb-2">
-          Products requested: {{ userRequest.quantity }}
-        </h5>
-        
-        <p class="text-body-1 mb-2">
-          Total: {{ formatCurrency(pool.price * userRequest.quantity) }}
-        </p>
+
+        <h5 class="text-h6 mb-2">Products requested: {{ userRequest.quantity }}</h5>
+
+        <p class="text-body-1 mb-2">Total: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
 
         <!-- Request Status -->
-        <p 
-          class="font-weight-bold text-uppercase"
-          :class="getRequestStatusClass(userRequest.status, pool.status)"
-        >
-          {{ getRequestStatusText(userRequest.status, pool.status) }}
+        <p class="font-weight-bold text-uppercase" :class="getRequestStatusClass(userRequest.status, enrichedPool.pool.status)">
+          {{ getRequestStatusText(userRequest.status, enrichedPool.pool.status) }}
         </p>
       </div>
 
@@ -139,21 +103,13 @@
         >
           <!-- Pending requests overlay -->
           <template v-slot:default>
-            <div 
-              :class="['bg-requests', pendingBarClass]" 
-              :style="{ width: pendingPercentage + '%', height: '100%', position: 'absolute', left: acceptedPercentage + '%' }"
-            ></div>
+            <div :class="['bg-requests', pendingBarClass]" :style="{ width: pendingPercentage + '%', height: '100%', position: 'absolute', left: acceptedPercentage + '%' }"></div>
           </template>
         </v-progress-linear>
-        
-        <p 
-          class="text-center text-medium-emphasis ma-0 text-caption" 
-          :title="'Pool Progress: Accepted/Pending/Minimum required'"
-          style="user-select: none;"
-        >
-          {{ pool.acceptedRequestsSum + pool.deliveredRequestsSum }} / 
-          {{ pool.pendingRequestsSum + pool.acceptedRequestsSum + pool.deliveredRequestsSum }} / 
-          {{ pool.minQuantity }}
+
+        <p class="text-center text-medium-emphasis ma-0 text-caption" :title="'Pool Progress: Accepted/Pending/Minimum required'" style="user-select: none">
+          {{ enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} / {{ enrichedPool.pool.pendingRequestsSum + enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} /
+          {{ enrichedPool.pool.minQuantity }}
         </p>
       </div>
     </v-card-text>
@@ -161,224 +117,214 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
-import type { Pool, Category, Company, Location, Product } from '@/models'
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import type { EnrichedPool } from '@/models';
 
 interface UserRequest {
-  id: number
-  quantity: number
-  status: string
-  downPaymentDocumentId?: string
-  finalPaymentDocumentId?: string
+  id: number;
+  quantity: number;
+  status: string;
+  downPaymentDocumentId?: string;
+  finalPaymentDocumentId?: string;
 }
 
 interface Props {
-  pool: Pool
-  product?: Product
-  location?: Location
-  company?: Company
-  category?: Category
-  showProductDetails?: boolean
-  showUserRequest?: boolean
-  userRequest?: UserRequest
+  enrichedPool: EnrichedPool;
+  showProductDetails?: boolean;
+  showUserRequest?: boolean;
+  userRequest?: UserRequest;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showProductDetails: true,
-  showUserRequest: false
-})
+  showUserRequest: false,
+});
 
-const router = useRouter()
+const router = useRouter();
 
 // Computed properties
 const locationText = computed(() => {
-  if (!props.location || props.location.id === null || props.location.id === 1) {
-    return 'No location'
+  if (!props.enrichedPool.location || props.enrichedPool.location.id === null || props.enrichedPool.location.id === 1) {
+    return 'No location';
   }
-  return props.location.name
-})
+  return props.enrichedPool.location.name;
+});
 
 const acceptedPercentage = computed(() => {
-  const total = Math.max(
-    props.pool.pendingRequestsSum + props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum,
-    props.pool.minQuantity
-  )
-  return ((props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum) * 100) / total
-})
+  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
+  return ((props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum) * 100) / total;
+});
 
 const pendingPercentage = computed(() => {
-  const total = Math.max(
-    props.pool.pendingRequestsSum + props.pool.acceptedRequestsSum + props.pool.deliveredRequestsSum,
-    props.pool.minQuantity
-  )
-  return (props.pool.pendingRequestsSum * 100) / total
-})
+  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
+  return (props.enrichedPool.pool.pendingRequestsSum * 100) / total;
+});
 
 // Smart border radius logic for progress bars
-const hasAccepted = computed(() => acceptedPercentage.value > 0)
-const hasPending = computed(() => pendingPercentage.value > 0)
-const totalProgress = computed(() => acceptedPercentage.value + pendingPercentage.value)
+const hasAccepted = computed(() => acceptedPercentage.value > 0);
+const hasPending = computed(() => pendingPercentage.value > 0);
+const totalProgress = computed(() => acceptedPercentage.value + pendingPercentage.value);
 
 const progressBarClass = computed(() => {
-  const classes = []
-  
+  const classes = [];
+
   // If no accepted items, green bar should be fully rounded
   // If has accepted items, determine rounded corners based on content
   if (hasAccepted.value && hasPending.value) {
     // Both bars exist - green bar should be rounded left, flat right
-    classes.push('progress-bar-left-rounded')
+    classes.push('progress-bar-left-rounded');
   } else if (hasAccepted.value && !hasPending.value) {
     // Only green bar - fully rounded if it fills completely, or rounded left if partial
     if (totalProgress.value >= 100) {
-      classes.push('progress-bar-fully-rounded')
+      classes.push('progress-bar-fully-rounded');
     } else {
-      classes.push('progress-bar-left-rounded')
+      classes.push('progress-bar-left-rounded');
     }
   }
-  
-  return classes.join(' ')
-})
+
+  return classes.join(' ');
+});
 
 const pendingBarClass = computed(() => {
-  const classes = []
-  
+  const classes = [];
+
   if (hasPending.value) {
     if (hasAccepted.value) {
       // Blue bar follows green bar - flat left side
       if (totalProgress.value >= 100) {
         // Blue bar reaches the end - rounded right
-        classes.push('pending-bar-right-rounded')
+        classes.push('pending-bar-right-rounded');
       } else {
         // Blue bar doesn't reach end - flat both sides
-        classes.push('pending-bar-flat')
+        classes.push('pending-bar-flat');
       }
     } else {
       // Blue bar is alone - rounded left, conditionally rounded right
       if (totalProgress.value >= 100) {
-        classes.push('pending-bar-fully-rounded')
+        classes.push('pending-bar-fully-rounded');
       } else {
-        classes.push('pending-bar-left-rounded')
+        classes.push('pending-bar-left-rounded');
       }
     }
   }
-  
-  return classes.join(' ')
-})
+
+  return classes.join(' ');
+});
 
 // Helper functions
 const formatCurrency = (price: number): string => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD'
-  }).format(price)
-}
+    currency: 'USD',
+  }).format(price);
+};
 
 const getProgressColor = (percentage: number): string => {
-  if (percentage < 15) return 'error'
-  if (percentage < 50) return 'warning'
-  return 'success'
-}
+  if (percentage < 15) return 'error';
+  if (percentage < 50) return 'warning';
+  return 'success';
+};
 
 const getStatusClass = (status: any): string => {
   switch (status?.name || status) {
     case 'CANCELLED':
-      return 'text-error'
+      return 'text-error';
     case 'DELIVERING':
-      return 'text-warning'
+      return 'text-warning';
     case 'FINISHED':
-      return 'text-medium-emphasis'
+      return 'text-medium-emphasis';
     case 'PAUSED':
-      return 'text-info'
+      return 'text-info';
     case 'AVAILABLE':
-      return 'text-success'
+      return 'text-success';
     default:
-      return 'text-medium-emphasis'
+      return 'text-medium-emphasis';
   }
-}
+};
 
 const getStatusText = (status: any): string => {
   switch (status?.name || status) {
     case 'CANCELLED':
-      return 'Cancelled'
+      return 'Cancelled';
     case 'DELIVERING':
-      return 'Delivering'
+      return 'Delivering';
     case 'FINISHED':
-      return 'Finished'
+      return 'Finished';
     case 'PAUSED':
-      return 'Paused'
+      return 'Paused';
     case 'AVAILABLE':
-      return 'Available'
+      return 'Available';
     default:
-      return 'Unknown'
+      return 'Unknown';
   }
-}
+};
 
 const getRequestStatusClass = (requestStatus: string, poolStatus: any): string => {
   if (requestStatus === 'PENDING') {
-    if (!props.userRequest?.downPaymentDocumentId && props.pool.downPayment !== 0) {
-      return 'text-medium-emphasis'
+    if (!props.userRequest?.downPaymentDocumentId && props.enrichedPool.pool.downPayment !== 0) {
+      return 'text-medium-emphasis';
     }
-    return 'text-medium-emphasis'
+    return 'text-medium-emphasis';
   }
-  
+
   if (requestStatus === 'ACCEPTED') {
     if (poolStatus?.name === 'AVAILABLE') {
-      return 'text-info'
+      return 'text-info';
     }
     if (poolStatus?.name === 'DELIVERING') {
       if (!props.userRequest?.finalPaymentDocumentId) {
-        return 'text-info'
+        return 'text-info';
       }
-      return 'text-info'
+      return 'text-info';
     }
   }
-  
+
   if (requestStatus === 'DELIVERED') {
-    return 'text-success'
+    return 'text-success';
   }
-  
+
   if (requestStatus === 'REJECTED') {
-    return 'text-error'
+    return 'text-error';
   }
-  
-  return 'text-medium-emphasis'
-}
+
+  return 'text-medium-emphasis';
+};
 
 const getRequestStatusText = (requestStatus: string, poolStatus: any): string => {
   if (requestStatus === 'PENDING') {
-    if (!props.userRequest?.downPaymentDocumentId && props.pool.downPayment !== 0) {
-      return 'Pending Down Payment'
+    if (!props.userRequest?.downPaymentDocumentId && props.enrichedPool.pool.downPayment !== 0) {
+      return 'Pending Down Payment';
     }
-    return 'Pending'
+    return 'Pending';
   }
-  
+
   if (requestStatus === 'ACCEPTED') {
     if (poolStatus?.name === 'AVAILABLE') {
-      return 'Accepted'
+      return 'Accepted';
     }
     if (poolStatus?.name === 'DELIVERING') {
       if (!props.userRequest?.finalPaymentDocumentId) {
-        return 'Pending Final Payment'
+        return 'Pending Final Payment';
       }
-      return 'Not Delivered'
+      return 'Not Delivered';
     }
   }
-  
+
   if (requestStatus === 'DELIVERED') {
-    return 'Delivered'
+    return 'Delivered';
   }
-  
+
   if (requestStatus === 'REJECTED') {
-    return 'Rejected'
+    return 'Rejected';
   }
-  
-  return 'Unknown'
-}
+
+  return 'Unknown';
+};
 
 const navigateToPool = () => {
-  router.push(`/pools/${props.pool.id}`)
-}
+  router.push(`/pools/${props.enrichedPool.pool.id}`);
+};
 </script>
 
 <style scoped>
