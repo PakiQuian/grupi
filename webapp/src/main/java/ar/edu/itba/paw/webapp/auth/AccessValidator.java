@@ -37,6 +37,10 @@ public class AccessValidator {
         this.reviewService = reviewService;
     }
 
+    public boolean isUserSelf(final AuthUser authUser, final String id) {
+        return authUser.getUserId() == Integer.parseInt(id);
+    }
+
     public boolean isCompanyOwner(final AuthUser authUser, final String id) {
         final Optional<User> user = userService.findById(Integer.parseInt(id));
         return user.isPresent() && user.get().getCompany() != null && user.get().getCompany().getOwner().getId() == authUser.getUserId();
@@ -125,14 +129,9 @@ public class AccessValidator {
         return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
     }
 
-    public boolean canCreateRequest(final Authentication auth, final String id, final HttpServletRequest req) {
-        if (req.getMethod().equals("GET"))
-            return true;
+    public boolean canCreateRequest(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        if (!(auth.getPrincipal() instanceof AuthUser u))
-            return false;
-        return u.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CLIENT")) &&
-                pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
     }
 
     public boolean canEditRequest(final String id) {

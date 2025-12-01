@@ -1,26 +1,22 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.web.multipart.MultipartFile;
-
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
-public class AllowedSizeValidator implements ConstraintValidator<AllowedSize, MultipartFile> {
+public class AllowedSizeValidator implements ConstraintValidator<AllowedSize, byte[]> {
 
-    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-
-    @Autowired
-    private Environment environment;
+    private long maxSizeInBytes;
 
     @Override
     public void initialize(AllowedSize constraintAnnotation) {
+        this.maxSizeInBytes = constraintAnnotation.maxSizeInBytes();
     }
 
     @Override
-    public boolean isValid(MultipartFile file, ConstraintValidatorContext constraintValidatorContext) {
-        return file.getSize() < MAX_FILE_SIZE;
+    public boolean isValid(byte[] bytes, ConstraintValidatorContext constraintValidatorContext) {
+        if (bytes == null)
+            return false;
+        return bytes.length <= maxSizeInBytes;
     }
 
 }

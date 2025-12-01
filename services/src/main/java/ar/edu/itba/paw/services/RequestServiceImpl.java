@@ -52,19 +52,17 @@ public class RequestServiceImpl implements RequestService {
     //TODO: Arreglar esto ya que las imágenes se deben subir por separado y actualizar el document id
     @Transactional
     @Override
-    public Request uploadDownPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+    public Request uploadDownPaymentReceipt(final int id, final int documentId) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes, false);
-        requestDao.edit(id, request.getQuantity(), document.getId(), request.getFinalPaymentDocumentId());
+        requestDao.edit(id, request.getQuantity(), documentId, request.getFinalPaymentDocumentId());
         return request;
     }
 
     @Transactional
     @Override
-    public Request uploadFinalPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+    public Request uploadFinalPaymentReceipt(final int id, final int documentId) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes, false);
-        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), document.getId());
+        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), documentId);
         return request;
     }
 

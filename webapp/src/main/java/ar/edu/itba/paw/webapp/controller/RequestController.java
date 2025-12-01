@@ -14,12 +14,11 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
-import ar.edu.itba.paw.webapp.form.EditRequestForm;
-import ar.edu.itba.paw.webapp.form.RequestForm;
-import ar.edu.itba.paw.webapp.form.UploadDocumentForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -89,6 +88,7 @@ public class RequestController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
+    @PreAuthorize("@accessValidator.canCreateRequest(#form.poolId)")
     public Response createRequest(@Valid @NotNull final RequestForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Pool pool = poolService.findById(form.getPoolId()).orElseThrow(PoolNotFoundException::new);
@@ -100,6 +100,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
     public Response editRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final EditRequestForm form) {
         requestService.edit(requestId, form.getQuantity());
         LOGGER.info("Request edited: {}", requestId);
@@ -109,13 +110,9 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
-    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final UploadDocumentForm form) {
-        requestService.uploadDownPaymentReceipt(
-                requestId,
-                form.getReceipt(),
-                form.getContentType(),
-                form.getReceiptBytes()
-        );
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
+    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
+        requestService.uploadDownPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Down payment uploaded for request: {}", requestId);
         return Response.noContent().build();
     }
@@ -123,15 +120,9 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
-    public Response uploadFinalPaymentRequest(
-            @PathParam("request_id") final int requestId,
-            @Valid @NotNull final UploadDocumentForm form) {
-        requestService.uploadFinalPaymentReceipt(
-                requestId,
-                form.getReceipt(),
-                form.getContentType(),
-                form.getReceiptBytes()
-        );
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
+    public Response uploadFinalPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
+        requestService.uploadFinalPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Final payment uploaded for request: {}", requestId);
         return Response.noContent().build();
     }
@@ -148,6 +139,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_AWAIT_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canAwaitRequest(#requestId)")
     public Response awaitRequest(@PathParam("request_id") final int requestId) {
         requestService.setStatus(requestId, Request.Status.PENDING);
         LOGGER.info("Request status changed to PENDING: {}", requestId);
@@ -157,6 +149,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_ACCEPT_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canAcceptRequest(#requestId)")
     public Response acceptRequest(@PathParam("request_id") final int requestId) {
         final Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.ACCEPTED);
         LOGGER.info("Request status changed to ACCEPTED: {} (from {})", requestId, oldStatus);
@@ -166,6 +159,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_REJECT_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canRejectRequest(#requestId)")
     public Response rejectRequest(@PathParam("request_id") final int requestId) {
         requestService.setStatus(requestId, Request.Status.REJECTED);
         LOGGER.info("Request status changed to REJECTED: {}", requestId);
@@ -175,6 +169,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_DELIVER_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canDeliverRequest(#requestId)")
     public Response deliverRequest(@PathParam("request_id") final int requestId) {
         requestService.setStatus(requestId, Request.Status.DELIVERED);
         LOGGER.info("Request status changed to DELIVERED: {}", requestId);

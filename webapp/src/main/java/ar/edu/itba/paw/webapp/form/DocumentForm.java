@@ -10,12 +10,12 @@ import javax.validation.constraints.NotNull;
 public class DocumentForm {
 
     @NotNull
-//    @AllowedFiletypes(filetypes = {"image/jpeg", "image/jpg", "image/png", "application/pdf"})
+    @AllowedFiletypes(message = "{AllowedFiletypes.document}")
     @FormDataParam("document")
     private FormDataBodyPart formDataBodyPart;
 
     @NotNull
-//    @AllowedSize
+    @AllowedSize(message = "{AllowedSize.document}")
     @FormDataParam("document")
     private byte[] bytes;
 

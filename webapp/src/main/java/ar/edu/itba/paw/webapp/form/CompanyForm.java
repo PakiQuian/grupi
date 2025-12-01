@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
+
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -31,6 +34,8 @@ public class CompanyForm {
     private String cbu;
 
     @NotNull
+    @DocumentIdExists
+    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
     private Integer imageId;
 
     public String getName() {

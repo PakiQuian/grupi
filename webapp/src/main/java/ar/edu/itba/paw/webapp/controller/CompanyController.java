@@ -12,7 +12,6 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
 import ar.edu.itba.paw.webapp.form.CompanyForm;
-import ar.edu.itba.paw.webapp.form.EditCompanyForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,10 +46,7 @@ public class CompanyController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listCompanies(
-            @QueryParam("owner_id") final Integer ownerId,
-            @QueryParam("page") @DefaultValue("0") final int page
-    ) {
+    public Response listCompanies(@QueryParam("owner_id") final Integer ownerId, @QueryParam("page") @DefaultValue("0") final int page) {
         QueryArguments conditions = new QueryArguments();
         conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
 
@@ -98,9 +94,7 @@ public class CompanyController {
     @PATCH
     @Path("/{company_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
-    public Response updateCompany(
-            @PathParam("company_id") final int companyId,
-            @Valid @NotNull final EditCompanyForm form) {
+    public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyForm form) {
         companyService.edit(
                 companyId,
                 form.getAddress(),

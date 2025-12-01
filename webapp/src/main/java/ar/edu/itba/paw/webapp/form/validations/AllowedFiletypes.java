@@ -4,16 +4,15 @@ import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.*;
 
-// TODO: cambiar para jersey
 @Documented
 @Constraint(validatedBy = AllowedFiletypesValidator.class)
 @Target({ElementType.METHOD, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface AllowedFiletypes {
 
-    String message() default "File must be an image (jpeg, jpg, png)";
+    String message() default "File type is not allowed";
 
-    String[] filetypes() default {"image/jpeg", "image/jpg", "image/png"};
+    String[] filetypes() default {"image/jpeg", "image/jpg", "image/png", "application/pdf"};
 
     boolean optional() default false;
 

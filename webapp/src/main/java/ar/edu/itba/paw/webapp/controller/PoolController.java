@@ -15,6 +15,7 @@ import ar.edu.itba.paw.webapp.form.PoolForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -98,6 +99,7 @@ public class PoolController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
+    @PreAuthorize("@accessValidator.isProductOwner(principal, #form.productId)")
     public Response createPool(@Valid @NotNull final PoolForm form) {
         final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
@@ -109,9 +111,8 @@ public class PoolController {
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
-    public Response updatePool(
-            @PathParam("pool_id") final int poolId,
-            @Valid @NotNull final EditPoolForm form) {
+    @PreAuthorize("@accessValidator.canEditPool(#poolId)")
+    public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final EditPoolForm form) {
         poolService.edit(poolId, form.getMinQuantity());
         LOGGER.info("Pool updated: {}", poolId);
         return Response.noContent().build();
@@ -126,10 +127,10 @@ public class PoolController {
         return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(copyPool.getId())).build()).build();
     }
 
-    // TODO: en todos los metodos de abajo, actualizar en el service los requests asociados a ese pool
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_AWAIT_JSON)
+    @PreAuthorize("@accessValidator.canAwaitPool(#poolId)")
     public Response awaitPool(@PathParam("pool_id") final int poolId) {
         poolService.setStatus(poolId, Pool.Status.AVAILABLE);
         LOGGER.info("Pool status changed to AVAILABLE: {}", poolId);
@@ -139,6 +140,7 @@ public class PoolController {
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_PAUSE_JSON)
+    @PreAuthorize("@accessValidator.canPausePool(#poolId)")
     public Response pausePool(@PathParam("pool_id") final int poolId) {
         poolService.setStatus(poolId, Pool.Status.PAUSED);
         LOGGER.info("Pool status changed to PAUSED: {}", poolId);
@@ -148,6 +150,7 @@ public class PoolController {
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_CANCEL_JSON)
+    @PreAuthorize("@accessValidator.canCancelPool(#poolId)")
     public Response cancelPool(@PathParam("pool_id") final int poolId) {
         poolService.setStatus(poolId, Pool.Status.CANCELLED);
         LOGGER.info("Pool status changed to CANCELLED: {}", poolId);
@@ -157,6 +160,7 @@ public class PoolController {
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_DELIVER_JSON)
+    @PreAuthorize("@accessValidator.canDeliverPool(#poolId)")
     public Response deliverPool(@PathParam("pool_id") final int poolId) {
         poolService.setStatus(poolId, Pool.Status.DELIVERING);
         LOGGER.info("Pool status changed to DELIVERING: {}", poolId);
@@ -166,6 +170,7 @@ public class PoolController {
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_POOL_FINISH_JSON)
+    @PreAuthorize("@accessValidator.canFinishPool(#poolId)")
     public Response finishPool(@PathParam("pool_id") final int poolId) {
         poolService.setStatus(poolId, Pool.Status.FINISHED);
         LOGGER.info("Pool status changed to FINISHED: {}", poolId);

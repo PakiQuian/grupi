@@ -16,6 +16,7 @@ import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -64,18 +65,18 @@ public class UserController {
         return r.build();
     }
 
-    @HEAD
-    @Produces(CustomMediaType.APPLICATION_USER_JSON)
-    public Response headUsers() {
-        return Response.noContent().build();
-    }
-
     @GET
     @Path("/{user_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_USER_JSON)
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return Response.ok(UserDto.fromUser(uriInfo, user)).build();
+    }
+
+    @HEAD
+    @Produces(CustomMediaType.APPLICATION_USER_JSON)
+    public Response headUsers() {
+        return Response.noContent().build();
     }
 
     @POST
@@ -90,25 +91,11 @@ public class UserController {
     @PATCH
     @Path("/{user_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_USER_JSON)
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId)")
     public Response updateUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserEditForm userForm) {
         final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
         userService.edit(userId, userForm.getFirstName(), userForm.getLastName(), location);
         LOGGER.info("User updated: {}", userId);
-        return Response.noContent().build();
-    }
-
-    @POST
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
-    public Response createRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
-        userService.sendRecoverPasswordToken(form.getEmail());
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
-    public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
-        userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();
     }
 
@@ -117,6 +104,32 @@ public class UserController {
     @Consumes(CustomMediaType.APPLICATION_USER_VALIDATION_JSON)
     public Response resendValidationEmail(@PathParam("user_id") final int userId) {
         userService.resendValidationEmail(userId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
+    public Response sendRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
+        userService.sendRecoverPasswordToken(form.getEmail());
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{user_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId)")
+    public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
+        userService.recoverPassword(userId, form.getPassword());
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{user_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_BLOCK_JSON)
+    @PreAuthorize("hasRole('ADMIN')")
+    public Response blockUser(@PathParam("user_id") final int userId) {
+        userService.blockUser(userId);
+        LOGGER.info("User blocked: {}", userId);
         return Response.noContent().build();
     }
 

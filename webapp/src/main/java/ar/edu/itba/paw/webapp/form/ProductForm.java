@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
 
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.Min;
@@ -28,10 +28,9 @@ public class ProductForm {
     @CategoryIdExists
     private Integer categoryId;
 
-    // TODO: documentIdExists validation
     @NotNull
-//    @DocumentIdExists
-//    @DocumentIsImage
+    @DocumentIdExists
+    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
     private Integer imageId;
 
     public String getName() {

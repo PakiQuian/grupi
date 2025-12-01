@@ -7,6 +7,7 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.DocumentDto;
 import ar.edu.itba.paw.webapp.form.DocumentForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -45,6 +46,7 @@ public class DocumentController {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(CustomMediaType.APPLICATION_DOCUMENT_PICTURE_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED')")
     public Response uploadPicture(@Valid @BeanParam final DocumentForm form) {
         return uploadDocument(form, true);
     }
@@ -52,6 +54,7 @@ public class DocumentController {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(CustomMediaType.APPLICATION_DOCUMENT_RECEIPT_JSON)
+    @PreAuthorize("hasRole('CLIENT')")
     public Response uploadReceipt(@Valid @BeanParam final DocumentForm form) {
         return uploadDocument(form, false);
     }
