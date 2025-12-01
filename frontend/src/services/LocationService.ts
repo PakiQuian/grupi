@@ -26,6 +26,11 @@ export class LocationService {
     };
   }
 
+  async getAll(): Promise<Location[]> {
+    const response = await this.list();
+    return response.data;
+  }
+
   async getById(id: number): Promise<Location> {
     const response = await api.get(`/locations/${id}`);
     return response.data;

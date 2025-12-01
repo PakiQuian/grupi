@@ -27,9 +27,13 @@ declare module 'vue-router/auto-routes' {
     '/pools/[id]/edit': RouteRecordInfo<'/pools/[id]/edit', '/pools/:id/edit', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/pools/create': RouteRecordInfo<'/pools/create', '/pools/create', Record<never, never>, Record<never, never>>,
     '/products/': RouteRecordInfo<'/products/', '/products', Record<never, never>, Record<never, never>>,
+<<<<<<< HEAD
     '/products/[id]/': RouteRecordInfo<'/products/[id]/', '/products/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/products/[id]/edit': RouteRecordInfo<'/products/[id]/edit', '/products/:id/edit', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/products/create': RouteRecordInfo<'/products/create', '/products/create', Record<never, never>, Record<never, never>>,
+=======
+    '/products/[id]': RouteRecordInfo<'/products/[id]', '/products/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
+>>>>>>> 0b0e2f7 (fixed validate with email)
     '/profile/': RouteRecordInfo<'/profile/', '/profile', Record<never, never>, Record<never, never>>,
     '/register': RouteRecordInfo<'/register', '/register', Record<never, never>, Record<never, never>>,
     '/reset-password': RouteRecordInfo<'/reset-password', '/reset-password', Record<never, never>, Record<never, never>>,

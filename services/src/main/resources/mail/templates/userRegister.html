@@ -5,7 +5,7 @@
 </head>
 <body style="background-color: #f4f4f4; font-family: sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%">
 <div style="text-align: center">
-  <a th:href="@{{basePath}(basePath=${basePath})}">
+  <a th:href="${frontendBasePath}">
     <img style="max-width: 300px;" th:src="@{{baseLogoPath}(baseLogoPath=${baseLogoPath})}" alt="logo"/>
   </a>
   <div>
@@ -14,7 +14,7 @@
     <p th:text="#{email.register.confirm_account}"/>
 
     <br>
-    <a th:href="@{{basePath}/validate(token=${token}, basePath=${basePath})}" th:text="#{email.register.confirm_account.button}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
+    <a th:href="${frontendValidateUrl}" th:text="#{email.register.confirm_account.button}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
 
     <br><br>
     <p th:text="#{email.footer}"/>

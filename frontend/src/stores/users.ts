@@ -4,7 +4,7 @@ import type { User } from '@/models';
 import { ResourceCache } from '@/utils/ResourceCache';
 import { UserService } from '@/services';
 
-export const useUsersStore = defineStore('users', () => {
+export const useUserStore = defineStore('users', () => {
   const userService = new UserService();
 
   const itemsMap = reactive(new Map<string, User>());
@@ -51,3 +51,5 @@ export const useUsersStore = defineStore('users', () => {
     getEntry,
   };
 });
+
+export const useUsersStore = useUserStore;

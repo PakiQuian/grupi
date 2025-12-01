@@ -179,6 +179,9 @@ export const useAuthStore = defineStore('auth', {
       try {
         const authData = await userService.authenticate(credentials);
         this.setAuthData(authData);
+        if (typeof authData.accountValidated === 'boolean') {
+          this.accountValidated = authData.accountValidated;
+        }
         await this.fetchUserCompanyAndLocation(authData.userId, authData.role);
       } catch (err: any) {
         this.error = err?.message || 'Login failed';
@@ -232,18 +235,24 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    setAuthData(data: { accessToken: string; refreshToken: string; userId: number; email: string; role: string }) {
+    setAuthData(data: { accessToken: string; refreshToken: string; userId: number; email: string; role: string; accountValidated?: boolean }) {
       this.accessToken = data.accessToken;
       this.refreshToken = data.refreshToken;
       this.userId = data.userId;
       this.email = data.email;
       this.role = data.role;
+      if (typeof data.accountValidated === 'boolean') {
+        this.accountValidated = data.accountValidated;
+      }
 
       localStorage.setItem('auth_token', data.accessToken);
       localStorage.setItem('refresh_token', data.refreshToken);
       localStorage.setItem('user_id', String(data.userId));
       localStorage.setItem('user_email', data.email);
       localStorage.setItem('user_role', data.role);
+      if (typeof data.accountValidated === 'boolean') {
+        localStorage.setItem('account_validated', String(data.accountValidated));
+      }
     },
 
     setTokens(accessToken: string, refreshToken: string) {
@@ -262,6 +271,7 @@ export const useAuthStore = defineStore('auth', {
       localStorage.removeItem('user_id');
       localStorage.removeItem('user_email');
       localStorage.removeItem('user_role');
+      localStorage.removeItem('account_validated');
 
       this.currentUser = null;
       this.clearCompany();
@@ -273,6 +283,7 @@ export const useAuthStore = defineStore('auth', {
       const userId = localStorage.getItem('user_id');
       const role = localStorage.getItem('user_role');
       const email = localStorage.getItem('user_email');
+      const accountValidated = localStorage.getItem('account_validated');
 
       if (token && refreshToken && userId && role && email) {
         this.accessToken = token;
@@ -280,6 +291,9 @@ export const useAuthStore = defineStore('auth', {
         this.userId = parseInt(userId);
         this.email = email;
         this.role = role;
+        if (accountValidated !== null) {
+          this.accountValidated = accountValidated === 'true';
+        }
 
         try {
           await this.fetchUserCompanyAndLocation(this.userId, this.role);

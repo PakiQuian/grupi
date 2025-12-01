@@ -62,6 +62,11 @@ public class WebConfig implements WebMvcConfigurer {
         return environment.getProperty("base_logo_url");
     }
 
+    @Bean(name = "frontendBasePath")
+    public String frontendBasePath() {
+        return environment.getProperty("frontend_base_url");
+    }
+
     @Bean
     public CommonsMultipartResolver multipartResolver() {
         final CommonsMultipartResolver multipartResolver = new CommonsMultipartResolver();

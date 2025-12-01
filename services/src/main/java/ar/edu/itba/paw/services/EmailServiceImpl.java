@@ -39,19 +39,24 @@ public class EmailServiceImpl implements EmailService {
     @Qualifier("baseLogoPath")
     private final String baseLogoPath;
 
+    @Qualifier("frontendBasePath")
+    private final String frontendBasePath;
+
     @Autowired
     public EmailServiceImpl(
             final JavaMailSender javaMailSender,
             final SpringTemplateEngine templateEngine,
             final MessageSource messageSource,
             final String basePath,
-            final String baseLogoPath
+            final String baseLogoPath,
+            final String frontendBasePath
     ) {
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
         this.messageSource = messageSource;
         this.basePath = basePath;
         this.baseLogoPath = baseLogoPath;
+        this.frontendBasePath = frontendBasePath;
     }
 
     @Async
@@ -60,6 +65,7 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
         mailVariables.put("token", to.getValidationToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getValidationToken()));
         final String subject = messageSource.getMessage("email.register.subject", null, locale);
         sendEmail(to.getEmail(), subject, "userRegister.html", mailVariables, locale);
     }
@@ -93,6 +99,7 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
         mailVariables.put("token", to.getValidationToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getValidationToken()));
         final String subject = messageSource.getMessage("email.validation.token.subject", null, locale);
         sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, locale);
     }
@@ -246,8 +253,37 @@ public class EmailServiceImpl implements EmailService {
 
         variables.put("basePath", basePath);
         variables.put("baseLogoPath", baseLogoPath);
+        variables.put("frontendBasePath", resolveFrontendUrl(""));
+        variables.put("frontendValidateUrl", resolveFrontendUrl("/validate-account"));
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
+    }
+
+    private String extractTokenCode(final String token) {
+        if (token == null) {
+            return "";
+        }
+        final int separatorIndex = token.indexOf(':');
+        if (separatorIndex == -1) {
+            return token;
+        }
+        return token.substring(0, separatorIndex);
+    }
+
+    private String resolveFrontendUrl(final String path) {
+        final String base = (frontendBasePath != null && !frontendBasePath.isBlank()) ? frontendBasePath : basePath;
+        if (path == null || path.isBlank()) {
+            return base;
+        }
+        final boolean baseEndsWithSlash = base.endsWith("/");
+        final boolean pathStartsWithSlash = path.startsWith("/");
+
+        if (baseEndsWithSlash && pathStartsWithSlash) {
+            return base + path.substring(1);
+        } else if (!baseEndsWithSlash && !pathStartsWithSlash) {
+            return base + "/" + path;
+        }
+        return base + path;
     }
 
 }

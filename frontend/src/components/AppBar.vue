@@ -141,7 +141,7 @@
               <v-divider />
 
               <!-- Validation Warning -->
-              <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" disabled>
+              <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
                 <template #prepend>
                   <v-icon color="error">mdi-alert-circle</v-icon>
                 </template>
@@ -258,6 +258,10 @@ const getUserInitials = () => {
   }
   return 'U';
 };
+
+const goToValidateAccount = () => {
+  router.push('/validate-account');
+};
 </script>
 
 <style scoped>
@@ -360,6 +364,7 @@ const getUserInitials = () => {
 .validation-warning {
   background-color: rgba(211, 47, 47, 0.08);
   opacity: 1 !important;
+  cursor: pointer;
 }
 
 .v-theme--dark .validation-warning {
