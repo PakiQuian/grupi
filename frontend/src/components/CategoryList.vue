@@ -60,7 +60,7 @@ const shouldCenterCategories = computed(() => filteredCategories.value.length <=
 const navigateToCategory = (categoryId: number) => {
   router.push({
     path: '/pools',
-    query: { category_id: categoryId },
+    query: { categoryId },
   });
 };
 </script>

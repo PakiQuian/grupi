@@ -1,225 +1,181 @@
-import { ref, computed, watch, onMounted } from 'vue';
-
-import { useCompanyStore } from '@/stores/companies';
+import { ref, computed, watch } from 'vue';
+import { useNotifications } from '@/composables/useNotifications';
+import { useBaseSearch, type BaseFilters } from '@/composables/useBaseSearch';
+import { productService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
-import { productService } from '@/services/ProductService';
-import { categoryService } from '@/services/CategoryService';
-import type { Product } from '@/models/Product';
-import type { CategoryWithCount } from '@/models/CategoryWithCount';
+import { useCompaniesStore } from '@/stores/companies';
+import { useCategoriesStore } from '@/stores/categories';
+import type { Product } from '@/models';
+
+interface MyProductFilters extends BaseFilters {
+  search: string;
+  companyId: null;
+  categoryId: null;
+  priceMin: null;
+  priceMax: null;
+  orderBy: string;
+  desc: boolean;
+}
+
+const initialFilters: MyProductFilters = {
+  search: '',
+  companyId: null,
+  categoryId: null,
+  priceMin: null,
+  priceMax: null,
+  orderBy: 'price',
+  desc: false,
+};
+
+const sortOptions = [
+  { value: 'name-asc', orderBy: 'name', desc: false, text: 'Name (A-Z)', icon: 'mdi-sort-alphabetical-ascending' },
+  { value: 'name-desc', orderBy: 'name', desc: true, text: 'Name (Z-A)', icon: 'mdi-sort-alphabetical-descending' },
+  { value: 'price-asc', orderBy: 'price', desc: false, text: 'Price (Low to High)', icon: 'mdi-sort-numeric-ascending' },
+  { value: 'price-desc', orderBy: 'price', desc: true, text: 'Price (High to Low)', icon: 'mdi-sort-numeric-descending' },
+  { value: 'rating-asc', orderBy: 'rating', desc: false, text: 'Rating (Low to High)', icon: 'mdi-sort-ascending' },
+  { value: 'rating-desc', orderBy: 'rating', desc: true, text: 'Rating (High to Low)', icon: 'mdi-sort-descending' },
+];
 
 export function useMyProductsPage() {
-  const companyStore = useCompanyStore?.() ?? null;
-  const authStore = useAuthStore?.() ?? null;
-  const currentCompanyId = computed(() => {
-    if (companyStore && companyStore.currentCompany?.id) return companyStore.currentCompany.id;
-    if (authStore && typeof authStore.userId === 'number') return authStore.userId;
-    return null;
-  });
+  const { showError } = useNotifications();
 
-  // Filters
-  const filters = ref({
-    search: '',
-    priceMin: null,
-    priceMax: null,
-    categoryId: null,
-    orderBy: 'createdAt',
-    desc: true,
-  });
+  const companiesStore = useCompaniesStore();
+  const categoriesStore = useCategoriesStore();
 
-  // State
-  const products = ref<Product[]>([]);
-  const totalProducts = ref(0);
-  const totalPages = ref(1);
-  const currentPage = ref(1);
-  const isLoading = ref(false);
-  const isSearching = ref(false);
-  const categories = ref<CategoryWithCount[]>([]);
+  const authStore = useAuthStore();
 
-  // Sorting
-  const sortOptions = [
-    {
-      value: 'createdAt_desc',
-      text: 'Newest',
-      orderBy: 'createdAt',
-      desc: true,
-      icon: 'mdi-calendar',
-    },
-    {
-      value: 'createdAt_asc',
-      text: 'Oldest',
-      orderBy: 'createdAt',
-      desc: false,
-      icon: 'mdi-calendar-outline',
-    },
-    {
-      value: 'price_desc',
-      text: 'Price: High to Low',
-      orderBy: 'price',
-      desc: true,
-      icon: 'mdi-currency-usd',
-    },
-    {
-      value: 'price_asc',
-      text: 'Price: Low to High',
-      orderBy: 'price',
-      desc: false,
-      icon: 'mdi-currency-usd',
-    },
-    {
-      value: 'name_asc',
-      text: 'Name: A-Z',
-      orderBy: 'name',
-      desc: false,
-      icon: 'mdi-sort-alphabetical-variant',
-    },
-    {
-      value: 'name_desc',
-      text: 'Name: Z-A',
-      orderBy: 'name',
-      desc: true,
-      icon: 'mdi-sort-alphabetical-variant',
-    },
-  ];
-  const currentSort = computed(() => {
-    const { orderBy, desc } = filters.value;
-    return `${orderBy}_${desc ? 'desc' : 'asc'}`;
-  });
-  const currentSortText = computed(() => {
-    const found = sortOptions.find((opt) => opt.value === currentSort.value);
-    return found ? found.text : 'Sort';
-  });
+  const rawProducts = ref<Product[]>([]);
+  const productsEtag = ref<string | null>(null);
+  const data = ref<any[]>([]);
 
-  // Filters active?
-  const hasActiveFilters = computed(() => {
-    return !!filters.value.search || !!filters.value.priceMin || !!filters.value.priceMax || !!filters.value.categoryId;
-  });
+  const baseSearch = ref<any>(null);
+  const isLoading = ref(true);
 
-  // Fetch categories
-  async function fetchCategories() {
-    try {
-      // Fallback: just get all categories, no count
-      categories.value = (await categoryService.list()) as unknown as CategoryWithCount[];
-    } catch (e) {
-      categories.value = [];
-    }
-  }
-
-  // Fetch products
-  async function fetchProducts() {
-    if (!currentCompanyId.value) return;
-    isLoading.value = true;
-    try {
-      const params = {
-        company_id: currentCompanyId.value,
-        search: filters.value.search || undefined,
-        page: currentPage.value,
-        order_by: filters.value.orderBy,
-        desc: filters.value.desc,
-      };
-      if (filters.value.priceMin != null) (params as any)['price_min'] = filters.value.priceMin;
-      if (filters.value.priceMax != null) (params as any)['price_max'] = filters.value.priceMax;
-      if (filters.value.categoryId != null) (params as any)['category_id'] = filters.value.categoryId;
-      const res = await productService.list(params as any);
-      products.value = res.data || [];
-      totalProducts.value = res.totalCount || 0;
-      totalPages.value = Math.ceil((res.totalCount || 0) / 10) || 1;
-    } catch (e) {
-      products.value = [];
-      totalProducts.value = 0;
-      totalPages.value = 1;
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  // Search
-  async function handleSearch() {
-    isSearching.value = true;
-    currentPage.value = 1;
-    await fetchProducts();
-    isSearching.value = false;
-  }
-
-  // Clear filters
-  function clearFilters() {
-    filters.value = {
-      search: '',
-      priceMin: null,
-      priceMax: null,
-      categoryId: null,
-      orderBy: 'price',
-      desc: true,
-    };
-    currentPage.value = 1;
-    fetchProducts();
-  }
-
-  // Apply filters
-  function applyFilters() {
-    currentPage.value = 1;
-    fetchProducts();
-  }
-
-  // Toggle category
-  function toggleCategory(categoryId: number) {
-    filters.value.categoryId = filters.value.categoryId === categoryId ? null : (categoryId as any);
-    currentPage.value = 1;
-    fetchProducts();
-  }
-
-  // Set sort order
-  function setSortOrder(orderBy: string, desc: boolean) {
-    filters.value.orderBy = orderBy;
-    filters.value.desc = desc;
-    currentPage.value = 1;
-    fetchProducts();
-  }
-
-  // Page change
-  function handlePageChange(page: number) {
-    currentPage.value = page;
-    fetchProducts();
-  }
-
-  // Watchers
   watch(
-    currentCompanyId,
-    (val) => {
-      if (val) {
-        fetchCategories();
-        fetchProducts();
+    rawProducts,
+    async (newProducts) => {
+      if (newProducts.length === 0) {
+        data.value = [];
+        isLoading.value = false;
+        return;
+      }
+
+      try {
+        const resolvedData = await Promise.all(
+          newProducts.map(async (product: Product) => {
+            const company = await companiesStore.fetch(product.company);
+            const category = await categoriesStore.fetch(product.category);
+
+            return {
+              product,
+              company,
+              category,
+            };
+          })
+        );
+
+        data.value = resolvedData;
+      } catch (e) {
+        console.error('Error enriching products', e);
+      } finally {
+        isLoading.value = false;
       }
     },
-    { immediate: true }
+    { deep: true, immediate: true }
   );
 
-  // On mount
-  onMounted(() => {
-    if (currentCompanyId.value) {
-      fetchCategories();
-      fetchProducts();
+  const loadProducts = async () => {
+    isLoading.value = true;
+    try {
+      const companyId = authStore.getCompanyId;
+      console.log('Current company ID:', companyId);
+      if (!companyId) {
+        rawProducts.value = [];
+        isLoading.value = false;
+        return;
+      }
+      const params = {
+        page: baseSearch.value.pagination.currentPage - 1,
+        order_by: baseSearch.value.filters.orderBy,
+        desc: baseSearch.value.filters.desc,
+        search: baseSearch.value.filters.search || undefined,
+        company_id: companyId,
+      };
+
+      console.log('Loading products with params:', params, 'and etag:', productsEtag.value);
+      const response = await productService.list(params, productsEtag.value);
+
+      if (response.notModified) {
+        isLoading.value = false;
+        return;
+      }
+
+      rawProducts.value = response.data;
+      productsEtag.value = response.etag;
+      console.log('Loaded products:', response.data, 'with etag:', response.etag);
+
+      const pageSize = 12;
+      baseSearch.value.pagination.totalItems = response.totalCount;
+      baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
+    } catch (error) {
+      showError('Failed to load your products');
+      console.error(error);
+      isLoading.value = false;
     }
+  };
+
+  baseSearch.value = useBaseSearch(initialFilters, loadProducts);
+
+  const resetCacheAndApply = () => {
+    productsEtag.value = null;
+    baseSearch.value.applyFilters();
+  };
+
+  const setSortOrder = (orderBy: string, desc: boolean) => {
+    baseSearch.value.filters.orderBy = orderBy;
+    baseSearch.value.filters.desc = desc;
+    resetCacheAndApply();
+  };
+
+  const handleSearch = () => {
+    productsEtag.value = null;
+    baseSearch.value.handleSearch();
+  };
+
+  const currentSort = computed(() => {
+    return `${baseSearch.value.filters.orderBy}-${baseSearch.value.filters.desc ? 'desc' : 'asc'}`;
   });
 
+  const currentSortText = computed(() => {
+    const option = sortOptions.find((opt) => opt.value === currentSort.value);
+    return option ? option.text : 'Price (Low to High)';
+  });
+
+  const initialize = async () => {
+    baseSearch.value.initializeFromURL();
+
+    isLoading.value = true;
+    await Promise.all([companiesStore.fetchAll(), categoriesStore.fetchAll()]);
+    console.log('Initializing My Products Page');
+    await loadProducts();
+  };
+
   return {
-    filters,
-    categories,
-    products,
-    totalProducts,
-    totalPages,
-    currentPage,
-    isLoading,
-    isSearching,
-    hasActiveFilters,
+    products: data,
+
     sortOptions,
+
+    ...baseSearch.value,
+    handleSearch,
+
+    isLoading,
+
     currentSort,
     currentSortText,
-    handleSearch,
-    clearFilters,
-    applyFilters,
-    toggleCategory,
+
     setSortOrder,
-    handlePageChange,
-    currentCompanyId,
+    initialize,
+
+    applyFilters: resetCacheAndApply,
   };
 }

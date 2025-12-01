@@ -185,12 +185,12 @@ export function usePoolsPage() {
 
   baseSearch.value = useBaseSearch(initialFilters, loadPools, {
     customURLBuilder: (filters, initialFilters, query) => {
-      if (filters.locationId) query.location_id = filters.locationId.toString();
-      if (filters.categoryId) query.category_id = filters.categoryId.toString();
+      if (filters.locationId) query.locationId = filters.locationId.toString();
+      if (filters.categoryId) query.categoryId = filters.categoryId.toString();
     },
     customURLParser: (filters, query) => {
-      filters.locationId = query.location_id ? parseInt(query.location_id as string) : null;
-      filters.categoryId = query.category_id ? parseInt(query.category_id as string) : null;
+      filters.locationId = query.locationId ? parseInt(query.locationId as string) : null;
+      filters.categoryId = query.categoryId ? parseInt(query.categoryId as string) : null;
     },
   });
 

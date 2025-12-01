@@ -2,9 +2,20 @@
   <v-card class="product-card elevation-2 h-100" rounded="xl" hover @click="goToProduct">
     <!-- Header with Company -->
     <v-card-title class="px-4 py-3 company-header">
-      <div class="d-flex align-center text-white">
-        <v-icon class="mr-2" color="white">mdi-domain</v-icon>
-        <span class="text-body-1 font-weight-medium">{{ company ? company.name : 'Unknown Company' }}</span>
+      <div class="d-flex align-center justify-space-between text-white">
+        <div class="d-flex align-center">
+          <v-icon class="mr-2" color="white">mdi-domain</v-icon>
+          <span class="text-body-1 font-weight-medium">{{ company ? company.name : 'Unknown Company' }}</span>
+        </div>
+        <!-- Action Buttons for My Products -->
+        <div v-if="myProduct" class="action-buttons" @click.stop>
+          <v-btn icon size="small" variant="text" color="white" @click="handleEdit" title="Edit product">
+            <v-icon size="small">mdi-pencil</v-icon>
+          </v-btn>
+          <v-btn icon size="small" variant="text" color="white" @click="handleDelete" title="Delete product">
+            <v-icon size="small">mdi-delete</v-icon>
+          </v-btn>
+        </div>
       </div>
     </v-card-title>
 
@@ -57,7 +68,18 @@ import { useRouter } from 'vue-router';
 import type { Product } from '@/models/Product';
 import type { Category, Company } from '@/models';
 
-const props = defineProps<{ product: Product; company: Company | undefined; category: Category | undefined }>();
+const props = defineProps<{
+  product: Product;
+  company: Company | undefined;
+  category: Category | undefined;
+  myProduct?: boolean;
+}>();
+
+const emit = defineEmits<{
+  delete: [productId: number];
+  edit: [productId: number];
+}>();
+
 const router = useRouter();
 
 // Helper functions
@@ -76,6 +98,14 @@ const formatCurrency = (price: number): string => {
 const goToProduct = () => {
   router.push(`/products/${props.product.id}`);
 };
+
+const handleEdit = () => {
+  router.push(`/products/${props.product.id}/edit`);
+};
+
+const handleDelete = () => {
+  emit('delete', props.product.id);
+};
 </script>
 
 <style scoped>
@@ -93,6 +123,21 @@ const goToProduct = () => {
 
 .company-header {
   background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.action-buttons .v-btn {
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.action-buttons .v-btn:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 /* Rating styles */

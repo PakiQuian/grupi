@@ -56,6 +56,10 @@ export const useAuthStore = defineStore('auth', {
       return state.currentUser?.id;
     },
 
+    getCompanyId: (state): number | undefined => {
+      return state.currentCompany?.id;
+    },
+
     companiesLink: (state): string | undefined => {
       return state.currentUser?.companies;
     },

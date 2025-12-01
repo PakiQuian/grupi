@@ -1,160 +1,60 @@
 <template>
-  <div class="products-page">
-    <!-- Search Section -->
+  <div class="my-products-page">
     <v-container fluid>
+      <!-- Header Section -->
       <v-row justify="center" class="mb-4">
-        <v-col cols="12" md="8" lg="6" xl="5">
-          <div class="search-container d-flex align-center ga-3">
-            <!-- Search Input -->
-            <v-form
-              @submit.prevent="handleSearch"
-              ref="searchForm"
-              class="flex-grow-1"
-            >
-              <v-text-field
-                v-model="filters.search"
-                placeholder="Search products..."
-                variant="solo"
-                density="compact"
-                prepend-inner-icon="mdi-magnify"
-                color="primary"
-                base-color="grey-lighten-1"
-                class="search-input elevation-6 rounded-xl"
-                hide-details
-                clearable
-                flat
-              />
-            </v-form>
+        <v-col cols="12" md="10" lg="8">
+          <v-row align="center">
+            <!-- Title -->
+            <v-col cols="12" md="3" class="text-center text-md-left">
+              <h1 class="text-h4 font-weight-bold">My Products</h1>
+            </v-col>
 
-            <!-- Action Buttons -->
-            <v-btn
-              type="submit"
-              color="primary"
-              size="x-large"
-              class="search-btn elevation-6 rounded-xl"
-              :loading="isSearching"
-              @click="handleSearch"
-              icon
-            >
-              <v-icon size="large">mdi-magnify</v-icon>
-            </v-btn>
+            <!-- Search Bar -->
+            <v-col cols="12" md="6">
+              <div class="search-container d-flex align-center ga-3">
+                <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
+                  <v-text-field
+                    v-model="filters.search"
+                    placeholder="Search your products..."
+                    variant="solo"
+                    density="compact"
+                    prepend-inner-icon="mdi-magnify"
+                    color="primary"
+                    base-color="grey-lighten-1"
+                    class="search-input elevation-6 rounded-xl"
+                    hide-details
+                    clearable
+                    flat
+                  />
+                </v-form>
 
-            <v-btn
-              v-if="hasActiveFilters"
-              color="error"
-              variant="elevated"
-              size="x-large"
-              class="clear-btn elevation-6 rounded-xl"
-              @click="clearFilters"
-              title="Clear filters"
-              icon
-            >
-              <v-icon size="large">mdi-filter-remove</v-icon>
-            </v-btn>
-          </div>
+                <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
+                  <v-icon size="large">mdi-magnify</v-icon>
+                </v-btn>
+
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+                  <v-icon size="large">mdi-filter-remove</v-icon>
+                </v-btn>
+              </div>
+            </v-col>
+
+            <!-- Create Product Button -->
+            <v-col cols="12" md="3" class="text-center text-md-right">
+              <v-btn color="primary" size="large" class="create-btn elevation-6 rounded-xl" to="/products/create" prepend-icon="mdi-plus-circle"> Create Product </v-btn>
+            </v-col>
+          </v-row>
         </v-col>
       </v-row>
 
-      <v-row>
-        <!-- Filters Sidebar -->
-        <v-col cols="12" md="3" lg="3" xl="3" class="mb-4">
-          <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
-            <v-card-title class="px-4 py-3 bg-primary text-white">
-              <v-icon start>mdi-filter</v-icon>
-              Filters
-            </v-card-title>
-            <v-card-text class="pa-4">
-              <!-- Total Results -->
-              <div class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-1">
-                  Total:
-                  <span class="text-medium-emphasis"
-                    >{{ totalProducts }} products</span
-                  >
-                </h6>
-              </div>
-
-              <!-- Price Range -->
-              <div class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">
-                  Price Range
-                </h6>
-                <v-row>
-                  <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMin"
-                      label="Min"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
-                  </v-col>
-                  <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMax"
-                      label="Max"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
-                  </v-col>
-                </v-row>
-              </div>
-
-              <!-- Category Filter -->
-              <div v-if="categories.length > 0" class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">
-                  Categories
-                </h6>
-                <v-list class="pa-0" density="compact">
-                  <v-list-item
-                    v-for="category in categories"
-                    :key="category.id"
-                    :class="{
-                      'bg-primary-lighten-5':
-                        filters.categoryId === category.id,
-                    }"
-                    class="px-2 py-1 rounded cursor-pointer"
-                    @click="toggleCategory(category.id)"
-                  >
-                    <template #prepend>
-                      <v-icon
-                        v-if="filters.categoryId === category.id"
-                        color="primary"
-                        size="small"
-                      >
-                        mdi-chevron-right
-                      </v-icon>
-                    </template>
-                    <v-list-item-title class="text-body-2">
-                      {{ category.name }} ({{ category.productsCount }})
-                    </v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-
-        <!-- Products Section -->
-        <v-col cols="12" md="9" lg="9" xl="9">
+      <!-- Content Section -->
+      <v-row justify="center">
+        <v-col cols="12" md="10" lg="8">
           <!-- Sort Controls -->
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  variant="outlined"
-                  color="primary"
-                  class="text-none"
-                  prepend-icon="mdi-sort"
-                >
+                <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
                   Sort: {{ currentSortText }}
                   <v-icon end>mdi-chevron-down</v-icon>
                 </v-btn>
@@ -178,107 +78,154 @@
           </div>
 
           <!-- Empty State -->
-          <div
-            v-if="products.length === 0 && !isLoading"
-            class="text-center py-8"
-          >
-            <v-img
-              src="@/assets/empty.svg"
-              alt="No products found"
-              max-width="300"
-              class="mx-auto mb-4"
-            />
-            <h3 class="text-h6 text-medium-emphasis mb-4">No products found</h3>
-            <v-btn
-              v-if="hasActiveFilters"
-              color="error"
-              variant="outlined"
-              @click="clearFilters"
-              prepend-icon="mdi-filter-remove"
-            >
-              Clear Filters
-            </v-btn>
+          <div v-if="products.length === 0 && !isLoading" class="text-center py-8">
+            <v-img src="@/assets/empty.svg" alt="No products found" max-width="250" class="mx-auto mb-4" />
+            <h3 class="text-h6 text-medium-emphasis mb-4">
+              {{ hasActiveFilters ? 'No products found' : "You haven't created any products yet" }}
+            </h3>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove" class="mb-2"> Clear Filters </v-btn>
+            <v-btn v-else color="primary" variant="elevated" to="/products/create" prepend-icon="mdi-plus-circle"> Create Your First Product </v-btn>
           </div>
 
           <!-- Products Grid -->
           <v-row v-else>
             <!-- Loading Skeletons -->
             <template v-if="isLoading">
-              <v-col
-                v-for="n in 8"
-                :key="`skeleton-${n}`"
-                cols="12"
-                sm="6"
-                md="6"
-                lg="4"
-                xl="3"
-              >
+              <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6">
                 <v-skeleton-loader type="card" />
               </v-col>
             </template>
 
             <!-- Products -->
             <template v-else>
-              <v-col
-                v-for="product in products"
-                :key="product.id"
-                cols="12"
-                sm="6"
-                lg="6"
-                xl="4"
-              >
-                <ProductCard :product="product" />
+              <v-col v-for="data in products" :key="data.product.id" cols="12" sm="6">
+                <ProductCard :product="data.product" :company="data.company" :category="data.category" :my-product="true" @delete="handleDeleteProduct" />
               </v-col>
             </template>
           </v-row>
 
           <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
-            <v-pagination
-              v-model="currentPage"
-              :length="totalPages"
-              :total-visible="7"
-              color="primary"
-              @update:model-value="handlePageChange"
-            />
+            <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
           </div>
         </v-col>
       </v-row>
-      <FabCreateProduct />
     </v-container>
+
+    <!-- Delete Confirmation Dialog -->
+    <v-dialog v-model="deleteDialog" max-width="500">
+      <v-card>
+        <v-card-title class="text-h5">
+          <v-icon color="warning" size="large" class="mr-2">mdi-alert</v-icon>
+          Delete Product
+        </v-card-title>
+        <v-card-text>
+          <v-alert color="warning" variant="tonal" class="mb-0">
+            <p class="mb-0">Are you sure you want to delete this product? This action cannot be undone.</p>
+          </v-alert>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn color="secondary" variant="text" @click="deleteDialog = false">
+            <v-icon start>mdi-close</v-icon>
+            Cancel
+          </v-btn>
+          <v-btn color="error" variant="elevated" :loading="isDeleting" @click="confirmDelete">
+            <v-icon start>mdi-delete</v-icon>
+            Delete
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useMyProductsPage } from "@/composables/useMyProductsPage";
+import { ref, computed, onMounted } from 'vue';
+import ProductCard from '@/components/ProductCard.vue';
+import { useMyProductsPage } from '@/composables/useMyProductsPage';
+import { productService } from '@/services';
+import { useNotifications } from '@/composables/useNotifications';
 
+// Composables
+const myProductsPage = useMyProductsPage();
+const { showSuccess, showError } = useNotifications();
+
+// Template refs
+const searchForm = ref();
+
+// Destructure for template usage
 const {
-  filters,
-  categories,
+  // Data
   products,
-  totalProducts,
-  totalPages,
-  currentPage,
+  sortOptions,
+
+  // State
   isLoading,
   isSearching,
+  filters,
+  pagination,
+
+  // Computed
   hasActiveFilters,
-  sortOptions,
   currentSort,
   currentSortText,
+
+  // Methods
   handleSearch,
-  clearFilters,
   applyFilters,
-  toggleCategory,
-  setSortOrder,
+  clearFilters,
   handlePageChange,
-  currentCompanyId,
-} = useMyProductsPage();
+  setSortOrder,
+  initialize,
+} = myProductsPage;
+
+// Delete functionality
+const deleteDialog = ref(false);
+const isDeleting = ref(false);
+const productToDelete = ref<number | null>(null);
+
+const handleDeleteProduct = (productId: number) => {
+  productToDelete.value = productId;
+  deleteDialog.value = true;
+};
+
+const confirmDelete = async () => {
+  if (!productToDelete.value) return;
+
+  isDeleting.value = true;
+  try {
+    await productService.delete(productToDelete.value);
+    showSuccess('Product deleted successfully');
+    deleteDialog.value = false;
+    productToDelete.value = null;
+
+    // Reload products
+    await applyFilters();
+  } catch (error) {
+    showError('Failed to delete product');
+    console.error(error);
+  } finally {
+    isDeleting.value = false;
+  }
+};
+
+// Computed for template compatibility
+const totalProducts = computed(() => pagination.totalItems);
+const currentPage = computed(() => pagination.currentPage);
+const totalPages = computed(() => pagination.totalPages);
+
+// Lifecycle
+onMounted(() => {
+  initialize();
+});
 </script>
 
 <style scoped>
-.products-page {
+.my-products-page {
   min-height: 100vh;
   background: rgb(var(--v-theme-background));
+  padding-top: 2rem;
 }
 
 .search-container {
@@ -322,15 +269,20 @@ const {
   color: rgb(var(--v-theme-primary)) !important;
 }
 
-.search-btn {
+.search-btn,
+.create-btn {
   background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%) !important;
   color: white !important;
-  width: 56px;
-  height: 56px;
   transition: all 0.3s ease;
 }
 
-.search-btn:hover {
+.search-btn {
+  width: 56px;
+  height: 56px;
+}
+
+.search-btn:hover,
+.create-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(127, 0, 255, 0.4) !important;
 }
@@ -346,60 +298,14 @@ const {
   box-shadow: 0 12px 30px rgba(244, 67, 54, 0.4) !important;
 }
 
-.filters-card {
-  background: rgb(var(--v-theme-surface));
-}
-
-.sticky-filters {
-  position: sticky;
-  top: 80px;
-  max-height: calc(100vh - 100px);
-  overflow-y: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-}
-
-.sticky-filters::-webkit-scrollbar {
-  /* WebKit */
-  width: 0;
-  height: 0;
-}
-
-.filters-card .v-card-title {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
-  border-radius: 12px 12px 0 0;
-}
-
-.filters-card .v-select :deep(.v-field__prepend-inner .v-icon) {
-  color: rgb(var(--v-theme-primary)) !important;
-}
-
-.v-list-item.cursor-pointer {
-  transition: all 0.2s ease;
-}
-
-.v-list-item.cursor-pointer:hover {
-  background-color: rgba(var(--v-theme-primary), 0.05) !important;
-}
-
-.bg-primary-lighten-5 {
-  background-color: rgba(var(--v-theme-primary), 0.1) !important;
-}
-
 .bg-primary-lighten-4 {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
 /* Mobile responsiveness */
 @media (max-width: 960px) {
-  .sticky-filters {
-    position: relative;
-    top: 0;
-    max-height: none;
+  .my-products-page {
+    padding-top: 1rem;
   }
 }
 </style>

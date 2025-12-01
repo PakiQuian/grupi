@@ -1,11 +1,17 @@
 <template>
   <v-app>
-    <router-view />
-    <NotificationContainer />
+    <div v-if="isInitializing" class="d-flex justify-center align-center h-screen">
+      <v-progress-circular indeterminate color="primary" size="64"></v-progress-circular>
+    </div>
+    <template v-else>
+      <router-view />
+      <NotificationContainer />
+    </template>
   </v-app>
 </template>
 
 <script lang="ts" setup>
+import { ref, onMounted } from 'vue';
 import { useTheme } from '@/composables/useTheme';
 import NotificationContainer from '@/components/NotificationContainer.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -13,7 +19,13 @@ import { useAuthStore } from '@/stores/auth';
 useTheme();
 
 const authStore = useAuthStore();
-authStore.initializeAuth();
+const isInitializing = ref(true);
+
+onMounted(async () => {
+  await authStore.initializeAuth();
+
+  isInitializing.value = false;
+});
 </script>
 
 <style>

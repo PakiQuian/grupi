@@ -88,6 +88,10 @@ export class ProductService {
       },
     });
   }
+
+  async delete(id: number): Promise<void> {
+    await api.delete(`/products/${id}`);
+  }
 }
 
 export const productService = new ProductService();

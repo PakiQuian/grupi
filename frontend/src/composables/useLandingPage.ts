@@ -129,7 +129,7 @@ export function useLandingPage() {
         desc: true,
       };
       if (preferredLocation && preferredLocation.id) {
-        params.location_id = preferredLocation.id;
+        params.locationId = preferredLocation.id;
       }
       const response = await poolService.list(params, nearPoolsEtag.value);
       if (!response.notModified) {

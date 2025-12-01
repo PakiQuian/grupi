@@ -116,7 +116,7 @@ onMounted(async () => {
 
 // Computed
 const nearYouLink = computed(() => {
-  return authStore.preferredLocation ? `/pools?location_id=${authStore.preferredLocation.id}` : '/pools';
+  return authStore.preferredLocation ? `/pools?locationId=${authStore.preferredLocation.id}` : '/pools';
 });
 </script>
 
