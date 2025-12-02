@@ -1,55 +1,77 @@
 <template>
   <div class="my-pools-page">
     <v-container fluid>
-      <!-- Header Section with Create Button -->
-      <v-row class="mb-4">
-        <v-col cols="12" class="d-flex justify-space-between align-center">
-          <h2 class="text-h4 font-weight-bold">My Pools</h2>
-          <v-tooltip v-if="!hasCbu" text="CBU is required to create a pool">
-            <template v-slot:activator="{ props: tooltipProps }">
-              <v-btn v-bind="tooltipProps" color="primary" size="large" :disabled="true" @click="createPool" prepend-icon="mdi-plus-circle" class="elevation-2"> Create Pool </v-btn>
-            </template>
-          </v-tooltip>
-          <v-btn v-else color="primary" size="large" @click="createPool" prepend-icon="mdi-plus-circle" class="elevation-2"> Create Pool </v-btn>
-        </v-col>
-      </v-row>
-
       <!-- Filters Row -->
       <v-row justify="center" class="mb-4">
-        <v-col cols="12" md="8" lg="6" xl="5">
-          <div class="search-container d-flex align-center ga-3">
-            <!-- Search Input -->
-            <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
-              <v-text-field
-                v-model="filters.search"
-                placeholder="Search pools..."
-                variant="solo"
-                density="compact"
-                prepend-inner-icon="mdi-magnify"
+        <v-col cols="12" md="10" lg="8">
+          <v-row align="center">
+            <v-col cols="12" md="3"> </v-col>
+
+            <!-- Search Bar -->
+            <v-col cols="12" md="6">
+              <div class="search-container d-flex align-center ga-3">
+                <!-- Search Input -->
+                <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
+                  <v-text-field
+                    v-model="filters.search"
+                    placeholder="Search pools..."
+                    variant="solo"
+                    density="compact"
+                    prepend-inner-icon="mdi-magnify"
+                    color="primary"
+                    base-color="grey-lighten-1"
+                    class="search-input elevation-6 rounded-xl"
+                    hide-details
+                    clearable
+                    flat
+                  />
+                </v-form>
+
+                <!-- Action Buttons -->
+                <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
+                  <v-icon size="large">mdi-magnify</v-icon>
+                </v-btn>
+
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+                  <v-icon size="large">mdi-filter-remove</v-icon>
+                </v-btn>
+              </div>
+            </v-col>
+
+            <!-- Create Pool Button -->
+            <v-col cols="12" md="3" class="text-center text-md-right">
+              <v-tooltip v-if="!hasCbu" text="CBU is required to create a pool">
+                <template v-slot:activator="{ props: tooltipProps }">
+                  <v-btn
+                    v-bind="tooltipProps"
+                    color="primary"
+                    size="large"
+                    :disabled="true"
+                    prepend-icon="mdi-plus-circle"
+                    class="create-btn elevation-6 rounded-xl"
+                  >
+                    Create Pool
+                  </v-btn>
+                </template>
+              </v-tooltip>
+              <v-btn
+                v-else
                 color="primary"
-                base-color="grey-lighten-1"
-                class="search-input elevation-6 rounded-xl"
-                hide-details
-                clearable
-                flat
-              />
-            </v-form>
-
-            <!-- Action Buttons -->
-            <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
-              <v-icon size="large">mdi-magnify</v-icon>
-            </v-btn>
-
-            <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
-              <v-icon size="large">mdi-filter-remove</v-icon>
-            </v-btn>
-          </div>
+                size="large"
+                class="create-btn elevation-6 rounded-xl"
+                to="/pools/create"
+                prepend-icon="mdi-plus-circle"
+              >
+                Create Pool
+              </v-btn>
+            </v-col>
+          </v-row>
         </v-col>
       </v-row>
 
       <!-- Filter and Sort Row -->
-      <v-row class="mb-4">
-        <v-col cols="12" class="d-flex justify-center ga-3">
+      <v-row justify="center" class="mb-4">
+        <v-col cols="12" md="10" lg="8" class="d-flex justify-center ga-3">
           <!-- Status Filter Menu -->
           <v-menu>
             <template #activator="{ props: menuProps }">
@@ -101,8 +123,8 @@
       </v-row>
 
       <!-- Results Count -->
-      <v-row v-if="!isLoading" class="mb-2">
-        <v-col cols="12">
+      <v-row v-if="!isLoading" justify="center" class="mb-2">
+        <v-col cols="12" md="10" lg="8">
           <p class="text-body-2 text-medium-emphasis">Showing {{ enrichedPools.length }} of {{ pagination.totalItems }} pools</p>
         </v-col>
       </v-row>
@@ -118,26 +140,34 @@
       </div>
 
       <!-- Pools Grid -->
-      <v-row v-else>
+      <v-row v-else justify="center">
+        <v-col cols="12" md="10" lg="8">
         <!-- Loading Skeletons -->
         <template v-if="isLoading">
-          <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
-            <v-skeleton-loader type="card" />
-          </v-col>
+          <v-row>
+            <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
+              <v-skeleton-loader type="card" />
+            </v-col>
+          </v-row>
         </template>
 
         <!-- Pool Cards -->
         <template v-else>
-          <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
-            <MyPoolCard :enrichedPool="enrichedPool" />
-          </v-col>
+          <v-row>
+            <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
+              <MyPoolCard :enrichedPool="enrichedPool" />
+            </v-col>
+          </v-row>
         </template>
+        </v-col>
       </v-row>
 
       <!-- Pagination -->
-      <div v-if="pagination.totalPages > 1" class="d-flex justify-center mt-8">
-        <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
-      </div>
+      <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
+        <v-col cols="12" md="10" lg="8" class="d-flex justify-center">
+          <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
+        </v-col>
+      </v-row>
     </v-container>
   </div>
 </template>
@@ -221,7 +251,7 @@ onMounted(() => {
 .my-pools-page {
   min-height: 100vh;
   background: rgb(var(--v-theme-background));
-  padding: 20px 0;
+  padding-top: 2rem;
 }
 
 .search-container {
@@ -243,6 +273,13 @@ onMounted(() => {
 
 .search-input :deep(.v-field__outline) {
   display: none !important;
+}
+
+.search-btn,
+.create-btn {
+  background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%) !important;
+  color: white !important;
+  transition: all 0.3s ease;
 }
 
 .search-input :deep(.v-field__input) {
@@ -300,7 +337,7 @@ onMounted(() => {
 /* Responsive adjustments */
 @media (max-width: 960px) {
   .my-pools-page {
-    padding: 10px 0;
+    padding-top: 1rem;
   }
 }
 </style>

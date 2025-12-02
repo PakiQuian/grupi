@@ -5,10 +5,7 @@
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
-            <!-- Title -->
-            <v-col cols="12" md="3" class="text-center text-md-left">
-              <h1 class="text-h4 font-weight-bold">My Products</h1>
-            </v-col>
+            <v-col cols="12" md="3"> </v-col>
 
             <!-- Search Bar -->
             <v-col cols="12" md="6">
