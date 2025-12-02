@@ -58,6 +58,17 @@ export class RequestService {
     return response.data;
   }
 
+  async create(poolId: number, quantity: number): Promise<void> {
+    await api.post('/requests', 
+      { poolId, quantity },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.request.v1+json',
+        },
+      }
+    );
+  }
+
   async edit(id: number, data: EditRequestData): Promise<void> {
     await api.patch(`/requests/${id}`, data, {
       headers: {

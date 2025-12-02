@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.exception.base.CustomRuntimeException;
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.WebApplicationException;
@@ -42,6 +43,10 @@ public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwabl
         } else if (exception instanceof CustomRuntimeException) {
             status = ((CustomRuntimeException) exception).getStatusCode();
             title = exception.getClass().getSimpleName();
+        } else if (exception instanceof AccessDeniedException) {
+            status = 403;
+            title = "Forbidden";
+            messageKey = "You do not have permission to access this resource.";
         }
 
         Locale locale = getLocaleFromHeaders();
