@@ -327,6 +327,8 @@
   "sort": "Ordenar",
   "no_pools_found": "No se encontraron pools",
   "pools": "pools",
+  "no_products_found": "No se encontraron productos",
+  "products": "productos",
   "sort_name_az": "Nombre (A-Z)",
   "sort_name_za": "Nombre (Z-A)",
   "sort_price_low_high": "Precio (menor a mayor)",

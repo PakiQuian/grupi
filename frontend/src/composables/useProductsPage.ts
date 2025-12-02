@@ -27,12 +27,12 @@ const initialFilters: ProductFilters = {
 };
 
 const sortOptions = [
-  { value: 'name-asc', orderBy: 'name', desc: false, text: 'Name (A-Z)', icon: 'mdi-sort-alphabetical-ascending' },
-  { value: 'name-desc', orderBy: 'name', desc: true, text: 'Name (Z-A)', icon: 'mdi-sort-alphabetical-descending' },
-  { value: 'price-asc', orderBy: 'price', desc: false, text: 'Price (Low to High)', icon: 'mdi-sort-numeric-ascending' },
-  { value: 'price-desc', orderBy: 'price', desc: true, text: 'Price (High to Low)', icon: 'mdi-sort-numeric-descending' },
-  { value: 'rating-asc', orderBy: 'rating', desc: false, text: 'Rating (Low to High)', icon: 'mdi-sort-ascending' },
-  { value: 'rating-desc', orderBy: 'rating', desc: true, text: 'Rating (High to Low)', icon: 'mdi-sort-descending' },
+  { value: 'name-asc', orderBy: 'name', desc: false, text: 'sort_name_az', icon: 'mdi-sort-alphabetical-ascending' },
+  { value: 'name-desc', orderBy: 'name', desc: true, text: 'sort_name_za', icon: 'mdi-sort-alphabetical-descending' },
+  { value: 'price-asc', orderBy: 'price', desc: false, text: 'sort_price_low_high', icon: 'mdi-sort-numeric-ascending' },
+  { value: 'price-desc', orderBy: 'price', desc: true, text: 'sort_price_high_low', icon: 'mdi-sort-numeric-descending' },
+  { value: 'rating-asc', orderBy: 'rating', desc: false, text: 'sort_rating_low_high', icon: 'mdi-sort-ascending' },
+  { value: 'rating-desc', orderBy: 'rating', desc: true, text: 'sort_rating_high_low', icon: 'mdi-sort-descending' },
 ];
 
 export function useProductsPage() {
@@ -144,7 +144,7 @@ export function useProductsPage() {
 
   const currentSortText = computed(() => {
     const option = sortOptions.find((opt) => opt.value === currentSort.value);
-    return option ? option.text : 'Price (Low to High)';
+    return option ? option.text : 'sort_price_low_high';
   });
 
   const initialize = async () => {
