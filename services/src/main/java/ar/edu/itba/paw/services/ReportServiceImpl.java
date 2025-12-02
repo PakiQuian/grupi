@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
+import java.util.Optional;
 
 @Service
 public class ReportServiceImpl implements ReportService {
@@ -39,6 +40,12 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public Paginator<Report> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc) {
         return reportDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<Report> findById(final int id) {
+        return reportDao.findById(id);
     }
 
 }

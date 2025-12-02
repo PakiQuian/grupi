@@ -49,7 +49,7 @@ public class UserDto {
         dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
         dto.companies = uriInfo.getBaseUriBuilder().path("api/companies").queryParam("owner_id", String.valueOf(user.getId())).build();
         dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id", String.valueOf(user.getId())).build();
-        dto.reports = uriInfo.getBaseUriBuilder().path("api/reports").queryParam("user_id", String.valueOf(user.getId())).build();
+        dto.reports = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).path("reports").build();
 
         return dto;
     }

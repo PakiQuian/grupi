@@ -203,4 +203,17 @@ public class AccessValidator {
                 request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());
     }
 
+    public boolean isUserInCompanyProductPool(final AuthUser authUser, final String userId) {
+        final Optional<User> currentUser = userService.findById(authUser.getUserId());
+        if (currentUser.isEmpty() || currentUser.get().getCompany() == null)
+            return false;
+
+        final int companyId = currentUser.get().getCompany().getId();
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("r.user_id", Integer.parseInt(userId), QueryCondition.EQUALS, false);
+        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
+        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        return request.isPresent();
+    }
+
 }

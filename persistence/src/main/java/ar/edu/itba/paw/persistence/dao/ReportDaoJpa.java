@@ -45,6 +45,11 @@ public class ReportDaoJpa implements ReportDao {
         return getReportPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
+    @Override
+    public Optional<Report> findById(final int id) {
+        return Optional.ofNullable(entityManager.find(Report.class, id));
+    }
+
     private Paginator<Report> getReportPaginator(final int page, final Query paginatorQuery, final int countResult, final String orderBy, final boolean desc) {
         paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);

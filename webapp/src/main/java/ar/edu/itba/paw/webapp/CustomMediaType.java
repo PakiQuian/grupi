@@ -46,4 +46,7 @@ public abstract class CustomMediaType {
     // REVIEWS
     public static final String APPLICATION_REVIEW_JSON = "application/vnd.grupi.review.v1+json";
 
+    // REPORTS
+    public static final String APPLICATION_REPORT_JSON = "application/vnd.grupi.report.v1+json";
+
 }
