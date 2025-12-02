@@ -141,7 +141,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
     public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
         requestService.uploadDownPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Down payment uploaded for request: {}", requestId);
@@ -151,7 +151,7 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
     public Response uploadFinalPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
         requestService.uploadFinalPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Final payment uploaded for request: {}", requestId);

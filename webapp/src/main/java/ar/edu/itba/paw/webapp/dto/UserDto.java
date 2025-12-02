@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.util.Date;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -16,6 +17,9 @@ public class UserDto {
     private String lastName;
     private boolean validated;
     private boolean admin;
+    private int blockLevel;
+    private Date blockedUntil;
+    private boolean isBlocked;
 
     private URI self;
     private URI location;
@@ -36,6 +40,9 @@ public class UserDto {
         dto.lastName = user.getLastName();
         dto.admin = user.isAdmin();
         dto.validated = user.isValidated();
+        dto.blockLevel = user.getBlockLevel();
+        dto.blockedUntil = user.getBlockedUntil();
+        dto.isBlocked = user.getIsBlocked();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
@@ -87,14 +94,6 @@ public class UserDto {
         this.lastName = lastName;
     }
 
-    public boolean isValidated() {
-        return validated;
-    }
-
-    public void setValidated(boolean validated) {
-        this.validated = validated;
-    }
-
     public boolean isAdmin() {
         return admin;
     }
@@ -103,12 +102,28 @@ public class UserDto {
         this.admin = admin;
     }
 
-    public URI getLocation() {
-        return location;
+    public boolean isValidated() {
+        return validated;
     }
 
-    public void setLocation(URI location) {
-        this.location = location;
+    public void setValidated(boolean validated) {
+        this.validated = validated;
+    }
+
+    public int getBlockLevel() {
+        return blockLevel;
+    }
+
+    public void setBlockLevel(int blockLevel) {
+        this.blockLevel = blockLevel;
+    }
+
+    public Date getBlockedUntil() {
+        return blockedUntil;
+    }
+
+    public void setBlockedUntil(Date blockedUntil) {
+        this.blockedUntil = blockedUntil;
     }
 
     public URI getSelf() {
@@ -117,6 +132,14 @@ public class UserDto {
 
     public void setSelf(URI self) {
         this.self = self;
+    }
+
+    public URI getLocation() {
+        return location;
+    }
+
+    public void setLocation(URI location) {
+        this.location = location;
     }
 
     public URI getCompanies() {
@@ -145,7 +168,7 @@ public class UserDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, self, location, companies, requests, reports);
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, self, location, companies, requests, reports);
     }
 
 }

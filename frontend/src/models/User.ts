@@ -7,6 +7,9 @@ export interface User {
 
   validated: boolean;
   admin: boolean;
+  blockLevel?: number;
+  blockedUntil?: string;
+  isBlocked?: boolean;
 
   self: string;
   location: string;
