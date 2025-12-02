@@ -25,6 +25,7 @@ declare module 'vue-router/auto-routes' {
     '/my_pools/': RouteRecordInfo<'/my_pools/', '/my_pools', Record<never, never>, Record<never, never>>,
     '/my_products/': RouteRecordInfo<'/my_products/', '/my_products', Record<never, never>, Record<never, never>>,
     '/pools/': RouteRecordInfo<'/pools/', '/pools', Record<never, never>, Record<never, never>>,
+    '/pools/[id]/': RouteRecordInfo<'/pools/[id]/', '/pools/:id', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/pools/[id]/edit': RouteRecordInfo<'/pools/[id]/edit', '/pools/:id/edit', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/pools/create': RouteRecordInfo<'/pools/create', '/pools/create', Record<never, never>, Record<never, never>>,
     '/products/': RouteRecordInfo<'/products/', '/products', Record<never, never>, Record<never, never>>,

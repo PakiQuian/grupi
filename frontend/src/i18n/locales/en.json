@@ -165,5 +165,19 @@
     "PAUSED": "Paused",
     "CANCELLED": "Cancelled",
     "FINISHED": "Finished"
+  },
+  "pool_detail": {
+    "back_to_pools": "Back to pools",
+    "pool_fallback": "Pool",
+    "uncategorized": "Uncategorized",
+    "unknown_company": "Unknown company",
+    "no_location": "No location",
+    "unknown_date": "Unknown date",
+    "min_quantity": "Min: {count}",
+    "down_payment": "Down payment: {percent}%",
+    "status_label": "Status: {status}",
+    "join_pool": "Join pool",
+    "created_on": "Created on {date}",
+    "estimated_finish": "Estimated finish: {date}"
   }
 }
