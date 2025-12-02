@@ -17,6 +17,7 @@ public abstract class CustomMediaType {
 
     // COMPANIES
     public static final String APPLICATION_COMPANY_JSON = "application/vnd.grupi.company.v1+json";
+    public static final String APPLICATION_COMPANY_VALIDATION_JSON = "application/vnd.grupi.company.validation.v1+json";
 
     // POOLS
     public static final String APPLICATION_POOL_JSON = "application/vnd.grupi.pool.v1+json";

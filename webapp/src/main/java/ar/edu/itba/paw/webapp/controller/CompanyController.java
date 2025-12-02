@@ -15,12 +15,14 @@ import ar.edu.itba.paw.webapp.form.CompanyForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.util.Arrays;
 import java.util.List;
 
 @Path("/api/companies")
@@ -46,9 +48,19 @@ public class CompanyController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listCompanies(@QueryParam("owner_id") final Integer ownerId, @QueryParam("page") @DefaultValue("0") final int page) {
+    public Response listCompanies(
+            @QueryParam("owner_id") final Integer ownerId,
+            @QueryParam("validated") final Boolean validated,
+            @QueryParam("search") final String search,
+            @QueryParam("page") @DefaultValue("0") final int page
+    ) {
         QueryArguments conditions = new QueryArguments();
         conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
+        conditions.put("validated", validated, QueryCondition.EQUALS, false);
+
+        if (search != null && !search.trim().isEmpty()) {
+            appendSearchConditions(conditions, search.trim());
+        }
 
         Paginator<Company> paginator = companyService.filter(conditions, page);
         List<CompanyDto> companies = paginator.getList().stream().map(CompanyDto.mapper(uriInfo)).toList();
@@ -104,6 +116,24 @@ public class CompanyController {
         );
         LOGGER.info("Company updated: {}", companyId);
         return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{company_id:\\d+}/validation")
+    @Consumes(CustomMediaType.APPLICATION_COMPANY_VALIDATION_JSON)
+    @PreAuthorize("hasRole('ADMIN')")
+    public Response validateCompany(@PathParam("company_id") final int companyId) {
+        companyService.validate(companyId);
+        LOGGER.info("Company validated: {}", companyId);
+        return Response.noContent().build();
+    }
+
+    private void appendSearchConditions(QueryArguments conditions, String search) {
+        final List<String> searchableColumns = Arrays.asList("name", "email", "phone", "address", "cbu");
+        for (int i = 0; i < searchableColumns.size(); i++) {
+            boolean or = i < searchableColumns.size() - 1;
+            conditions.put(searchableColumns.get(i), search, QueryCondition.ILIKE, or);
+        }
     }
 
 }
