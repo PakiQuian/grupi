@@ -482,5 +482,22 @@
     "description": "Descripción",
     "created_at": "Creado el"
   },
-  "actions": "Acciones"
+  "actions": "Acciones",
+  "company_detail": {
+    "back_to_companies": "Volver a empresas",
+    "verified": "Verificado",
+    "pending_verification": "Verificación Pendiente",
+    "owner": "Propietario",
+    "view_owner": "Ver Propietario",
+    "company_not_found": "Empresa no encontrada",
+    "popular_products": "Productos Populares",
+    "products_count": "{count} productos disponibles",
+    "view_all_products": "Ver Todos los Productos",
+    "no_products": "No hay productos disponibles",
+    "no_products_description": "Esta empresa aún no ha agregado productos.",
+    "statistics": "Estadísticas de la Empresa",
+    "total_products": "Total de Productos",
+    "average_rating": "Calificación Promedio",
+    "categories": "Categorías de Productos"
+  }
 }

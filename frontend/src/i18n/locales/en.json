@@ -482,5 +482,22 @@
     "description": "Description",
     "created_at": "Created at"
   },
-  "actions": "Actions"
+  "actions": "Actions",
+  "company_detail": {
+    "back_to_companies": "Back to companies",
+    "verified": "Verified",
+    "pending_verification": "Pending Verification",
+    "owner": "Owner",
+    "view_owner": "View Owner",
+    "company_not_found": "Company not found",
+    "popular_products": "Popular Products",
+    "products_count": "{count} products available",
+    "view_all_products": "View All Products",
+    "no_products": "No products available",
+    "no_products_description": "This company hasn't added any products yet.",
+    "statistics": "Company Statistics",
+    "total_products": "Total Products",
+    "average_rating": "Average Rating",
+    "categories": "Product Categories"
+  }
 }
