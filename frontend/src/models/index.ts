@@ -6,3 +6,4 @@ export * from './Company';
 export * from './Location';
 export * from './Document';
 export * from './Request';
+export * from './Report';

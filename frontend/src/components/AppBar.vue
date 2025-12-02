@@ -46,11 +46,11 @@
 
         <!-- Admin: Users, Companies -->
         <template v-if="authStore.role === 'ROLE_ADMIN'">
-          <v-btn variant="text" class="mx-1 nav-link-btn" to="/admin/users">
+          <v-btn variant="text" class="mx-1 nav-link-btn" to="/users">
             <v-icon start>mdi-account-group</v-icon>
             {{ $t('navbar.users') }}
           </v-btn>
-          <v-btn variant="text" class="mx-1 nav-link-btn" to="/admin/companies">
+          <v-btn variant="text" class="mx-1 nav-link-btn" to="/companies">
             <v-icon start>mdi-office-building</v-icon>
             {{ $t('navbar.companies') }}
           </v-btn>

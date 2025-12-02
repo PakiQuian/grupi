@@ -180,9 +180,8 @@ export const useAuthStore = defineStore('auth', {
       try {
         const authData = await userService.authenticate(credentials);
         this.setAuthData(authData);
-        if (typeof authData.accountValidated === 'boolean') {
-          this.accountValidated = authData.accountValidated;
-        }
+        this.accountValidated = authData.accountValidated as boolean;
+
         await this.fetchUserCompanyAndLocation(authData.userId, authData.role);
       } catch (err: any) {
         this.error = err?.message || 'Login failed';

@@ -1,38 +1,25 @@
 <template>
   <div class="login-page">
-    <v-container
-      fluid
-      class="d-flex justify-center align-center min-vh-100 pa-4"
-    >
+    <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
           <v-card class="login-card elevation-12 rounded-xl overflow-hidden">
             <v-card-title class="login-header pa-8 text-center">
               <div class="logo-section mb-4">
                 <div class="logo-wrapper mb-4">
-                  <v-img
-                    src="@/assets/logo.png"
-                    alt="Logo"
-                    width="100"
-                    class="mx-auto shake rounded-circle"
-                    style="background: white; padding: 8px"
-                  />
+                  <v-img src="@/assets/logo.png" alt="Logo" width="100" class="mx-auto shake rounded-circle" style="background: white; padding: 8px" />
                 </div>
                 <h1 class="text-h3 font-weight-bold text-white mb-2">
-                  {{ $t("grupi") }}
+                  {{ $t('grupi') }}
                 </h1>
                 <p class="text-subtitle-1 text-white opacity-90">
-                  {{ $t("welcome_back") }}
+                  {{ $t('welcome_back') }}
                 </p>
               </div>
             </v-card-title>
 
             <v-card-text class="pa-8">
-              <v-form
-                @submit.prevent="handleLogin"
-                ref="loginForm"
-                class="login-form"
-              >
+              <v-form @submit.prevent="handleLogin" ref="loginForm" class="login-form">
                 <v-text-field
                   v-model="credentials.email"
                   :label="$t('email')"
@@ -66,42 +53,23 @@
                 />
 
                 <div class="text-right mb-6">
-                  <router-link
-                    to="/forgot-password"
-                    class="forgot-password-link"
-                  >
-                    <small>{{ $t("forgot_password") }}</small>
+                  <router-link to="/forgot-password" class="forgot-password-link">
+                    <small>{{ $t('forgot_password') }}</small>
                   </router-link>
                 </div>
 
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="login-btn mb-6"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="login-btn mb-6" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-login</v-icon>
                   </template>
-                  {{ $t("login") }}
+                  {{ $t('login') }}
                 </v-btn>
 
-                <v-btn
-                  variant="outlined"
-                  color="primary"
-                  size="large"
-                  block
-                  to="/register"
-                  class="register-btn"
-                >
+                <v-btn variant="outlined" color="primary" size="large" block to="/register" class="register-btn">
                   <template #prepend>
                     <v-icon>mdi-account-plus</v-icon>
                   </template>
-                  {{ $t("dont_have_account") }}
+                  {{ $t('dont_have_account') }}
                 </v-btn>
               </v-form>
             </v-card-text>
@@ -129,33 +97,19 @@
 }
 
 .login-header {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  );
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
 
 .login-header::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(
-      circle at 30% 70%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(255, 255, 255, 0.1) 0%,
-      transparent 50%
-    );
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .logo-section {
@@ -205,11 +159,7 @@
   text-transform: none;
   letter-spacing: 0.5px;
   border-radius: 12px;
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   transition: all 0.3s ease;
 }
 
@@ -425,12 +375,12 @@
 </style>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useI18n } from "vue-i18n";
-import { useAuthStore } from "@/stores/auth";
-import { useNotifications } from "@/composables/useNotifications";
-import type { LoginCredentials } from "@/services/UserService";
+import { ref, computed, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
+import { useNotifications } from '@/composables/useNotifications';
+import type { LoginCredentials } from '@/services/UserService';
 
 // Composables
 const router = useRouter();
@@ -445,34 +395,27 @@ const showPassword = ref(false);
 
 // Form data
 const credentials = ref<LoginCredentials>({
-  email: "",
-  password: "",
+  email: '',
+  password: '',
 });
 
 // Field-specific errors
 const fieldErrors = ref({
-  email: "",
-  password: "",
+  email: '',
+  password: '',
 });
 
 // Computed
 const isLoading = computed(() => authStore.isLoading);
 
 const isFormValid = computed(() => {
-  return (
-    credentials.value.email &&
-    credentials.value.password &&
-    credentials.value.email.includes("@")
-  );
+  return credentials.value.email && credentials.value.password && credentials.value.email.includes('@');
 });
 
 // Validation rules
-const emailRules = [
-  (v: string) => !!v || t("email_required"),
-  (v: string) => /.+@.+\..+/.test(v) || t("email_invalid"),
-];
+const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
-const passwordRules = [(v: string) => !!v || t("password_required")];
+const passwordRules = [(v: string) => !!v || t('password_required')];
 
 // Methods
 const handleLogin = async () => {
@@ -482,19 +425,18 @@ const handleLogin = async () => {
   if (!valid) return;
 
   try {
-    // Clear previous errors
-    fieldErrors.value = { email: "", password: "" };
+    fieldErrors.value = { email: '', password: '' };
 
     await authStore.login(credentials.value);
 
-    const redirect = (route.query.redirect as string) || "/";
+    const redirect = (route.query.redirect as string) || '/';
     router.push(redirect);
   } catch (err) {
     const error = err as any;
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors;
     }
-    showError(t("invalid_login"));
+    showError(t('invalid_login'));
   }
 };
 
@@ -502,12 +444,12 @@ onMounted(() => {
   authStore.initializeAuth();
 
   if (authStore.isAuthenticated) {
-    router.push("/");
+    router.push('/');
     return;
   }
 
   if (route.query.error) {
-    showError(t("invalid_login"));
+    showError(t('invalid_login'));
   }
 });
 </script>

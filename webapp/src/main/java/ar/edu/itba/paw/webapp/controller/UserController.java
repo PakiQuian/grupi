@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
@@ -48,8 +49,17 @@ public class UserController {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public Response listUsers() {
-        Paginator<User> paginator = userService.filter(new QueryArguments(), 0);
+    public Response listUsers(
+            @QueryParam("search") final String search,
+            @QueryParam("validated") final Boolean validated,
+            @QueryParam("page") @DefaultValue("0") final int page
+    ) {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("validated", validated, QueryCondition.EQUALS, false);
+        conditions.put("full_name", search, QueryCondition.ILIKE, true);
+        conditions.put("email", search, QueryCondition.ILIKE, false);
+
+        Paginator<User> paginator = userService.filter(conditions, page);
         List<UserDto> users = paginator.getList().stream().map(UserDto.mapper(uriInfo)).toList();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(users) {
 

@@ -59,6 +59,8 @@ interface JwtPayload {
   exp: number;
 }
 
+export interface UserListParams {}
+
 export class UserService {
   private decodeJwt(token: string): JwtPayload {
     try {
@@ -128,12 +130,12 @@ export class UserService {
     };
   }
 
-  async list(currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
+  async list(params?: UserListParams, currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
     const headers: Record<string, string> = {};
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
-    const response = await api.get('/users', { headers });
+    const response = await api.get('/users', { params, headers });
     if (response.status === 304) {
       return {
         data: [],
@@ -273,12 +275,16 @@ export class UserService {
     return response.data;
   }
 
-  async requestPasswordReset(email: string): Promise<void> {
-    await api.post('/auth/forgot-password', { email });
-  }
-
-  async resetPassword(data: PasswordResetData): Promise<void> {
-    await api.post('/auth/reset-password', data);
+  async blockUser(userId: number): Promise<void> {
+    await api.patch(
+      `/users/${userId}`,
+      {},
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.user.block.v1+json',
+        },
+      }
+    );
   }
 
   async requestValidationEmail(userId: number): Promise<void> {
