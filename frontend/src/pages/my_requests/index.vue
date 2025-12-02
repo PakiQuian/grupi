@@ -14,7 +14,7 @@
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
-                    placeholder="Search requests..."
+                    :placeholder="$t('requests_search_placeholder')"
                     variant="solo"
                     density="compact"
                     prepend-inner-icon="mdi-magnify"
@@ -32,7 +32,7 @@
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
 
-                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
                   <v-icon size="large">mdi-filter-remove</v-icon>
                 </v-btn>
               </div>
@@ -51,13 +51,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-domain" :loading="isLoadingCompanies">
-                Company: {{ currentCompanyText }}
+                {{ $t('company') }}: {{ $t(currentCompanyText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list max-height="400" class="overflow-y-auto">
               <v-list-item v-for="option in companyOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (companyId || 0) === option.value }" @click="setCompanyId(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -66,13 +66,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
-                Product: {{ currentProductText }}
+                {{ $t('product') }}: {{ $t(currentProductText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list max-height="400" class="overflow-y-auto">
               <v-list-item v-for="option in productOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (productId || 0) === option.value }" @click="setProductId(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -81,13 +81,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-pie">
-                Pool Status: {{ currentPoolStatusText }}
+                {{ $t('pool_status_label') }}: {{ $t(currentPoolStatusText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list>
               <v-list-item v-for="option in poolStatusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': poolStatus === option.value }" @click="setPoolStatus(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -96,13 +96,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-box-outline">
-                Request Status: {{ currentRequestStatusText }}
+                {{ $t('request_status_label') }}: {{ $t(currentRequestStatusText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list>
               <v-list-item v-for="option in requestStatusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': requestStatus === option.value }" @click="setRequestStatus(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -111,7 +111,7 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-sort">
-                Sort: {{ currentSortText }}
+                {{ $t('sort') }}: {{ $t(currentSortText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
@@ -120,7 +120,7 @@
                 <template #prepend>
                   <v-icon :icon="option.icon" size="small" class="mr-2" />
                 </template>
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -130,18 +130,18 @@
       <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
-          <p class="text-body-2 text-medium-emphasis"><span class="font-weight-bold">Total:</span> {{ enrichedRequests.length }} {{ enrichedRequests.length === 1 ? 'request' : 'requests' }}</p>
+          <p class="text-body-2 text-medium-emphasis"><span class="font-weight-bold">{{ $t('total') }}:</span> {{ enrichedRequests.length }} {{ enrichedRequests.length === 1 ? $t('request') : $t('requests') }}</p>
         </v-col>
       </v-row>
 
       <!-- Empty State -->
       <div v-if="enrichedRequests.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No requests found" max-width="300" class="mx-auto mb-4" />
-        <h3 class="text-h6 text-medium-emphasis mb-4">No requests found</h3>
-        <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">Try adjusting your filters or search terms</p>
-        <p v-else class="text-body-1 text-medium-emphasis mb-4">You haven't made any requests yet</p>
-        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> Clear Filters </v-btn>
-        <v-btn v-else color="primary" variant="elevated" to="/pools" prepend-icon="mdi-magnify"> Browse Pools </v-btn>
+        <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_requests_found') }}</h3>
+        <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">{{ $t('try_adjusting_filters') }}</p>
+        <p v-else class="text-body-1 text-medium-emphasis mb-4">{{ $t('no_requests_made_yet') }}</p>
+        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+        <v-btn v-else color="primary" variant="elevated" to="/pools" prepend-icon="mdi-magnify"> {{ $t('browse_pools') }} </v-btn>
       </div>
 
       <!-- Requests Grid -->
@@ -247,25 +247,25 @@ const {
 // Get current company text for display
 const currentCompanyText = computed(() => {
   const option = companyOptions.value.find((opt: { value: number; text: string }) => opt.value === (companyId.value || 0));
-  return option ? option.text : 'All Companies';
+  return option ? option.text : 'all_companies';
 });
 
 // Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'All Products';
+  return option ? option.text : 'all_products';
 });
 
 // Get current pool status text for display
 const currentPoolStatusText = computed(() => {
   const option = poolStatusOptions.find((opt: { value: any; text: string }) => opt.value === poolStatus.value);
-  return option ? option.text : 'All Pool Status';
+  return option ? option.text : 'all_pool_status';
 });
 
 // Get current request status text for display
 const currentRequestStatusText = computed(() => {
   const option = requestStatusOptions.find((opt: { value: any; text: string }) => opt.value === requestStatus.value);
-  return option ? option.text : 'All Request Status';
+  return option ? option.text : 'all_request_status';
 });
 
 // Lifecycle

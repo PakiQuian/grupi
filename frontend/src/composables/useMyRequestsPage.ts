@@ -38,63 +38,63 @@ const sortOptions = [
     value: 'r.total-asc',
     orderBy: 'r.total',
     desc: false,
-    text: 'Price (Low to High)',
+    text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
     value: 'r.total-desc',
     orderBy: 'r.total',
     desc: true,
-    text: 'Price (High to Low)',
+    text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
     value: 'pool.status-asc',
     orderBy: 'pool.status',
     desc: false,
-    text: 'Pool Status (Asc)',
+    text: 'sort_pool_status_asc',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'pool.status-desc',
     orderBy: 'pool.status',
     desc: true,
-    text: 'Pool Status (Desc)',
+    text: 'sort_pool_status_desc',
     icon: 'mdi-sort-descending',
   },
   {
     value: 'r.status-asc',
     orderBy: 'r.status',
     desc: false,
-    text: 'Request Status (Asc)',
+    text: 'sort_request_status_asc',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'r.status-desc',
     orderBy: 'r.status',
     desc: true,
-    text: 'Request Status (Desc)',
+    text: 'sort_request_status_desc',
     icon: 'mdi-sort-descending',
   },
 ];
 
 // Pool status options for filter
 const poolStatusOptions = [
-  { value: null, text: 'All Pool Status' },
-  { value: PoolStatus.AVAILABLE, text: 'Available' },
-  { value: PoolStatus.DELIVERING, text: 'Delivering' },
-  { value: PoolStatus.PAUSED, text: 'Paused' },
-  { value: PoolStatus.CANCELLED, text: 'Cancelled' },
-  { value: PoolStatus.FINISHED, text: 'Finished' },
+  { value: null, text: 'all_pool_status' },
+  { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
+  { value: PoolStatus.DELIVERING, text: 'pool_status.DELIVERING' },
+  { value: PoolStatus.PAUSED, text: 'pool_status.PAUSED' },
+  { value: PoolStatus.CANCELLED, text: 'pool_status.CANCELLED' },
+  { value: PoolStatus.FINISHED, text: 'pool_status.FINISHED' },
 ];
 
 // Request status options for filter
 const requestStatusOptions = [
-  { value: null, text: 'All Request Status' },
-  { value: RequestStatus.PENDING, text: 'Pending' },
-  { value: RequestStatus.ACCEPTED, text: 'Accepted' },
-  { value: RequestStatus.REJECTED, text: 'Rejected' },
-  { value: RequestStatus.DELIVERED, text: 'Delivered' },
+  { value: null, text: 'all_request_status' },
+  { value: RequestStatus.PENDING, text: 'request_status.pending' },
+  { value: RequestStatus.ACCEPTED, text: 'request_status.accepted' },
+  { value: RequestStatus.REJECTED, text: 'request_status.rejected' },
+  { value: RequestStatus.DELIVERED, text: 'request_status.delivered' },
 ];
 
 export function useMyRequestsPage() {
@@ -119,8 +119,8 @@ export function useMyRequestsPage() {
   const requestStatus = ref<RequestStatus | null>(null);
   const productId = ref<number | null>(null);
   const companyId = ref<number | null>(null);
-  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'All Products' }]);
-  const companyOptions = ref<CompanyOption[]>([{ value: 0, text: 'All Companies' }]);
+  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all_products' }]);
+  const companyOptions = ref<CompanyOption[]>([{ value: 0, text: 'all_companies' }]);
   const isLoadingProducts = ref(false);
   const isLoadingCompanies = ref(false);
 
@@ -336,7 +336,7 @@ export function useMyRequestsPage() {
 
   const currentSortText = computed(() => {
     const option = sortOptions.find((opt) => opt.value === currentSort.value);
-    return option ? option.text : 'Request Status (Asc)';
+    return option ? option.text : 'sort_request_status_asc';
   });
 
   const initialize = async () => {

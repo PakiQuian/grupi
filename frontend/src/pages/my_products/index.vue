@@ -13,7 +13,7 @@
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
-                    placeholder="Search your products..."
+                    :placeholder="$t('my_products_search_placeholder')"
                     variant="solo"
                     density="compact"
                     prepend-inner-icon="mdi-magnify"
@@ -30,7 +30,7 @@
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
 
-                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
                   <v-icon size="large">mdi-filter-remove</v-icon>
                 </v-btn>
               </div>
@@ -38,7 +38,7 @@
 
             <!-- Create Product Button -->
             <v-col cols="12" md="3" class="text-center text-md-right">
-              <v-btn color="primary" size="large" class="create-btn elevation-6 rounded-xl" to="/products/create" prepend-icon="mdi-plus-circle"> Create Product </v-btn>
+              <v-btn color="primary" size="large" class="create-btn elevation-6 rounded-xl" to="/products/create" prepend-icon="mdi-plus-circle"> {{ $t('create_product') }} </v-btn>
             </v-col>
           </v-row>
         </v-col>
@@ -52,7 +52,7 @@
             <v-menu>
               <template #activator="{ props }">
                 <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
-                  Sort: {{ currentSortText }}
+                  {{ $t('sort') }}: {{ $t(currentSortText) }}
                   <v-icon end>mdi-chevron-down</v-icon>
                 </v-btn>
               </template>
@@ -68,7 +68,7 @@
                   <template #prepend>
                     <v-icon :icon="option.icon" size="small" class="mr-2" />
                   </template>
-                  <v-list-item-title>{{ option.text }}</v-list-item-title>
+                  <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -78,10 +78,10 @@
           <div v-if="products.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No products found" max-width="250" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">
-              {{ hasActiveFilters ? 'No products found' : "You haven't created any products yet" }}
+              {{ hasActiveFilters ? $t('no_products_found') : $t('no_products_created_yet') }}
             </h3>
-            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove" class="mb-2"> Clear Filters </v-btn>
-            <v-btn v-else color="primary" variant="elevated" to="/products/create" prepend-icon="mdi-plus-circle"> Create Your First Product </v-btn>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove" class="mb-2"> {{ $t('clear_filters') }} </v-btn>
+            <v-btn v-else color="primary" variant="elevated" to="/products/create" prepend-icon="mdi-plus-circle"> {{ $t('create_your_first_product') }} </v-btn>
           </div>
 
           <!-- Products Grid -->
@@ -114,22 +114,22 @@
       <v-card>
         <v-card-title class="text-h5">
           <v-icon color="warning" size="large" class="mr-2">mdi-alert</v-icon>
-          Delete Product
+          {{ $t('delete_product') }}
         </v-card-title>
         <v-card-text>
           <v-alert color="warning" variant="tonal" class="mb-0">
-            <p class="mb-0">Are you sure you want to delete this product? This action cannot be undone.</p>
+            <p class="mb-0">{{ $t('delete_product_confirmation') }}</p>
           </v-alert>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn color="secondary" variant="text" @click="deleteDialog = false">
             <v-icon start>mdi-close</v-icon>
-            Cancel
+            {{ $t('cancel') }}
           </v-btn>
           <v-btn color="error" variant="elevated" :loading="isDeleting" @click="confirmDelete">
             <v-icon start>mdi-delete</v-icon>
-            Delete
+            {{ $t('delete') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -139,6 +139,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import ProductCard from '@/components/ProductCard.vue';
 import { useMyProductsPage } from '@/composables/useMyProductsPage';
 import { productService } from '@/services';
@@ -147,6 +148,7 @@ import { useNotifications } from '@/composables/useNotifications';
 // Composables
 const myProductsPage = useMyProductsPage();
 const { showSuccess, showError } = useNotifications();
+const { t } = useI18n();
 
 // Template refs
 const searchForm = ref();
@@ -193,14 +195,14 @@ const confirmDelete = async () => {
   isDeleting.value = true;
   try {
     await productService.delete(productToDelete.value);
-    showSuccess('Product deleted successfully');
+    showSuccess(t('product_deleted_success'));
     deleteDialog.value = false;
     productToDelete.value = null;
 
     // Reload products
     await applyFilters();
   } catch (error) {
-    showError('Failed to delete product');
+    showError(t('product_delete_failed'));
     console.error(error);
   } finally {
     isDeleting.value = false;

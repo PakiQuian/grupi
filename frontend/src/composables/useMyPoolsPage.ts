@@ -33,82 +33,82 @@ const sortOptions = [
     value: 'product.name-asc',
     orderBy: 'product.name',
     desc: false,
-    text: 'Name (A-Z)',
+    text: 'sort_name_az',
     icon: 'mdi-sort-alphabetical-ascending',
   },
   {
     value: 'product.name-desc',
     orderBy: 'product.name',
     desc: true,
-    text: 'Name (Z-A)',
+    text: 'sort_name_za',
     icon: 'mdi-sort-alphabetical-descending',
   },
   {
     value: 'p.price-asc',
     orderBy: 'p.price',
     desc: false,
-    text: 'Price (Low to High)',
+    text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
     value: 'p.price-desc',
     orderBy: 'p.price',
     desc: true,
-    text: 'Price (High to Low)',
+    text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
     value: 'product.rating-asc',
     orderBy: 'product.rating',
     desc: false,
-    text: 'Rating (Low to High)',
+    text: 'sort_rating_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'product.rating-desc',
     orderBy: 'product.rating',
     desc: true,
-    text: 'Rating (High to Low)',
+    text: 'sort_rating_high_low',
     icon: 'mdi-sort-descending',
   },
   {
     value: 'p.productsRequestedCount-asc',
     orderBy: 'p.productsRequestedCount',
     desc: false,
-    text: 'Requests Made (Low to High)',
+    text: 'sort_requests_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'p.productsRequestedCount-desc',
     orderBy: 'p.productsRequestedCount',
     desc: true,
-    text: 'Requests Made (High to Low)',
+    text: 'sort_requests_high_low',
     icon: 'mdi-sort-descending',
   },
   {
     value: 'p.status-asc',
     orderBy: 'p.status',
     desc: false,
-    text: 'Status (Asc)',
+    text: 'sort_status_asc',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'p.status-desc',
     orderBy: 'p.status',
     desc: true,
-    text: 'Status (Desc)',
+    text: 'sort_status_desc',
     icon: 'mdi-sort-descending',
   },
 ];
 
 // Status options for filter
 const statusOptions = [
-  { value: null, text: 'All Status' },
-  { value: PoolStatus.AVAILABLE, text: 'Available' },
-  { value: PoolStatus.DELIVERING, text: 'Delivering' },
-  { value: PoolStatus.PAUSED, text: 'Paused' },
-  { value: PoolStatus.CANCELLED, text: 'Cancelled' },
-  { value: PoolStatus.FINISHED, text: 'Finished' },
+  { value: null, text: 'all_status' },
+  { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
+  { value: PoolStatus.DELIVERING, text: 'pool_status.DELIVERING' },
+  { value: PoolStatus.PAUSED, text: 'pool_status.PAUSED' },
+  { value: PoolStatus.CANCELLED, text: 'pool_status.CANCELLED' },
+  { value: PoolStatus.FINISHED, text: 'pool_status.FINISHED' },
 ];
 
 export function useMyPoolsPage() {
@@ -131,7 +131,7 @@ export function useMyPoolsPage() {
   const isLoading = ref(true);
   const status = ref<PoolStatus | null>(null);
   const productId = ref<number | null>(null);
-  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'All Products' }]);
+  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all_products' }]);
   const isLoadingProducts = ref(false);
 
   // Watch status changes to reload pools
@@ -290,7 +290,7 @@ export function useMyPoolsPage() {
 
   const currentSortText = computed(() => {
     const option = sortOptions.find((opt) => opt.value === currentSort.value);
-    return option ? option.text : 'Status (Asc)';
+    return option ? option.text : 'sort_status_asc';
   });
 
   const initialize = async () => {

@@ -14,7 +14,7 @@
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
-                    placeholder="Search pools..."
+                    :placeholder="$t('pools_search_placeholder')"
                     variant="solo"
                     density="compact"
                     prepend-inner-icon="mdi-magnify"
@@ -32,7 +32,7 @@
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
 
-                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
                   <v-icon size="large">mdi-filter-remove</v-icon>
                 </v-btn>
               </div>
@@ -40,7 +40,7 @@
 
             <!-- Create Pool Button -->
             <v-col cols="12" md="3" class="text-center text-md-right">
-              <v-tooltip v-if="!hasCbu" text="CBU is required to create a pool">
+              <v-tooltip v-if="!hasCbu" :text="$t('cbu_required_create_pool')">
                 <template v-slot:activator="{ props: tooltipProps }">
                   <v-btn
                     v-bind="tooltipProps"
@@ -50,7 +50,7 @@
                     prepend-icon="mdi-plus-circle"
                     class="create-btn elevation-6 rounded-xl"
                   >
-                    Create Pool
+                    {{ $t('create_pool') }}
                   </v-btn>
                 </template>
               </v-tooltip>
@@ -62,7 +62,7 @@
                 to="/pools/create"
                 prepend-icon="mdi-plus-circle"
               >
-                Create Pool
+                {{ $t('create_pool') }}
               </v-btn>
             </v-col>
           </v-row>
@@ -76,13 +76,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-box-outline">
-                Status: {{ currentStatusText }}
+                {{ $t('status') }}: {{ $t(currentStatusText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list>
               <v-list-item v-for="option in statusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': status === option.value }" @click="setStatus(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -91,13 +91,13 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
-                Product: {{ currentProductText }}
+                {{ $t('product') }}: {{ $t(currentProductText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
             <v-list max-height="400" class="overflow-y-auto">
               <v-list-item v-for="option in productOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (productId || 0) === option.value }" @click="setProductId(option.value)">
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -106,7 +106,7 @@
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-sort">
-                Sort: {{ currentSortText }}
+                {{ $t('sort') }}: {{ $t(currentSortText) }}
                 <v-icon end>mdi-chevron-down</v-icon>
               </v-btn>
             </template>
@@ -115,7 +115,7 @@
                 <template #prepend>
                   <v-icon :icon="option.icon" size="small" class="mr-2" />
                 </template>
-                <v-list-item-title>{{ option.text }}</v-list-item-title>
+                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -125,18 +125,18 @@
       <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
-          <p class="text-body-2 text-medium-emphasis">Showing {{ enrichedPools.length }} of {{ pagination.totalItems }} pools</p>
+          <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedPools.length }} {{ $t('of') }} {{ pagination.totalItems }} {{ $t('pools') }}</p>
         </v-col>
       </v-row>
 
       <!-- Empty State -->
       <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
-        <h3 class="text-h6 text-medium-emphasis mb-4">No pools found</h3>
-        <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">Try adjusting your filters or search terms</p>
-        <p v-else class="text-body-1 text-medium-emphasis mb-4">You haven't created any pools yet</p>
-        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> Clear Filters </v-btn>
-        <v-btn v-else-if="hasCbu" color="primary" variant="elevated" @click="createPool" prepend-icon="mdi-plus-circle"> Create Your First Pool </v-btn>
+        <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
+        <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">{{ $t('try_adjusting_filters') }}</p>
+        <p v-else class="text-body-1 text-medium-emphasis mb-4">{{ $t('no_pools_created_yet') }}</p>
+        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+        <v-btn v-else-if="hasCbu" color="primary" variant="elevated" @click="createPool" prepend-icon="mdi-plus-circle"> {{ $t('create_your_first_pool') }} </v-btn>
       </div>
 
       <!-- Pools Grid -->
@@ -227,13 +227,13 @@ const hasCbu = computed(() => {
 // Get current status text for display
 const currentStatusText = computed(() => {
   const option = statusOptions.find((opt: { value: any; text: string }) => opt.value === status.value);
-  return option ? option.text : 'All Status';
+  return option ? option.text : 'all_status';
 });
 
 // Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'All Products';
+  return option ? option.text : 'all_products';
 });
 
 // Actions
