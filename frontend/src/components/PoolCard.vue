@@ -8,14 +8,14 @@
           <div v-if="showProductDetails">
             <!-- Product Name -->
             <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="enrichedPool.product.name">
-              {{ enrichedPool.product.name || 'Unknown Product' }}
+              {{ enrichedPool.product.name || $t('product_detail.uncategorized') }}
             </h4>
 
             <!-- Company -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-domain</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.company.name">
-                {{ enrichedPool.company.name || 'Unknown Company' }}
+                {{ enrichedPool.company.name || $t('product_detail.unknown_company') }}
               </span>
             </div>
 
@@ -23,7 +23,7 @@
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.category.name">
-                {{ enrichedPool.category.name || 'Uncategorized' }}
+                {{ enrichedPool.category.name || $t('product_detail.uncategorized') }}
               </span>
             </div>
 
@@ -31,14 +31,14 @@
             <div class="d-flex align-center mb-2">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-map-marker</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.location.name">
-                {{ enrichedPool.location.name || 'Unknown Location' }}
+                {{ enrichedPool.location.name || $t('pool_detail.no_location') }}
               </span>
             </div>
           </div>
 
           <!-- Location only (when showProductDetails is false) -->
           <div v-else class="mb-2">
-            <h4 class="text-h6 font-weight-bold logo-color pb-1">Pool in {{ enrichedPool.location.name || 'Unknown Location' }}</h4>
+            <h4 class="text-h6 font-weight-bold logo-color pb-1">{{$t('pool_detail.pool_fallback')}} {{$t('pool_location_in', { location: enrichedPool.location.name || $t('pool_detail.no_location') })}}</h4>
           </div>
 
           <!-- Price -->
@@ -53,7 +53,7 @@
               <span class="text-caption text-medium-emphasis"> ({{ enrichedPool.product.rating.toFixed(1) }}) </span>
             </div>
             <div v-else class="pb-2">
-              <span class="text-caption text-medium-emphasis">No reviews yet</span>
+              <span class="text-caption text-medium-emphasis">{{$t('product_detail.no_reviews')}}</span>
             </div>
           </div>
 
@@ -81,9 +81,9 @@
       <div v-if="showUserRequest && userRequest">
         <v-divider class="mt-0 mb-3"></v-divider>
 
-        <h5 class="text-h6 mb-2">Products requested: {{ userRequest.quantity }}</h5>
+        <h5 class="text-h6 mb-2">{{$t('products_requested')}}: {{ userRequest.quantity }}</h5>
 
-        <p class="text-body-1 mb-2">Total: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
+        <p class="text-body-1 mb-2">{{$t('total')}}: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
 
         <!-- Request Status -->
         <p class="font-weight-bold text-uppercase" :class="getRequestStatusClass(userRequest.status, enrichedPool.pool.status)">
@@ -99,7 +99,7 @@
           height="8"
           :rounded="false"
           :class="['mb-1 progress-container', progressBarClass]"
-          :title="'Pool Progress: ' + acceptedPercentage.toFixed(1) + '% completed'"
+          :title="$t('pool_progress', { percent: acceptedPercentage.toFixed(1) })"
         >
           <!-- Pending requests overlay -->
           <template v-slot:default>
@@ -107,7 +107,7 @@
           </template>
         </v-progress-linear>
 
-        <p class="text-center text-medium-emphasis ma-0 text-caption" :title="'Pool Progress: Accepted/Pending/Minimum required'" style="user-select: none">
+        <p class="text-center text-medium-emphasis ma-0 text-caption" :title="$t('pool_progress_legend')" style="user-select: none">
           {{ enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} / {{ enrichedPool.pool.pendingRequestsSum + enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} /
           {{ enrichedPool.pool.minQuantity }}
         </p>

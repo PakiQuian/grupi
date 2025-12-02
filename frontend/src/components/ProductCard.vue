@@ -5,14 +5,14 @@
       <div class="d-flex align-center justify-space-between text-white">
         <div class="d-flex align-center">
           <v-icon class="mr-2" color="white">mdi-domain</v-icon>
-          <span class="text-body-1 font-weight-medium">{{ company ? company.name : 'Unknown Company' }}</span>
+          <span class="text-body-1 font-weight-medium">{{ company ? company.name : $t('product_detail.unknown_company') }}</span>
         </div>
         <!-- Action Buttons for My Products -->
         <div v-if="myProduct" class="action-buttons" @click.stop>
-          <v-btn icon size="small" variant="text" color="white" @click="handleEdit" title="Edit product">
+          <v-btn icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
             <v-icon size="small">mdi-pencil</v-icon>
           </v-btn>
-          <v-btn icon size="small" variant="text" color="white" @click="handleDelete" title="Delete product">
+          <v-btn icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
             <v-icon size="small">mdi-delete</v-icon>
           </v-btn>
         </div>
@@ -32,7 +32,7 @@
           <!-- Category -->
           <div class="d-flex align-center mb-2">
             <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
-              {{ category ? category.name : 'Uncategorized' }}
+              {{ category ? category.name : $t('product_detail.uncategorized') }}
             </v-chip>
           </div>
 
@@ -51,7 +51,7 @@
             <v-rating :model-value="product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
             <span class="text-caption text-medium-emphasis"> ({{ product.rating.toFixed(1) }}) </span>
           </div>
-          <div v-else class="text-caption text-medium-emphasis">No reviews yet</div>
+          <div v-else class="text-caption text-medium-emphasis">{{$t('product_detail.no_reviews')}}</div>
         </v-col>
 
         <!-- Right side - Product Image -->
@@ -65,8 +65,10 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import type { Product } from '@/models/Product';
 import type { Category, Company } from '@/models';
+const { t: $t } = useI18n();
 
 const props = defineProps<{
   product: Product;

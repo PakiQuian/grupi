@@ -5,7 +5,7 @@
         <div class="text-center">
           <v-text-field
             v-model="model"
-            :placeholder="$t('product.search.placeholder')"
+            :placeholder="$t('product_search_placeholder')"
             variant="outlined"
             density="compact"
             hide-details
@@ -14,13 +14,7 @@
             @keyup.enter="handleSearch"
           >
             <template #append-inner>
-              <v-btn
-                color="primary"
-                icon="mdi-magnify"
-                variant="flat"
-                size="small"
-                @click="handleSearch"
-              />
+              <v-btn color="primary" icon="mdi-magnify" variant="flat" size="small" @click="handleSearch" />
             </template>
           </v-text-field>
         </div>
@@ -30,32 +24,32 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
-const props = defineProps<{ modelValue: string }>()
+const props = defineProps<{ modelValue: string }>();
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
-  (e: 'search', value: string): void
-}>()
+  (e: 'update:modelValue', value: string): void;
+  (e: 'search', value: string): void;
+}>();
 
-const router = useRouter()
-const model = ref(props.modelValue)
+const router = useRouter();
+const model = ref(props.modelValue);
 
 watch(
   () => props.modelValue,
   (val) => (model.value = val)
-)
-watch(model, (val) => emit('update:modelValue', val))
+);
+watch(model, (val) => emit('update:modelValue', val));
 
 const handleSearch = () => {
-  emit('search', model.value)
+  emit('search', model.value);
   // Navigate to pools page with search query
   router.push({
     path: '/pools',
-    query: { search: model.value || undefined }
-  })
-}
+    query: { search: model.value || undefined },
+  });
+};
 </script>
 
 <style scoped>

@@ -5,7 +5,7 @@
       <div class="d-flex justify-space-between align-center mb-2">
         <v-chip :color="statusColor" variant="flat" size="small" class="font-weight-bold text-uppercase">
           <v-icon :icon="statusIcon" size="small" start></v-icon>
-          {{ statusText }}
+          {{ $t(`pool_status.${enrichedPool.pool.status}`) }}
         </v-chip>
       </div>
 
@@ -13,7 +13,7 @@
       <v-row class="mb-2">
         <v-col cols="8">
           <!-- Product Name and Location -->
-          <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} in ${enrichedPool.location.name}`">
+          <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
             {{ enrichedPool.product.name }}
           </h4>
           <div class="d-flex align-center mb-1">
@@ -31,7 +31,7 @@
         <!-- Price and Min Quantity -->
         <v-col cols="4" class="text-right">
           <h5 class="text-h6 font-weight-bold mb-1">{{ formatCurrency(enrichedPool.pool.price) }}</h5>
-          <span class="text-body-2 text-medium-emphasis">Min. Qty: {{ enrichedPool.pool.minQuantity }}</span>
+          <span class="text-body-2 text-medium-emphasis">{{ t('pool_min_quantity') }}: {{ enrichedPool.pool.minQuantity }}</span>
         </v-col>
       </v-row>
 
@@ -42,11 +42,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-clock-outline</v-icon>
-            Pending: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
+            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
           </span>
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-check-circle-outline</v-icon>
-            Accepted: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
+            {{ $t('request_status.accepted') }}: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
           </span>
         </div>
       </div>
@@ -55,11 +55,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-truck-outline</v-icon>
-            Not Delivered: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
+            {{ $t('request_status.not_delivered') }}: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
           </span>
           <span class="text-body-2 text-success">
             <v-icon size="small" class="mr-1">mdi-check-circle</v-icon>
-            Delivered: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
+            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
           </span>
         </div>
       </div>
@@ -68,7 +68,7 @@
         <div class="d-flex justify-end mb-2">
           <span class="text-body-2 text-success">
             <v-icon size="small" class="mr-1">mdi-check-circle</v-icon>
-            Delivered: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
+            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
           </span>
         </div>
       </div>
@@ -77,11 +77,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-clock-outline</v-icon>
-            Pending: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
+            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
           </span>
           <span class="text-body-2 text-error">
             <v-icon size="small" class="mr-1">mdi-close-circle</v-icon>
-            Rejected: {{ enrichedPool.pool.rejectedRequestsCount }}
+            {{ $t('request_status.rejected') }}: {{ enrichedPool.pool.rejectedRequestsCount }}
           </span>
         </div>
       </div>
@@ -104,17 +104,17 @@
         <v-col cols="6">
           <v-btn color="primary" variant="flat" block @click="viewDetails">
             <v-icon start>mdi-text-box-outline</v-icon>
-            Details
+            {{ $t('details') }}
           </v-btn>
         </v-col>
         <v-col cols="6">
           <v-btn v-if="canEdit" color="primary" variant="outlined" block @click="editPool">
             <v-icon start>mdi-pencil</v-icon>
-            Edit
+            {{ $t('edit') }}
           </v-btn>
           <v-btn v-else-if="canRestart" color="success" variant="flat" block @click="restartPool">
             <v-icon start>mdi-refresh</v-icon>
-            Restart
+            {{ $t('restart') }}
           </v-btn>
         </v-col>
       </v-row>
@@ -127,12 +127,14 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EnrichedPool } from '@/models';
 import { PoolStatus } from '@/models';
+import { useI18n } from 'vue-i18n';
 
 interface Props {
   enrichedPool: EnrichedPool;
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 const router = useRouter();
 
 // Computed status checks
@@ -176,23 +178,6 @@ const statusIcon = computed(() => {
       return 'mdi-check-circle';
     default:
       return 'mdi-help-circle';
-  }
-});
-
-const statusText = computed(() => {
-  switch (props.enrichedPool.pool.status) {
-    case PoolStatus.AVAILABLE:
-      return 'Available';
-    case PoolStatus.DELIVERING:
-      return 'Delivering';
-    case PoolStatus.PAUSED:
-      return 'Paused';
-    case PoolStatus.CANCELLED:
-      return 'Cancelled';
-    case PoolStatus.FINISHED:
-      return 'Finished';
-    default:
-      return 'Unknown';
   }
 });
 

@@ -70,11 +70,7 @@
   "missing_token_or_email": "Missing validation token or email.",
   "field_required": "This field is required",
   "go_to_dashboard": "Go to Dashboard",
-  "product": {
-    "search": {
-      "placeholder": "Search for products..."
-    }
-  },
+  "product_search_placeholder": "Search for products...",
   "hottest_pools": "Hottest Pools",
   "pools_near_you": "Pools Near You",
   "language": "Language",
@@ -109,6 +105,7 @@
   "create_product": "Create Product",
   "create_product_subtitle": "Add a new product to your catalog",
   "edit_product": "Edit Product",
+  "delete_product": "Delete Product",
   "edit_product_subtitle": "Update your product information",
   "product_name": "Product Name",
   "product_description": "Product Description",
@@ -302,5 +299,23 @@
     "upload_failed": "Upload failed. Please try again",
     "down_payment_uploaded": "Down payment receipt uploaded successfully",
     "final_payment_uploaded": "Final payment receipt uploaded successfully"
-  }
+  },
+  "request_status": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "delivered": "Delivered",
+    "rejected": "Rejected",
+    "not_delivered": "Not Delivered",
+    "pending_down_payment": "Pending Down Payment",
+    "pending_final_payment": "Pending Final Payment"
+  },
+  "details": "Details",
+  "edit": "Edit",
+  "restart": "Restart",
+  "pool_location_in": "in {location}",
+  "products_requested": "Products requested",
+  "total": "Total",
+  "pool_progress": "Pool Progress: {percent}% completed",
+  "pool_progress_legend": "Pool Progress: Accepted/Pending/Minimum required",
+  "unknown": "Unknown"
 }

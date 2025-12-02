@@ -70,11 +70,7 @@
   "missing_token_or_email": "Falta el codigo de validacion o el correo electronico.",
   "field_required": "Este campo es requerido",
   "go_to_dashboard": "Ir al Panel",
-  "product": {
-    "search": {
-      "placeholder": "Buscar productos..."
-    }
-  },
+  "product_search_placeholder": "Buscar productos...",
   "hottest_pools": "Pools Mas Populares",
   "pools_near_you": "Pools Cerca de Ti",
   "language": "Idioma",
@@ -109,6 +105,7 @@
   "create_product": "Crear Producto",
   "create_product_subtitle": "Agrega un nuevo producto a tu catalogo",
   "edit_product": "Editar Producto",
+  "delete_product": "Eliminar Producto",
   "edit_product_subtitle": "Actualiza la informacion de tu producto",
   "product_name": "Nombre del Producto",
   "product_description": "Descripcion del Producto",
@@ -302,6 +299,23 @@
     "upload_failed": "Error al subir. Por favor intenta de nuevo",
     "down_payment_uploaded": "Comprobante de seña subido exitosamente",
     "final_payment_uploaded": "Comprobante de pago final subido exitosamente"
-  }
+  },
+  "request_status": {
+    "pending": "Pendiente",
+    "accepted": "Aceptada",
+    "delivered": "Entregada",
+    "rejected": "Rechazada",
+    "pending_down_payment": "Pago de seña pendiente",
+    "pending_final_payment": "Pago final pendiente",
+    "not_delivered": "No entregado"
+  },
+  "details": "Detalles",
+  "edit": "Editar",
+  "restart": "Reiniciar",
+  "pool_location_in": "en {location}",
+  "products_requested": "Productos solicitados",
+  "total": "Total",
+  "pool_progress": "Progreso del pool: {percent}% completado",
+  "pool_progress_legend": "Progreso del pool: Aceptados/Pendientes/Mínimos requeridos",
+  "unknown": "Desconocido"
 }
-
