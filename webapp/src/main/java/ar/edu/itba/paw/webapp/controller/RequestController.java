@@ -50,17 +50,48 @@ public class RequestController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response listRequests(
+            @QueryParam("search") final String search,
+            @QueryParam("company_id") final Integer companyId,
+            @QueryParam("product_id") final Integer productId,
+            @QueryParam("pool_status") final String poolStatusStr,
+            @QueryParam("status") final String requestStatusStr,
             @QueryParam("pool_id") final Integer poolId,
             @QueryParam("user_id") final Integer userId,
-            @QueryParam("status") final Integer status,
             @QueryParam("page") @DefaultValue("0") final int page,
             @QueryParam("order_by") @DefaultValue("r.id") final String orderBy,
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
         QueryArguments conditions = new QueryArguments();
+        conditions.put("product.name", search, QueryCondition.ILIKE, false);
+        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
+        conditions.put("pool.product_id", productId, QueryCondition.EQUALS, false);
         conditions.put("r.pool_id", poolId, QueryCondition.EQUALS, false);
         conditions.put("r.user_id", userId, QueryCondition.EQUALS, false);
-        conditions.put("r.status", status, QueryCondition.EQUALS, false);
+        if (poolStatusStr != null && !poolStatusStr.isEmpty()) {
+            try {
+                Pool.Status statusEnum = Pool.Status.valueOf(poolStatusStr);
+                int statusInt = statusEnum.ordinal();
+                conditions.put("pool.status", statusInt, QueryCondition.EQUALS, false);
+
+            } catch (IllegalArgumentException e) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid status value provided")
+                        .build();
+            }
+        }
+        if (requestStatusStr != null && !requestStatusStr.isEmpty()) {
+            try {
+                Request.Status statusEnum = Request.Status.valueOf(requestStatusStr);
+                int statusInt = statusEnum.ordinal();
+
+                conditions.put("r.status", statusInt, QueryCondition.EQUALS, false);
+
+            } catch (IllegalArgumentException e) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid status value provided")
+                        .build();
+            }
+        }
 
         Paginator<Request> paginator = requestService.filter(conditions, page, orderBy, desc);
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();

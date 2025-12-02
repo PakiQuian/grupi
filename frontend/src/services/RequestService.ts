@@ -5,7 +5,11 @@ import type { Request } from '@/models';
 export interface RequestListParams {
   pool_id?: number;
   user_id?: number;
-  status?: number;
+  status?: string;
+  pool_status?: string;
+  company_id?: number;
+  product_id?: number;
+  search?: string;
   page?: number;
   order_by?: string;
   desc?: boolean;

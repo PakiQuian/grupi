@@ -57,9 +57,9 @@
             </div>
           </div>
 
-          <!-- Pool Status (when not showing user requests) -->
-          <div v-if="!showUserRequest" class="mt-2">
-            <p class="font-weight-bold mt-2 text-uppercase" :class="getStatusClass(enrichedPool.pool.status)">
+          <!-- Pool Status (shown when showing user request) -->
+          <div v-if="showUserRequest" class="mt-2 mb-4">
+            <p class="font-weight-bold mt-2 text-uppercase mb-0" :class="getStatusClass(enrichedPool.pool.status)">
               {{ getStatusText(enrichedPool.pool.status) }}
             </p>
           </div>

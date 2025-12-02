@@ -132,7 +132,7 @@ export function useLandingPage() {
         status: PoolStatus.AVAILABLE,
       };
       if (preferredLocation && preferredLocation.id) {
-        params.locationId = preferredLocation.id;
+        params.location_id = preferredLocation.id;
       }
       const response = await poolService.list(params, nearPoolsEtag.value);
       if (!response.notModified) {
