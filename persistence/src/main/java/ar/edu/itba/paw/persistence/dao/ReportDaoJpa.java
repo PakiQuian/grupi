@@ -15,6 +15,7 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ReportDaoJpa implements ReportDao {

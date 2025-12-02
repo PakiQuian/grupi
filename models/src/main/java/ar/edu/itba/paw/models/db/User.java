@@ -64,7 +64,7 @@ public class User {
     @Formula("(CONCAT(first_name, ' ', last_name))")
     private String fullName;
 
-    @Formula("(EXISTS (SELECT 1 FROM reports WHERE user_id = id))")
+    @Formula("(EXISTS (SELECT 1 FROM reports re WHERE re.user_id = id))")
     private boolean hasReports;
 
     /* default */
