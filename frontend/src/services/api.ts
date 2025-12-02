@@ -87,9 +87,6 @@ api.interceptors.response.use(
 
 function handleLogout(authStore: ReturnType<typeof useAuthStore>) {
   authStore.logout();
-  if (window.location.pathname !== '/login') {
-    window.location.href = '/login';
-  }
 }
 
 export default api;

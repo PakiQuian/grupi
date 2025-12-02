@@ -66,7 +66,7 @@
           <v-list>
             <v-list-item @click="changeLocale('en')" :class="{ 'bg-primary': currentLocale === 'en' }">
               <template #prepend>
-                <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px;">
+                <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px">
                   <v-icon :color="currentLocale === 'en' ? 'white' : ''">
                     {{ currentLocale === 'en' ? 'mdi-check' : '' }}
                   </v-icon>
@@ -78,7 +78,7 @@
             </v-list-item>
             <v-list-item @click="changeLocale('es')" :class="{ 'bg-primary': currentLocale === 'es' }">
               <template #prepend>
-                <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px;">
+                <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px">
                   <v-icon :color="currentLocale === 'es' ? 'white' : ''">
                     {{ currentLocale === 'es' ? 'mdi-check' : '' }}
                   </v-icon>
@@ -236,7 +236,6 @@ const getThemeTooltip = () => {
 
 const handleLogout = async () => {
   await authStore.logout();
-  router.push('/');
 };
 
 // Get user display name

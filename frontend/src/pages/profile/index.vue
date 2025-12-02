@@ -13,13 +13,12 @@
                 </span>
               </v-avatar>
             </div>
-            <h1 class="text-h4 font-weight-bold text-white mb-2">
-              {{ user.firstName }}
-              {{ user.lastName }}
-            </h1>
-            <p class="text-subtitle-1 text-white opacity-90">
-              {{ user.email }}
-            </p>
+            <div class="d-flex flex-column flex-sm-row align-center justify-center mb-2 gap-2">
+              <h1 class="text-h4 font-weight-bold text-white mb-0 me-2">{{ user.firstName }} {{ user.lastName }}</h1>
+              <v-chip :color="user.validated ? 'success' : 'warning'" size="small" variant="flat" class="text-white">
+                {{ user.validated ? $t('verified') : $t('pending_verification') }}
+              </v-chip>
+            </div>
           </v-card-title>
 
           <v-divider />
@@ -30,23 +29,12 @@
               <!-- Left Column -->
               <v-col cols="12" md="6">
                 <v-list class="bg-transparent">
-                  <!-- User ID -->
-                  <v-list-item>
-                    <template v-slot:prepend>
-                      <v-icon color="primary">mdi-identifier</v-icon>
-                    </template>
-                    <v-list-item-title class="font-weight-medium">User ID</v-list-item-title>
-                    <v-list-item-subtitle>{{ user.id }}</v-list-item-subtitle>
-                  </v-list-item>
-
-                  <v-divider class="my-2" />
-
                   <!-- Email -->
                   <v-list-item>
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-email</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Email</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('email') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ user.email }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -57,19 +45,8 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-account</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Name</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('name') }}</v-list-item-title>
                     <v-list-item-subtitle> {{ user.firstName }} {{ user.lastName }} </v-list-item-subtitle>
-                  </v-list-item>
-
-                  <v-divider class="my-2" v-if="user.firstName" />
-
-                  <!-- Location -->
-                  <v-list-item v-if="authStore.preferredLocation">
-                    <template v-slot:prepend>
-                      <v-icon color="primary">mdi-map-marker</v-icon>
-                    </template>
-                    <v-list-item-title class="font-weight-medium">Location</v-list-item-title>
-                    <v-list-item-subtitle>{{ authStore.preferredLocation.name }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
               </v-col>
@@ -82,37 +59,29 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-domain</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Company</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('company') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ authStore.currentCompany.name }}</v-list-item-subtitle>
                   </v-list-item>
-
                   <v-divider class="my-2" v-if="authStore.currentCompany" />
 
-                  <!-- Verification Status -->
-                  <v-list-item>
+                  <!-- Location -->
+                  <v-list-item v-if="authStore.preferredLocation">
                     <template v-slot:prepend>
-                      <v-icon :color="user.validated ? 'success' : 'warning'">
-                        {{ user.validated ? 'mdi-check-circle' : 'mdi-clock-alert' }}
-                      </v-icon>
+                      <v-icon color="primary">mdi-map-marker</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Account Status</v-list-item-title>
-                    <v-list-item-subtitle>
-                      <v-chip :color="user.validated ? 'success' : 'warning'" size="small" variant="flat">
-                        {{ user.validated ? 'Verified' : 'Pending Verification' }}
-                      </v-chip>
-                    </v-list-item-subtitle>
+                    <v-list-item-title class="font-weight-medium">{{ $t('preferred_location') }}</v-list-item-title>
+                    <v-list-item-subtitle>{{ authStore.preferredLocation.name }}</v-list-item-subtitle>
                   </v-list-item>
-
-                  <v-divider class="my-2" />
+                  <v-divider class="my-2" v-if="authStore.preferredLocation && !authStore.currentCompany" />
 
                   <!-- Admin Badge -->
                   <v-list-item v-if="user.admin">
                     <template v-slot:prepend>
                       <v-icon color="error">mdi-shield-crown</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Role</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('role') }}</v-list-item-title>
                     <v-list-item-subtitle>
-                      <v-chip color="error" size="small" variant="flat"> Administrator </v-chip>
+                      <v-chip color="error" size="small" variant="flat">{{ $t('administrator') }}</v-chip>
                     </v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
@@ -128,17 +97,17 @@
               </template>
               <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between">
                 <div class="mb-3 mb-sm-0">
-                  <div class="text-subtitle-1 font-weight-bold mb-1">Account Validation Required</div>
-                  <div class="text-body-2">Please validate your account to access all features.</div>
+                  <div class="text-subtitle-1 font-weight-bold mb-1">{{ $t('account_validation_required') }}</div>
+                  <div class="text-body-2">{{ $t('validate_account_message') }}</div>
                 </div>
-                <v-btn color="warning" variant="elevated" to="/validate-account" prepend-icon="mdi-check-decagram" class="text-none"> Validate Now </v-btn>
+                <v-btn color="warning" variant="elevated" to="/validate-account" prepend-icon="mdi-check-decagram" class="text-none">{{ $t('validate_now') }}</v-btn>
               </div>
             </v-alert>
           </v-card-text>
 
           <!-- Actions -->
           <v-card-actions class="pa-6 pt-0" v-if="isCurrentUser">
-            <v-btn color="primary" variant="flat" size="large" block prepend-icon="mdi-pencil"> Edit Profile </v-btn>
+            <v-btn color="primary" variant="flat" size="large" block prepend-icon="mdi-pencil" to="/profile/edit">{{ $t('edit_profile') }}</v-btn>
           </v-card-actions>
         </v-card>
 
@@ -146,7 +115,7 @@
         <v-card v-else-if="isLoading" class="elevation-4">
           <v-card-text class="text-center py-12">
             <v-progress-circular indeterminate color="primary" size="64" />
-            <p class="mt-4 text-body-1">Loading user profile...</p>
+            <p class="mt-4 text-body-1">{{ $t('loading_user_profile') }}</p>
           </v-card-text>
         </v-card>
 
@@ -154,9 +123,9 @@
         <v-card v-else class="elevation-4">
           <v-card-text class="text-center py-12">
             <v-icon size="64" color="error" class="mb-4">mdi-alert-circle</v-icon>
-            <p class="text-h6 text-error mb-2">User Not Found</p>
-            <p class="text-body-2 text-medium-emphasis">The user you're looking for doesn't exist or you don't have permission to view it.</p>
-            <v-btn color="primary" variant="flat" class="mt-4" to="/"> Go Home </v-btn>
+            <p class="text-h6 text-error mb-2">{{ $t('user_not_found') }}</p>
+            <p class="text-body-2 text-medium-emphasis">{{ $t('user_not_found_message') }}</p>
+            <v-btn color="primary" variant="flat" class="mt-4" to="/">{{ $t('go_home') }}</v-btn>
           </v-card-text>
         </v-card>
 
@@ -175,7 +144,7 @@
               </v-avatar>
             </div>
             <h1 class="text-h4 font-weight-bold text-white mb-2">
-              {{ currentCompany?.name || 'Company Information' }}
+              {{ currentCompany?.name || t('company_information') }}
             </h1>
             <v-chip :color="companyStatusColor" size="small" variant="flat" class="mt-1">
               {{ companyStatusChip }}
@@ -198,7 +167,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-domain</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Company Name</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('company_name') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ currentCompany.name }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -208,7 +177,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-email</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Email</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('email') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ currentCompany.email }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
@@ -221,7 +190,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-map-marker</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Address</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('address') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ currentCompany.address }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -231,7 +200,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-phone</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">Phone</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('phone') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ currentCompany.phone }}</v-list-item-subtitle>
                   </v-list-item>
 
@@ -241,7 +210,7 @@
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-bank</v-icon>
                     </template>
-                    <v-list-item-title class="font-weight-medium">CBU</v-list-item-title>
+                    <v-list-item-title class="font-weight-medium">{{ $t('cbu') }}</v-list-item-title>
                     <v-list-item-subtitle>{{ currentCompany.cbu }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
@@ -249,8 +218,8 @@
             </v-row>
 
             <v-card-actions class="pa-0 mt-4">
-              <v-btn v-if="!currentCompany" color="primary" variant="elevated" size="large" block to="/add-company" prepend-icon="mdi-plus-circle" class="text-none"> Add Company Information </v-btn>
-              <v-btn v-else color="primary" variant="elevated" size="large" block to="/add-company" prepend-icon="mdi-pencil" class="text-none"> Edit Company Information </v-btn>
+              <v-btn v-if="!currentCompany" color="primary" variant="flat" size="large" block to="/add-company" prepend-icon="mdi-plus-circle">{{ $t('add_company_information') }}</v-btn>
+              <v-btn v-else color="primary" variant="flat" size="large" block to="/add-company" prepend-icon="mdi-pencil">{{ $t('edit_company_information') }}</v-btn>
             </v-card-actions>
           </v-card-text>
         </v-card>
@@ -344,6 +313,8 @@
 import { computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import type { User } from '@/models';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 const authStore = useAuthStore();
 
@@ -377,12 +348,12 @@ const companyStatusIcon = computed(() => {
 
 const companyStatusMessage = computed(() => {
   if (!currentCompany.value) {
-    return 'Company information has not been added yet. Please complete your company profile to start using company features.';
+    return t('company_info_not_added');
   }
   if (!currentCompany.value.validated) {
-    return "Your company information is pending admin verification. Once verified, you'll have access to all company features.";
+    return t('company_pending_verification');
   }
-  return 'Your company has been verified and is active. You have access to all company features.';
+  return t('company_verified_active');
 });
 
 const companyStatusChip = computed(() => {
@@ -392,7 +363,7 @@ const companyStatusChip = computed(() => {
   if (!currentCompany.value.validated) {
     return 'Pending Verification';
   }
-  return 'Verified';
+  return t('verified');
 });
 
 const companyImageUrl = computed(() => {

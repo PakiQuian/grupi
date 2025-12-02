@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { userService, api } from '@/services';
 import type { LoginCredentials, RegisterData, CompanyRegisterData } from '@/services/UserService';
 import type { User, Company, Location } from '@/models';
+import router from '@/router';
 
 interface AuthState {
   isLoading: boolean;
@@ -264,7 +265,13 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
+      router.push('/');
+
       this.$reset();
+
+      this.currentUser = null;
+      this.clearCompany();
+      this.clearPreferredLocation();
 
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
@@ -272,12 +279,6 @@ export const useAuthStore = defineStore('auth', {
       localStorage.removeItem('user_email');
       localStorage.removeItem('user_role');
       localStorage.removeItem('account_validated');
-
-      this.currentUser = null;
-      this.clearCompany();
-      this.clearPreferredLocation();
-
-      window.location.href = '/';
     },
 
     async initializeAuth() {

@@ -3,7 +3,7 @@
     <v-row justify="center">
       <v-col cols="12" md="10" lg="8">
         <!-- Back Button -->
-        <v-btn variant="text" color="primary" class="mb-4" to="/profile" prepend-icon="mdi-chevron-left"> Back to Profile </v-btn>
+        <v-btn variant="text" color="primary" class="mb-4" to="/profile" prepend-icon="mdi-chevron-left">{{ $t('back_to_profile') }}</v-btn>
 
         <!-- Company Form Card -->
         <v-card class="elevation-8 rounded-xl overflow-hidden">
@@ -15,10 +15,10 @@
               </v-avatar>
               <div>
                 <h1 class="text-h4 font-weight-bold text-white mb-1">
-                  {{ isEditing ? 'Edit Company Information' : 'Company Information' }}
+                  {{ isEditing ? $t('edit_company_information') : $t('add_company_information') }}
                 </h1>
                 <p class="text-subtitle-2 text-white opacity-90">
-                  {{ isEditing ? 'Update your company details' : 'Fill in your company details to get started' }}
+                  {{ isEditing ? $t('update_company_details') : $t('fill_company_details') }}
                 </p>
               </div>
             </div>
@@ -43,14 +43,14 @@
                 <v-col cols="12" md="6">
                   <v-text-field
                     v-model="form.name"
-                    label="Company Name"
-                    placeholder="Enter company name"
+                    :label="$t('company_name')"
+                    :placeholder="$t('company_name_placeholder')"
                     variant="outlined"
                     :rules="[rules.required, rules.nameLength]"
                     prepend-inner-icon="mdi-domain"
                     density="comfortable"
                     :disabled="submitting || isEditing"
-                    :hint="isEditing ? 'Company name cannot be changed' : undefined"
+                    :hint="isEditing ? $t('company_name_cannot_change') : undefined"
                     persistent-hint
                   />
                 </v-col>
@@ -59,8 +59,8 @@
                 <v-col cols="12" md="6">
                   <v-text-field
                     v-model="form.email"
-                    label="Company Email"
-                    placeholder="company@example.com"
+                    :label="$t('company_email')"
+                    :placeholder="$t('company_email_placeholder')"
                     type="email"
                     variant="outlined"
                     :rules="[rules.required, rules.email, rules.emailLength]"
@@ -74,8 +74,8 @@
                 <v-col cols="12">
                   <v-text-field
                     v-model="form.address"
-                    label="Address"
-                    placeholder="Enter company address"
+                    :label="$t('address')"
+                    :placeholder="$t('company_address_placeholder')"
                     variant="outlined"
                     :rules="[rules.required, rules.addressLength]"
                     prepend-inner-icon="mdi-map-marker"
@@ -86,12 +86,21 @@
 
                 <!-- Phone -->
                 <v-col cols="12" md="6">
-                  <v-text-field v-model="form.phone" label="Phone Number" placeholder="+1234567890" variant="outlined" :rules="[rules.required, rules.phone]" prepend-inner-icon="mdi-phone" density="comfortable" :disabled="submitting" />
+                  <v-text-field
+                    v-model="form.phone"
+                    :label="$t('phone_number')"
+                    :placeholder="$t('phone_placeholder')"
+                    variant="outlined"
+                    :rules="[rules.required, rules.phone]"
+                    prepend-inner-icon="mdi-phone"
+                    density="comfortable"
+                    :disabled="submitting"
+                  />
                 </v-col>
 
                 <!-- CBU -->
                 <v-col cols="12" md="6">
-                  <v-text-field v-model="form.cbu" label="CBU" placeholder="Enter CBU (up to 22 digits)" variant="outlined" :rules="[rules.required, rules.cbu]" prepend-inner-icon="mdi-bank" density="comfortable" :disabled="submitting" />
+                  <v-text-field v-model="form.cbu" :label="$t('cbu')" :placeholder="$t('cbu_placeholder')" variant="outlined" :rules="[rules.required, rules.cbu]" prepend-inner-icon="mdi-bank" density="comfortable" :disabled="submitting" />
                 </v-col>
 
                 <!-- Company Image -->
@@ -99,11 +108,11 @@
                   <v-card variant="outlined" class="pa-4">
                     <div class="d-flex align-center mb-3">
                       <v-icon color="primary" class="mr-2">mdi-image</v-icon>
-                      <div class="text-subtitle-1 font-weight-medium">Company Logo/Image</div>
+                      <div class="text-subtitle-1 font-weight-medium">{{ $t('company_logo_image') }}</div>
                     </div>
                     <v-file-input
                       v-model="imageFile"
-                      :label="isEditing ? 'Select New Image (optional)' : 'Select Image'"
+                      :label="isEditing ? $t('select_new_image_optional') : $t('select_image')"
                       accept="image/*"
                       variant="outlined"
                       prepend-icon="mdi-camera"
@@ -119,10 +128,10 @@
                       <template #prepend>
                         <v-icon>mdi-check-circle</v-icon>
                       </template>
-                      Image uploaded successfully
+                      {{ $t('image_uploaded_success') }}
                     </v-alert>
                     <p class="text-caption text-medium-emphasis mt-2">
-                      {{ isEditing ? 'Upload a new logo or image for your company (optional)' : 'Upload a logo or image for your company (required)' }}
+                      {{ isEditing ? $t('upload_new_logo_optional') : $t('upload_logo_required') }}
                     </p>
                   </v-card>
                 </v-col>
@@ -131,9 +140,9 @@
               <!-- Form Actions -->
               <v-card-actions class="pa-0 mt-4">
                 <v-spacer />
-                <v-btn variant="text" color="grey" @click="$router.push('/profile')" :disabled="submitting"> Cancel </v-btn>
+                <v-btn variant="text" color="grey" @click="$router.push('/profile')" :disabled="submitting">{{ $t('cancel') }}</v-btn>
                 <v-btn type="submit" color="primary" variant="elevated" size="large" :loading="submitting" :disabled="!isFormValid || uploadingImage" prepend-icon="mdi-check" class="px-6">
-                  {{ submitting ? (isEditing ? 'Updating...' : 'Submitting...') : isEditing ? 'Update' : 'Submit' }}
+                  {{ submitting ? (isEditing ? $t('updating') : $t('submitting')) : isEditing ? $t('update') : $t('submit') }}
                 </v-btn>
               </v-card-actions>
             </v-form>
@@ -147,10 +156,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { companyService, documentService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
 import { useNotifications } from '@/composables/useNotifications';
 import type { CreateCompanyData } from '@/services/CompanyService';
+
+const { t } = useI18n();
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -193,23 +205,23 @@ onMounted(() => {
 });
 
 const rules = {
-  required: (value: string) => !!value || 'This field is required',
-  nameLength: (value: string) => (value && value.length >= 1 && value.length <= 30) || 'Name must be between 1 and 30 characters',
+  required: (value: string) => !!value || t('field_required'),
+  nameLength: (value: string) => (value && value.length >= 1 && value.length <= 30) || t('company_name_length'),
   email: (value: string) => {
     const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return pattern.test(value) || 'Invalid email format';
+    return pattern.test(value) || t('invalid_email_format');
   },
-  emailLength: (value: string) => (value && value.length >= 1 && value.length <= 30) || 'Email must be between 1 and 30 characters',
-  addressLength: (value: string) => (value && value.length >= 1 && value.length <= 100) || 'Address must be between 1 and 100 characters',
+  emailLength: (value: string) => (value && value.length >= 1 && value.length <= 30) || t('company_email_length'),
+  addressLength: (value: string) => (value && value.length >= 1 && value.length <= 100) || t('company_address_length'),
   phone: (value: string) => {
     const pattern = /^\+?\d{1,15}$/;
-    return pattern.test(value) || 'Invalid phone format (e.g., +1234567890)';
+    return pattern.test(value) || t('invalid_phone_format');
   },
   cbu: (value: string) => {
     const pattern = /^\d{1,22}$/;
-    return pattern.test(value) || 'CBU must be 1-22 digits';
+    return pattern.test(value) || t('cbu_length');
   },
-  imageRequired: () => imageId.value !== null || 'Company image is required',
+  imageRequired: () => imageId.value !== null || t('company_image_required'),
 };
 
 const isFormValid = computed(() => {
@@ -237,7 +249,7 @@ const handleImageSelect = async (files: File | File[] | null) => {
 
   // Validate it's actually a File object
   if (!(file instanceof File)) {
-    error.value = 'Selected item is not a valid file';
+    error.value = t('selected_item_not_file');
     imageId.value = null;
     return;
   }
@@ -245,7 +257,7 @@ const handleImageSelect = async (files: File | File[] | null) => {
   // Validate file size (e.g., max 10MB)
   const maxSize = 10 * 1024 * 1024; // 10MB
   if (file.size > maxSize) {
-    error.value = 'File size exceeds 10MB limit';
+    error.value = t('file_size_exceeds_limit');
     imageId.value = null;
     return;
   }
@@ -257,10 +269,10 @@ const handleImageSelect = async (files: File | File[] | null) => {
     const document = await documentService.upload(file);
     imageId.value = document.id;
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to upload image. Please try again.';
+    error.value = err instanceof Error ? err.message : t('failed_to_upload_image');
     imageFile.value = null;
     imageId.value = null;
-    showError('Failed to upload image');
+    showError(t('failed_to_upload_image'));
   } finally {
     uploadingImage.value = false;
   }
@@ -271,12 +283,12 @@ const handleSubmit = async () => {
 
   const { valid } = await companyForm.value.validate();
   if (!valid) {
-    error.value = 'Please fill in all required fields correctly.';
+    error.value = t('please_fill_all_fields_correctly');
     return;
   }
 
   if (!isEditing.value && !imageId.value) {
-    error.value = 'Please upload a company image.';
+    error.value = t('please_upload_company_image');
     return;
   }
 
@@ -298,11 +310,11 @@ const handleSubmit = async () => {
       // Refresh user and company data
       await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
-      showSuccess('Company information updated successfully!');
+      showSuccess(t('company_info_updated_success'));
     } else {
       // Create new company
       if (!imageId.value) {
-        error.value = 'Please upload a company image.';
+        error.value = t('please_upload_company_image');
         submitting.value = false;
         return;
       }
@@ -317,13 +329,13 @@ const handleSubmit = async () => {
       // Refresh user and company data
       await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
-      showSuccess('Company information added successfully!');
+      showSuccess(t('company_info_added_success'));
     }
 
     router.push('/profile');
   } catch (err) {
-    error.value = err instanceof Error ? err.message : isEditing.value ? 'Failed to update company. Please try again.' : 'Failed to create company. Please try again.';
-    showError(isEditing.value ? 'Failed to update company' : 'Failed to create company');
+    error.value = err instanceof Error ? err.message : isEditing.value ? t('failed_to_update_company') : t('failed_to_create_company');
+    showError(isEditing.value ? t('failed_to_update_company') : t('failed_to_create_company'));
   } finally {
     submitting.value = false;
   }
