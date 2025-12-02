@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     companiesLink: (state): string | undefined => {
-      return state.currentUser?.companies;
+      return state.currentUser?.company;
     },
   },
 
@@ -200,7 +200,7 @@ export const useAuthStore = defineStore('auth', {
 
         const isCompanyUser = ['ROLE_COMPANY_VERIFIED', 'ROLE_COMPANY_UNVERIFIED'].includes(role);
 
-        const companiesLink = user.companies;
+        const companiesLink = user.company;
         const locationLink = user.location;
 
         if (isCompanyUser && companiesLink) {
