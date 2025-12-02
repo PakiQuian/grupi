@@ -64,6 +64,9 @@ public class User {
     @Formula("(CONCAT(first_name, ' ', last_name))")
     private String fullName;
 
+    @Formula("(EXISTS (SELECT 1 FROM reports WHERE user_id = id))")
+    private boolean hasReports;
+
     /* default */
     protected User() {
     }
@@ -240,6 +243,10 @@ public class User {
 
     public boolean getIsBlocked() {
         return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
+    }
+
+    public boolean hasReports() {
+        return hasReports;
     }
 
     @Override

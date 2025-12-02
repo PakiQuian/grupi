@@ -10,6 +10,7 @@ export interface User {
   blockLevel?: number;
   blockedUntil?: string;
   isBlocked?: boolean;
+  hasReports?: boolean;
 
   self: string;
   location: string;

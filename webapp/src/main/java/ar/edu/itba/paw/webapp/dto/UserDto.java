@@ -20,6 +20,7 @@ public class UserDto {
     private int blockLevel;
     private Date blockedUntil;
     private boolean isBlocked;
+    private boolean hasReports;
 
     private URI self;
     private URI location;
@@ -43,6 +44,7 @@ public class UserDto {
         dto.blockLevel = user.getBlockLevel();
         dto.blockedUntil = user.getBlockedUntil();
         dto.isBlocked = user.getIsBlocked();
+        dto.hasReports = user.hasReports();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
@@ -166,9 +168,17 @@ public class UserDto {
         this.reports = reports;
     }
 
+    public boolean isHasReports() {
+        return hasReports;
+    }
+
+    public void setHasReports(boolean hasReports) {
+        this.hasReports = hasReports;
+    }
+
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, self, location, companies, requests, reports);
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, self, location, companies, requests, reports);
     }
 
 }
