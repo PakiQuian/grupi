@@ -227,13 +227,13 @@ const hasCbu = computed(() => {
 // Get current status text for display
 const currentStatusText = computed(() => {
   const option = statusOptions.find((opt: { value: any; text: string }) => opt.value === status.value);
-  return option ? option.text : 'all_status';
+  return option ? option.text : 'all';
 });
 
 // Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'all_products';
+  return option ? option.text : 'all';
 });
 
 // Actions

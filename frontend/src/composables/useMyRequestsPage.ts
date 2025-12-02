@@ -80,7 +80,7 @@ const sortOptions = [
 
 // Pool status options for filter
 const poolStatusOptions = [
-  { value: null, text: 'all_pool_status' },
+  { value: null, text: 'all' },
   { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
   { value: PoolStatus.DELIVERING, text: 'pool_status.DELIVERING' },
   { value: PoolStatus.PAUSED, text: 'pool_status.PAUSED' },
@@ -90,7 +90,7 @@ const poolStatusOptions = [
 
 // Request status options for filter
 const requestStatusOptions = [
-  { value: null, text: 'all_request_status' },
+  { value: null, text: 'all' },
   { value: RequestStatus.PENDING, text: 'request_status.pending' },
   { value: RequestStatus.ACCEPTED, text: 'request_status.accepted' },
   { value: RequestStatus.REJECTED, text: 'request_status.rejected' },
@@ -119,8 +119,8 @@ export function useMyRequestsPage() {
   const requestStatus = ref<RequestStatus | null>(null);
   const productId = ref<number | null>(null);
   const companyId = ref<number | null>(null);
-  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all_products' }]);
-  const companyOptions = ref<CompanyOption[]>([{ value: 0, text: 'all_companies' }]);
+  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all' }]);
+  const companyOptions = ref<CompanyOption[]>([{ value: 0, text: 'all' }]);
   const isLoadingProducts = ref(false);
   const isLoadingCompanies = ref(false);
 
@@ -274,7 +274,7 @@ export function useMyRequestsPage() {
 
       const allProducts = await productsService.list({});
 
-      productOptions.value = [{ value: 0, text: 'All Products' }, ...allProducts.data.map((p) => ({ value: p.id, text: p.name }))];
+      productOptions.value = [{ value: 0, text: 'all' }, ...allProducts.data.map((p) => ({ value: p.id, text: p.name }))];
     } catch (error) {
       showError('Failed to load products');
       console.error(error);
@@ -290,7 +290,7 @@ export function useMyRequestsPage() {
       await companiesStore.fetchAll();
 
       const companies = companiesStore.items;
-      companyOptions.value = [{ value: 0, text: 'All Companies' }, ...companies.map((c: any) => ({ value: c.id, text: c.name }))];
+      companyOptions.value = [{ value: 0, text: 'all' }, ...companies.map((c: any) => ({ value: c.id, text: c.name }))];
     } catch (error) {
       showError('Failed to load companies');
       console.error(error);

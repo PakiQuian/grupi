@@ -103,7 +103,7 @@ const sortOptions = [
 
 // Status options for filter
 const statusOptions = [
-  { value: null, text: 'all_status' },
+  { value: null, text: 'all' },
   { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
   { value: PoolStatus.DELIVERING, text: 'pool_status.DELIVERING' },
   { value: PoolStatus.PAUSED, text: 'pool_status.PAUSED' },
@@ -131,7 +131,7 @@ export function useMyPoolsPage() {
   const isLoading = ref(true);
   const status = ref<PoolStatus | null>(null);
   const productId = ref<number | null>(null);
-  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all_products' }]);
+  const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all' }]);
   const isLoadingProducts = ref(false);
 
   // Watch status changes to reload pools
@@ -254,7 +254,7 @@ export function useMyPoolsPage() {
         company_id: companyId,
       });
 
-      productOptions.value = [{ value: 0, text: 'All Products' }, ...companyProducts.data.map((p) => ({ value: p.id, text: p.name }))];
+      productOptions.value = [{ value: 0, text: 'all' }, ...companyProducts.data.map((p) => ({ value: p.id, text: p.name }))];
     } catch (error) {
       showError('Failed to load products');
       console.error(error);

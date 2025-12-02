@@ -247,25 +247,25 @@ const {
 // Get current company text for display
 const currentCompanyText = computed(() => {
   const option = companyOptions.value.find((opt: { value: number; text: string }) => opt.value === (companyId.value || 0));
-  return option ? option.text : 'all_companies';
+  return option ? option.text : 'all';
 });
 
 // Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'all_products';
+  return option ? option.text : 'all';
 });
 
 // Get current pool status text for display
 const currentPoolStatusText = computed(() => {
   const option = poolStatusOptions.find((opt: { value: any; text: string }) => opt.value === poolStatus.value);
-  return option ? option.text : 'all_pool_status';
+  return option ? option.text : 'all';
 });
 
 // Get current request status text for display
 const currentRequestStatusText = computed(() => {
   const option = requestStatusOptions.find((opt: { value: any; text: string }) => opt.value === requestStatus.value);
-  return option ? option.text : 'all_request_status';
+  return option ? option.text : 'all';
 });
 
 // Lifecycle
