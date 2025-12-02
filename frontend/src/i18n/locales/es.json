@@ -480,7 +480,21 @@
     "creation_date_asc": "Fecha de creación (Ascendente)",
     "creation_date_desc": "Fecha de creación (Descendente)",
     "description": "Descripción",
-    "created_at": "Creado el"
+    "created_at": "Creado el",
+    "companies": {
+      "title": "Administración de Empresas",
+      "all_status": "Todos los Estados",
+      "validated": "Validado",
+      "not_validated": "No Validado",
+      "search_placeholder": "Buscar empresas por nombre o correo...",
+      "no_companies_found": "No se encontraron empresas",
+      "owner": "Propietario",
+      "company_validated": "Validada",
+      "validate_company": "Validar Empresa",
+      "validate_company_confirmation": "¿Estás seguro de que deseas validar esta empresa? Esta acción permitirá a la empresa operar en la plataforma.",
+      "validate": "Validar",
+      "not_set": "No Establecido"
+    }
   },
   "actions": "Acciones",
   "company_detail": {

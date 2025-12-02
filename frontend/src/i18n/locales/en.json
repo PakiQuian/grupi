@@ -480,7 +480,21 @@
     "creation_date_asc": "Creation date (Ascending)",
     "creation_date_desc": "Creation date (Descending)",
     "description": "Description",
-    "created_at": "Created at"
+    "created_at": "Created at",
+    "companies": {
+      "title": "Companies Administration",
+      "all_status": "All Status",
+      "validated": "Validated",
+      "not_validated": "Not Validated",
+      "search_placeholder": "Search companies by name or email...",
+      "no_companies_found": "No companies found",
+      "owner": "Owner",
+      "company_validated": "Validated",
+      "validate_company": "Validate Company",
+      "validate_company_confirmation": "Are you sure you want to validate this company? This action will allow the company to operate on the platform.",
+      "validate": "Validate",
+      "not_set": "Not Set"
+    }
   },
   "actions": "Actions",
   "company_detail": {

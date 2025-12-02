@@ -2,7 +2,6 @@ import { ref, computed, watch } from 'vue';
 import { useNotifications } from '@/composables/useNotifications';
 import type { User, EnrichedUser } from '@/models';
 import { useCompaniesStore } from '@/stores/companies';
-import api from '@/services/api';
 import { userService } from '@/services';
 
 interface UsersPageFilters {
@@ -19,8 +18,8 @@ const initialFilters: UsersPageFilters = {
 
 export function useUsersPage() {
   const { showError, showSuccess } = useNotifications();
-  const companiesStore = useCompaniesStore();
 
+  const companiesStore = useCompaniesStore();
   const rawUsers = ref<User[]>([]);
   const enrichedUsers = ref<EnrichedUser[]>([]);
   const usersEtag = ref<string | null>(null);
@@ -36,7 +35,6 @@ export function useUsersPage() {
     pageSize: 12,
   });
 
-  // Watch for filter changes
   watch(
     () => filters.value.validated,
     () => {
@@ -46,7 +44,6 @@ export function useUsersPage() {
     }
   );
 
-  // Watch rawUsers and enrich them
   watch(
     rawUsers,
     async (newUsers) => {
@@ -59,13 +56,10 @@ export function useUsersPage() {
       try {
         const resolvedData: EnrichedUser[] = await Promise.all(
           newUsers.map(async (user: User) => {
-            console.log(user);
-            console.log(user.company);
             let company = undefined;
             if (user.company) {
               company = await companiesStore.fetch(user.company);
             }
-            console.log(company);
 
             return {
               user: user,
@@ -88,7 +82,6 @@ export function useUsersPage() {
 
   const loadUsers = async () => {
     isLoading.value = true;
-    console.log('Loading users...');
 
     try {
       const params: any = {
@@ -118,6 +111,7 @@ export function useUsersPage() {
       pagination.value.totalPages = Math.ceil(totalCount / pagination.value.pageSize) || 1;
     } catch (error) {
       console.error(error);
+      showError('Failed to load users');
     } finally {
     }
   };
@@ -182,7 +176,6 @@ export function useUsersPage() {
       filters.value.validated = validatedParam;
     }
 
-    // Fetch companies first for enrichment
     isLoading.value = true;
     await loadUsers();
   };

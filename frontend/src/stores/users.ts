@@ -27,7 +27,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function fetchAll(): Promise<void> {
-    const response = await userService.list(listEtag.value);
+    const response = await userService.list(undefined, listEtag.value);
 
     if (response.notModified) {
       return;

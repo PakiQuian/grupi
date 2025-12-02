@@ -138,7 +138,6 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     public Response blockUser(@PathParam("user_id") final int userId) {
         userService.blockUser(userId);
-        LOGGER.info("User blocked: {}", userId);
         return Response.noContent().build();
     }
 

@@ -22,7 +22,6 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import java.util.Arrays;
 import java.util.List;
 
 @Path("/api/companies")
@@ -49,18 +48,16 @@ public class CompanyController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response listCompanies(
+            @QueryParam("search") final String search,
             @QueryParam("owner_id") final Integer ownerId,
             @QueryParam("validated") final Boolean validated,
-            @QueryParam("search") final String search,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
         QueryArguments conditions = new QueryArguments();
         conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
+        conditions.put("name", search, QueryCondition.ILIKE, true);
+        conditions.put("email", search, QueryCondition.ILIKE, false);
         conditions.put("validated", validated, QueryCondition.EQUALS, false);
-
-        if (search != null && !search.trim().isEmpty()) {
-            appendSearchConditions(conditions, search.trim());
-        }
 
         Paginator<Company> paginator = companyService.filter(conditions, page);
         List<CompanyDto> companies = paginator.getList().stream().map(CompanyDto.mapper(uriInfo)).toList();
@@ -106,6 +103,7 @@ public class CompanyController {
     @PATCH
     @Path("/{company_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
+    @PreAuthorize("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
     public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyForm form) {
         companyService.edit(
                 companyId,
@@ -119,21 +117,15 @@ public class CompanyController {
     }
 
     @PATCH
-    @Path("/{company_id:\\d+}/validation")
+    @Path("/{company_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_COMPANY_VALIDATION_JSON)
     @PreAuthorize("hasRole('ADMIN')")
-    public Response validateCompany(@PathParam("company_id") final int companyId) {
-        companyService.validate(companyId);
-        LOGGER.info("Company validated: {}", companyId);
+    public Response validateCompany(
+            @PathParam("company_id") final int companyId
+    ) {
+        final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
+        companyService.validate(company.getId());
         return Response.noContent().build();
-    }
-
-    private void appendSearchConditions(QueryArguments conditions, String search) {
-        final List<String> searchableColumns = Arrays.asList("name", "email", "phone", "address", "cbu");
-        for (int i = 0; i < searchableColumns.size(); i++) {
-            boolean or = i < searchableColumns.size() - 1;
-            conditions.put(searchableColumns.get(i), search, QueryCondition.ILIKE, or);
-        }
     }
 
 }

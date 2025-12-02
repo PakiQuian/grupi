@@ -19,5 +19,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchBar: typeof import('./components/SearchBar.vue')['default']
+    ValidateCompanyDialog: typeof import('./components/ValidateCompanyDialog.vue')['default']
   }
 }

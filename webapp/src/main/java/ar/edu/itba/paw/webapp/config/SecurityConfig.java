@@ -86,7 +86,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/companies/{company_id:\\d+}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/companies").hasRole("COMPANY_PENDING")
-                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").access("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").authenticated()
 
                 // PRODUCTS
                 .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")

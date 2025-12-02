@@ -1,3 +1,6 @@
+import type { Product } from './Product';
+import type { User } from './User';
+
 export interface Company {
   id: number;
 
@@ -17,4 +20,10 @@ export interface Company {
   owner: string;
   products: string;
   self: string;
+}
+
+export interface EnrichedCompany {
+  company: Company;
+  owner?: User;
+  products?: Product[];
 }

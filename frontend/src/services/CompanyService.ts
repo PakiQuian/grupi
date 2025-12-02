@@ -85,7 +85,7 @@ export class CompanyService {
 
   async validate(id: number): Promise<void> {
     await api.patch(
-      `/companies/${id}/validation`,
+      `/companies/${id}`,
       {},
       {
         headers: {
