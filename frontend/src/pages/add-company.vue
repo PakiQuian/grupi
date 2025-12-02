@@ -149,13 +149,11 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { companyService, documentService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
-import { useCompanyStore } from '@/stores/companies';
 import { useNotifications } from '@/composables/useNotifications';
 import type { CreateCompanyData } from '@/services/CompanyService';
 
 const router = useRouter();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 const { showSuccess, showError } = useNotifications();
 
 const companyForm = ref();
@@ -178,15 +176,15 @@ const form = ref<CreateCompanyData>({
 
 // Check if we're editing an existing company
 onMounted(() => {
-  if (companyStore.currentCompany) {
+  if (authStore.currentCompany) {
     isEditing.value = true;
-    companyId.value = companyStore.currentCompany.id;
+    companyId.value = authStore.currentCompany.id;
     form.value = {
-      name: companyStore.currentCompany.name,
-      address: companyStore.currentCompany.address,
-      email: companyStore.currentCompany.email,
-      phone: companyStore.currentCompany.phone,
-      cbu: companyStore.currentCompany.cbu,
+      name: authStore.currentCompany.name,
+      address: authStore.currentCompany.address,
+      email: authStore.currentCompany.email,
+      phone: authStore.currentCompany.phone,
+      cbu: authStore.currentCompany.cbu,
       imageId: 0,
     };
     // Note: We can't pre-fill imageId without fetching the document
@@ -223,7 +221,15 @@ const isFormValid = computed(() => {
   return baseValid && imageId.value !== null; // Image is required when creating
 });
 
-const handleImageSelect = async (file: File | null) => {
+const handleImageSelect = async (files: File | File[] | null) => {
+  let file: File | null = null;
+
+  if (Array.isArray(files)) {
+    file = files.length > 0 ? files[0] : null;
+  } else {
+    file = files;
+  }
+
   if (!file) {
     imageId.value = null;
     return;

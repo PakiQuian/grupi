@@ -9,7 +9,7 @@
             <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="filters.search"
-                placeholder="Search pools..."
+                :placeholder="$t('pools_search_placeholder')"
                 variant="solo"
                 density="compact"
                 prepend-inner-icon="mdi-magnify"
@@ -27,7 +27,7 @@
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
 
-            <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" title="Clear filters" icon>
+            <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
               <v-icon size="large">mdi-filter-remove</v-icon>
             </v-btn>
           </div>
@@ -40,25 +40,25 @@
           <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
             <v-card-title class="px-4 py-3 bg-primary text-white">
               <v-icon start>mdi-filter</v-icon>
-              Filters
+              {{ $t('filters') }}
             </v-card-title>
             <v-card-text class="pa-4">
               <!-- Total Results -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
-                  Total: <span class="text-medium-emphasis">{{ totalPools }} pools</span>
+                  {{ $t('total') }}: <span class="text-medium-emphasis">{{ totalPools }} {{ $t('pools') }}</span>
                 </h6>
               </div>
 
               <!-- Company Filter -->
               <div class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Company</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('company') }}</h6>
                 <v-select
                   v-model="filters.companyId"
                   :items="companies"
                   item-title="name"
                   item-value="id"
-                  placeholder="All companies"
+                  :placeholder="$t('all_companies')"
                   variant="outlined"
                   density="compact"
                   prepend-inner-icon="mdi-office-building"
@@ -70,7 +70,7 @@
 
               <!-- Price Range -->
               <div class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Price Range</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('price_range') }}</h6>
                 <v-row>
                   <v-col cols="6">
                     <v-text-field v-model.number="filters.priceMin" label="Min" type="number" variant="outlined" density="compact" min="0" @blur="applyFilters" @keyup.enter="applyFilters" />
@@ -83,7 +83,7 @@
 
               <!-- Location Filter -->
               <div v-if="locations.length > 0" class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Location</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('location') }}</h6>
                 <v-list class="pa-0" density="compact">
                   <v-list-item
                     v-for="location in locations"
@@ -103,7 +103,7 @@
 
               <!-- Category Filter -->
               <div v-if="categories.length > 0" class="mb-3">
-                <h6 class="text-subtitle-2 font-weight-bold mb-2">Categories</h6>
+                <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('categories') }}</h6>
                 <v-list class="pa-0" density="compact">
                   <v-list-item v-for="category in categories" :key="category.id" :class="{ 'bg-primary-lighten-5': filters.categoryId === category.id }" class="px-2 py-1 rounded cursor-pointer" @click="toggleCategory(category.id)">
                     <template #prepend>
@@ -124,7 +124,7 @@
             <v-menu>
               <template #activator="{ props }">
                 <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
-                  Sort: {{ currentSortText }}
+                  {{ $t('sort') }}: {{ $t(currentSortText) }}
                   <v-icon end>mdi-chevron-down</v-icon>
                 </v-btn>
               </template>
@@ -133,7 +133,7 @@
                   <template #prepend>
                     <v-icon :icon="option.icon" size="small" class="mr-2" />
                   </template>
-                  <v-list-item-title>{{ option.text }}</v-list-item-title>
+                  <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
                 </v-list-item>
               </v-list>
             </v-menu>
@@ -142,8 +142,8 @@
           <!-- Empty State -->
           <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
-            <h3 class="text-h6 text-medium-emphasis mb-4">No pools found</h3>
-            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> Clear Filters </v-btn>
+            <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
           </div>
 
           <!-- Pools Grid -->

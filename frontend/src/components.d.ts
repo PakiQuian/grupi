@@ -10,7 +10,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppBar: typeof import('./components/AppBar.vue')['default']
     CategoryList: typeof import('./components/CategoryList.vue')['default']
-    FabCreateProduct: typeof import('./components/FabCreateProduct.vue')['default']
     MyPoolCard: typeof import('./components/MyPoolCard.vue')['default']
     NotificationContainer: typeof import('./components/NotificationContainer.vue')['default']
     PoolCard: typeof import('./components/PoolCard.vue')['default']

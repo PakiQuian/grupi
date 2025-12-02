@@ -14,8 +14,8 @@
               </v-avatar>
             </div>
             <h1 class="text-h4 font-weight-bold text-white mb-2">
-              {{ user.displayName || user.firstName || user.name || 'User' }}
-              {{ user.lastName || '' }}
+              {{ user.firstName }}
+              {{ user.lastName }}
             </h1>
             <p class="text-subtitle-1 text-white opacity-90">
               {{ user.email }}
@@ -53,23 +53,23 @@
                   <v-divider class="my-2" />
 
                   <!-- Name -->
-                  <v-list-item v-if="user.firstName || user.name">
+                  <v-list-item v-if="user.firstName">
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-account</v-icon>
                     </template>
                     <v-list-item-title class="font-weight-medium">Name</v-list-item-title>
-                    <v-list-item-subtitle> {{ user.firstName || user.name }} {{ user.lastName || '' }} </v-list-item-subtitle>
+                    <v-list-item-subtitle> {{ user.firstName }} {{ user.lastName }} </v-list-item-subtitle>
                   </v-list-item>
 
-                  <v-divider class="my-2" v-if="user.firstName || user.name" />
+                  <v-divider class="my-2" v-if="user.firstName" />
 
                   <!-- Location -->
-                  <v-list-item v-if="user.location">
+                  <v-list-item v-if="authStore.preferredLocation">
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-map-marker</v-icon>
                     </template>
                     <v-list-item-title class="font-weight-medium">Location</v-list-item-title>
-                    <v-list-item-subtitle>{{ user.location.name }}</v-list-item-subtitle>
+                    <v-list-item-subtitle>{{ authStore.preferredLocation.name }}</v-list-item-subtitle>
                   </v-list-item>
                 </v-list>
               </v-col>
@@ -78,15 +78,15 @@
               <v-col cols="12" md="6">
                 <v-list class="bg-transparent">
                   <!-- Company -->
-                  <v-list-item v-if="user.company">
+                  <v-list-item v-if="authStore.currentCompany">
                     <template v-slot:prepend>
                       <v-icon color="primary">mdi-domain</v-icon>
                     </template>
                     <v-list-item-title class="font-weight-medium">Company</v-list-item-title>
-                    <v-list-item-subtitle>{{ user.company.name }}</v-list-item-subtitle>
+                    <v-list-item-subtitle>{{ authStore.currentCompany.name }}</v-list-item-subtitle>
                   </v-list-item>
 
-                  <v-divider class="my-2" v-if="user.company" />
+                  <v-divider class="my-2" v-if="authStore.currentCompany" />
 
                   <!-- Verification Status -->
                   <v-list-item>
@@ -342,18 +342,14 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
-import { useCompanyStore } from '@/stores/companies';
 import type { User } from '@/models';
 
-const userStore = useUsersStore();
 const authStore = useAuthStore();
-const companyStore = useCompanyStore();
 
-const user = computed(() => userStore.currentUser);
-const isLoading = computed(() => userStore.isLoading);
-const currentCompany = computed(() => companyStore.currentCompany);
+const user = computed(() => authStore.currentUser);
+const isLoading = computed(() => authStore.isLoading);
+const currentCompany = computed(() => authStore.currentCompany);
 
 const isCurrentUser = computed(() => true);
 const isCompanyUser = computed(() => authStore.isCompany);
@@ -411,8 +407,8 @@ const getInitials = (user: User): string => {
   if (user.firstName && user.lastName) {
     return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
   }
-  if (user.firstName || user.name) {
-    const name = user.firstName || user.name || '';
+  if (user.firstName) {
+    const name = user.firstName || '';
     return name.substring(0, 2).toUpperCase();
   }
   if (user.email) {

@@ -9,7 +9,7 @@
             <v-form @submit.prevent="onSearchSubmit" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="searchQuery"
-                placeholder="Search pools and products..."
+                :placeholder="$t('pools_search_placeholder')"
                 variant="solo"
                 density="compact"
                 prepend-inner-icon="mdi-magnify"

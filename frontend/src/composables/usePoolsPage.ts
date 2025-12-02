@@ -32,62 +32,61 @@ const initialFilters: PoolFilters = {
   status: null,
 };
 
-// Sort options
 const sortOptions = [
   {
     value: 'product.name-asc',
     orderBy: 'product.name',
     desc: false,
-    text: 'Name (A-Z)',
+    text: 'sort_name_az',
     icon: 'mdi-sort-alphabetical-ascending',
   },
   {
     value: 'product.name-desc',
     orderBy: 'product.name',
     desc: true,
-    text: 'Name (Z-A)',
+    text: 'sort_name_za',
     icon: 'mdi-sort-alphabetical-descending',
   },
   {
     value: 'p.price-asc',
     orderBy: 'p.price',
     desc: false,
-    text: 'Price (Low to High)',
+    text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
     value: 'p.price-desc',
     orderBy: 'p.price',
     desc: true,
-    text: 'Price (High to Low)',
+    text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
     value: 'product.rating-asc',
     orderBy: 'product.rating',
     desc: false,
-    text: 'Rating (Low to High)',
+    text: 'sort_rating_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'product.rating-desc',
     orderBy: 'product.rating',
     desc: true,
-    text: 'Rating (High to Low)',
+    text: 'sort_rating_high_low',
     icon: 'mdi-sort-descending',
   },
   {
     value: 'p.productsRequestedCount-asc',
     orderBy: 'p.productsRequestedCount',
     desc: false,
-    text: 'Requests Made (Low to High)',
+    text: 'sort_requests_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
     value: 'p.productsRequestedCount-desc',
     orderBy: 'p.productsRequestedCount',
     desc: true,
-    text: 'Requests Made (High to Low)',
+    text: 'sort_requests_high_low',
     icon: 'mdi-sort-descending',
   },
 ];
@@ -229,7 +228,7 @@ export function usePoolsPage() {
 
   const currentSortText = computed(() => {
     const option = sortOptions.find((opt) => opt.value === currentSort.value);
-    return option ? option.text : 'Requests Made (High to Low)';
+    return option ? option.text : 'sort_requests_made_high_low';
   });
 
   const initialize = async () => {
