@@ -55,10 +55,10 @@ public class User {
     @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
     private Company company;
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Request> requests;
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Report> reports;
 
     @Formula("(CONCAT(first_name, ' ', last_name))")
