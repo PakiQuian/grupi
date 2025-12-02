@@ -14,7 +14,7 @@ export interface User {
 
   self: string;
   location: string;
-  companies: string;
+  company: string;
   reports: string;
   requests: string;
 }

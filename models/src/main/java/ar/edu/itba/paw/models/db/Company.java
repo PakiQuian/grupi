@@ -33,7 +33,8 @@ public class Company {
     @Column(name = "document_id")
     private Integer documentId;
 
-    @ManyToOne(optional = false)
+    @OneToOne(optional = false)
+    @JoinColumn(name = "owner_id")
     private User owner;
 
     @OneToMany(mappedBy = "company")

@@ -207,10 +207,10 @@ export const useAuthStore = defineStore('auth', {
           try {
             const response = await api.get(companiesLink);
 
-            if (Array.isArray(response.data) && response.data.length > 0) {
-              this.setCompany(response.data[0]);
+            if (response.data) {
+              this.setCompany(response.data);
             } else {
-              console.warn('User has company role but API returned no companies.');
+              console.warn('User has company role but API returned no company.');
               this.clearCompany();
             }
           } catch (companyErr) {

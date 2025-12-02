@@ -24,7 +24,7 @@ public class UserDto {
 
     private URI self;
     private URI location;
-    private URI companies;
+    private URI company;
     private URI requests;
     private URI reports;
 
@@ -49,7 +49,11 @@ public class UserDto {
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
         dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
-        dto.companies = uriInfo.getBaseUriBuilder().path("api/companies").queryParam("owner_id", String.valueOf(user.getId())).build();
+        if (user.getCompany() != null) {
+            dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(user.getCompany().getId())).build();
+        } else {
+            dto.company = null;
+        }
         dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id", String.valueOf(user.getId())).build();
         dto.reports = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).path("reports").build();
 
@@ -144,12 +148,12 @@ public class UserDto {
         this.location = location;
     }
 
-    public URI getCompanies() {
-        return companies;
+    public URI getCompany() {
+        return company;
     }
 
-    public void setCompanies(URI companies) {
-        this.companies = companies;
+    public void setCompany(URI company) {
+        this.company = company;
     }
 
     public URI getRequests() {
@@ -178,7 +182,7 @@ public class UserDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, self, location, companies, requests, reports);
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, self, location, company, requests, reports);
     }
 
 }

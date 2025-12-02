@@ -52,8 +52,8 @@ public class User {
     @Column(name = "blocked_until")
     private Date blockedUntil;
 
-    @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
-    private Set<Company> companies;
+    @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
+    private Company company;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private Set<Request> requests;
@@ -219,7 +219,7 @@ public class User {
     }
 
     public Company getCompany() {
-        return companies.stream().findFirst().orElse(null);
+        return company;
     }
 
     public Set<Request> getRequests() {
