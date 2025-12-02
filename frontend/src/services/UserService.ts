@@ -178,7 +178,7 @@ export class UserService {
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
-    await api.post('/users', data, {
+    await api.patch('/users', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.user.password.v1+json',
       },

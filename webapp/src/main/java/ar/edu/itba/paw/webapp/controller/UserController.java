@@ -117,7 +117,6 @@ public class UserController {
     @PATCH
     @Path("/{user_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId)")
     public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
         userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();

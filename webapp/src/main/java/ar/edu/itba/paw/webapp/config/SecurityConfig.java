@@ -12,7 +12,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
@@ -31,7 +30,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true)
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
@@ -81,8 +79,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
                 .antMatchers(HttpMethod.PATCH, "/api/users").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").access("hasRole('ADMIN') or hasRole('COMPANY_VERIFIED') or @accessValidator.isUserSelf(principal, #user_id)")
-                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").access("hasRole('ADMIN') or @accessValidator.isUserSelf(principal, #user_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").permitAll()
 
                 // COMPANIES
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()

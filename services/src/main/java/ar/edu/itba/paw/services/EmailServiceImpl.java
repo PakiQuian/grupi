@@ -16,6 +16,7 @@ import org.thymeleaf.spring4.SpringTemplateEngine;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -74,7 +75,10 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendUserPasswordResetEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
-        mailVariables.put("token", to.getValidationToken());
+        mailVariables.put("token", to.getPasswordToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getPasswordToken()));
+        mailVariables.put("userId", to.getId());
+        mailVariables.put("resetPasswordLink", buildResetPasswordLink(to));
         final String subject = messageSource.getMessage("email.password.reset.subject", null, locale);
         sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, locale);
     }
@@ -255,6 +259,7 @@ public class EmailServiceImpl implements EmailService {
         variables.put("baseLogoPath", baseLogoPath);
         variables.put("frontendBasePath", resolveFrontendUrl(""));
         variables.put("frontendValidateUrl", resolveFrontendUrl("/validate-account"));
+        variables.put("frontendResetPasswordUrl", resolveFrontendUrl("/reset-password"));
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
     }
@@ -284,6 +289,14 @@ public class EmailServiceImpl implements EmailService {
             return base + "/" + path;
         }
         return base + path;
+    }
+
+    private String buildResetPasswordLink(final User user) {
+        final String base = resolveFrontendUrl("/reset-password");
+        final String token = user.getPasswordToken();
+        final String encodedToken = token != null ? URLEncoder.encode(token, StandardCharsets.UTF_8) : "";
+        final String separator = base.contains("?") ? "&" : "?";
+        return base + separator + "token=" + encodedToken + "&userId=" + user.getId();
     }
 
 }
