@@ -693,7 +693,6 @@ import { useCategoriesStore } from "@/stores/categories";
 import { useLocationsStore } from "@/stores/locations";
 import { useAuthStore } from "@/stores/auth";
 import { useNotifications } from "@/composables/useNotifications";
-import RequestList from "./RequestList.vue";
 
 const route = useRoute();
 const router = useRouter();

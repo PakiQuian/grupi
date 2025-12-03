@@ -423,7 +423,7 @@ import { PoolStatus } from '@/models/Pool';
 import { useUsersStore } from '@/stores/users';
 import { requestService, documentService, reportService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
-import BlockStatus from './BlockStatus.vue';
+import BlockStatus from '@/components/BlockStatus.vue';
 
 interface Props {
   requests: Request[];
@@ -747,3 +747,4 @@ const handleReport = async () => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
 }
 </style>
+

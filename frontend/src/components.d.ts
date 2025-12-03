@@ -9,6 +9,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AppBar: typeof import('./components/AppBar.vue')['default']
+    BlockStatus: typeof import('./components/BlockStatus.vue')['default']
     BlockUserDialog: typeof import('./components/BlockUserDialog.vue')['default']
     CategoryList: typeof import('./components/CategoryList.vue')['default']
     MyPoolCard: typeof import('./components/MyPoolCard.vue')['default']
@@ -16,6 +17,7 @@ declare module 'vue' {
     PoolCard: typeof import('./components/PoolCard.vue')['default']
     ProductCard: typeof import('./components/ProductCard.vue')['default']
     ReportsDialog: typeof import('./components/ReportsDialog.vue')['default']
+    RequestList: typeof import('./components/RequestList.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchBar: typeof import('./components/SearchBar.vue')['default']
