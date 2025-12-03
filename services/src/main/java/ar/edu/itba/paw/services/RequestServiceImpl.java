@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -83,6 +84,7 @@ public class RequestServiceImpl implements RequestService {
 
         switch (status) {
             case ACCEPTED: {
+                preloadPoolRequests(request.getPool());
                 emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
             } break;
 
@@ -114,6 +116,20 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
         return requestDao.filter(conditions, page, orderBy, desc);
+    }
+
+    private void preloadPoolRequests(final Pool pool) {
+        if (pool == null)
+            return;
+        final Set<Request> requests = pool.getRequests();
+        if (requests == null)
+            return;
+        requests.forEach(r -> {
+            r.getId();
+            if (r.getUser() != null) {
+                r.getUser().getEmail();
+            }
+        });
     }
 
 }

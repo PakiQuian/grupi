@@ -35,9 +35,9 @@
 
     <p th:text="#{email.footer}"></p>
 
-    <!-- Hidden unique content to discourage Gmail from collapsing the footer -->
-    <span style="display:none; mso-hide:all; font-size:0; line-height:0;"
-          th:text="${tokenDisplay}"></span>
+            <!-- Hidden unique content to discourage Gmail from collapsing the footer -->
+            <p aria-hidden="true" style="max-height:0; overflow:hidden; font-size:0; line-height:0; color:transparent; margin:0;"
+              th:text="${tokenDisplay}"></p>
 
     <br/><br/>
   </div>

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class PoolServiceImpl implements PoolService {
@@ -68,14 +69,17 @@ public class PoolServiceImpl implements PoolService {
 
         switch (status) {
             case DELIVERING: {
+                preloadPoolRequests(pool);
                 emailService.sendPoolStartsDeliveringEmail(pool, LocaleContextHolder.getLocale());
             } break;
 
             case FINISHED: {
+                preloadPoolRequests(pool);
                 emailService.sendPoolFinishedEmail(pool, LocaleContextHolder.getLocale());
             } break;
 
             case CANCELLED: {
+                preloadPoolRequests(pool);
                 emailService.sendPoolCancelledEmail(pool, LocaleContextHolder.getLocale());
             } break;
         }
@@ -104,5 +108,19 @@ public class PoolServiceImpl implements PoolService {
     public Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final Boolean desc) {
         return poolDao.filter(conditions, Math.max(page, 0), pageSize, orderBy, desc);
     }
+
+        private void preloadPoolRequests(final Pool pool) {
+            if (pool == null)
+                return;
+            final Set<Request> requests = pool.getRequests();
+            if (requests == null)
+                return;
+            requests.forEach(r -> {
+                r.getId();
+                if (r.getUser() != null) {
+                    r.getUser().getEmail();
+                }
+            });
+        }
 
 }

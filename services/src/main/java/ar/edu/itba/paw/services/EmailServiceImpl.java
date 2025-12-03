@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -272,6 +273,7 @@ public class EmailServiceImpl implements EmailService {
         variables.put("frontendBasePath", resolveFrontendUrl(""));
         variables.put("frontendValidateUrl", resolveFrontendUrl("/validate-account"));
         variables.put("frontendResetPasswordUrl", resolveFrontendUrl("/reset-password"));
+        variables.put("hiddenMarker", UUID.randomUUID().toString());
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
     }
