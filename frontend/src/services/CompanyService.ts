@@ -4,8 +4,6 @@ import type { Company } from '@/models';
 
 export interface CompanyListParams {
   page?: number;
-  search?: string;
-  validated?: boolean;
 }
 
 export interface CreateCompanyData {
@@ -81,18 +79,6 @@ export class CompanyService {
         'Content-Type': 'application/vnd.grupi.company.v1+json',
       },
     });
-  }
-
-  async validate(id: number): Promise<void> {
-    await api.patch(
-      `/companies/${id}`,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.company.validation.v1+json',
-        },
-      }
-    );
   }
 }
 

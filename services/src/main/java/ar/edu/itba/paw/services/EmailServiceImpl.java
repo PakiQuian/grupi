@@ -194,7 +194,7 @@ public class EmailServiceImpl implements EmailService {
     public void sendProductDeletedEmail(final Product product, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("productName", product.getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + product.getCategory().getName(), null, locale));
+        mailVariables.put("productCategory", resolveCategoryName(product.getCategory(), locale));
         mailVariables.put("productPrice", product.getPrice());
         final String subject = messageSource.getMessage("email.product.deleted.subject", null, locale);
         sendEmail(product.getCompany().getOwner().getEmail(), subject, "productDeleted.html", mailVariables, locale);
@@ -204,7 +204,7 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("poolId", request.getPool().getId());
         mailVariables.put("productName", request.getPool().getProduct().getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + request.getPool().getProduct().getCategory().getName(), null, locale));
+        mailVariables.put("productCategory", resolveCategoryName(request.getPool().getProduct().getCategory(), locale));
         mailVariables.put("poolLocation", request.getPool().getLocation().getName());
         mailVariables.put("quantity", request.getQuantity());
         mailVariables.put("unitPrice", request.getPool().getProduct().getPrice());
@@ -218,10 +218,22 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("poolId", pool.getId());
         mailVariables.put("productName", pool.getProduct().getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + pool.getProduct().getCategory().getName(), null, locale));
+        mailVariables.put("productCategory", resolveCategoryName(pool.getProduct().getCategory(), locale));
         mailVariables.put("poolLocation", pool.getLocation().getName());
         mailVariables.put("companyName", pool.getProduct().getCompany().getName());
         return mailVariables;
+    }
+
+    private String resolveCategoryName(final Category category, final Locale locale) {
+        if (category == null) {
+            return "";
+        }
+        return messageSource.getMessage(
+                "category." + category.getName(),
+                null,
+                category.getName(),
+                locale
+        );
     }
 
     private void sendEmail(final String to, final String subject, final String template, final Map<String, Object> variables, final Locale locale) {
