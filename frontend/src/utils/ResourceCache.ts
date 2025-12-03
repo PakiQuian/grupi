@@ -24,7 +24,7 @@ export class ResourceCache<T> {
     this.getData = getData;
   }
 
-  async get(uri: string): Promise<T> {
+  async get(uri: string, customHeaders?: Record<string, string> | null): Promise<T> {
     // 1. Request Coalescing
     if (this.inflight.has(uri)) {
       return this.inflight.get(uri)!;
@@ -43,7 +43,7 @@ export class ResourceCache<T> {
     }
 
     // 3. Fetch (Miss o Expired)
-    const promise = this.fetchResource(uri, meta?.etag, data);
+    const promise = this.fetchResource(uri, meta?.etag, data, customHeaders);
     this.inflight.set(uri, promise);
 
     try {
@@ -53,10 +53,11 @@ export class ResourceCache<T> {
     }
   }
 
-  private async fetchResource(uri: string, etag?: string | null, oldData?: T): Promise<T> {
+  private async fetchResource(uri: string, etag?: string | null, oldData?: T, customHeaders?: Record<string, string> | null): Promise<T> {
     try {
       const headers: Record<string, string> = {};
       if (etag) headers['If-None-Match'] = `"${etag}"`;
+      if (customHeaders) Object.assign(headers, customHeaders);
 
       const response = await api.get(uri, { headers });
 

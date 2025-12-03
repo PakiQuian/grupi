@@ -7,3 +7,4 @@ export * from './Location';
 export * from './Document';
 export * from './Request';
 export * from './Report';
+export * from './Reviewer';

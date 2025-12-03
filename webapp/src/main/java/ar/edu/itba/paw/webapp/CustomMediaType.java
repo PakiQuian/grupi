@@ -7,6 +7,7 @@ public abstract class CustomMediaType {
     public static final String APPLICATION_USER_PASSWORD_JSON = "application/vnd.grupi.user.password.v1+json";
     public static final String APPLICATION_USER_VALIDATION_JSON = "application/vnd.grupi.user.validation.v1+json";
     public static final String APPLICATION_USER_BLOCK_JSON = "application/vnd.grupi.user.block.v1+json";
+    public static final String APPLICATION_USER_REVIEWER_JSON = "application/vnd.grupi.user.reviewer.v1+json";
 
     // PRODUCTS
     public static final String APPLICATION_PRODUCT_JSON = "application/vnd.grupi.product.v1+json";

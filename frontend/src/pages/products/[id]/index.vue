@@ -1,10 +1,5 @@
 <template>
   <v-container class="py-8 product-detail-page" fluid>
-    <v-btn variant="text" color="primary" class="mb-4" @click="goBack">
-      <v-icon start>mdi-arrow-left</v-icon>
-      {{ t("product_detail.back_to_products") }}
-    </v-btn>
-
     <div class="page-wrap">
       <v-card class="product-hero elevation-3 rounded-xl">
         <v-row class="ma-0" no-gutters align="start">
@@ -117,13 +112,11 @@
             {{ t("product_detail.active_pools_section") }}
           </h2>
         </div>
-        <v-slide-group :show-arrows="showArrows" class="section-scroller">
-          <v-slide-group-item v-for="pool in activePools" :key="pool.pool.id">
-            <div class="card-frame mr-4" style="width: 360px">
-              <PoolCard :enriched-pool="pool" />
-            </div>
-          </v-slide-group-item>
-        </v-slide-group>
+        <div class="horizontal-scroll-pools">
+          <div v-for="pool in activePools" :key="pool.pool.id" class="pool-card-scroll">
+            <PoolCard :enriched-pool="pool" />
+          </div>
+        </div>
       </section>
 
       <v-divider class="my-8"></v-divider>
@@ -136,10 +129,11 @@
           </h2>
         </div>
 
-        <v-row v-if="product" class="mb-4">
-          <v-col cols="12" sm="6" xl="4">
-            <v-card class="pa-4 elevation-1">
-              <div class="d-flex flex-column flex-sm-row ga-4">
+        <v-row v-if="product" class="reviews-layout">
+          <!-- Reviews Summary (Left) -->
+          <v-col cols="12" md="4" lg="3">
+            <v-card class="pa-4 elevation-1 reviews-summary-card">
+              <div class="d-flex flex-column ga-4">
                 <div class="d-flex align-center">
                   <div class="text-h3 font-weight-bold mr-3">{{ (product.rating || 0).toFixed(1) }}</div>
                   <div>
@@ -181,43 +175,60 @@
               </div>
             </v-card>
           </v-col>
-        </v-row>
 
-        <div v-if="reviews.length">
-          <v-card
-            v-for="review in reviews"
-            :key="review.id"
-            class="mb-3 rounded-lg elevation-1"
-          >
-            <v-card-text>
-              <div class="d-flex align-center mb-1">
-                <v-rating
-                  :model-value="review.rating"
-                  color="warning"
-                  density="compact"
-                  half-increments
-                  readonly
-                  size="small"
-                  empty-icon="mdi-star-outline"
-                  full-icon="mdi-star"
-                  half-icon="mdi-star-half-full"
-                  class="mr-2"
-                />
-                <span class="text-caption text-medium-emphasis">
-                  {{ review.rating.toFixed(1) }} / 5
-                </span>
-              </div>
-              <div class="d-flex align-center text-caption text-medium-emphasis mb-1">
-                <v-icon size="small" color="primary" class="mr-1">mdi-calendar</v-icon>
-                <span>{{ formatDate(review.createdAt) || t("product_detail.unknown_date") }}</span>
-              </div>
-              <p class="text-body-2 text-medium-emphasis mb-0">
-                {{ review.description || t("product_detail.no_comment") }}
-              </p>
-            </v-card-text>
-          </v-card>
-        </div>
-        <div v-else class="text-medium-emphasis">{{ t("product_detail.no_reviews") }}</div>
+          <!-- Reviews List (Right) -->
+          <v-col cols="12" md="8" lg="9">
+            <div v-if="reviews.length" class="reviews-list">
+              <v-card
+                v-for="review in reviews"
+                :key="review.id"
+                class="mb-3 rounded-lg elevation-1"
+              >
+                <v-card-text>
+                  <div class="d-flex align-center justify-space-between mb-2">
+                    <div class="d-flex align-center">
+                      <v-rating
+                        :model-value="review.rating"
+                        color="warning"
+                        density="compact"
+                        half-increments
+                        readonly
+                        size="small"
+                        empty-icon="mdi-star-outline"
+                        full-icon="mdi-star"
+                        half-icon="mdi-star-half-full"
+                        class="mr-2"
+                      />
+                      <span class="text-caption text-medium-emphasis">
+                        {{ review.rating.toFixed(1) }} / 5
+                      </span>
+                    </div>
+                    <div class="d-flex align-center text-caption text-medium-emphasis">
+                      <v-icon size="small" color="primary" class="mr-1">mdi-calendar</v-icon>
+                      <span>{{ formatDate(review.createdAt) || t("product_detail.unknown_date") }}</span>
+                    </div>
+                  </div>
+                  <div v-if="review.reviewer" class="mb-2">
+                    <div class="d-flex align-center mb-1">
+                      <v-icon size="small" color="primary" class="mr-1">mdi-account</v-icon>
+                      <span class="text-body-2 font-weight-medium">
+                        {{ review.reviewer.firstName }} {{ review.reviewer.lastName }}
+                      </span>
+                    </div>
+                    <div class="d-flex align-center text-caption text-medium-emphasis">
+                      <v-icon size="small" color="primary" class="mr-1">mdi-email</v-icon>
+                      <span>{{ review.reviewer.email }}</span>
+                    </div>
+                  </div>
+                  <p class="text-body-2 text-medium-emphasis mb-0">
+                    {{ review.description || t("product_detail.no_comment") }}
+                  </p>
+                </v-card-text>
+              </v-card>
+            </div>
+            <div v-else class="text-medium-emphasis text-center py-8">{{ t("product_detail.no_reviews") }}</div>
+          </v-col>
+        </v-row>
       </section>
 
       <v-divider class="my-8"></v-divider>
@@ -229,13 +240,11 @@
             {{ t("product_detail.similar_products") }}
           </h2>
         </div>
-        <v-slide-group :show-arrows="showArrows" class="section-scroller">
-          <v-slide-group-item v-for="item in similarProducts" :key="item.product.id">
-            <div class="card-frame mr-4" style="width: 300px">
-              <ProductCard :product="item.product" :company="item.company" :category="item.category" />
-            </div>
-          </v-slide-group-item>
-        </v-slide-group>
+        <div class="horizontal-scroll-pools">
+          <div v-for="item in similarProducts" :key="item.product.id" class="pool-card-scroll">
+            <ProductCard :product="item.product" :company="item.company" :category="item.category" />
+          </div>
+        </div>
       </section>
 
       <!-- Other pools -->
@@ -245,13 +254,11 @@
             {{ t("product_detail.other_pools") }}
           </h2>
         </div>
-        <v-slide-group :show-arrows="showArrows" class="section-scroller">
-          <v-slide-group-item v-for="pool in otherPools" :key="pool.pool.id">
-            <div class="card-frame mr-4" style="width: 360px">
-              <PoolCard :enriched-pool="pool" />
-            </div>
-          </v-slide-group-item>
-        </v-slide-group>
+        <div class="horizontal-scroll-pools">
+          <div v-for="pool in otherPools" :key="pool.pool.id" class="pool-card-scroll">
+            <PoolCard :enriched-pool="pool" />
+          </div>
+        </div>
       </section>
     </div>
   </v-container>
@@ -261,7 +268,6 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { useDisplay } from "vuetify";
 import type { Product } from "@/models/Product";
 import type { EnrichedPool, Pool } from "@/models";
 import type { Company, Category } from "@/models";
@@ -273,6 +279,8 @@ import { useCompaniesStore } from "@/stores/companies";
 import { useCategoriesStore } from "@/stores/categories";
 import { useLocationsStore } from "@/stores/locations";
 import { useProductsStore } from "@/stores/products";
+import { useReviewersStore } from "@/stores/reviewers";
+import type { Reviewer } from "@/models";
 
 const route = useRoute();
 const router = useRouter();
@@ -280,9 +288,8 @@ const companiesStore = useCompaniesStore();
 const categoriesStore = useCategoriesStore();
 const locationsStore = useLocationsStore();
 const productsStore = useProductsStore();
+const reviewersStore = useReviewersStore();
 const { t } = useI18n();
-const { smAndUp } = useDisplay();
-const showArrows = computed(() => smAndUp.value);
 
 const product = ref<Product | null>(null);
 const isLoading = ref(true);
@@ -290,7 +297,7 @@ const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 const activePools = ref<EnrichedPool[]>([]);
 const otherPools = ref<EnrichedPool[]>([]);
 const similarProducts = ref<{ product: Product; company?: Company; category?: Category }[]>([]);
-const reviews = ref<{ id: number; rating: number; description?: string; createdAt?: string }[]>([]);
+const reviews = ref<{ id: number; rating: number; description?: string; createdAt?: string; reviewer?: Reviewer }[]>([]);
 
 const productImage = computed(() => {
   if (product.value?.documentId) {
@@ -472,12 +479,30 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
 const loadReviews = async (productId: number) => {
   try {
     const response = await api.get(`/products/${productId}/reviews`);
-    reviews.value = (response.data || []).map((r: any) => ({
-      id: r.id,
-      rating: Number(r.rating) || 0,
-      description: r.description,
-      createdAt: r.createdAt,
-    }));
+    const reviewsData = response.data || [];
+    
+    // Fetch reviewer information for each review
+    const enrichedReviews = await Promise.all(
+      reviewsData.map(async (r: any) => {
+        let reviewer: Reviewer | undefined;
+        if (r.reviewer) {
+          try {
+            reviewer = await reviewersStore.fetch(r.reviewer);
+          } catch (e) {
+            console.error("Failed to fetch reviewer for review", r.id, e);
+          }
+        }
+        return {
+          id: r.id,
+          rating: Number(r.rating) || 0,
+          description: r.description,
+          createdAt: r.createdAt,
+          reviewer,
+        };
+      })
+    );
+    
+    reviews.value = enrichedReviews;
   } catch {
     reviews.value = [];
   }
@@ -529,11 +554,59 @@ const formatDate = (value?: string) => {
   color: rgba(var(--v-theme-on-background), 0.8);
 }
 
-.section-scroller {
-  padding-bottom: 12px;
+/* Horizontally scrollable pools row */
+.horizontal-scroll-pools {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--v-theme-primary)) #eee;
 }
 
-.card-frame {
-  padding: 4px;
+.horizontal-scroll-pools::-webkit-scrollbar {
+  height: 8px;
+}
+
+.horizontal-scroll-pools::-webkit-scrollbar-thumb {
+  background: rgb(var(--v-theme-primary));
+  border-radius: 4px;
+}
+
+.pool-card-scroll {
+  min-width: 320px;
+  max-width: 340px;
+  flex: 0 0 auto;
+  /* Match card padding */
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.reviews-layout {
+  margin-bottom: 0;
+}
+
+.reviews-summary-card {
+  height: fit-content;
+}
+
+.reviews-list {
+  max-height: 800px;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--v-theme-primary)) #eee;
+}
+
+.reviews-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.reviews-list::-webkit-scrollbar-thumb {
+  background: rgb(var(--v-theme-primary));
+  border-radius: 4px;
 }
 </style>

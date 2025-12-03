@@ -9,6 +9,7 @@ import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
 import ar.edu.itba.paw.webapp.form.RecoverPasswordForm;
@@ -78,9 +79,18 @@ public class UserController {
     @GET
     @Path("/{user_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_USER_JSON)
+    @PreAuthorize("hasRole('CLIENT') or @accessValidator.isUserSelf(principal, #userId)")
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return Response.ok(UserDto.fromUser(uriInfo, user)).build();
+    }
+
+    @GET
+    @Path("/{user_id:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_USER_REVIEWER_JSON)
+    public Response getReviewer(@PathParam("user_id") final int userId) {
+        final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
+        return Response.ok(ReviewerDto.fromUser(user)).build();
     }
 
     @HEAD
