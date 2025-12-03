@@ -314,7 +314,7 @@ const handleCreate = async () => {
     // Redirect to products page
     // TODO: revisar y sacar
     // setTimeout(() => {
-    router.push('/my_products');
+    router.push('/my-products');
     // }, 1000);
   } catch (err) {
     console.error('Product creation failed:', err);

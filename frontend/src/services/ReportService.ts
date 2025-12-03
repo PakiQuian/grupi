@@ -36,6 +36,17 @@ export class ReportService {
     return response.data;
   }
 
+  async createReportForUser(userId: number, description: string): Promise<void> {
+    await api.post(`/users/${userId}/reports`, 
+      { description },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.report.v1+json',
+        },
+      }
+    );
+  }
+
   async update(id: number, report: Partial<Report>): Promise<Report> {
     const response = await api.put(`/reports/${id}`, report);
     return response.data;

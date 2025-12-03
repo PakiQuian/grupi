@@ -81,10 +81,7 @@ public class ReportController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_REPORT_JSON)
-    public Response createReport(
-            @PathParam("user_id") final int userId,
-            @Valid @NotNull final ReportForm form
-    ) {
+    public Response createReport(@PathParam("user_id") final int userId, @Valid @NotNull final ReportForm form) {
         final User currentUser = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         if (currentUser.getCompany() == null) {
             throw new UserNotAssociatedWithCompanyException();

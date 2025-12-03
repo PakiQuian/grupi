@@ -27,18 +27,18 @@
       </div>
 
       <div class="d-flex align-center">
-        <v-btn v-if="authStore.role === 'ROLE_CLIENT'" variant="text" class="mx-1 nav-link-btn" to="/my_requests">
+        <v-btn v-if="authStore.role === 'ROLE_CLIENT'" variant="text" class="mx-1 nav-link-btn" to="/my-requests">
           <v-icon start>mdi-hand-pointing-up</v-icon>
           {{ $t('navbar.user_requests') }}
         </v-btn>
 
         <!-- Company: My Pools, My Requests -->
         <template v-if="authStore.role === 'ROLE_COMPANY_VERIFIED' || authStore.role === 'ROLE_COMPANY_UNVERIFIED' || authStore.role === 'ROLE_COMPANY_PENDING'">
-          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_pools">
+          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my-pools">
             <v-icon start>mdi-gavel</v-icon>
             {{ $t('navbar.company_pools') }}
           </v-btn>
-          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my_products">
+          <v-btn variant="text" class="mx-1 nav-link-btn" to="/my-products">
             <v-icon start>mdi-package-variant</v-icon>
             {{ $t('navbar.company_products') }}
           </v-btn>

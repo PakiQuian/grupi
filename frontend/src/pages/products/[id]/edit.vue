@@ -299,7 +299,7 @@ const loadProduct = async () => {
   } catch (error) {
     console.error('Failed to load product:', error);
     handleApiError(error);
-    router.push('/my_products');
+    router.push('/my-products');
   } finally {
     isLoadingProduct.value = false;
   }
@@ -382,7 +382,7 @@ const handleUpdate = async () => {
     // Redirect to products page
     // TODO: revisar y sacar
     // setTimeout(() => {
-    router.push('/my_products');
+    router.push('/my-products');
     // }, 1000);
   } catch (err) {
     console.error('Product update failed:', err);

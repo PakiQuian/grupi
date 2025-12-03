@@ -221,7 +221,7 @@ const viewDetails = () => {
 };
 
 const editPool = () => {
-  router.push(`/pools/${props.enrichedPool.pool.id}/edit?nexturl=my_pools`);
+  router.push(`/pools/${props.enrichedPool.pool.id}/edit`);
 };
 
 const restartPool = () => {

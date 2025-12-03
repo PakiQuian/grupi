@@ -175,13 +175,19 @@
                 </template>
 
                 <!-- Report User Button (always visible) -->
-                <v-btn
-                  icon="mdi-account-remove"
-                  size="small"
-                  color="dark"
-                  :title="t('pool_detail.report_user')"
-                  @click="goToReportUser(request.user)"
-                />
+                <v-tooltip location="top">
+                  <template #activator="{ props }">
+                    <v-btn
+                      v-bind="props"
+                      icon="mdi-flag"
+                      size="small"
+                      color="error"
+                      variant="flat"
+                      @click="openReportDialog(request.user)"
+                    />
+                  </template>
+                  <span>{{ t('pool_detail.report_user') }}</span>
+                </v-tooltip>
               </div>
             </td>
           </tr>
@@ -338,6 +344,72 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- Report User Dialog -->
+    <v-dialog v-model="showReportDialog" max-width="550" persistent>
+      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+        <v-card-title class="join-dialog-header pa-6 text-center">
+          <div class="header-section">
+            <v-icon size="56" color="white" class="mb-2">mdi-flag</v-icon>
+            <h2 class="text-h5 font-weight-bold text-white mb-1">
+              {{ t("pool_detail.report_dialog_title") }}
+            </h2>
+            <p class="text-body-2 text-white opacity-90">
+              {{ t("pool_detail.report_dialog_description") }}
+            </p>
+          </div>
+        </v-card-title>
+
+        <v-card-text class="pa-6">
+          <v-form ref="reportForm" @submit.prevent="handleReport">
+            <v-textarea
+              v-model="reportDescription"
+              :label="t('pool_detail.report_description_label')"
+              :rules="descriptionRules"
+              variant="outlined"
+              density="comfortable"
+              prepend-inner-icon="mdi-text"
+              color="primary"
+              class="mb-4"
+              rows="5"
+              counter="1024"
+              required
+            />
+
+            <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
+              {{ t("pool_detail.report_info") }}
+            </v-alert>
+
+            <v-btn
+              type="submit"
+              color="error"
+              size="large"
+              block
+              :loading="isSubmittingReport"
+              class="dialog-action-btn mb-3"
+            >
+              <template #prepend v-if="!isSubmittingReport">
+                <v-icon>mdi-flag</v-icon>
+              </template>
+              {{ t("pool_detail.submit_report") }}
+            </v-btn>
+            <v-btn
+              variant="outlined"
+              color="grey"
+              size="large"
+              block
+              @click="closeReportDialog"
+              :disabled="isSubmittingReport"
+            >
+              <template #prepend>
+                <v-icon>mdi-close</v-icon>
+              </template>
+              {{ t("pool_detail.cancel") }}
+            </v-btn>
+          </v-form>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
@@ -349,7 +421,7 @@ import type { Request, User } from '@/models';
 import { RequestStatus } from '@/models/Request';
 import { PoolStatus } from '@/models/Pool';
 import { useUsersStore } from '@/stores/users';
-import { requestService, documentService } from '@/services';
+import { requestService, documentService, reportService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
 import BlockStatus from './BlockStatus.vue';
 
@@ -375,7 +447,7 @@ const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const usersStore = useUsersStore();
-const { showSuccess, handleApiError } = useNotifications();
+const { showSuccess, showError, handleApiError } = useNotifications();
 
 const actionLoading = ref<number | null>(null);
 const showRejectDialog = ref(false);
@@ -385,6 +457,13 @@ const rejectingRequestId = ref<number | null>(null);
 const unacceptingRequestId = ref<number | null>(null);
 const undeliveringRequestId = ref<number | null>(null);
 const viewingDocumentId = ref<number | null>(null);
+
+// Report dialog state
+const showReportDialog = ref(false);
+const reportDescription = ref("");
+const isSubmittingReport = ref(false);
+const reportingUserId = ref<number | null>(null);
+const reportForm = ref<any>(null);
 
 const showFinalPaymentColumn = computed(() => {
   return props.poolStatus === PoolStatus.DELIVERING || props.poolStatus === PoolStatus.FINISHED;
@@ -548,10 +627,53 @@ const handleUndeliver = async (requestId: number) => {
   }
 };
 
-const goToReportUser = (userUri: string) => {
+// Report description validation rules
+const descriptionRules = computed(() => [
+  (v: string) => !!v || t("pool_detail.report_description_required"),
+  (v: string) => (v && v.length >= 1) || t("pool_detail.report_description_min"),
+  (v: string) => (v && v.length <= 1024) || t("pool_detail.report_description_max"),
+]);
+
+const openReportDialog = (userUri: string) => {
   const user = getUser(userUri);
-  if (user?.id) {
-    router.push(`/report/${user.id}?nexturl=pools/${route.params.id}`);
+  if (!user?.id) {
+    showError(t("pool_detail.report_error_no_user"));
+    return;
+  }
+  reportingUserId.value = user.id;
+  reportDescription.value = "";
+  showReportDialog.value = true;
+};
+
+const closeReportDialog = () => {
+  showReportDialog.value = false;
+  reportDescription.value = "";
+  reportingUserId.value = null;
+  if (reportForm.value) {
+    reportForm.value.resetValidation();
+  }
+};
+
+const handleReport = async () => {
+  if (!reportForm.value) return;
+
+  const { valid } = await reportForm.value.validate();
+  if (!valid) return;
+
+  if (!reportingUserId.value) {
+    showError(t("pool_detail.report_error_no_user"));
+    return;
+  }
+
+  try {
+    isSubmittingReport.value = true;
+    await reportService.createReportForUser(reportingUserId.value, reportDescription.value);
+    showSuccess(t("pool_detail.report_success"));
+    closeReportDialog();
+  } catch (error) {
+    handleApiError(error);
+  } finally {
+    isSubmittingReport.value = false;
   }
 };
 </script>
@@ -617,7 +739,7 @@ const goToReportUser = (userUri: string) => {
   letter-spacing: 0.5px;
   border-radius: 12px;
   transition: all 0.3s ease;
-  min-width: 140px;
+  width: 100% !important;
 }
 
 .dialog-action-btn:hover:not(.v-btn--disabled) {
