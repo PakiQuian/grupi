@@ -83,7 +83,6 @@
 <style scoped>
 .login-page {
   min-height: 100vh;
-  background: #ffffff;
   position: relative;
 }
 

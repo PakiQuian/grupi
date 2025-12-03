@@ -49,6 +49,16 @@ onMounted(async () => {
   transition: none !important;
 }
 
+/* Light theme specific adjustments */
+.v-theme--light {
+  --v-theme-background: #e8e8e8;
+  --v-theme-surface: #ffffff;
+}
+
+.v-theme--light .login-page {
+  background: #e8e8e8 !important;
+}
+
 /* Dark theme specific adjustments */
 .v-theme--dark {
   --v-theme-surface: #121212;
@@ -56,9 +66,5 @@ onMounted(async () => {
 
 .v-theme--dark .login-page {
   background: #121212 !important;
-}
-
-.v-theme--dark .landing-page {
-  background: linear-gradient(180deg, #1a1a1a 0%, #121212 100%) !important;
 }
 </style>

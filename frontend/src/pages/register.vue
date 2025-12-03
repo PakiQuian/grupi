@@ -336,7 +336,6 @@ onMounted(() => {
 <style scoped>
 .register-page {
   min-height: 100vh;
-  background: #ffffff;
 }
 
 .register-card {

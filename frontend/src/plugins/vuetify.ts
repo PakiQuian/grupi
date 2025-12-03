@@ -40,6 +40,8 @@ export default createVuetify({
           warning: '#ff9800',
           info: '#2196f3',
           success: '#4caf50',
+          background: '#e8e8e8',
+          surface: '#ffffff',
         },
       },
       dark: {

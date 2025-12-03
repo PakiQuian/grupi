@@ -158,7 +158,6 @@ const nearYouLink = computed(() => {
 }
 .landing-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%);
 }
 
 .text-primary {
