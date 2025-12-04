@@ -120,7 +120,7 @@
                 </template>
 
                 <!-- Accepted Requests Actions -->
-                <template v-if="status === 'accepted'">
+                <template v-if="status === 'accepted' || status === 'undelivered'">
                   <!-- Unaccept Button (if pool is AVAILABLE/PAUSED) -->
                   <v-btn
                     v-if="poolStatus === PoolStatus.AVAILABLE || poolStatus === PoolStatus.PAUSED"
