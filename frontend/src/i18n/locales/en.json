@@ -107,6 +107,8 @@
   "create_product_subtitle": "Add a new product to your catalog",
   "edit_product": "Edit Product",
   "delete_product": "Delete Product",
+  "delete_product_confirmation": "Are you sure you want to delete this product? This action cannot be undone.",
+  "delete": "Delete",
   "edit_product_subtitle": "Update your product information",
   "product_name": "Product Name",
   "product_description": "Product Description",
