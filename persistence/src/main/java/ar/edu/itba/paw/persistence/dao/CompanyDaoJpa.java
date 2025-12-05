@@ -29,13 +29,14 @@ public class CompanyDaoJpa implements CompanyDao {
     }
 
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu) {
+    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu, int documentId) {
         Company company = entityManager.find(Company.class, id);
         company.setAddress(address);
         company.setEmail(email);
         company.setPhone(phone);
         company.setValidated(validated);
         company.setCbu(cbu);
+        company.setDocumentId(documentId);
     }
 
     @Override
@@ -46,18 +47,6 @@ public class CompanyDaoJpa implements CompanyDao {
     @Override
     public List<Company> getAll() {
         return entityManager.createQuery("from Company", Company.class).getResultList();
-    }
-
-    @Override
-    public List<Company> getAllFromRequest(final Integer userId) {
-        String queryString = "from Company c where exists (from Request r where r.pool.product.company.id = c.id" +
-                (userId != null ? " and r.user.id = :userId" : "") + ") " +
-                "order by name";
-        TypedQuery<Company> query = entityManager.createQuery(queryString, Company.class);
-        if (userId != null) {
-            query.setParameter("userId", userId);
-        }
-        return query.getResultList();
     }
 
     @Override

@@ -130,6 +130,10 @@ public class Company {
         return documentId;
     }
 
+    public void setDocumentId(Integer documentId) {
+        this.documentId = documentId;
+    }
+
     public User getOwner() {
         return owner;
     }

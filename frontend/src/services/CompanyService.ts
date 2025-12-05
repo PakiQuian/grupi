@@ -22,6 +22,7 @@ export interface EditCompanyData {
   email: string;
   phone: string;
   cbu: string;
+  imageId: number;
 }
 
 export class CompanyService {

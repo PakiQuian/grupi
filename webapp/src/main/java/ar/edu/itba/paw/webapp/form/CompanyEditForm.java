@@ -1,18 +1,14 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
 import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-public class CompanyForm {
-
-    @NotNull
-    @Size(min = 1, max = 30)
-    private String name;
+public class CompanyEditForm {
 
     @NotNull
     @Size(min = 1, max = 100)
@@ -37,14 +33,6 @@ public class CompanyForm {
     @DocumentIdExists
     @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
     private Integer imageId;
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getAddress() {
         return address;
@@ -87,4 +75,3 @@ public class CompanyForm {
     }
 
 }
-

@@ -127,72 +127,74 @@
               <div v-if="!currentCompany" class="text-center py-6">
                 <v-icon size="48" color="grey-lighten-1" class="mb-3">mdi-domain-off</v-icon>
                 <p class="text-body-2 mb-3">{{ companyStatusMessage }}</p>
-                <v-btn color="primary" variant="flat" size="default" to="/add-company" prepend-icon="mdi-plus-circle" class="text-none">{{ $t('add_company_information') }}</v-btn>
+                <v-btn color="primary" variant="flat" size="default" to="/companies/create" prepend-icon="mdi-plus-circle" class="text-none">{{ $t('add_company_information') }}</v-btn>
               </div>
 
-              <v-list class="bg-transparent">
-                <!-- Company Name -->
-                <v-list-item class="info-item">
-                  <template v-slot:prepend>
-                    <v-icon color="primary" size="20">mdi-domain</v-icon>
-                  </template>
-                  <v-list-item-title class="font-weight-medium text-body-2">{{ $t('company_name') }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-body-2">{{ currentCompany.name }}</v-list-item-subtitle>
-                </v-list-item>
+              <template v-else>
+                <v-list class="bg-transparent">
+                  <!-- Company Name -->
+                  <v-list-item class="info-item">
+                    <template v-slot:prepend>
+                      <v-icon color="primary" size="20">mdi-domain</v-icon>
+                    </template>
+                    <v-list-item-title class="font-weight-medium text-body-2">{{ $t('company_name') }}</v-list-item-title>
+                    <v-list-item-subtitle class="text-body-2">{{ currentCompany.name }}</v-list-item-subtitle>
+                  </v-list-item>
 
-                <v-divider class="my-1" />
+                  <v-divider class="my-1" />
 
-                <!-- Email -->
-                <v-list-item class="info-item">
-                  <template v-slot:prepend>
-                    <v-icon color="primary" size="20">mdi-email</v-icon>
-                  </template>
-                  <v-list-item-title class="font-weight-medium text-body-2">{{ $t('email') }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-body-2">{{ currentCompany.email }}</v-list-item-subtitle>
-                </v-list-item>
+                  <!-- Email -->
+                  <v-list-item class="info-item">
+                    <template v-slot:prepend>
+                      <v-icon color="primary" size="20">mdi-email</v-icon>
+                    </template>
+                    <v-list-item-title class="font-weight-medium text-body-2">{{ $t('email') }}</v-list-item-title>
+                    <v-list-item-subtitle class="text-body-2">{{ currentCompany.email }}</v-list-item-subtitle>
+                  </v-list-item>
 
-                <v-divider class="my-1" />
+                  <v-divider class="my-1" />
 
-                <!-- Address -->
-                <v-list-item class="info-item">
-                  <template v-slot:prepend>
-                    <v-icon color="primary" size="20">mdi-map-marker</v-icon>
-                  </template>
-                  <v-list-item-title class="font-weight-medium text-body-2">{{ $t('address') }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-body-2">{{ currentCompany.address }}</v-list-item-subtitle>
-                </v-list-item>
+                  <!-- Address -->
+                  <v-list-item class="info-item">
+                    <template v-slot:prepend>
+                      <v-icon color="primary" size="20">mdi-map-marker</v-icon>
+                    </template>
+                    <v-list-item-title class="font-weight-medium text-body-2">{{ $t('address') }}</v-list-item-title>
+                    <v-list-item-subtitle class="text-body-2">{{ currentCompany.address }}</v-list-item-subtitle>
+                  </v-list-item>
 
-                <v-divider class="my-1" v-if="currentCompany.phone || currentCompany.cbu" />
+                  <v-divider class="my-1" v-if="currentCompany.phone || currentCompany.cbu" />
 
-                <!-- Phone -->
-                <v-list-item v-if="currentCompany.phone" class="info-item">
-                  <template v-slot:prepend>
-                    <v-icon color="primary" size="20">mdi-phone</v-icon>
-                  </template>
-                  <v-list-item-title class="font-weight-medium text-body-2">{{ $t('phone') }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-body-2">{{ currentCompany.phone }}</v-list-item-subtitle>
-                </v-list-item>
+                  <!-- Phone -->
+                  <v-list-item v-if="currentCompany.phone" class="info-item">
+                    <template v-slot:prepend>
+                      <v-icon color="primary" size="20">mdi-phone</v-icon>
+                    </template>
+                    <v-list-item-title class="font-weight-medium text-body-2">{{ $t('phone') }}</v-list-item-title>
+                    <v-list-item-subtitle class="text-body-2">{{ currentCompany.phone }}</v-list-item-subtitle>
+                  </v-list-item>
 
-                <v-divider class="my-1" v-if="currentCompany.phone && currentCompany.cbu" />
+                  <v-divider class="my-1" v-if="currentCompany.phone && currentCompany.cbu" />
 
-                <!-- CBU -->
-                <v-list-item v-if="currentCompany.cbu" class="info-item">
-                  <template v-slot:prepend>
-                    <v-icon color="primary" size="20">mdi-bank</v-icon>
-                  </template>
-                  <v-list-item-title class="font-weight-medium text-body-2">{{ $t('cbu') }}</v-list-item-title>
-                  <v-list-item-subtitle class="text-body-2">{{ currentCompany.cbu }}</v-list-item-subtitle>
-                </v-list-item>
-              </v-list>
+                  <!-- CBU -->
+                  <v-list-item v-if="currentCompany.cbu" class="info-item">
+                    <template v-slot:prepend>
+                      <v-icon color="primary" size="20">mdi-bank</v-icon>
+                    </template>
+                    <v-list-item-title class="font-weight-medium text-body-2">{{ $t('cbu') }}</v-list-item-title>
+                    <v-list-item-subtitle class="text-body-2">{{ currentCompany.cbu }}</v-list-item-subtitle>
+                  </v-list-item>
+                </v-list>
+              </template>
             </v-card-text>
 
             <!-- Actions -->
-            <v-card-actions class="pa-4 pt-0">
+            <v-card-actions v-if="currentCompany" class="pa-4 pt-0">
               <div class="w-100 d-flex flex-column ga-2">
                 <v-btn v-if="companyId" color="secondary" variant="flat" size="default" block :to="`/companies/${companyId}`" prepend-icon="mdi-eye" class="text-none">
                   {{ $t('view_company_details') }}
                 </v-btn>
-                <v-btn color="primary" variant="flat" size="default" block to="/add-company" prepend-icon="mdi-pencil" class="text-none">
+                <v-btn color="primary" variant="flat" size="default" block :to="`/companies/${companyId}/edit`" prepend-icon="mdi-pencil" class="text-none">
                   {{ $t('edit_company_information') }}
                 </v-btn>
               </div>

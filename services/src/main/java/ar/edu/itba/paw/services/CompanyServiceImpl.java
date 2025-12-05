@@ -2,9 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
@@ -21,11 +24,13 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
 
+    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final DocumentService documentService, final EmailService emailService) {
         this.companyDao = companyDao;
+        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -37,26 +42,26 @@ public class CompanyServiceImpl implements CompanyService {
             final String email,
             final String phone,
             final String cbu,
-            final Integer documentId,
+            final Document document,
             final User owner
     ) {
-        final Company company = companyDao.create(name, address, email, phone, false, cbu, documentId, owner);
+        final Company company = companyDao.create(name, address, email, phone, false, cbu, document.getId(), owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final String cbu) {
+    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document document) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, address, email, phone, company.isValidated(), cbu);
+        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, document.getId());
     }
 
     @Transactional
     @Override
-    public void validate(final int id){
+    public void validate(final int id) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu());
+        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getDocumentId());
     }
 
 
@@ -70,12 +75,6 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public List<Company> getAll() {
         return companyDao.getAll();
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Company> getAllFromRequest(final Integer userId) {
-        return companyDao.getAllFromRequest(userId);
     }
 
     @Transactional(readOnly = true)
