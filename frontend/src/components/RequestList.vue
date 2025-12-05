@@ -168,12 +168,6 @@
                   <!-- Checkmark (if pool is FINISHED) -->
                   <v-icon v-else color="success" size="small">mdi-check</v-icon>
                 </template>
-
-                <!-- Rejected Requests Actions -->
-                <template v-if="status === 'rejected'">
-                  <v-icon color="error" size="small">mdi-close</v-icon>
-                </template>
-
                 <!-- Report User Button (always visible) -->
                 <v-tooltip location="top">
                   <template #activator="{ props }">
