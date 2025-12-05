@@ -128,6 +128,7 @@ import { useRouter } from 'vue-router';
 import type { EnrichedPool } from '@/models';
 import { PoolStatus } from '@/models';
 import { useI18n } from 'vue-i18n';
+import { poolService } from '@/services/PoolService';
 
 interface Props {
   enrichedPool: EnrichedPool;
@@ -224,8 +225,13 @@ const editPool = () => {
   router.push(`/pools/${props.enrichedPool.pool.id}/edit`);
 };
 
-const restartPool = () => {
-  router.push(`/pools/${props.enrichedPool.pool.id}/copy`);
+const restartPool = async () => {
+  try {
+    const newPoolId = await poolService.copy(props.enrichedPool.pool.id);
+    router.push(`/pools/${newPoolId}`);
+  } catch (error) {
+    console.error('Failed to restart pool', error);
+  }
 };
 </script>
 

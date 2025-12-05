@@ -74,7 +74,7 @@ export class PoolService {
     });
   }
 
-  async copy(id: number): Promise<Pool> {
+  async copy(id: number): Promise<number> {
     const response = await api.post(
       `/pools/${id}`,
       {},
@@ -84,7 +84,15 @@ export class PoolService {
         },
       }
     );
-    return response.data;
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on copy response');
+    }
+    const newId = parseInt(location.split('/').filter(Boolean).pop() || '', 10);
+    if (Number.isNaN(newId)) {
+      throw new Error(`Could not parse pool id from Location header: ${location}`);
+    }
+    return newId;
   }
 
   async await(id: number): Promise<void> {
