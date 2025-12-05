@@ -2,9 +2,6 @@
   <v-container class="py-8">
     <v-row justify="center">
       <v-col cols="12" md="10" lg="8">
-        <!-- Back Button -->
-        <v-btn variant="text" color="primary" class="mb-4" to="/profile" prepend-icon="mdi-chevron-left">{{ $t('back_to_profile') }}</v-btn>
-
         <!-- Company Form Card -->
         <v-card class="elevation-8 rounded-xl overflow-hidden">
           <!-- Header -->

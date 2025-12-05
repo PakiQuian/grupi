@@ -2,9 +2,6 @@
   <v-container class="py-8">
     <v-row justify="center">
       <v-col cols="12" md="8" lg="6">
-        <v-btn variant="text" color="primary" class="mb-4" to="/profile" prepend-icon="mdi-chevron-left">
-          {{ $t('back_to_profile') }}
-        </v-btn>
         <v-card class="elevation-8 rounded-xl overflow-hidden">
           <v-card-title class="profile-form-header pa-6 text-center">
             <div class="d-flex align-center justify-center">

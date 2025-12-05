@@ -15,6 +15,7 @@ export interface User {
   blockedUntil?: string;
   isBlocked: boolean;
   hasReports: boolean;
+  isCompany: boolean;
 
   self: string;
   location: string;
