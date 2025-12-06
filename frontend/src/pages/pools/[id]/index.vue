@@ -64,7 +64,7 @@
                 <h2 class="text-h4 font-weight-bold">
                   {{ product?.name || t('pool_detail.pool_fallback') }}
                 </h2>
-                <v-chip v-if="company" prepend-icon="mdi-domain" variant="flat" color="primary">
+                <v-chip v-if="company" prepend-icon="mdi-domain" color="primary" variant="flat" size="large" class="company-chip elevation-2" @click="router.push(`/companies/${company.id}`)">
                   {{ companyName }}
                 </v-chip>
               </div>
@@ -1355,5 +1355,42 @@ onMounted(() => {
 /* Upload buttons should be full width */
 .join-dialog-card .v-btn[type='submit'] {
   width: 100% !important;
+}
+
+/* Company Chip Styling */
+.company-chip {
+  cursor: pointer !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  padding: 20px 16px !important;
+  border-radius: 12px !important;
+}
+
+.company-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.4) !important;
+}
+
+.company-chip:active {
+  transform: translateY(0px);
+  box-shadow: 0 2px 8px rgba(var(--v-theme-primary), 0.3) !important;
+}
+
+.company-chip :deep(.v-chip__prepend) {
+  margin-inline-end: 8px;
+}
+
+.company-chip :deep(.v-icon) {
+  transition: transform 0.3s ease;
+}
+
+.company-chip:hover :deep(.v-icon) {
+  transform: scale(1.1);
+}
+
+/* Dark theme company chip */
+.v-theme--dark .company-chip:hover {
+  box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.6) !important;
 }
 </style>

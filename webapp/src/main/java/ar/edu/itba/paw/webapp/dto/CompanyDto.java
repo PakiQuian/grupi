@@ -20,7 +20,7 @@ public class CompanyDto {
     private URI self;
     private URI products;
     private URI owner;
-    private URI imageId;
+    private URI image;
 
     public static Function<Company, CompanyDto> mapper(UriInfo uriInfo) {
         return c -> fromCompany(uriInfo, c);
@@ -41,7 +41,7 @@ public class CompanyDto {
         dto.self = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
         dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("company_id", String.valueOf(company.getId())).build();
         dto.owner = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();
-        dto.imageId = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(company.getDocumentId())).build();
+        dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(company.getDocumentId())).build();
 
         return dto;
     }
@@ -126,17 +126,17 @@ public class CompanyDto {
         this.owner = owner;
     }
 
-    public URI getImageId() {
-        return imageId;
+    public URI getImage() {
+        return image;
     }
 
-    public void setImageId(URI imageId) {
-        this.imageId = imageId;
+    public void setImage(URI image) {
+        this.image = image;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, address, email, phone, validated, cbu, self, products, owner, imageId);
+        return Objects.hash(id, name, address, email, phone, validated, cbu, self, products, owner, image);
     }
 
 }

@@ -22,10 +22,10 @@
             </div>
             <div v-else-if="product">
               <div class="d-flex align-center mb-3 ga-2 flex-wrap">
-                <v-chip color="primary" variant="tonal" size="small" prepend-icon="mdi-tag" class="mr-2">
+                <v-chip v-if="product.categoryData" color="primary" variant="flat" size="large" prepend-icon="mdi-tag" class="category-chip elevation-2 mr-2" @click="router.push(`/products?categoryId=${product.categoryData.id}`)">
                   {{ product.categoryData?.name ?? t('product_detail.uncategorized') }}
                 </v-chip>
-                <v-chip color="secondary" variant="tonal" size="small" prepend-icon="mdi-domain">
+                <v-chip v-if="product.companyData" color="secondary" variant="flat" size="large" prepend-icon="mdi-domain" class="company-chip elevation-2" @click="router.push(`/companies/${product.companyData.id}`)">
                   {{ product.companyData?.name ?? t('product_detail.unknown_company') }}
                 </v-chip>
               </div>
@@ -535,5 +535,66 @@ const formatDate = (value?: string) => {
 .reviews-list::-webkit-scrollbar-thumb {
   background: rgb(var(--v-theme-primary));
   border-radius: 4px;
+}
+
+/* Category and Company Chip Styling */
+.category-chip,
+.company-chip {
+  cursor: pointer !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  padding: 20px 16px !important;
+  border-radius: 12px !important;
+}
+
+.category-chip:hover,
+.company-chip:hover {
+  transform: translateY(-2px);
+}
+
+.category-chip:hover {
+  box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.4) !important;
+}
+
+.company-chip:hover {
+  box-shadow: 0 6px 20px rgba(var(--v-theme-secondary), 0.4) !important;
+}
+
+.category-chip:active,
+.company-chip:active {
+  transform: translateY(0px);
+}
+
+.category-chip:active {
+  box-shadow: 0 2px 8px rgba(var(--v-theme-primary), 0.3) !important;
+}
+
+.company-chip:active {
+  box-shadow: 0 2px 8px rgba(var(--v-theme-secondary), 0.3) !important;
+}
+
+.category-chip :deep(.v-chip__prepend),
+.company-chip :deep(.v-chip__prepend) {
+  margin-inline-end: 8px;
+}
+
+.category-chip :deep(.v-icon),
+.company-chip :deep(.v-icon) {
+  transition: transform 0.3s ease;
+}
+
+.category-chip:hover :deep(.v-icon),
+.company-chip:hover :deep(.v-icon) {
+  transform: scale(1.1);
+}
+
+/* Dark theme */
+.v-theme--dark .category-chip:hover {
+  box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.6) !important;
+}
+
+.v-theme--dark .company-chip:hover {
+  box-shadow: 0 6px 20px rgba(var(--v-theme-secondary), 0.6) !important;
 }
 </style>
