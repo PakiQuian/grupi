@@ -146,8 +146,8 @@ public class UserDto {
         return isCompany;
     }
 
-    public void setCompany(boolean company) {
-        isCompany = company;
+    public void setIsCompany(boolean isCompany) {
+        this.isCompany = isCompany;
     }
 
     public URI getSelf() {
@@ -192,7 +192,7 @@ public class UserDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, self, location, company, requests, reports);
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, isCompany, self, location, company, requests, reports);
     }
 
 }

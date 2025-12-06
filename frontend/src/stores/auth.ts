@@ -3,6 +3,8 @@ import { userService, api } from '@/services';
 import type { LoginCredentials, RegisterData, CompanyRegisterData } from '@/services/UserService';
 import type { User, Company, Location } from '@/models';
 import router from '@/router';
+import axios from 'axios';
+import i18n from '@/i18n';
 
 interface AuthState {
   isLoading: boolean;
@@ -44,7 +46,10 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isAuthenticated: (state) => !!state.accessToken,
     isAdmin: (state) => state.role === UserRole.ADMIN,
-    isCompany: (state) => state.role === UserRole.COMPANY_VERIFIED || state.role === UserRole.COMPANY_UNVERIFIED || state.role === UserRole.COMPANY_PENDING,
+    isCompany: (state) => {
+      if (state.currentUser?.isCompany) return true;
+      return state.role === UserRole.COMPANY_VERIFIED || state.role === UserRole.COMPANY_UNVERIFIED || state.role === UserRole.COMPANY_PENDING;
+    },
     isUser: (state) => state.role === UserRole.CLIENT,
     hasRole: (state) => (role: UserRole | string) => state.role === role,
 
@@ -197,23 +202,52 @@ export const useAuthStore = defineStore('auth', {
         const user = await userService.getById(userId);
         this.setUser(user);
 
-        const isCompanyUser = ['ROLE_COMPANY_VERIFIED', 'ROLE_COMPANY_UNVERIFIED'].includes(role);
+        // Use the user's isCompany field as the primary source of truth
+        // This ensures company users are recognized even if JWT role hasn't updated yet
+        const isCompanyUser = user.isCompany || ['ROLE_COMPANY_VERIFIED', 'ROLE_COMPANY_UNVERIFIED', 'ROLE_COMPANY_PENDING'].includes(role);
 
         const companiesLink = user.company;
         const locationLink = user.location;
 
-        if (isCompanyUser && companiesLink) {
-          try {
-            const response = await api.get(companiesLink);
+        // Store previous company validation state (only if company was already loaded)
+        const hadCompanyBefore = this.currentCompany !== null;
+        const previousCompanyValidated = this.currentCompany?.validated ?? false;
 
-            if (response.data) {
-              this.setCompany(response.data);
-            } else {
-              console.warn('User has company role but API returned no company.');
+        if (isCompanyUser) {
+          if (companiesLink) {
+            try {
+              const response = await api.get(companiesLink);
+
+              if (response.data) {
+                const currentCompanyValidated = response.data.validated ?? false;
+
+                // Only check for validation change if we had a company before
+                // This prevents refreshing on first load when company is already validated
+                if (hadCompanyBefore && !previousCompanyValidated && currentCompanyValidated) {
+                  console.log('Company validation changed to true, refreshing tokens...');
+                  try {
+                    const { role: newRole } = await this.refreshTokens();
+                    // Re-fetch user and company with new role to ensure everything is up to date
+                    await this.fetchUserCompanyAndLocation(userId, newRole);
+                    return; // Early return to avoid duplicate processing
+                  } catch (refreshError) {
+                    console.error('Failed to refresh tokens after company validation:', refreshError);
+                    // Continue with current data even if refresh fails
+                  }
+                }
+
+                this.setCompany(response.data);
+              } else {
+                console.warn('User has company role but API returned no company.');
+                this.clearCompany();
+              }
+            } catch (companyErr) {
+              console.error('Failed to fetch company via link', companyErr);
               this.clearCompany();
             }
-          } catch (companyErr) {
-            console.error('Failed to fetch company via link', companyErr);
+          } else {
+            // Company user but no company link yet - they need to create their company
+            // Don't clear company, just leave it as null so the UI can show the "create company" option
             this.clearCompany();
           }
         } else {
@@ -261,6 +295,73 @@ export const useAuthStore = defineStore('auth', {
 
       localStorage.setItem('auth_token', accessToken);
       localStorage.setItem('refresh_token', refreshToken);
+    },
+
+    async refreshTokens(): Promise<{ accessToken: string; refreshToken: string; role: string }> {
+      if (!this.refreshToken) {
+        throw new Error('No refresh token available');
+      }
+
+      try {
+        // Use the same endpoint as login but with Bearer authorization using refresh token
+        const response = await api.head('/users', {
+          headers: {
+            Authorization: `Bearer ${this.refreshToken}`,
+            Accept: 'application/vnd.grupi.user.v1+json',
+          },
+        });
+
+        const accessToken = response.headers['x-grupi-access-token'];
+        const refreshToken = response.headers['x-grupi-refresh-token'];
+        const accountValidatedHeader = response.headers['x-grupi-account-validated'];
+
+        if (!accessToken || !refreshToken) {
+          throw new Error('Token refresh failed: Missing required headers');
+        }
+
+        // Decode the new access token to get the updated role
+        const payload = this.decodeJwt(accessToken);
+        let role: string;
+        if (Array.isArray(payload.role)) {
+          role = payload.role[0];
+        } else {
+          role = payload.role;
+        }
+
+        // Update account validated status if present
+        if (accountValidatedHeader === 'true') {
+          this.accountValidated = true;
+          localStorage.setItem('account_validated', 'true');
+        } else if (accountValidatedHeader === 'false') {
+          this.accountValidated = false;
+          localStorage.setItem('account_validated', 'false');
+        }
+
+        this.setTokens(accessToken, refreshToken);
+        this.role = role;
+        localStorage.setItem('user_role', role);
+
+        return { accessToken, refreshToken, role };
+      } catch (error) {
+        console.error('Failed to refresh tokens:', error);
+        throw error;
+      }
+    },
+
+    decodeJwt(token: string): any {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join(''),
+        );
+        return JSON.parse(jsonPayload);
+      } catch (error) {
+        throw new Error('Invalid JWT token format');
+      }
     },
 
     logout() {

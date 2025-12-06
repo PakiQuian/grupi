@@ -37,7 +37,7 @@ api.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 // Refresh token logic
@@ -52,20 +52,21 @@ api.interceptors.response.use(
 
       if (authStore.refreshToken) {
         try {
-          const currentLocale = i18n.global.locale.value;
-          const response = await axios.post(
-            `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
-            {
-              refreshToken: authStore.refreshToken,
+          // Use the same endpoint as login but with Bearer authorization using refresh token
+          const response = await axios.head(`${import.meta.env.VITE_API_BASE_URL}/users`, {
+            headers: {
+              Authorization: `Bearer ${authStore.refreshToken}`,
+              Accept: 'application/vnd.grupi.user.v1+json',
+              'Accept-Language': i18n.global.locale.value,
             },
-            {
-              headers: {
-                'Accept-Language': currentLocale,
-              },
-            }
-          );
+          });
 
-          const { accessToken, refreshToken } = response.data;
+          const accessToken = response.headers['x-grupi-access-token'];
+          const refreshToken = response.headers['x-grupi-refresh-token'];
+
+          if (!accessToken || !refreshToken) {
+            throw new Error('Token refresh failed: Missing required headers');
+          }
 
           authStore.setTokens(accessToken, refreshToken);
 
@@ -82,7 +83,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 function handleLogout(authStore: ReturnType<typeof useAuthStore>) {

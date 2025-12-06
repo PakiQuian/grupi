@@ -27,13 +27,19 @@
       </div>
 
       <div class="d-flex align-center">
-        <v-btn v-if="authStore.role === 'ROLE_CLIENT'" variant="text" class="mx-1 nav-link-btn" to="/my-requests">
+        <!-- Client: My Requests (only if user is validated) -->
+        <v-btn
+          v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated"
+          variant="text"
+          class="mx-1 nav-link-btn"
+          to="/my-requests"
+        >
           <v-icon start>mdi-hand-pointing-up</v-icon>
           {{ $t('navbar.user_requests') }}
         </v-btn>
 
-        <!-- Company: My Pools, My Requests -->
-        <template v-if="authStore.role === 'ROLE_COMPANY_VERIFIED' || authStore.role === 'ROLE_COMPANY_UNVERIFIED' || authStore.role === 'ROLE_COMPANY_PENDING'">
+        <!-- Company: My Pools, My Products (only if company is validated) -->
+        <template v-if="authStore.isCompany && authStore.currentCompany && authStore.currentCompany.validated">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/my-pools">
             <v-icon start>mdi-gavel</v-icon>
             {{ $t('navbar.company_pools') }}
@@ -45,7 +51,7 @@
         </template>
 
         <!-- Admin: Users, Companies -->
-        <template v-if="authStore.role === 'ROLE_ADMIN'">
+        <template v-if="authStore.isAdmin">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/users">
             <v-icon start>mdi-account-group</v-icon>
             {{ $t('navbar.users') }}
@@ -107,18 +113,47 @@
                   </span>
                 </v-avatar>
                 <div class="d-flex flex-column align-start">
-                  <span class="text-body-2 font-weight-medium">
+                  <span class="text-body-2 font-weight-medium text-white">
                     {{ getUserDisplayName() }}
                   </span>
-                  <v-chip v-if="!authStore.currentUser.validated" color="error" size="x-small" class="mt-1" density="compact">
-                    {{ $t('not_validated') }}
-                  </v-chip>
-                  <v-chip v-if="authStore.role === 'ROLE_COMPANY_UNVERIFIED'" color="warning" size="x-small" class="mt-1" density="compact">
-                    {{ $t('waiting_admin_verification') }}
-                  </v-chip>
-                  <v-chip v-if="authStore.role === 'ROLE_COMPANY_PENDING'" color="info" size="x-small" class="mt-1" density="compact">
-                    {{ $t('company_info_yet_to_add') }}
-                  </v-chip>
+                  <div v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" class="d-flex flex-column ga-1 mt-1">
+                    <!-- Priority 1: User not validated -->
+                    <v-chip
+                      v-if="!authStore.currentUser.validated"
+                      color="error"
+                      size="x-small"
+                      density="compact"
+                      variant="flat"
+                      prepend-icon="mdi-alert-circle"
+                      class="status-chip"
+                    >
+                      {{ $t('not_validated') }}
+                    </v-chip>
+                    <!-- Priority 2: Company data missing (only if user is validated) -->
+                    <v-chip
+                      v-else-if="authStore.isCompany && !authStore.currentCompany"
+                      color="info"
+                      size="x-small"
+                      density="compact"
+                      variant="flat"
+                      prepend-icon="mdi-information"
+                      class="status-chip"
+                    >
+                      {{ $t('add_company') }}
+                    </v-chip>
+                    <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
+                    <v-chip
+                      v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated"
+                      color="warning"
+                      size="x-small"
+                      density="compact"
+                      variant="flat"
+                      prepend-icon="mdi-clock-alert"
+                      class="status-chip"
+                    >
+                      {{ $t('pending') }}
+                    </v-chip>
+                  </div>
                 </div>
                 <v-icon end size="small" class="ml-1">mdi-chevron-down</v-icon>
               </v-btn>
@@ -144,42 +179,66 @@
 
               <v-divider />
 
-              <!-- Validation Warning -->
-              <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
+              <!-- Validation Warnings (only show one at a time) -->
+              <!-- Priority 1: User not validated -->
+              <v-list-item
+                v-if="!authStore.currentUser.validated"
+                class="validation-warning"
+                @click="goToValidateAccount"
+              >
                 <template #prepend>
-                  <v-icon color="error">mdi-alert-circle</v-icon>
+                  <v-icon color="error" size="22">mdi-alert-circle</v-icon>
                 </template>
-                <v-list-item-title class="text-error text-caption">
-                  {{ $t('account_not_validated') }}
+                <v-list-item-title class="text-error font-weight-bold">
+                  {{ $t('validate_account') }}
                 </v-list-item-title>
               </v-list-item>
 
-              <v-list-item v-if="authStore.currentUser.validated && authStore.currentCompany && !authStore.currentCompany.validated" class="validation-warning" disabled>
+              <!-- Priority 2: Company data missing (only if user is validated) -->
+              <v-list-item
+                v-else-if="authStore.isCompany && !authStore.currentCompany"
+                class="info-warning"
+                :to="'/companies/create'"
+              >
                 <template #prepend>
-                  <v-icon color="warning">mdi-alert</v-icon>
+                  <v-icon color="info" size="22">mdi-information</v-icon>
                 </template>
-                <v-list-item-title class="text-warning text-caption">
-                  {{ $t('company_not_validated') }}
+                <v-list-item-title class="text-info font-weight-bold">
+                  {{ $t('add_company') }}
                 </v-list-item-title>
               </v-list-item>
 
-              <v-divider v-if="!authStore.currentUser.validated || (authStore.currentCompany && !authStore.currentCompany.validated)" />
+              <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
+              <v-list-item
+                v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated"
+                class="validation-warning"
+                disabled
+              >
+                <template #prepend>
+                  <v-icon color="warning" size="22">mdi-clock-alert</v-icon>
+                </template>
+                <v-list-item-title class="text-warning font-weight-bold">
+                  {{ $t('pending_verification') }}
+                </v-list-item-title>
+              </v-list-item>
+
+              <v-divider v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" />
 
               <!-- Menu Items -->
-              <v-list-item to="/profile">
+              <v-list-item to="/profile" class="menu-item">
                 <template #prepend>
-                  <v-icon>mdi-account-circle</v-icon>
+                  <v-icon color="primary" size="22">mdi-account-circle</v-icon>
                 </template>
-                <v-list-item-title>{{ $t('profile') }}</v-list-item-title>
+                <v-list-item-title class="font-weight-medium">{{ $t('profile') }}</v-list-item-title>
               </v-list-item>
 
               <v-divider />
 
-              <v-list-item @click="handleLogout">
+              <v-list-item @click="handleLogout" class="menu-item logout-item">
                 <template #prepend>
-                  <v-icon color="error">mdi-logout</v-icon>
+                  <v-icon color="error" size="22">mdi-logout</v-icon>
                 </template>
-                <v-list-item-title>{{ $t('logout') }}</v-list-item-title>
+                <v-list-item-title class="font-weight-medium text-error">{{ $t('logout') }}</v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
@@ -363,15 +422,105 @@ const goToValidateAccount = () => {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
+/* Status Chips */
+.status-chip {
+  font-weight: 600 !important;
+  letter-spacing: 0.3px;
+  min-height: 20px !important;
+  padding: 2px 8px !important;
+}
+
+.status-chip :deep(.v-chip__prepend) {
+  margin-inline-end: 4px;
+}
+
 /* Validation Warning */
 .validation-warning {
-  background-color: rgba(211, 47, 47, 0.08);
+  background-color: rgba(211, 47, 47, 0.12);
   opacity: 1 !important;
   cursor: pointer;
+  transition: all 0.2s;
+  min-height: 48px;
+  padding: 12px 16px;
+  margin: 4px 8px;
+  border-radius: 8px;
+}
+
+.validation-warning:hover {
+  background-color: rgba(211, 47, 47, 0.2) !important;
+  transform: translateX(2px);
 }
 
 .v-theme--dark .validation-warning {
-  background-color: rgba(211, 47, 47, 0.12);
+  background-color: rgba(211, 47, 47, 0.18);
+}
+
+.v-theme--dark .validation-warning:hover {
+  background-color: rgba(211, 47, 47, 0.25) !important;
+}
+
+.validation-warning :deep(.v-list-item-title) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Info Warning */
+.info-warning {
+  background-color: rgba(33, 150, 243, 0.12);
+  opacity: 1 !important;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 48px;
+  padding: 12px 16px;
+  margin: 4px 8px;
+  border-radius: 8px;
+}
+
+.info-warning:hover {
+  background-color: rgba(33, 150, 243, 0.2) !important;
+  transform: translateX(2px);
+}
+
+.v-theme--dark .info-warning {
+  background-color: rgba(33, 150, 243, 0.18);
+}
+
+.v-theme--dark .info-warning:hover {
+  background-color: rgba(33, 150, 243, 0.25) !important;
+}
+
+.info-warning :deep(.v-list-item-title) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Menu Items */
+.menu-item {
+  transition: all 0.2s;
+  min-height: 48px;
+  padding: 12px 16px;
+}
+
+.menu-item:hover {
+  background-color: rgba(var(--v-theme-primary), 0.1) !important;
+  transform: translateX(2px);
+}
+
+.v-theme--dark .menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.menu-item :deep(.v-list-item-title) {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.logout-item:hover {
+  background-color: rgba(211, 47, 47, 0.1) !important;
+}
+
+.v-theme--dark .logout-item:hover {
+  background-color: rgba(211, 47, 47, 0.15) !important;
 }
 
 /* Ensure text doesn't get truncated */

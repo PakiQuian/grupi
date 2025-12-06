@@ -443,5 +443,11 @@
   "submitting": "Submitting...",
   "update": "Update",
   "submit": "Submit",
-  "view_company_details": "View Company Details"
+  "view_company_details": "View Company Details",
+  "click_to_validate": "Click to validate your account",
+  "view_edit_profile": "View and edit your profile information",
+  "sign_out_account": "Sign out of your account",
+  "validate_account": "Validate Account",
+  "add_company": "Add Company",
+  "pending": "Pending"
 }

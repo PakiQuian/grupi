@@ -527,5 +527,11 @@
   "validation_token_placeholder": "ej., ABC123XYZ",
   "verified": "Verificado",
   "waiting_admin_verificacion": "Esperando verificacion del administrador",
-  "welcome_back": "Bienvenido de nuevo!"
+  "welcome_back": "Bienvenido de nuevo!",
+  "click_to_validate": "Haz clic para validar tu cuenta",
+  "view_edit_profile": "Ver y editar la informacion de tu perfil",
+  "sign_out_account": "Cerrar sesion de tu cuenta",
+  "validate_account": "Validar Cuenta",
+  "add_company": "Agregar Empresa",
+  "pending": "Pendiente"
 }

@@ -389,11 +389,6 @@ const handleCancel = () => {
 </script>
 
 <style scoped>
-.company-create-page {
-  min-height: 100vh;
-  background: #ffffff;
-}
-
 .company-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);

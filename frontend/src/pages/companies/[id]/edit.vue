@@ -302,7 +302,7 @@ const loadCompany = async () => {
 
     // Set current image URL and extract image ID
     const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
-    
+
     // First try documentId (direct number)
     if (company.documentId) {
       currentImageId.value = company.documentId;
@@ -439,11 +439,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.company-edit-page {
-  min-height: 100vh;
-  background: #ffffff;
-}
-
 .company-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);

@@ -443,7 +443,7 @@
 </style>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import type { User } from '@/models';
 import { useI18n } from 'vue-i18n';
@@ -533,4 +533,15 @@ const getInitials = (user: User): string => {
   }
   return 'U';
 };
+
+// Fetch user and company data when component mounts
+onMounted(async () => {
+  if (authStore.isAuthenticated && authStore.userId && authStore.role) {
+    try {
+      await authStore.fetchUserCompanyAndLocation(authStore.userId, authStore.role);
+    } catch (error) {
+      console.error('Failed to fetch user and company data on profile page:', error);
+    }
+  }
+});
 </script>
