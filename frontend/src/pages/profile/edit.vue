@@ -77,6 +77,13 @@ import { useAuthStore } from '@/stores/auth';
 import { useLocationsStore } from '@/stores/locations';
 import { useNotifications } from '@/composables/useNotifications';
 import { userService } from '@/services';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+  },
+});
+
 const { t } = useI18n();
 
 const router = useRouter();

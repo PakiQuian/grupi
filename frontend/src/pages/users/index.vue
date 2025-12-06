@@ -225,6 +225,14 @@ import { useUsersPage } from '@/composables/useUsersPage';
 import BlockUserDialog from '@/components/BlockUserDialog.vue';
 import ReportsDialog from '@/components/ReportsDialog.vue';
 import type { EnrichedUser } from '@/models';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.ADMIN],
+  },
+});
 
 // Composables
 const usersPage = useUsersPage();

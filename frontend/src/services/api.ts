@@ -82,6 +82,21 @@ api.interceptors.response.use(
       }
     }
 
+    if (error.response?.status === 403) {
+      window.location.href = '/unauthorized';
+      return Promise.reject(error);
+    }
+
+    if (error.response?.status === 500) {
+      window.location.href = '/internal-server-error';
+      return Promise.reject(error);
+    }
+
+    if (error.response?.status === 404) {
+      window.location.href = '/not-found';
+      return Promise.reject(error);
+    }
+
     return Promise.reject(error);
   },
 );

@@ -78,16 +78,7 @@
                 </v-alert>
 
                 <!-- Submit Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="pool-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="pool-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
                   </template>
@@ -95,14 +86,7 @@
                 </v-btn>
 
                 <!-- Cancel Button -->
-                <v-btn
-                  variant="outlined"
-                  color="grey"
-                  size="large"
-                  block
-                  @click="handleCancel"
-                  :disabled="isLoading"
-                >
+                <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
                   </template>
@@ -126,6 +110,41 @@ import { poolService } from '@/services';
 import { useProductsStore } from '@/stores/products';
 import { useLocationsStore } from '@/stores/locations';
 import type { Pool } from '@/models';
+import { UserRole } from '@/models/UserRole';
+import { useAuthStore } from '@/stores/auth';
+import { useCompaniesStore } from '@/stores/companies';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_VERIFIED],
+  },
+  beforeEnter: async (to, from, next) => {
+    const authStore = useAuthStore();
+    const productsStore = useProductsStore();
+    const companiesStore = useCompaniesStore();
+
+    const poolId = Number((to.params as { id?: string }).id ?? '0');
+
+    try {
+      const poolData = await poolService.getById(poolId);
+
+      const productData = await productsStore.fetch(poolData.product);
+      const companyData = await companiesStore.fetch(productData.company);
+      // TODO: ver race condition del seteo de currentCompany
+
+      const currentCompanyId = authStore.currentCompany?.id;
+
+      if (currentCompanyId !== companyData.id) {
+        return next({ path: '/unauthorized' });
+      }
+
+      next();
+    } catch (error) {
+      return next({ path: '/not-found' });
+    }
+  },
+});
 
 // Composables
 const router = useRouter();
@@ -152,7 +171,7 @@ const fieldErrors = ref({
 });
 
 // Pool ID from route
-const poolId = computed(() => parseInt(route.params.id as string));
+const poolId = computed(() => parseInt((route.params as { id: string }).id));
 
 // Computed
 const isFormValid = computed(() => {
@@ -172,10 +191,7 @@ const locationName = computed(() => {
 });
 
 // Validation rules
-const minQuantityRules = [
-  (v: number) => v !== null && v !== undefined || t('field_required'),
-  (v: number) => v >= 1 || t('pool_min_quantity_min'),
-];
+const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 1 || t('pool_min_quantity_min')];
 
 // Methods
 const getStatusColor = (status: string): string => {
@@ -199,10 +215,7 @@ const loadPool = async () => {
     form.value.minQuantity = pool.minQuantity;
 
     // Load related data
-    await Promise.all([
-      productsStore.fetch(pool.product),
-      locationsStore.fetch(pool.location),
-    ]);
+    await Promise.all([productsStore.fetch(pool.product), locationsStore.fetch(pool.location)]);
   } catch (error) {
     console.error('Failed to load pool:', error);
     handleApiError(error);
@@ -376,4 +389,3 @@ onMounted(async () => {
   }
 }
 </style>
-

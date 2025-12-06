@@ -7,7 +7,7 @@
         <v-col v-if="canEdit" cols="12" sm="4" mx="auto">
           <v-btn color="primary" block @click="goToEdit">
             <v-icon start>mdi-pencil</v-icon>
-            {{ t("pool_detail.edit") }}
+            {{ t('pool_detail.edit') }}
           </v-btn>
         </v-col>
 
@@ -15,7 +15,7 @@
         <v-col v-if="pool?.status === PoolStatus.AVAILABLE" cols="12" sm="4" mx="auto">
           <v-btn color="info" block @click="handlePause" :loading="actionLoading">
             <v-icon start>mdi-pause</v-icon>
-            {{ t("pool_detail.pause") }}
+            {{ t('pool_detail.pause') }}
           </v-btn>
         </v-col>
 
@@ -23,7 +23,7 @@
         <v-col v-if="pool?.status === PoolStatus.PAUSED" cols="12" sm="4" mx="auto">
           <v-btn color="info" block @click="handleResume" :loading="actionLoading">
             <v-icon start>mdi-play</v-icon>
-            {{ t("pool_detail.resume") }}
+            {{ t('pool_detail.resume') }}
           </v-btn>
         </v-col>
 
@@ -31,7 +31,7 @@
         <v-col v-if="canStartDelivery" cols="12" sm="4" mx="auto">
           <v-btn color="warning" block @click="handleStartDelivery" :loading="actionLoading">
             <v-icon start>mdi-truck</v-icon>
-            {{ t("pool_detail.start_delivery") }}
+            {{ t('pool_detail.start_delivery') }}
           </v-btn>
         </v-col>
 
@@ -39,7 +39,7 @@
         <v-col v-if="canCancel" cols="12" sm="4" mx="auto">
           <v-btn color="error" block @click="showCancelDialog = true">
             <v-icon start>mdi-close-circle</v-icon>
-            {{ t("pool_detail.cancel_pool") }}
+            {{ t('pool_detail.cancel_pool') }}
           </v-btn>
         </v-col>
 
@@ -47,7 +47,7 @@
         <v-col v-if="canFinish" cols="12" sm="4" mx="auto">
           <v-btn color="success" block @click="handleFinish" :loading="actionLoading">
             <v-icon start>mdi-flag-checkered</v-icon>
-            {{ t("pool_detail.finish") }}
+            {{ t('pool_detail.finish') }}
           </v-btn>
         </v-col>
       </v-row>
@@ -62,7 +62,7 @@
               <!-- Header with title and company -->
               <div class="d-flex justify-space-between align-center mb-3">
                 <h2 class="text-h4 font-weight-bold">
-                  {{ product?.name || t("pool_detail.pool_fallback") }}
+                  {{ product?.name || t('pool_detail.pool_fallback') }}
                 </h2>
                 <v-chip v-if="company" prepend-icon="mdi-domain" variant="flat" color="primary">
                   {{ companyName }}
@@ -85,14 +85,12 @@
 
               <!-- Meta information -->
               <div class="text-body-2 text-medium-emphasis mb-2">
-                {{ t("pool_detail.created_on", { date: createdDate || t("pool_detail.unknown_date") }) }}
+                {{ t('pool_detail.created_on', { date: createdDate || t('pool_detail.unknown_date') }) }}
               </div>
 
-              <div v-if="pool?.downPayment && pool.downPayment > 0" class="text-body-2 text-medium-emphasis mb-2">
-                {{ t("pool_detail.down_payment") }}: {{ pool.downPayment }}%
-              </div>
+              <div v-if="pool?.downPayment && pool.downPayment > 0" class="text-body-2 text-medium-emphasis mb-2">{{ t('pool_detail.down_payment') }}: {{ pool.downPayment }}%</div>
               <div v-else class="text-body-2 text-medium-emphasis mb-2">
-                {{ t("pool_detail.no_down_payment") }}
+                {{ t('pool_detail.no_down_payment') }}
               </div>
 
               <!-- Description -->
@@ -100,23 +98,12 @@
 
               <!-- Progress Bar -->
               <div class="mt-4">
-                <v-progress-linear
-                  :model-value="progressPercent"
-                  height="16"
-                  :color="progressColor"
-                  bg-color="grey-lighten-3"
-                  class="mb-2"
-                  rounded
-                >
+                <v-progress-linear :model-value="progressPercent" height="16" :color="progressColor" bg-color="grey-lighten-3" class="mb-2" rounded>
                   <template #default>
-                    <div class="text-caption font-weight-bold">
-                      {{ Math.round(progressPercent) }}%
-                    </div>
+                    <div class="text-caption font-weight-bold">{{ Math.round(progressPercent) }}%</div>
                   </template>
                 </v-progress-linear>
-                <p class="text-center text-caption text-medium-emphasis mb-0">
-                  {{ filledUnits }} / {{ totalUnits }} / {{ pool?.minQuantity || 0 }}
-                </p>
+                <p class="text-center text-caption text-medium-emphasis mb-0">{{ filledUnits }} / {{ totalUnits }} / {{ pool?.minQuantity || 0 }}</p>
               </div>
             </v-card-text>
           </v-card>
@@ -127,33 +114,28 @@
               <!-- No Request Yet - Show Form -->
               <template v-if="!userRequest && isPoolAvailable">
                 <h3 class="text-h5 font-weight-bold text-primary mb-4">
-                  {{ t("pool_detail.make_your_request") }}
+                  {{ t('pool_detail.make_your_request') }}
                 </h3>
 
                 <!-- Account validation warning -->
                 <v-alert v-if="!authStore.accountValidated" type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
                   <div class="text-body-2 font-weight-medium">
-                    {{ t("pool_detail.validation_required") }}
+                    {{ t('pool_detail.validation_required') }}
                   </div>
                 </v-alert>
 
                 <!-- Down payment warning -->
                 <v-alert v-if="pool?.downPayment && pool.downPayment > 0" type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
                   <div class="text-body-2">
-                    <strong>{{ t("pool_detail.down_payment_warning_title") }}</strong><br>
-                    {{ t("pool_detail.down_payment_warning_message", { percent: pool.downPayment }) }}
+                    <strong>{{ t('pool_detail.down_payment_warning_title') }}</strong
+                    ><br />
+                    {{ t('pool_detail.down_payment_warning_message', { percent: pool.downPayment }) }}
                   </div>
                 </v-alert>
 
-                <v-btn
-                  color="primary"
-                  size="large"
-                  block
-                  @click="openJoinDialog"
-                  :disabled="!authStore.accountValidated || !pool"
-                >
+                <v-btn color="primary" size="large" block @click="openJoinDialog" :disabled="!authStore.accountValidated || !pool">
                   <v-icon start>mdi-hand-back-right</v-icon>
-                  {{ t("pool_detail.make_your_request") }}
+                  {{ t('pool_detail.make_your_request') }}
                 </v-btn>
               </template>
 
@@ -170,39 +152,24 @@
               <template v-if="userRequest">
                 <div class="d-flex justify-space-between align-center mb-3">
                   <h3 class="text-h5 font-weight-bold text-primary">
-                    {{ t("pool_detail.you_requested", { count: userRequest.quantity }) }}
+                    {{ t('pool_detail.you_requested', { count: userRequest.quantity }) }}
                   </h3>
-                  <v-btn
-                    v-if="canDeleteRequest"
-                    color="error"
-                    icon="mdi-trash-can"
-                    size="small"
-                    variant="text"
-                    @click="showDeleteRequestDialog = true"
-                  />
+                  <v-btn v-if="canDeleteRequest" color="error" icon="mdi-trash-can" size="small" variant="text" @click="showDeleteRequestDialog = true" />
                 </div>
 
-                <div class="text-h6 font-weight-bold mb-2">
-                  {{ t("pool_detail.total_price") }}: {{ formatCurrency(userRequest.total) }}
-                </div>
+                <div class="text-h6 font-weight-bold mb-2">{{ t('pool_detail.total_price') }}: {{ formatCurrency(userRequest.total) }}</div>
 
                 <template v-if="pool?.downPayment && pool.downPayment > 0">
-                  <div class="text-body-2 text-medium-emphasis">
-                    {{ t("pool_detail.down_payment_amount") }}: {{ formatCurrency(userRequest.total * pool.downPayment / 100) }}
-                  </div>
-                  <div class="text-body-2 text-medium-emphasis mb-3">
-                    {{ t("pool_detail.final_payment_amount") }}: {{ formatCurrency(userRequest.total * (1 - pool.downPayment / 100)) }}
-                  </div>
+                  <div class="text-body-2 text-medium-emphasis">{{ t('pool_detail.down_payment_amount') }}: {{ formatCurrency((userRequest.total * pool.downPayment) / 100) }}</div>
+                  <div class="text-body-2 text-medium-emphasis mb-3">{{ t('pool_detail.final_payment_amount') }}: {{ formatCurrency(userRequest.total * (1 - pool.downPayment / 100)) }}</div>
                 </template>
 
                 <!-- CBU Info -->
-                <div v-if="shouldShowCBU" class="text-body-2 font-weight-medium text-secondary mb-3">
-                  {{ t("pool_detail.company_cbu") }}: {{ company?.cbu }}
-                </div>
+                <div v-if="shouldShowCBU" class="text-body-2 font-weight-medium text-secondary mb-3">{{ t('pool_detail.company_cbu') }}: {{ company?.cbu }}</div>
 
                 <!-- Request Status -->
                 <div class="mb-3">
-                  <span class="text-body-2 text-medium-emphasis">{{ t("pool_detail.status_label_text") }}: </span>
+                  <span class="text-body-2 text-medium-emphasis">{{ t('pool_detail.status_label_text') }}: </span>
                   <v-chip :color="requestStatusColor" size="small" variant="flat" class="font-weight-bold">
                     {{ requestStatusText }}
                   </v-chip>
@@ -213,13 +180,13 @@
                   <v-col v-if="needsDownPaymentUpload" cols="12" sm="6">
                     <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>
-                      {{ t("pool_detail.upload_down_payment") }}
+                      {{ t('pool_detail.upload_down_payment') }}
                     </v-btn>
                   </v-col>
                   <v-col v-if="canEditRequest" cols="12" :sm="needsDownPaymentUpload ? 6 : 12">
                     <v-btn color="primary" block @click="goToEditRequest">
                       <v-icon start>mdi-pencil</v-icon>
-                      {{ t("pool_detail.edit_request") }}
+                      {{ t('pool_detail.edit_request') }}
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -228,7 +195,7 @@
                   <v-col cols="12">
                     <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>
-                      {{ t("pool_detail.upload_final_payment") }}
+                      {{ t('pool_detail.upload_final_payment') }}
                     </v-btn>
                   </v-col>
                 </v-row>
@@ -240,13 +207,7 @@
         <!-- Right Column: Product Image & Status -->
         <v-col cols="12" md="5">
           <v-card class="elevation-3 rounded-xl overflow-hidden">
-            <v-img
-              :src="productImage"
-              :alt="product?.name"
-              height="450"
-              cover
-              class="product-image"
-            >
+            <v-img :src="productImage" :alt="product?.name" height="450" cover class="product-image">
               <template #placeholder>
                 <div class="d-flex align-center justify-center fill-height">
                   <v-progress-circular indeterminate color="grey"></v-progress-circular>
@@ -263,35 +224,16 @@
       <!-- Request Management Section (Company Only) -->
       <v-card v-if="isPoolOwner" class="elevation-3 rounded-xl mt-6" id="requests">
         <v-tabs v-model="requestTab" bg-color="primary" dark>
-          <v-tab v-if="showPendingTab" value="pending">
-            {{ t("pool_detail.pending_requests") }} ({{ pool?.pendingRequestsCount || 0 }})
-          </v-tab>
-          <v-tab v-if="showAcceptedTab" value="accepted">
-            {{ pool?.status === PoolStatus.DELIVERING
-                ? t("pool_detail.undelivered_requests")
-                : t("pool_detail.accepted_requests")
-            }} ({{ pool?.acceptedRequestsCount || 0 }})
-          </v-tab>
-          <v-tab v-if="showDeliveredTab" value="delivered">
-            {{ t("pool_detail.delivered_requests") }} ({{ pool?.deliveredRequestsCount || 0 }})
-          </v-tab>
-          <v-tab value="rejected">
-            {{ t("pool_detail.rejected_requests") }} ({{ pool?.rejectedRequestsCount || 0 }})
-          </v-tab>
+          <v-tab v-if="showPendingTab" value="pending"> {{ t('pool_detail.pending_requests') }} ({{ pool?.pendingRequestsCount || 0 }}) </v-tab>
+          <v-tab v-if="showAcceptedTab" value="accepted"> {{ pool?.status === PoolStatus.DELIVERING ? t('pool_detail.undelivered_requests') : t('pool_detail.accepted_requests') }} ({{ pool?.acceptedRequestsCount || 0 }}) </v-tab>
+          <v-tab v-if="showDeliveredTab" value="delivered"> {{ t('pool_detail.delivered_requests') }} ({{ pool?.deliveredRequestsCount || 0 }}) </v-tab>
+          <v-tab value="rejected"> {{ t('pool_detail.rejected_requests') }} ({{ pool?.rejectedRequestsCount || 0 }}) </v-tab>
         </v-tabs>
 
         <v-card-text class="pa-0">
           <v-window v-model="requestTab">
             <v-window-item v-if="showPendingTab" value="pending">
-              <request-list
-                :requests="pendingRequests"
-                :loading="requestsLoading"
-                status="pending"
-                :pool-status="pool?.status"
-                :pool-down-payment="pool?.downPayment || 0"
-                :pool-price="pool?.price || 0"
-                @reload="loadPoolAndRequests"
-              />
+              <request-list :requests="pendingRequests" :loading="requestsLoading" status="pending" :pool-status="pool?.status" :pool-down-payment="pool?.downPayment || 0" :pool-price="pool?.price || 0" @reload="loadPoolAndRequests" />
             </v-window-item>
             <v-window-item v-if="showAcceptedTab" value="accepted">
               <request-list
@@ -305,26 +247,10 @@
               />
             </v-window-item>
             <v-window-item v-if="showDeliveredTab" value="delivered">
-              <request-list
-                :requests="deliveredRequests"
-                :loading="requestsLoading"
-                status="delivered"
-                :pool-status="pool?.status"
-                :pool-down-payment="pool?.downPayment || 0"
-                :pool-price="pool?.price || 0"
-                @reload="loadPoolAndRequests"
-              />
+              <request-list :requests="deliveredRequests" :loading="requestsLoading" status="delivered" :pool-status="pool?.status" :pool-down-payment="pool?.downPayment || 0" :pool-price="pool?.price || 0" @reload="loadPoolAndRequests" />
             </v-window-item>
             <v-window-item value="rejected">
-              <request-list
-                :requests="rejectedRequests"
-                :loading="requestsLoading"
-                status="rejected"
-                :pool-status="pool?.status"
-                :pool-down-payment="pool?.downPayment || 0"
-                :pool-price="pool?.price || 0"
-                @reload="loadPoolAndRequests"
-              />
+              <request-list :requests="rejectedRequests" :loading="requestsLoading" status="rejected" :pool-status="pool?.status" :pool-down-payment="pool?.downPayment || 0" :pool-price="pool?.price || 0" @reload="loadPoolAndRequests" />
             </v-window-item>
           </v-window>
         </v-card-text>
@@ -338,10 +264,10 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-hand-back-right</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.join_dialog_title") }}
+              {{ t('pool_detail.join_dialog_title') }}
             </h2>
             <p class="text-body-2 text-white opacity-90">
-              {{ t("pool_detail.join_dialog_description") }}
+              {{ t('pool_detail.join_dialog_description') }}
             </p>
           </div>
         </v-card-title>
@@ -366,26 +292,26 @@
             <v-card class="price-summary-card mb-4" variant="outlined">
               <v-card-text class="pa-4">
                 <div class="d-flex justify-space-between align-center mb-3">
-                  <span class="text-body-1 font-weight-medium">{{ t("pool_detail.unit_price") }}:</span>
+                  <span class="text-body-1 font-weight-medium">{{ t('pool_detail.unit_price') }}:</span>
                   <span class="text-body-1">{{ formatCurrency(pool?.price || 0) }}</span>
                 </div>
                 <div class="d-flex justify-space-between align-center mb-3">
-                  <span class="text-body-1 font-weight-medium">{{ t("pool_detail.quantity_label") }}:</span>
+                  <span class="text-body-1 font-weight-medium">{{ t('pool_detail.quantity_label') }}:</span>
                   <span class="text-body-1">{{ joinQuantity || 0 }}</span>
                 </div>
                 <v-divider class="my-3" />
                 <div class="d-flex justify-space-between align-center mb-2">
-                  <span class="text-h6 font-weight-bold text-primary">{{ t("pool_detail.total_price") }}:</span>
+                  <span class="text-h6 font-weight-bold text-primary">{{ t('pool_detail.total_price') }}:</span>
                   <span class="text-h6 font-weight-bold text-primary">{{ formatCurrency(totalPrice) }}</span>
                 </div>
                 <template v-if="pool?.downPayment && pool.downPayment > 0">
                   <v-divider class="my-3" />
                   <div class="d-flex justify-space-between align-center mb-2">
-                    <span class="text-body-2 text-medium-emphasis">{{ t("pool_detail.down_payment_amount") }} ({{ pool.downPayment }}%):</span>
+                    <span class="text-body-2 text-medium-emphasis">{{ t('pool_detail.down_payment_amount') }} ({{ pool.downPayment }}%):</span>
                     <span class="text-body-2 font-weight-medium text-warning">{{ formatCurrency(downPaymentAmount) }}</span>
                   </div>
                   <div class="d-flex justify-space-between align-center">
-                    <span class="text-body-2 text-medium-emphasis">{{ t("pool_detail.final_payment_amount") }}:</span>
+                    <span class="text-body-2 text-medium-emphasis">{{ t('pool_detail.final_payment_amount') }}:</span>
                     <span class="text-body-2 font-weight-medium">{{ formatCurrency(finalPaymentAmount) }}</span>
                   </div>
                 </template>
@@ -393,58 +319,34 @@
             </v-card>
 
             <!-- Pool Status Info -->
-            <v-alert
-              type="info"
-              variant="tonal"
-              density="compact"
-              class="mb-4"
-              icon="mdi-information"
-            >
+            <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
               <div class="text-body-2">
                 <div class="mb-1">
-                  <strong>{{ t("pool_detail.pool_progress") }}:</strong> {{ filledUnits }} / {{ pool?.minQuantity || 0 }} {{ t("pool_detail.units") }}
+                  <strong>{{ t('pool_detail.pool_progress') }}:</strong> {{ filledUnits }} / {{ pool?.minQuantity || 0 }} {{ t('pool_detail.units') }}
                 </div>
                 <div :class="remainingUnitsNeeded > 0 ? 'text-warning font-weight-medium' : 'text-success font-weight-medium'">
                   <v-icon size="small" :color="remainingUnitsNeeded > 0 ? 'warning' : 'success'" class="mr-1">
                     {{ remainingUnitsNeeded > 0 ? 'mdi-alert-circle' : 'mdi-check-circle' }}
                   </v-icon>
-                  {{ remainingUnitsNeeded > 0
-                    ? t("pool_detail.units_needed", { count: remainingUnitsNeeded })
-                    : t("pool_detail.minimum_reached")
-                  }}
+                  {{ remainingUnitsNeeded > 0 ? t('pool_detail.units_needed', { count: remainingUnitsNeeded }) : t('pool_detail.minimum_reached') }}
                 </div>
               </div>
             </v-alert>
 
             <!-- Submit Button -->
-            <v-btn
-              type="submit"
-              color="primary"
-              size="large"
-              block
-              :loading="isSubmitting"
-              class="join-btn mb-3"
-              elevation="2"
-            >
+            <v-btn type="submit" color="primary" size="large" block :loading="isSubmitting" class="join-btn mb-3" elevation="2">
               <template #prepend v-if="!isSubmitting">
                 <v-icon>mdi-check-circle</v-icon>
               </template>
-              {{ t("pool_detail.confirm_join") }}
+              {{ t('pool_detail.confirm_join') }}
             </v-btn>
 
             <!-- Cancel Button -->
-            <v-btn
-              variant="outlined"
-              color="grey"
-              size="large"
-              block
-              @click="closeJoinDialog"
-              :disabled="isSubmitting"
-            >
+            <v-btn variant="outlined" color="grey" size="large" block @click="closeJoinDialog" :disabled="isSubmitting">
               <template #prepend>
                 <v-icon>mdi-close</v-icon>
               </template>
-              {{ t("pool_detail.cancel") }}
+              {{ t('pool_detail.cancel') }}
             </v-btn>
           </v-form>
         </v-card-text>
@@ -458,42 +360,28 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-close-circle</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.cancel_pool") }}
+              {{ t('pool_detail.cancel_pool') }}
             </h2>
           </div>
         </v-card-title>
         <v-card-text class="pa-6">
           <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
-            {{ t("pool_detail.cancel_pool_confirmation") }}
+            {{ t('pool_detail.cancel_pool_confirmation') }}
           </v-alert>
         </v-card-text>
         <v-card-actions class="px-6 pb-4">
           <v-spacer />
-          <v-btn
-            variant="outlined"
-            color="grey"
-            size="large"
-            @click="showCancelDialog = false"
-            :disabled="actionLoading"
-            class="mr-2"
-          >
+          <v-btn variant="outlined" color="grey" size="large" @click="showCancelDialog = false" :disabled="actionLoading" class="mr-2">
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
             </template>
-            {{ t("pool_detail.back") }}
+            {{ t('pool_detail.back') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            size="large"
-            @click="handleCancel"
-            :loading="actionLoading"
-            class="dialog-action-btn"
-          >
+          <v-btn color="error" variant="flat" size="large" @click="handleCancel" :loading="actionLoading" class="dialog-action-btn">
             <template #prepend v-if="!actionLoading">
               <v-icon>mdi-trash-can</v-icon>
             </template>
-            {{ t("pool_detail.cancel") }}
+            {{ t('pool_detail.cancel') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -506,10 +394,10 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-upload</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.upload_down_payment") }}
+              {{ t('pool_detail.upload_down_payment') }}
             </h2>
             <p class="text-body-2 text-white opacity-90">
-              {{ t("pool_detail.upload_down_payment_description") }}
+              {{ t('pool_detail.upload_down_payment_description') }}
             </p>
           </div>
         </v-card-title>
@@ -530,33 +418,19 @@
               required
             />
             <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
-              {{ t("pool_detail.file_requirements") }}
+              {{ t('pool_detail.file_requirements') }}
             </v-alert>
-            <v-btn
-              type="submit"
-              color="warning"
-              size="large"
-              block
-              :loading="isUploading"
-              class="dialog-action-btn mb-3"
-            >
+            <v-btn type="submit" color="warning" size="large" block :loading="isUploading" class="dialog-action-btn mb-3">
               <template #prepend v-if="!isUploading">
                 <v-icon>mdi-upload</v-icon>
               </template>
-              {{ t("pool_detail.upload") }}
+              {{ t('pool_detail.upload') }}
             </v-btn>
-            <v-btn
-              variant="outlined"
-              color="grey"
-              size="large"
-              block
-              @click="closeUploadDownPaymentDialog"
-              :disabled="isUploading"
-            >
+            <v-btn variant="outlined" color="grey" size="large" block @click="closeUploadDownPaymentDialog" :disabled="isUploading">
               <template #prepend>
                 <v-icon>mdi-close</v-icon>
               </template>
-              {{ t("pool_detail.cancel") }}
+              {{ t('pool_detail.cancel') }}
             </v-btn>
           </v-form>
         </v-card-text>
@@ -570,10 +444,10 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-upload</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.upload_final_payment") }}
+              {{ t('pool_detail.upload_final_payment') }}
             </h2>
             <p class="text-body-2 text-white opacity-90">
-              {{ t("pool_detail.upload_final_payment_description") }}
+              {{ t('pool_detail.upload_final_payment_description') }}
             </p>
           </div>
         </v-card-title>
@@ -594,33 +468,19 @@
               required
             />
             <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
-              {{ t("pool_detail.file_requirements") }}
+              {{ t('pool_detail.file_requirements') }}
             </v-alert>
-            <v-btn
-              type="submit"
-              color="warning"
-              size="large"
-              block
-              :loading="isUploading"
-              class="dialog-action-btn mb-3"
-            >
+            <v-btn type="submit" color="warning" size="large" block :loading="isUploading" class="dialog-action-btn mb-3">
               <template #prepend v-if="!isUploading">
                 <v-icon>mdi-upload</v-icon>
               </template>
-              {{ t("pool_detail.upload") }}
+              {{ t('pool_detail.upload') }}
             </v-btn>
-            <v-btn
-              variant="outlined"
-              color="grey"
-              size="large"
-              block
-              @click="closeUploadFinalPaymentDialog"
-              :disabled="isUploading"
-            >
+            <v-btn variant="outlined" color="grey" size="large" block @click="closeUploadFinalPaymentDialog" :disabled="isUploading">
               <template #prepend>
                 <v-icon>mdi-close</v-icon>
               </template>
-              {{ t("pool_detail.cancel") }}
+              {{ t('pool_detail.cancel') }}
             </v-btn>
           </v-form>
         </v-card-text>
@@ -634,42 +494,28 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-trash-can</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.delete_request") }}
+              {{ t('pool_detail.delete_request') }}
             </h2>
           </div>
         </v-card-title>
         <v-card-text class="pa-6">
           <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
-            {{ t("pool_detail.delete_request_confirmation") }}
+            {{ t('pool_detail.delete_request_confirmation') }}
           </v-alert>
         </v-card-text>
         <v-card-actions class="px-6 pb-4">
           <v-spacer />
-          <v-btn
-            variant="outlined"
-            color="grey"
-            size="large"
-            @click="showDeleteRequestDialog = false"
-            :disabled="actionLoading"
-            class="mr-2"
-          >
+          <v-btn variant="outlined" color="grey" size="large" @click="showDeleteRequestDialog = false" :disabled="actionLoading" class="mr-2">
             <template #prepend>
               <v-icon>mdi-close</v-icon>
             </template>
-            {{ t("pool_detail.cancel") }}
+            {{ t('pool_detail.cancel') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            size="large"
-            @click="handleDeleteRequest"
-            :loading="actionLoading"
-            class="dialog-action-btn"
-          >
+          <v-btn color="error" variant="flat" size="large" @click="handleDeleteRequest" :loading="actionLoading" class="dialog-action-btn">
             <template #prepend v-if="!actionLoading">
               <v-icon>mdi-trash-can</v-icon>
             </template>
-            {{ t("pool_detail.delete") }}
+            {{ t('pool_detail.delete') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -678,21 +524,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
-import type { Pool } from "@/models/Pool";
-import { PoolStatus } from "@/models/Pool";
-import type { Product } from "@/models/Product";
-import type { Company, Category, Location, Request } from "@/models";
-import { RequestStatus } from "@/models/Request";
-import { poolService, requestService, documentService } from "@/services";
-import { useProductsStore } from "@/stores/products";
-import { useCompaniesStore } from "@/stores/companies";
-import { useCategoriesStore } from "@/stores/categories";
-import { useLocationsStore } from "@/stores/locations";
-import { useAuthStore } from "@/stores/auth";
-import { useNotifications } from "@/composables/useNotifications";
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import type { Pool } from '@/models/Pool';
+import { PoolStatus } from '@/models/Pool';
+import type { Product } from '@/models/Product';
+import type { Company, Category, Location, Request } from '@/models';
+import { RequestStatus } from '@/models/Request';
+import { poolService, requestService, documentService } from '@/services';
+import { useProductsStore } from '@/stores/products';
+import { useCompaniesStore } from '@/stores/companies';
+import { useCategoriesStore } from '@/stores/categories';
+import { useLocationsStore } from '@/stores/locations';
+import { useAuthStore } from '@/stores/auth';
+import { useNotifications } from '@/composables/useNotifications';
 
 const route = useRoute();
 const router = useRouter();
@@ -710,7 +556,7 @@ const company = ref<Company | null>(null);
 const category = ref<Category | null>(null);
 const location = ref<Location | null>(null);
 const isLoading = ref(true);
-const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 // Join dialog state
 const showJoinDialog = ref(false);
@@ -729,12 +575,12 @@ const showUploadFinalPaymentDialog = ref(false);
 const downPaymentFile = ref<File | File[] | null>(null);
 const finalPaymentFile = ref<File | File[] | null>(null);
 const isUploading = ref(false);
-const uploadError = ref("");
+const uploadError = ref('');
 const uploadDownPaymentForm = ref<any>(null);
 const uploadFinalPaymentForm = ref<any>(null);
 
 // Requests management
-const requestTab = ref("pending");
+const requestTab = ref('pending');
 const pendingRequests = ref<Request[]>([]);
 const acceptedRequests = ref<Request[]>([]);
 const deliveredRequests = ref<Request[]>([]);
@@ -743,21 +589,20 @@ const requestsLoading = ref(false);
 const userRequest = ref<Request | null>(null);
 
 const productImage = computed(() => {
-  if (product.value?.documentId) {
-    return `${baseURL}/documents/${product.value.documentId}`;
+  if (product.value?.image) {
+    return product.value.image;
   }
-  if (product.value?.image) return product.value.image as string;
-  return product.value?.imageUrl || "";
+  return '';
 });
 
-const companyName = computed(() => company.value?.name || t("pool_detail.unknown_company"));
-const categoryName = computed(() => category.value?.name || t("pool_detail.uncategorized"));
-const locationName = computed(() => location.value?.name || t("pool_detail.no_location"));
+const companyName = computed(() => company.value?.name || t('pool_detail.unknown_company'));
+const categoryName = computed(() => category.value?.name || t('pool_detail.uncategorized'));
+const locationName = computed(() => location.value?.name || t('pool_detail.no_location'));
 
 const createdDate = computed(() => {
-  if (!pool.value?.createdAt) return "";
+  if (!pool.value?.createdAt) return '';
   const d = new Date(pool.value.createdAt);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString();
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
 });
 
 const filledUnits = computed(() => {
@@ -786,9 +631,9 @@ const progressColor = computed(() => {
 });
 
 const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   }).format(price);
 };
 
@@ -807,19 +652,15 @@ const canEdit = computed(() => {
 });
 
 const canStartDelivery = computed(() => {
-  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) &&
-         filledUnits.value >= (pool.value?.minQuantity || 0);
+  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && filledUnits.value >= (pool.value?.minQuantity || 0);
 });
 
 const canCancel = computed(() => {
-  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) &&
-         (pool.value?.acceptedRequestsCount || 0) === 0 &&
-         (pool.value?.deliveredRequestsCount || 0) === 0;
+  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && (pool.value?.acceptedRequestsCount || 0) === 0 && (pool.value?.deliveredRequestsCount || 0) === 0;
 });
 
 const canFinish = computed(() => {
-  return pool.value?.status === PoolStatus.DELIVERING &&
-         (pool.value?.acceptedRequestsCount || 0) === 0;
+  return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.acceptedRequestsCount || 0) === 0;
 });
 
 // Pool status display
@@ -890,19 +731,11 @@ const poolStatusMessage = computed(() => {
 });
 
 // Request tabs visibility
-const showPendingTab = computed(() =>
-  pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED
-);
+const showPendingTab = computed(() => pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED);
 
-const showAcceptedTab = computed(() =>
-  pool.value?.status === PoolStatus.AVAILABLE ||
-  pool.value?.status === PoolStatus.PAUSED ||
-  pool.value?.status === PoolStatus.DELIVERING
-);
+const showAcceptedTab = computed(() => pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED || pool.value?.status === PoolStatus.DELIVERING);
 
-const showDeliveredTab = computed(() =>
-  pool.value?.status === PoolStatus.DELIVERING || pool.value?.status === PoolStatus.FINISHED
-);
+const showDeliveredTab = computed(() => pool.value?.status === PoolStatus.DELIVERING || pool.value?.status === PoolStatus.FINISHED);
 
 // Request status helpers
 const requestStatusColor = computed(() => {
@@ -955,42 +788,29 @@ const requestStatusText = computed(() => {
 
 const shouldShowCBU = computed(() => {
   if (!userRequest.value || !pool.value) return false;
-  const needsDown = userRequest.value.status === RequestStatus.PENDING &&
-                   pool.value.downPayment > 0 &&
-                   !userRequest.value.downPaymentDocumentId;
-  const needsFinal = userRequest.value.status === RequestStatus.ACCEPTED &&
-                    pool.value.status === PoolStatus.DELIVERING &&
-                    !userRequest.value.finalPaymentDocumentId;
+  const needsDown = userRequest.value.status === RequestStatus.PENDING && pool.value.downPayment > 0 && !userRequest.value.downPaymentDocumentId;
+  const needsFinal = userRequest.value.status === RequestStatus.ACCEPTED && pool.value.status === PoolStatus.DELIVERING && !userRequest.value.finalPaymentDocumentId;
   return needsDown || needsFinal;
 });
 
 const needsDownPaymentUpload = computed(() => {
-  return pool.value?.downPayment &&
-         pool.value.downPayment > 0 &&
-         userRequest.value?.downPaymentDocumentId == null;
+  return pool.value?.downPayment && pool.value.downPayment > 0 && userRequest.value?.downPaymentDocumentId == null;
 });
 
 const needsFinalPaymentUpload = computed(() => {
-  return userRequest.value?.status === RequestStatus.ACCEPTED &&
-         pool.value?.status === PoolStatus.DELIVERING &&
-         userRequest.value?.finalPaymentDocumentId == null;
+  return userRequest.value?.status === RequestStatus.ACCEPTED && pool.value?.status === PoolStatus.DELIVERING && userRequest.value?.finalPaymentDocumentId == null;
 });
 
 const canEditRequest = computed(() => {
-  return userRequest.value?.status === RequestStatus.PENDING &&
-         !userRequest.value?.downPaymentDocumentId;
+  return userRequest.value?.status === RequestStatus.PENDING && !userRequest.value?.downPaymentDocumentId;
 });
 
 const canDeleteRequest = computed(() => {
-  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) &&
-         userRequest.value?.status === RequestStatus.PENDING;
+  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && userRequest.value?.status === RequestStatus.PENDING;
 });
 
 // Real-time calculations for join dialog
-const quantityRules = computed(() => [
-  (v: any) => !!v || t("pool_detail.quantity_required"),
-  (v: any) => (v && v >= 1) || t("pool_detail.quantity_min"),
-]);
+const quantityRules = computed(() => [(v: any) => !!v || t('pool_detail.quantity_required'), (v: any) => (v && v >= 1) || t('pool_detail.quantity_min')]);
 
 const totalPrice = computed(() => {
   const quantity = joinQuantity.value || 0;
@@ -1017,9 +837,9 @@ const remainingUnitsNeeded = computed(() => {
 
 // Load pool data
 const loadPool = async () => {
-  const id = Number(route.params.id);
+  const id = Number((route.params as { id?: string }).id);
   if (Number.isNaN(id)) {
-    router.replace("/pools");
+    router.replace('/pools');
     return;
   }
   try {
@@ -1046,7 +866,6 @@ const loadRequests = async () => {
     requestsLoading.value = true;
 
     // Fetch requests by status using the pool's requests URI
-    const baseRequestsUrl = pool.value.requests;
 
     const [pending, accepted, delivered, rejected] = await Promise.all([
       requestService.list({ pool_id: pool.value.id, status: RequestStatus.PENDING }),
@@ -1073,7 +892,7 @@ const loadUserRequest = async () => {
   try {
     const response = await requestService.list({
       pool_id: pool.value.id,
-      user_id: authStore.userId || undefined
+      user_id: authStore.userId || undefined,
     });
 
     if (response.data && response.data.length > 0) {
@@ -1183,7 +1002,7 @@ const handleDeleteRequest = async () => {
 
 // Navigation
 const goBack = () => {
-  router.push("/pools");
+  router.push('/pools');
 };
 
 const goToEdit = () => {
@@ -1201,26 +1020,26 @@ const goToEditRequest = () => {
 // Upload dialog handlers
 const openUploadDownPaymentDialog = () => {
   downPaymentFile.value = null;
-  uploadError.value = "";
+  uploadError.value = '';
   showUploadDownPaymentDialog.value = true;
 };
 
 const closeUploadDownPaymentDialog = () => {
   showUploadDownPaymentDialog.value = false;
   downPaymentFile.value = null;
-  uploadError.value = "";
+  uploadError.value = '';
 };
 
 const openUploadFinalPaymentDialog = () => {
   finalPaymentFile.value = null;
-  uploadError.value = "";
+  uploadError.value = '';
   showUploadFinalPaymentDialog.value = true;
 };
 
 const closeUploadFinalPaymentDialog = () => {
   showUploadFinalPaymentDialog.value = false;
   finalPaymentFile.value = null;
-  uploadError.value = "";
+  uploadError.value = '';
 };
 
 const handleUploadDownPayment = async () => {
@@ -1230,19 +1049,19 @@ const handleUploadDownPayment = async () => {
   if (!valid) return;
 
   if (!userRequest.value?.id || !downPaymentFile.value) {
-    uploadError.value = t("pool_detail.file_required");
+    uploadError.value = t('pool_detail.file_required');
     return;
   }
 
   try {
     isUploading.value = true;
-    uploadError.value = "";
+    uploadError.value = '';
 
     // Handle both single file and array of files
     const file = Array.isArray(downPaymentFile.value) ? downPaymentFile.value[0] : downPaymentFile.value;
 
     if (!file || !(file instanceof File)) {
-      uploadError.value = t("pool_detail.file_required");
+      uploadError.value = t('pool_detail.file_required');
       return;
     }
 
@@ -1252,12 +1071,12 @@ const handleUploadDownPayment = async () => {
     // Then update the request with the document ID
     await requestService.uploadDownPayment(userRequest.value.id, document.id);
 
-    showSuccess(t("pool_detail.down_payment_uploaded"));
+    showSuccess(t('pool_detail.down_payment_uploaded'));
     closeUploadDownPaymentDialog();
     await loadPoolAndRequests();
   } catch (error) {
     handleApiError(error);
-    uploadError.value = error instanceof Error ? error.message : t("pool_detail.upload_failed");
+    uploadError.value = error instanceof Error ? error.message : t('pool_detail.upload_failed');
   } finally {
     isUploading.value = false;
   }
@@ -1270,19 +1089,19 @@ const handleUploadFinalPayment = async () => {
   if (!valid) return;
 
   if (!userRequest.value?.id || !finalPaymentFile.value) {
-    uploadError.value = t("pool_detail.file_required");
+    uploadError.value = t('pool_detail.file_required');
     return;
   }
 
   try {
     isUploading.value = true;
-    uploadError.value = "";
+    uploadError.value = '';
 
     // Handle both single file and array of files
     const file = Array.isArray(finalPaymentFile.value) ? finalPaymentFile.value[0] : finalPaymentFile.value;
 
     if (!file || !(file instanceof File)) {
-      uploadError.value = t("pool_detail.file_required");
+      uploadError.value = t('pool_detail.file_required');
       return;
     }
 
@@ -1292,12 +1111,12 @@ const handleUploadFinalPayment = async () => {
     // Then update the request with the document ID
     await requestService.uploadFinalPayment(userRequest.value.id, document.id);
 
-    showSuccess(t("pool_detail.final_payment_uploaded"));
+    showSuccess(t('pool_detail.final_payment_uploaded'));
     closeUploadFinalPaymentDialog();
     await loadPoolAndRequests();
   } catch (error) {
     handleApiError(error);
-    uploadError.value = error instanceof Error ? error.message : t("pool_detail.upload_failed");
+    uploadError.value = error instanceof Error ? error.message : t('pool_detail.upload_failed');
   } finally {
     isUploading.value = false;
   }
@@ -1306,7 +1125,7 @@ const handleUploadFinalPayment = async () => {
 // Join dialog
 const openJoinDialog = () => {
   if (!isPoolAvailable.value) {
-    showError(t("pool_detail.pool_not_available"));
+    showError(t('pool_detail.pool_not_available'));
     return;
   }
   joinQuantity.value = 1;
@@ -1328,7 +1147,7 @@ const handleJoinPool = async () => {
 
   // Double-check pool is available
   if (!isPoolAvailable.value) {
-    showError(t("pool_detail.pool_not_available"));
+    showError(t('pool_detail.pool_not_available'));
     closeJoinDialog();
     return;
   }
@@ -1336,7 +1155,7 @@ const handleJoinPool = async () => {
   try {
     isSubmitting.value = true;
     await requestService.create(pool.value.id, joinQuantity.value);
-    showSuccess(t("pool_detail.join_success"));
+    showSuccess(t('pool_detail.join_success'));
     closeJoinDialog();
     await loadPoolAndRequests();
   } catch (error) {
@@ -1349,19 +1168,19 @@ const handleJoinPool = async () => {
 // File validation rules
 const fileRules = [
   (v: File | File[] | null) => {
-    if (!v) return t("pool_detail.file_required");
+    if (!v) return t('pool_detail.file_required');
 
     // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
-    if (!file || !(file instanceof File)) return t("pool_detail.file_required");
+    if (!file || !(file instanceof File)) return t('pool_detail.file_required');
 
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
-      return t("pool_detail.invalid_file_type");
+      return t('pool_detail.invalid_file_type');
     }
     const maxSize = 10 * 1024 * 1024; // 10MB
     if (file.size > maxSize) {
-      return t("pool_detail.file_too_large");
+      return t('pool_detail.file_too_large');
     }
     return true;
   },
@@ -1440,8 +1259,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .header-section {
@@ -1535,7 +1353,7 @@ onMounted(() => {
 }
 
 /* Upload buttons should be full width */
-.join-dialog-card .v-btn[type="submit"] {
+.join-dialog-card .v-btn[type='submit'] {
   width: 100% !important;
 }
 </style>

@@ -106,7 +106,7 @@
                         {{ $t('current') }}
                       </v-chip>
                     </div>
-                    <v-img :src="imagePreview || currentImageUrl" max-height="200" contain class="rounded" />
+                    <v-img :src="(imagePreview || currentImageUrl) ?? undefined" max-height="200" contain class="rounded" />
                   </v-card-text>
                 </v-card>
 
@@ -174,7 +174,11 @@ import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
 import { productService, documentService } from '@/services';
 import { useCategoriesStore } from '@/stores/categories';
-import type { Product, Category } from '@/models';
+import { useCompaniesStore } from '@/stores/companies';
+import { useProductsStore } from '@/stores/products';
+import type { EnrichedProduct } from '@/models';
+import { useAuthStore } from '@/stores/auth';
+import { UserRole } from '@/models/UserRole';
 
 // Composables
 const router = useRouter();
@@ -182,16 +186,46 @@ const route = useRoute();
 const { t } = useI18n();
 const { showSuccess, handleApiError } = useNotifications();
 const categoriesStore = useCategoriesStore();
+const companiesStore = useCompaniesStore();
 
 // Refs
 const productForm = ref();
 const isLoading = ref(false);
-const isLoadingProduct = ref(true);
 const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
-const currentProduct = ref<Product | null>(null);
+const currentProduct = ref<EnrichedProduct | null>(null);
 const currentImageUrl = ref<string | null>(null);
 const currentImageId = ref<number | null>(null);
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_VERIFIED],
+  },
+  beforeEnter: async (to, from, next) => {
+    const authStore = useAuthStore();
+    const companiesStore = useCompaniesStore();
+
+    const productId = Number((to.params as { id?: string }).id ?? '0');
+
+    try {
+      const productData = await productService.getById(productId);
+
+      const companyData = await companiesStore.fetch(productData.company);
+      // TODO: ver race condition del seteo de currentCompany
+
+      const currentCompanyId = authStore.currentCompany?.id;
+
+      if (currentCompanyId !== companyData.id) {
+        return next({ path: '/unauthorized' });
+      }
+
+      next();
+    } catch (error) {
+      return next({ path: '/not-found' });
+    }
+  },
+});
 
 // Form data
 const form = ref({
@@ -214,7 +248,7 @@ const fieldErrors = ref({
 const categories = computed(() => categoriesStore.items);
 
 // Product ID from route
-const productId = computed(() => parseInt(route.params.id as string));
+const productId = computed(() => parseInt((route.params as { id?: string }).id ?? '0'));
 
 // Computed
 const isFormValid = computed(() => {
@@ -266,42 +300,32 @@ const imageRules = [
   },
 ];
 
-// Methods
 const loadProduct = async () => {
+  const id = Number((route.params as { id?: string }).id ?? '0');
+  if (Number.isNaN(id)) {
+    router.replace('/products');
+    return;
+  }
   try {
-    isLoadingProduct.value = true;
-    const product = await productService.getById(productId.value);
-    currentProduct.value = product;
+    isLoading.value = true;
+    const fetched = await productService.getById(id);
 
-    // Populate form with existing data
-    form.value.name = product.name;
-    form.value.description = product.description;
-    form.value.price = product.price;
+    const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
+    const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
 
-    // Extract category ID from URL
-    if (product.category) {
-      const categoryIdMatch = product.category.match(/\/categories\/(\d+)/);
-      if (categoryIdMatch) {
-        form.value.categoryId = parseInt(categoryIdMatch[1]);
-      }
-    }
+    currentProduct.value = {
+      ...fetched,
+      companyData: company,
+      categoryData: category,
+    };
 
-    // Set current image URL and extract image ID
-    if (product.image) {
-      currentImageUrl.value = product.image;
-
-      // Extract image ID from URL (e.g., /api/documents/123)
-      const imageIdMatch = product.image.match(/\/documents\/(\d+)/);
-      if (imageIdMatch) {
-        currentImageId.value = parseInt(imageIdMatch[1]);
-      }
-    }
-  } catch (error) {
-    console.error('Failed to load product:', error);
-    handleApiError(error);
-    router.push('/my-products');
+    form.value.name = currentProduct.value.name;
+    form.value.description = currentProduct.value.description;
+    form.value.price = currentProduct.value.price;
+    if (category) form.value.categoryId = category.id;
+    if (fetched.image) currentImageUrl.value = fetched.image;
   } finally {
-    isLoadingProduct.value = false;
+    isLoading.value = false;
   }
 };
 

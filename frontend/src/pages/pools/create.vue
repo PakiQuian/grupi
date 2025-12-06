@@ -110,16 +110,7 @@
                 </v-alert>
 
                 <!-- Submit Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="pool-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="pool-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-plus-circle</v-icon>
                   </template>
@@ -127,14 +118,7 @@
                 </v-btn>
 
                 <!-- Cancel Button -->
-                <v-btn
-                  variant="outlined"
-                  color="grey"
-                  size="large"
-                  block
-                  @click="handleCancel"
-                  :disabled="isLoading"
-                >
+                <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
                   </template>
@@ -158,6 +142,14 @@ import { poolService, productService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
 import { useLocationsStore } from '@/stores/locations';
 import type { Product } from '@/models';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_VERIFIED],
+  },
+});
 
 // Composables
 const router = useRouter();
@@ -192,15 +184,7 @@ const fieldErrors = ref({
 const locations = computed(() => locationsStore.items);
 
 const isFormValid = computed(() => {
-  return (
-    form.value.productId !== null &&
-    form.value.locationId !== null &&
-    form.value.minQuantity !== null &&
-    form.value.minQuantity >= 1 &&
-    form.value.downPayment !== null &&
-    form.value.downPayment >= 0 &&
-    form.value.downPayment <= 100
-  );
+  return form.value.productId !== null && form.value.locationId !== null && form.value.minQuantity !== null && form.value.minQuantity >= 1 && form.value.downPayment !== null && form.value.downPayment >= 0 && form.value.downPayment <= 100;
 });
 
 // Validation rules
@@ -208,16 +192,9 @@ const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
 
-const minQuantityRules = [
-  (v: number) => v !== null && v !== undefined || t('field_required'),
-  (v: number) => v >= 1 || t('pool_min_quantity_min'),
-];
+const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 1 || t('pool_min_quantity_min')];
 
-const downPaymentRules = [
-  (v: number) => v !== null && v !== undefined || t('field_required'),
-  (v: number) => v >= 0 || t('pool_down_payment_min'),
-  (v: number) => v <= 100 || t('pool_down_payment_max'),
-];
+const downPaymentRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 0 || t('pool_down_payment_min'), (v: number) => v <= 100 || t('pool_down_payment_max')];
 
 // Methods
 const formatCurrency = (price: number): string => {
@@ -230,7 +207,7 @@ const formatCurrency = (price: number): string => {
 const loadCompanyProducts = async () => {
   try {
     isLoadingProducts.value = true;
-    
+
     // Get current user's company
     const company = authStore.currentCompany;
     if (!company) {
@@ -239,7 +216,7 @@ const loadCompanyProducts = async () => {
 
     // Fetch products for this company
     const response = await productService.list({ company_id: company.id });
-    
+
     // Enrich products with image URLs
     companyProducts.value = response.data.map((product: Product) => ({
       ...product,
@@ -312,10 +289,7 @@ const handleCancel = () => {
 // Lifecycle
 onMounted(async () => {
   try {
-    await Promise.all([
-      loadCompanyProducts(),
-      loadLocations(),
-    ]);
+    await Promise.all([loadCompanyProducts(), loadLocations()]);
   } catch (error) {
     console.error('Failed to initialize pool creation:', error);
     handleApiError(error);
@@ -435,4 +409,3 @@ onMounted(async () => {
   }
 }
 </style>
-

@@ -130,7 +130,9 @@
       <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
-          <p class="text-body-2 text-medium-emphasis"><span class="font-weight-bold">{{ $t('total') }}:</span> {{ enrichedRequests.length }} {{ enrichedRequests.length === 1 ? $t('request') : $t('requests') }}</p>
+          <p class="text-body-2 text-medium-emphasis">
+            <span class="font-weight-bold">{{ $t('total') }}:</span> {{ enrichedRequests.length }} {{ enrichedRequests.length === 1 ? $t('request') : $t('requests') }}
+          </p>
         </v-col>
       </v-row>
 
@@ -198,6 +200,14 @@
 import { ref, computed, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import { useMyRequestsPage } from '@/composables/useMyRequestsPage';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.CLIENT],
+  },
+});
 
 // Composables
 const myRequestsPage = useMyRequestsPage();

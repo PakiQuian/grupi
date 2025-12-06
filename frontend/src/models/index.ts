@@ -8,3 +8,4 @@ export * from './Document';
 export * from './Request';
 export * from './Report';
 export * from './Reviewer';
+export * from './UserRole';

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { userService, api } from '@/services';
 import type { LoginCredentials, RegisterData, CompanyRegisterData } from '@/services/UserService';
 import type { User, Company, Location } from '@/models';
+import { UserRole } from '@/models/UserRole';
 import router from '@/router';
 import axios from 'axios';
 import i18n from '@/i18n';
@@ -18,14 +19,6 @@ interface AuthState {
   currentCompany: Company | null;
   preferredLocation: Location | null;
   accountValidated: boolean;
-}
-
-export enum UserRole {
-  ADMIN = 'ROLE_ADMIN',
-  COMPANY_VERIFIED = 'ROLE_COMPANY_VERIFIED',
-  COMPANY_UNVERIFIED = 'ROLE_COMPANY_UNVERIFIED',
-  COMPANY_PENDING = 'ROLE_COMPANY_PENDING',
-  CLIENT = 'ROLE_CLIENT',
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -68,6 +61,10 @@ export const useAuthStore = defineStore('auth', {
 
     companiesLink: (state): string | undefined => {
       return state.currentUser?.company;
+    },
+
+    getRole: (state): string | null => {
+      return state.role;
     },
   },
 

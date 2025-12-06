@@ -381,6 +381,12 @@ import { useAuthStore } from '@/stores/auth';
 import { useNotifications } from '@/composables/useNotifications';
 import type { LoginCredentials } from '@/services/UserService';
 
+definePage({
+  meta: {
+    requiresGuest: true,
+  },
+});
+
 // Composables
 const router = useRouter();
 const route = useRoute();

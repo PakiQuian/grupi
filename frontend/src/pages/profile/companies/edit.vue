@@ -49,19 +49,19 @@
                     />
                   </v-col>
                   <v-col cols="12" sm="6">
-                  <v-text-field
-                    v-model="form.phone"
-                    :label="$t('phone_number')"
-                    variant="outlined"
-                    density="comfortable"
-                    prepend-inner-icon="mdi-phone"
-                    color="primary"
-                    class="mb-2"
-                    :rules="phoneRules"
-                    :error-messages="fieldErrors.phone"
-                    counter="15"
-                    required
-                  />
+                    <v-text-field
+                      v-model="form.phone"
+                      :label="$t('phone_number')"
+                      variant="outlined"
+                      density="comfortable"
+                      prepend-inner-icon="mdi-phone"
+                      color="primary"
+                      class="mb-2"
+                      :rules="phoneRules"
+                      :error-messages="fieldErrors.phone"
+                      counter="15"
+                      required
+                    />
                   </v-col>
                 </v-row>
 
@@ -114,7 +114,7 @@
                         {{ $t('current') }}
                       </v-chip>
                     </div>
-                    <v-img :src="imagePreview || currentImageUrl" max-height="200" contain class="rounded" />
+                    <v-img :src="imagePreview || currentImageUrl || undefined" max-height="200" contain class="rounded" />
                   </v-card-text>
                 </v-card>
 
@@ -180,15 +180,32 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
-import { companyService, documentService } from '@/services';
+import { companyService, documentService, type EditCompanyData } from '@/services';
 import { useAuthStore } from '@/stores/auth';
 import type { Company } from '@/models';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_PENDING, UserRole.COMPANY_UNVERIFIED, UserRole.COMPANY_VERIFIED],
+  },
+  beforeEnter: (to, from, next) => {
+    const authStore = useAuthStore();
+
+    if (authStore.currentCompany === null) {
+      return next({ path: '/unauthorized' });
+    }
+
+    next();
+  },
+});
 
 // Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
-const { showSuccess, handleApiError } = useNotifications();
+const { showError, showSuccess, handleApiError } = useNotifications();
 const authStore = useAuthStore();
 
 // Refs
@@ -197,7 +214,7 @@ const isLoading = ref(false);
 const isLoadingCompany = ref(true);
 const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
-const currentCompany = ref<Company | null>(null);
+const company = ref<Company | null>(null);
 const currentImageUrl = ref<string | null>(null);
 const currentImageId = ref<number | null>(null);
 
@@ -218,9 +235,6 @@ const fieldErrors = ref({
   cbu: '',
   document: '',
 });
-
-// Company ID from route
-const companyId = computed(() => parseInt(route.params.id as string));
 
 // Computed
 const isFormValid = computed(() => {
@@ -250,10 +264,7 @@ const phoneRules = [
   },
 ];
 
-const addressRules = [
-  (v: string) => !!v || t('field_required'),
-  (v: string) => (v && v.length >= 1 && v.length <= 100) || t('company_address_length'),
-];
+const addressRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 100) || t('company_address_length')];
 
 const cbuRules = [
   (v: string) => !!v || t('field_required'),
@@ -290,33 +301,16 @@ const imageRules = [
 const loadCompany = async () => {
   try {
     isLoadingCompany.value = true;
-    const company = await companyService.getById(companyId.value);
-    currentCompany.value = company;
+    company.value = authStore.currentCompany!;
 
-    // Populate form with existing data
-    form.value.name = company.name;
-    form.value.address = company.address;
-    form.value.email = company.email;
-    form.value.phone = company.phone;
-    form.value.cbu = company.cbu;
+    form.value.name = company.value.name;
+    form.value.address = company.value.address;
+    form.value.email = company.value.email;
+    form.value.phone = company.value.phone;
+    form.value.cbu = company.value.cbu;
 
-    // Set current image URL and extract image ID
-    const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
-
-    // First try documentId (direct number)
-    if (company.documentId) {
-      currentImageId.value = company.documentId;
-      currentImageUrl.value = `${baseURL}/documents/${company.documentId}`;
-    } else if (company.imageId) {
-      // Otherwise try to extract from imageId URI
-      if (typeof company.imageId === 'string') {
-        currentImageUrl.value = company.imageId;
-        // Extract image ID from URL (e.g., /api/documents/123)
-        const imageIdMatch = company.imageId.match(/\/documents\/(\d+)/);
-        if (imageIdMatch) {
-          currentImageId.value = parseInt(imageIdMatch[1]);
-        }
-      }
+    if (company.value.image) {
+      currentImageUrl.value = company.value.image;
     }
   } catch (error) {
     console.error('Failed to load company:', error);
@@ -390,17 +384,20 @@ const handleUpdate = async () => {
       }
     }
 
-    // Backend CompanyForm requires imageId, so we always include it
-    // Note: The service.edit() method doesn't use imageId, but form validation requires it
-    const updateData = {
+    if (!imageIdToUse) {
+      showError(t('company_image_required'));
+      return;
+    }
+
+    const updateData: EditCompanyData = {
       address: form.value.address,
       email: form.value.email,
       phone: form.value.phone,
       cbu: form.value.cbu,
-      imageId: imageIdToUse || undefined,
+      imageId: imageIdToUse,
     };
 
-    await companyService.update(companyId.value, updateData);
+    await companyService.update(company.value!.id, updateData);
 
     // Refresh user and company data
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
@@ -564,4 +561,3 @@ onMounted(async () => {
   }
 }
 </style>
-

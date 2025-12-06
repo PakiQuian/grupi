@@ -212,6 +212,14 @@ import { ref, onMounted } from 'vue';
 import { useCompaniesPage } from '@/composables/useCompaniesPage';
 import ValidateCompanyDialog from '@/components/ValidateCompanyDialog.vue';
 import type { EnrichedCompany } from '@/models';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.ADMIN],
+  },
+});
 
 // Composables
 const companiesPage = useCompaniesPage();

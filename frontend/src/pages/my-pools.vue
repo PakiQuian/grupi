@@ -42,26 +42,12 @@
             <v-col cols="12" md="3" class="text-center text-md-right">
               <v-tooltip v-if="!hasCbu" :text="$t('cbu_required_create_pool')">
                 <template v-slot:activator="{ props: tooltipProps }">
-                  <v-btn
-                    v-bind="tooltipProps"
-                    color="primary"
-                    size="large"
-                    :disabled="true"
-                    prepend-icon="mdi-plus-circle"
-                    class="create-btn elevation-6 rounded-xl"
-                  >
+                  <v-btn v-bind="tooltipProps" color="primary" size="large" :disabled="true" prepend-icon="mdi-plus-circle" class="create-btn elevation-6 rounded-xl">
                     {{ $t('create_pool') }}
                   </v-btn>
                 </template>
               </v-tooltip>
-              <v-btn
-                v-else
-                color="primary"
-                size="large"
-                class="create-btn elevation-6 rounded-xl"
-                to="/pools/create"
-                prepend-icon="mdi-plus-circle"
-              >
+              <v-btn v-else color="primary" size="large" class="create-btn elevation-6 rounded-xl" to="/pools/create" prepend-icon="mdi-plus-circle">
                 {{ $t('create_pool') }}
               </v-btn>
             </v-col>
@@ -142,23 +128,23 @@
       <!-- Pools Grid -->
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="8">
-        <!-- Loading Skeletons -->
-        <template v-if="isLoading">
-          <v-row>
-            <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
-              <v-skeleton-loader type="card" />
-            </v-col>
-          </v-row>
-        </template>
+          <!-- Loading Skeletons -->
+          <template v-if="isLoading">
+            <v-row>
+              <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
+                <v-skeleton-loader type="card" />
+              </v-col>
+            </v-row>
+          </template>
 
-        <!-- Pool Cards -->
-        <template v-else>
-          <v-row>
-            <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
-              <MyPoolCard :enrichedPool="enrichedPool" />
-            </v-col>
-          </v-row>
-        </template>
+          <!-- Pool Cards -->
+          <template v-else>
+            <v-row>
+              <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
+                <MyPoolCard :enrichedPool="enrichedPool" />
+              </v-col>
+            </v-row>
+          </template>
         </v-col>
       </v-row>
 
@@ -178,6 +164,14 @@ import MyPoolCard from '@/components/MyPoolCard.vue';
 import { useMyPoolsPage } from '@/composables/useMyPoolsPage';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_PENDING, UserRole.COMPANY_UNVERIFIED, UserRole.COMPANY_VERIFIED],
+  },
+});
 
 // Composables
 const myPoolsPage = useMyPoolsPage();

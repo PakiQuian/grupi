@@ -119,14 +119,26 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { userService } from '@/services';
 import { useRouter } from 'vue-router';
 import { useNotifications } from '@/composables/useNotifications';
 
+definePage({
+  meta: {
+    requiresAuth: true,
+  },
+  beforeEnter: async (to, from, next) => {
+    const authStore = useAuthStore();
+
+    if (authStore.accountValidated) {
+      return next({ path: '/' });
+    }
+    return next();
+  },
+});
+
 const { t } = useI18n();
-const userStore = useUsersStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const { showSuccess, showError } = useNotifications();

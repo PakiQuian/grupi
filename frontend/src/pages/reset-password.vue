@@ -109,6 +109,12 @@ import { useRouter, useRoute } from 'vue-router';
 import { useNotifications } from '@/composables/useNotifications';
 import { userService } from '@/services';
 
+definePage({
+  meta: {
+    requiresGuest: true,
+  },
+});
+
 // Composables
 const router = useRouter();
 const route = useRoute();

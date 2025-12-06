@@ -53,20 +53,20 @@
                     />
                   </v-col>
                   <v-col cols="12" sm="6">
-                  <v-text-field
-                    v-model="form.phone"
-                    :label="$t('phone_number')"
-                    :placeholder="$t('phone_placeholder')"
-                    variant="outlined"
-                    density="comfortable"
-                    prepend-inner-icon="mdi-phone"
-                    color="primary"
-                    class="mb-2"
-                    :rules="phoneRules"
-                    :error-messages="fieldErrors.phone"
-                    counter="15"
-                    required
-                  />
+                    <v-text-field
+                      v-model="form.phone"
+                      :label="$t('phone_number')"
+                      :placeholder="$t('phone_placeholder')"
+                      variant="outlined"
+                      density="comfortable"
+                      prepend-inner-icon="mdi-phone"
+                      color="primary"
+                      class="mb-2"
+                      :rules="phoneRules"
+                      :error-messages="fieldErrors.phone"
+                      counter="15"
+                      required
+                    />
                   </v-col>
                 </v-row>
 
@@ -139,16 +139,7 @@
                 </v-card>
 
                 <!-- Submit Button -->
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="isLoading"
-                  :disabled="!isFormValid"
-                  class="company-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="company-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-plus-circle</v-icon>
                   </template>
@@ -156,14 +147,7 @@
                 </v-btn>
 
                 <!-- Cancel Button -->
-                <v-btn
-                  variant="outlined"
-                  color="grey"
-                  size="large"
-                  block
-                  @click="handleCancel"
-                  :disabled="isLoading"
-                >
+                <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
                   </template>
@@ -186,6 +170,7 @@ import { useNotifications } from '@/composables/useNotifications';
 import { companyService, documentService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
 import type { CreateCompanyData } from '@/services/CompanyService';
+import { UserRole } from '@/models/UserRole';
 
 // Composables
 const router = useRouter();
@@ -198,6 +183,22 @@ const companyForm = ref();
 const isLoading = ref(false);
 const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_PENDING],
+  },
+  beforeEnter: (to, from, next) => {
+    const authStore = useAuthStore();
+
+    if (authStore.currentCompany === null) {
+      return next({ path: '/unauthorized' });
+    }
+
+    next();
+  },
+});
 
 // Form data
 const form = ref<CreateCompanyData>({
@@ -221,14 +222,7 @@ const fieldErrors = ref({
 
 // Computed
 const isFormValid = computed(() => {
-  return (
-    form.value.name &&
-    form.value.email &&
-    form.value.address &&
-    form.value.phone &&
-    form.value.cbu &&
-    imageFile.value !== null
-  );
+  return form.value.name && form.value.email && form.value.address && form.value.phone && form.value.cbu && imageFile.value !== null;
 });
 
 // Validation rules
@@ -236,10 +230,7 @@ const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
 
-const nameRules = [
-  (v: string) => !!v || t('field_required'),
-  (v: string) => (v && v.length >= 1 && v.length <= 30) || t('company_name_length'),
-];
+const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 30) || t('company_name_length')];
 
 const emailRules = [
   (v: string) => !!v || t('field_required'),
@@ -259,10 +250,7 @@ const phoneRules = [
   },
 ];
 
-const addressRules = [
-  (v: string) => !!v || t('field_required'),
-  (v: string) => (v && v.length >= 1 && v.length <= 100) || t('company_address_length'),
-];
+const addressRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 100) || t('company_address_length')];
 
 const cbuRules = [
   (v: string) => !!v || t('field_required'),
@@ -514,4 +502,3 @@ const handleCancel = () => {
   }
 }
 </style>
-

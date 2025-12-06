@@ -202,6 +202,12 @@ import { useNotifications } from '@/composables/useNotifications';
 import { useLocationsStore } from '@/stores/locations';
 import { userService } from '@/services';
 
+definePage({
+  meta: {
+    requiresGuest: true,
+  },
+});
+
 // Composables
 const router = useRouter();
 const { t } = useI18n();

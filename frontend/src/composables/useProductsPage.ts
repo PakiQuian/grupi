@@ -1,12 +1,12 @@
 import { ref, computed, watch, nextTick } from 'vue';
 import { useNotifications } from '@/composables/useNotifications';
-import { useBaseSearch } from '@/composables/useBaseSearch';
+import { useBaseSearch, type BaseFilters } from '@/composables/useBaseSearch';
 import { productService } from '@/services';
 import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import type { Product } from '@/models';
 
-interface ProductFilters {
+interface ProductFilters extends BaseFilters {
   search: string;
   companyId: number | null;
   categoryId: number | null;
@@ -14,6 +14,7 @@ interface ProductFilters {
   priceMax: number | null;
   orderBy: string;
   desc: boolean;
+  status: null;
 }
 
 const initialFilters: ProductFilters = {
@@ -24,6 +25,7 @@ const initialFilters: ProductFilters = {
   priceMax: null,
   orderBy: 'price',
   desc: false,
+  status: null,
 };
 
 const sortOptions = [

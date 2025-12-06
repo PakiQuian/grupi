@@ -159,7 +159,14 @@ import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
 import { productService, documentService } from '@/services';
 import { useCategoriesStore } from '@/stores/categories';
-import type { Category } from '@/models';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_VERIFIED],
+  },
+});
 
 // Composables
 const router = useRouter();

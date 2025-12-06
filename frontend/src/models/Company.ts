@@ -13,7 +13,7 @@ export interface Company {
 
   ownerId: number;
   documentId?: number;
-  imageId?: string;
+  image?: string;
 
   validated: boolean;
 

@@ -6,14 +6,7 @@
           <!-- Image -->
           <v-col cols="12" md="6" class="image-col d-flex align-center justify-center">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100" />
-            <v-img
-              v-else
-              :src="productImage"
-              :alt="product?.name"
-              max-height="420"
-              contain
-              class="product-image"
-            >
+            <v-img v-else :src="productImage" :alt="product?.name" max-height="420" contain class="product-image">
               <template #placeholder>
                 <div class="d-flex align-center justify-center fill-height">
                   <v-progress-circular indeterminate color="grey"></v-progress-circular>
@@ -30,10 +23,10 @@
             <div v-else-if="product">
               <div class="d-flex align-center mb-3 ga-2 flex-wrap">
                 <v-chip color="primary" variant="tonal" size="small" prepend-icon="mdi-tag" class="mr-2">
-                  {{ product.categoryData?.name ?? t("product_detail.uncategorized") }}
+                  {{ product.categoryData?.name ?? t('product_detail.uncategorized') }}
                 </v-chip>
                 <v-chip color="secondary" variant="tonal" size="small" prepend-icon="mdi-domain">
-                  {{ product.companyData?.name ?? t("product_detail.unknown_company") }}
+                  {{ product.companyData?.name ?? t('product_detail.unknown_company') }}
                 </v-chip>
               </div>
 
@@ -44,18 +37,7 @@
                   {{ formatCurrency(product.price) }}
                 </div>
                 <div class="d-flex align-center">
-                  <v-rating
-                    :model-value="product.rating"
-                    color="warning"
-                    density="compact"
-                    half-increments
-                    readonly
-                    size="small"
-                    empty-icon="mdi-star-outline"
-                    full-icon="mdi-star"
-                    half-icon="mdi-star-half-full"
-                    class="mr-1"
-                  />
+                  <v-rating :model-value="product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-1" />
                   <span class="text-body-2 text-medium-emphasis">
                     {{ ratingLabel }}
                   </span>
@@ -64,16 +46,16 @@
 
               <div class="d-flex align-center flex-wrap ga-2 mb-4">
                 <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-ray-start-arrow">
-                  {{ t("product_detail.active_pools_count", { count: activePoolsCount }) }}
+                  {{ t('product_detail.active_pools_count', { count: activePoolsCount }) }}
                 </v-chip>
                 <v-chip size="small" color="secondary" variant="tonal" prepend-icon="mdi-finance">
-                  {{ t("product_detail.total_pools_count", { count: totalPoolsCount }) }}
+                  {{ t('product_detail.total_pools_count', { count: totalPoolsCount }) }}
                 </v-chip>
                 <v-chip size="small" color="success" variant="tonal" prepend-icon="mdi-check-decagram">
-                  {{ t("product_detail.finished_pools_count", { count: finishedPoolsCount }) }}
+                  {{ t('product_detail.finished_pools_count', { count: finishedPoolsCount }) }}
                 </v-chip>
                 <v-chip size="small" color="warning" variant="tonal" prepend-icon="mdi-message-text-outline">
-                  {{ t("product_detail.reviews_count", { count: reviews.length }) }}
+                  {{ t('product_detail.reviews_count', { count: reviews.length }) }}
                 </v-chip>
               </div>
 
@@ -87,20 +69,18 @@
                 <div class="d-flex align-center">
                   <v-icon color="primary" class="mr-2">mdi-office-building</v-icon>
                   <span class="text-body-2 text-medium-emphasis">
-                    {{ product.companyData?.name ?? t("product_detail.unknown_company") }}
+                    {{ product.companyData?.name ?? t('product_detail.unknown_company') }}
                   </span>
                 </div>
                 <div class="d-flex align-center">
                   <v-icon color="primary" class="mr-2">mdi-tag-multiple</v-icon>
                   <span class="text-body-2 text-medium-emphasis">
-                    {{ product.categoryData?.name ?? t("product_detail.no_category") }}
+                    {{ product.categoryData?.name ?? t('product_detail.no_category') }}
                   </span>
                 </div>
               </div>
             </div>
-            <div v-else class="text-center py-8 text-medium-emphasis">
-              Could not load product.
-            </div>
+            <div v-else class="text-center py-8 text-medium-emphasis">Could not load product.</div>
           </v-col>
         </v-row>
       </v-card>
@@ -109,7 +89,7 @@
       <section v-if="activePools.length" class="mt-8 section-block">
         <div class="section-header">
           <h2 class="text-subtitle-1 section-title mb-2">
-            {{ t("product_detail.active_pools_section") }}
+            {{ t('product_detail.active_pools_section') }}
           </h2>
         </div>
         <div class="horizontal-scroll-pools">
@@ -125,7 +105,7 @@
       <section class="section-block">
         <div class="section-header">
           <h2 class="text-subtitle-1 section-title mb-2">
-            {{ t("product_detail.reviews_title") }}
+            {{ t('product_detail.reviews_title') }}
           </h2>
         </div>
 
@@ -137,38 +117,17 @@
                 <div class="d-flex align-center">
                   <div class="text-h3 font-weight-bold mr-3">{{ (product.rating || 0).toFixed(1) }}</div>
                   <div>
-                    <v-rating
-                      :model-value="product.rating || 0"
-                      color="warning"
-                      density="comfortable"
-                      half-increments
-                      readonly
-                      size="large"
-                      empty-icon="mdi-star-outline"
-                      full-icon="mdi-star"
-                      half-icon="mdi-star-half-full"
-                      class="mb-1"
-                    />
+                    <v-rating :model-value="product.rating || 0" color="warning" density="comfortable" half-increments readonly size="large" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mb-1" />
                     <div class="text-body-2 text-medium-emphasis">
-                      {{ t("product_detail.total_ratings", { count: totalRatings }) }}
+                      {{ t('product_detail.total_ratings', { count: totalRatings }) }}
                     </div>
                   </div>
                 </div>
 
                 <div class="flex-grow-1">
-                  <div
-                    v-for="star in [5,4,3,2,1]"
-                    :key="star"
-                    class="d-flex align-center mb-1"
-                  >
-                    <span class="text-caption text-medium-emphasis mr-2" style="width: 12px;">{{ star }}</span>
-                    <v-progress-linear
-                      :model-value="ratingPercents[star] || 0"
-                      height="8"
-                      color="primary"
-                      bg-color="grey-lighten-3"
-                      class="flex-grow-1 mr-2"
-                    />
+                  <div v-for="star in [5, 4, 3, 2, 1]" :key="star" class="d-flex align-center mb-1">
+                    <span class="text-caption text-medium-emphasis mr-2" style="width: 12px">{{ star }}</span>
+                    <v-progress-linear :model-value="ratingPercents[star] || 0" height="8" color="primary" bg-color="grey-lighten-3" class="flex-grow-1 mr-2" />
                     <v-icon size="x-small" color="warning">mdi-star</v-icon>
                   </div>
                 </div>
@@ -179,41 +138,22 @@
           <!-- Reviews List (Right) -->
           <v-col cols="12" md="8" lg="9">
             <div v-if="reviews.length" class="reviews-list">
-              <v-card
-                v-for="review in reviews"
-                :key="review.id"
-                class="mb-3 rounded-lg elevation-1"
-              >
+              <v-card v-for="review in reviews" :key="review.id" class="mb-3 rounded-lg elevation-1">
                 <v-card-text>
                   <div class="d-flex align-center justify-space-between mb-2">
                     <div class="d-flex align-center">
-                      <v-rating
-                        :model-value="review.rating"
-                        color="warning"
-                        density="compact"
-                        half-increments
-                        readonly
-                        size="small"
-                        empty-icon="mdi-star-outline"
-                        full-icon="mdi-star"
-                        half-icon="mdi-star-half-full"
-                        class="mr-2"
-                      />
-                      <span class="text-caption text-medium-emphasis">
-                        {{ review.rating.toFixed(1) }} / 5
-                      </span>
+                      <v-rating :model-value="review.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
+                      <span class="text-caption text-medium-emphasis"> {{ review.rating.toFixed(1) }} / 5 </span>
                     </div>
                     <div class="d-flex align-center text-caption text-medium-emphasis">
                       <v-icon size="small" color="primary" class="mr-1">mdi-calendar</v-icon>
-                      <span>{{ formatDate(review.createdAt) || t("product_detail.unknown_date") }}</span>
+                      <span>{{ formatDate(review.createdAt) || t('product_detail.unknown_date') }}</span>
                     </div>
                   </div>
                   <div v-if="review.reviewer" class="mb-2">
                     <div class="d-flex align-center mb-1">
                       <v-icon size="small" color="primary" class="mr-1">mdi-account</v-icon>
-                      <span class="text-body-2 font-weight-medium">
-                        {{ review.reviewer.firstName }} {{ review.reviewer.lastName }}
-                      </span>
+                      <span class="text-body-2 font-weight-medium"> {{ review.reviewer.firstName }} {{ review.reviewer.lastName }} </span>
                     </div>
                     <div class="d-flex align-center text-caption text-medium-emphasis">
                       <v-icon size="small" color="primary" class="mr-1">mdi-email</v-icon>
@@ -221,12 +161,12 @@
                     </div>
                   </div>
                   <p class="text-body-2 text-medium-emphasis mb-0">
-                    {{ review.description || t("product_detail.no_comment") }}
+                    {{ review.description || t('product_detail.no_comment') }}
                   </p>
                 </v-card-text>
               </v-card>
             </div>
-            <div v-else class="text-medium-emphasis text-center py-8">{{ t("product_detail.no_reviews") }}</div>
+            <div v-else class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
           </v-col>
         </v-row>
       </section>
@@ -237,7 +177,7 @@
       <section v-if="similarProducts.length" class="mt-10 section-block">
         <div class="section-header">
           <h2 class="text-subtitle-1 section-title mb-2">
-            {{ t("product_detail.similar_products") }}
+            {{ t('product_detail.similar_products') }}
           </h2>
         </div>
         <div class="horizontal-scroll-pools">
@@ -251,7 +191,7 @@
       <section v-if="otherPools.length" class="mt-10 section-block">
         <div class="section-header">
           <h2 class="text-subtitle-1 section-title mb-2">
-            {{ t("product_detail.other_pools") }}
+            {{ t('product_detail.other_pools') }}
           </h2>
         </div>
         <div class="horizontal-scroll-pools">
@@ -265,22 +205,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
-import type { Product } from "@/models/Product";
-import type { EnrichedPool, Pool } from "@/models";
-import type { Company, Category } from "@/models";
-import ProductCard from "@/components/ProductCard.vue";
-import PoolCard from "@/components/PoolCard.vue";
-import { productService, poolService } from "@/services";
-import api from "@/services/api";
-import { useCompaniesStore } from "@/stores/companies";
-import { useCategoriesStore } from "@/stores/categories";
-import { useLocationsStore } from "@/stores/locations";
-import { useProductsStore } from "@/stores/products";
-import { useReviewersStore } from "@/stores/reviewers";
-import type { Reviewer } from "@/models";
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import type { EnrichedProduct, Product } from '@/models/Product';
+import type { EnrichedPool, Pool } from '@/models';
+import type { Company, Category } from '@/models';
+import ProductCard from '@/components/ProductCard.vue';
+import PoolCard from '@/components/PoolCard.vue';
+import { productService, poolService } from '@/services';
+import api from '@/services/api';
+import { useCompaniesStore } from '@/stores/companies';
+import { useCategoriesStore } from '@/stores/categories';
+import { useLocationsStore } from '@/stores/locations';
+import { useProductsStore } from '@/stores/products';
+import { useReviewersStore } from '@/stores/reviewers';
+import type { Reviewer } from '@/models';
 
 const route = useRoute();
 const router = useRouter();
@@ -291,29 +231,23 @@ const productsStore = useProductsStore();
 const reviewersStore = useReviewersStore();
 const { t } = useI18n();
 
-const product = ref<Product | null>(null);
+const product = ref<EnrichedProduct | null>(null);
 const isLoading = ref(true);
-const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 const activePools = ref<EnrichedPool[]>([]);
 const otherPools = ref<EnrichedPool[]>([]);
 const similarProducts = ref<{ product: Product; company?: Company; category?: Category }[]>([]);
 const reviews = ref<{ id: number; rating: number; description?: string; createdAt?: string; reviewer?: Reviewer }[]>([]);
 
 const productImage = computed(() => {
-  if (product.value?.documentId) {
-    return `${baseURL}/documents/${product.value.documentId}`;
-  }
   if (product.value?.image) {
-    return product.value.image as string;
+    return product.value.image;
   }
-  return product.value?.imageUrl || "";
+  return '';
 });
 
 const activePoolsCount = computed(() => activePools.value.length);
 const totalPoolsCount = computed(() => activePools.value.length + otherPools.value.length);
-const finishedPoolsCount = computed(() =>
-  [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === "FINISHED").length
-);
+const finishedPoolsCount = computed(() => [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === 'FINISHED').length);
 
 const totalRatings = computed(() => {
   if (!product.value) return 0;
@@ -337,22 +271,22 @@ const ratingPercents = computed<Record<number, number>>(() => {
 });
 
 const ratingLabel = computed(() => {
-  if (!product.value) return "";
+  if (!product.value) return '';
   const r = product.value.rating;
-  return r > 0 ? `${r.toFixed(1)} / 5` : t("product_detail.no_reviews");
+  return r > 0 ? `${r.toFixed(1)} / 5` : t('product_detail.no_reviews');
 });
 
 const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   }).format(price);
 };
 
 const loadProduct = async () => {
-  const id = Number(route.params.id);
+  const id = Number((route.params as { id?: string }).id);
   if (Number.isNaN(id)) {
-    router.replace("/products");
+    router.replace('/products');
     return;
   }
   try {
@@ -369,19 +303,14 @@ const loadProduct = async () => {
       categoryData: category,
     };
 
-    await Promise.all([
-      loadActivePools(fetched.id, fetched),
-      loadSimilarProducts(category, company, fetched.id),
-      loadOtherPools(category, fetched.id),
-      loadReviews(fetched.id),
-    ]);
+    await Promise.all([loadActivePools(fetched.id, fetched), loadSimilarProducts(category, company, fetched.id), loadOtherPools(category, fetched.id), loadReviews(fetched.id)]);
   } finally {
     isLoading.value = false;
   }
 };
 
 const goBack = () => {
-  router.push("/products");
+  router.push('/products');
 };
 
 onMounted(() => {
@@ -395,18 +324,18 @@ const idFromUri = (uri?: string | null): number | null => {
 };
 
 const statusMap: Record<number, string> = {
-  0: "AVAILABLE",
-  1: "DELIVERING",
-  2: "PAUSED",
-  3: "CANCELLED",
-  4: "FINISHED",
+  0: 'AVAILABLE',
+  1: 'DELIVERING',
+  2: 'PAUSED',
+  3: 'CANCELLED',
+  4: 'FINISHED',
 };
 
 const getStatusName = (status: any): string => {
-  if (typeof status === "number") {
-    return statusMap[status] || "";
+  if (typeof status === 'number') {
+    return statusMap[status] || '';
   }
-  return typeof status === "string" ? status : status?.name || "";
+  return typeof status === 'string' ? status : status?.name || '';
 };
 
 const enrichPool = async (pool: Pool, productOverride?: Product): Promise<EnrichedPool | null> => {
@@ -424,7 +353,7 @@ const enrichPool = async (pool: Pool, productOverride?: Product): Promise<Enrich
       category,
     };
   } catch (e) {
-    console.error("Failed to enrich pool", e);
+    console.error('Failed to enrich pool', e);
     return null;
   }
 };
@@ -435,7 +364,7 @@ const loadActivePools = async (productId: number, productData: Product) => {
     const enriched = await Promise.all(response.data.map((p) => enrichPool(p, productData)));
     activePools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
-    console.error("Failed to load active pools", e);
+    console.error('Failed to load active pools', e);
   }
 };
 
@@ -447,7 +376,7 @@ const loadOtherPools = async (category?: Category, productId?: number) => {
     const enriched = await Promise.all(pools.map((p) => enrichPool(p)));
     otherPools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
-    console.error("Failed to load other pools", e);
+    console.error('Failed to load other pools', e);
   }
 };
 
@@ -459,9 +388,7 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
     if (catId) params.category_id = catId;
     else if (companyId) params.company_id = companyId;
     const response = await productService.list(params);
-    const items = response.data
-      .filter((p) => p.id !== currentId)
-      .slice(0, 10);
+    const items = response.data.filter((p) => p.id !== currentId).slice(0, 10);
 
     const enriched = await Promise.all(
       items.map(async (p) => {
@@ -472,7 +399,7 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
     );
     similarProducts.value = enriched;
   } catch (e) {
-    console.error("Failed to load similar products", e);
+    console.error('Failed to load similar products', e);
   }
 };
 
@@ -480,7 +407,7 @@ const loadReviews = async (productId: number) => {
   try {
     const response = await api.get(`/products/${productId}/reviews`);
     const reviewsData = response.data || [];
-    
+
     // Fetch reviewer information for each review
     const enrichedReviews = await Promise.all(
       reviewsData.map(async (r: any) => {
@@ -489,7 +416,7 @@ const loadReviews = async (productId: number) => {
           try {
             reviewer = await reviewersStore.fetch(r.reviewer);
           } catch (e) {
-            console.error("Failed to fetch reviewer for review", r.id, e);
+            console.error('Failed to fetch reviewer for review', r.id, e);
           }
         }
         return {
@@ -501,7 +428,7 @@ const loadReviews = async (productId: number) => {
         };
       })
     );
-    
+
     reviews.value = enrichedReviews;
   } catch {
     reviews.value = [];
@@ -509,9 +436,9 @@ const loadReviews = async (productId: number) => {
 };
 
 const formatDate = (value?: string) => {
-  if (!value) return "";
+  if (!value) return '';
   const d = new Date(value);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString();
+  return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
 };
 </script>
 

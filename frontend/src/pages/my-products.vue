@@ -144,6 +144,14 @@ import ProductCard from '@/components/ProductCard.vue';
 import { useMyProductsPage } from '@/composables/useMyProductsPage';
 import { productService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
+import { UserRole } from '@/models/UserRole';
+
+definePage({
+  meta: {
+    requiresAuth: true,
+    allowedRoles: [UserRole.COMPANY_PENDING, UserRole.COMPANY_UNVERIFIED, UserRole.COMPANY_VERIFIED],
+  },
+});
 
 // Composables
 const myProductsPage = useMyProductsPage();
