@@ -425,16 +425,10 @@ const handleLogin = async () => {
 
   try {
     fieldErrors.value = { email: '', password: '' };
-
     await authStore.login(credentials.value);
-
     const redirect = (route.query.redirect as string) || '/';
     router.push(redirect);
-  } catch (err) {
-    const error = err as any;
-    if (error?.response?.data?.fieldErrors) {
-      fieldErrors.value = error.response.data.fieldErrors;
-    }
+  } catch (error: any) {
     showError(t('invalid_login'));
   }
 };

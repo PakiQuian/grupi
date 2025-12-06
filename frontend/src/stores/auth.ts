@@ -365,7 +365,7 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
-      router.push('/');
+      router.push('/login');
 
       this.$reset();
 
