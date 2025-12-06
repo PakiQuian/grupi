@@ -43,7 +43,10 @@ export const useAuthStore = defineStore('auth', {
       if (state.currentUser?.isCompany) return true;
       return state.role === UserRole.COMPANY_VERIFIED || state.role === UserRole.COMPANY_UNVERIFIED || state.role === UserRole.COMPANY_PENDING;
     },
-    isUser: (state) => state.role === UserRole.CLIENT,
+    isUser: (state) => {
+      if (!state.currentUser?.isCompany) return true;
+      return state.role === UserRole.CLIENT;
+    },
     hasRole: (state) => (role: UserRole | string) => state.role === role,
 
     hasLocation: (state): boolean => {
@@ -182,9 +185,9 @@ export const useAuthStore = defineStore('auth', {
       try {
         const authData = await userService.authenticate(credentials);
         this.setAuthData(authData);
-        this.accountValidated = authData.accountValidated as boolean;
 
         await this.fetchUserCompanyAndLocation(authData.userId, authData.role);
+        this.accountValidated = this.currentUser?.validated || false;
       } catch (err: any) {
         this.error = err?.message || 'Login failed';
         this.logout();

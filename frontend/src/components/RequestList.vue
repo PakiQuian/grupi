@@ -12,7 +12,7 @@
             <th class="text-left">{{ t('pool_detail.block_status') }}</th>
             <th class="text-left">{{ t('pool_detail.quantity_label') }}</th>
             <th class="text-left">{{ t('pool_detail.price') }}</th>
-            <th v-if="poolDownPayment > 0" class="text-left">{{ t('pool_detail.down_payment') }}</th>
+            <th v-if="poolDownPayment > 0" class="text-left">{{ t('pool_detail.down_payment', { percent : poolDownPayment }) }}</th>
             <th v-if="poolDownPayment > 0" class="text-left">{{ t('pool_detail.receipt') }}</th>
             <th v-if="showFinalPaymentColumn" class="text-left">{{ t('pool_detail.final_payment') }}</th>
             <th v-if="showFinalPaymentColumn" class="text-left">{{ t('pool_detail.receipt') }}</th>
@@ -91,80 +91,109 @@
                 <!-- Pending Requests Actions -->
                 <template v-if="status === 'pending'">
                   <!-- Accept Button -->
-                  <v-btn
-                    v-if="canAcceptRequest(request)"
-                    icon="mdi-check"
-                    size="small"
-                    color="success"
-                    :title="t('pool_detail.accept')"
-                    @click="handleAccept(request.id)"
-                    :loading="actionLoading === request.id"
-                  />
-                  <v-btn
-                    v-else
-                    icon="mdi-check"
-                    size="small"
-                    disabled
-                    :title="getAcceptDisabledReason(request)"
-                  />
+                  <v-tooltip v-if="canAcceptRequest(request)" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-check"
+                        size="small"
+                        color="success"
+                        @click="handleAccept(request.id)"
+                        :loading="actionLoading === request.id"
+                      />
+                    </template>
+                    <span>{{ t('pool_detail.accept') }}</span>
+                  </v-tooltip>
+                  <v-tooltip v-else location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-check"
+                        size="small"
+                        disabled
+                      />
+                    </template>
+                    <span>{{ getAcceptDisabledReason(request) }}</span>
+                  </v-tooltip>
 
                   <!-- Reject Button -->
-                  <v-btn
-                    icon="mdi-close"
-                    size="small"
-                    color="error"
-                    :title="t('pool_detail.reject')"
-                    @click="rejectingRequestId = request.id; showRejectDialog = true"
-                    :loading="actionLoading === request.id"
-                  />
+                  <v-tooltip location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-close"
+                        size="small"
+                        color="error"
+                        @click="rejectingRequestId = request.id; showRejectDialog = true"
+                        :loading="actionLoading === request.id"
+                      />
+                    </template>
+                    <span>{{ t('pool_detail.reject') }}</span>
+                  </v-tooltip>
                 </template>
 
                 <!-- Accepted Requests Actions -->
                 <template v-if="status === 'accepted' || status === 'undelivered'">
                   <!-- Unaccept Button (if pool is AVAILABLE/PAUSED) -->
-                  <v-btn
-                    v-if="poolStatus === PoolStatus.AVAILABLE || poolStatus === PoolStatus.PAUSED"
-                    icon="mdi-undo"
-                    size="small"
-                    color="error"
-                    :title="t('pool_detail.unaccept')"
-                    @click="unacceptingRequestId = request.id; showUnacceptDialog = true"
-                    :loading="actionLoading === request.id"
-                  />
+                  <v-tooltip v-if="poolStatus === PoolStatus.AVAILABLE || poolStatus === PoolStatus.PAUSED" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-undo"
+                        size="small"
+                        color="error"
+                        @click="unacceptingRequestId = request.id; showUnacceptDialog = true"
+                        :loading="actionLoading === request.id"
+                      />
+                    </template>
+                    <span>{{ t('pool_detail.unaccept') }}</span>
+                  </v-tooltip>
 
                   <!-- Deliver Button (if pool is DELIVERING) -->
                   <template v-else-if="poolStatus === PoolStatus.DELIVERING">
-                    <v-btn
-                      v-if="request.finalPaymentDocumentId"
-                      icon="mdi-truck-delivery"
-                      size="small"
-                      color="success"
-                      :title="t('pool_detail.deliver')"
-                      @click="handleDeliver(request.id)"
-                      :loading="actionLoading === request.id"
-                    />
-                    <v-btn
-                      v-else
-                      icon="mdi-truck-delivery"
-                      size="small"
-                      disabled
-                      :title="t('pool_detail.needs_final_payment')"
-                    />
+                    <v-tooltip v-if="request.finalPaymentDocumentId" location="top">
+                      <template #activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon="mdi-truck-delivery"
+                          size="small"
+                          color="success"
+                          @click="handleDeliver(request.id)"
+                          :loading="actionLoading === request.id"
+                        />
+                      </template>
+                      <span>{{ t('pool_detail.deliver') }}</span>
+                    </v-tooltip>
+                    <v-tooltip v-else location="top">
+                      <template #activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon="mdi-truck-delivery"
+                          size="small"
+                          disabled
+                        />
+                      </template>
+                      <span>{{ t('pool_detail.needs_final_payment') }}</span>
+                    </v-tooltip>
                   </template>
                 </template>
 
                 <!-- Delivered Requests Actions -->
                 <template v-if="status === 'delivered'">
                   <!-- Undeliver Button (if pool is DELIVERING) -->
-                  <v-btn
-                    v-if="poolStatus === PoolStatus.DELIVERING"
-                    icon="mdi-undo"
-                    size="small"
-                    color="error"
-                    :title="t('pool_detail.undo_deliver')"
-                    @click="undeliveringRequestId = request.id; showUndeliverDialog = true"
-                    :loading="actionLoading === request.id"
-                  />
+                  <v-tooltip v-if="poolStatus === PoolStatus.DELIVERING" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-undo"
+                        size="small"
+                        color="error"
+                        @click="undeliveringRequestId = request.id; showUndeliverDialog = true"
+                        :loading="actionLoading === request.id"
+                      />
+                    </template>
+                    <span>{{ t('pool_detail.undo_deliver') }}</span>
+                  </v-tooltip>
                   <!-- Checkmark (if pool is FINISHED) -->
                   <v-icon v-else color="success" size="small">mdi-check</v-icon>
                 </template>
@@ -211,15 +240,13 @@
             {{ t('pool_detail.reject_request_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions class="px-6 pb-4">
-          <v-spacer />
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
           <v-btn
             variant="outlined"
             color="grey"
             size="large"
             @click="showRejectDialog = false"
             :disabled="actionLoading === rejectingRequestId"
-            class="mr-2"
           >
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
@@ -232,7 +259,6 @@
             size="large"
             @click="handleReject(rejectingRequestId!)"
             :loading="actionLoading === rejectingRequestId"
-            class="dialog-action-btn"
           >
             <template #prepend v-if="actionLoading !== rejectingRequestId">
               <v-icon>mdi-close-circle</v-icon>
@@ -259,15 +285,13 @@
             {{ t('pool_detail.unaccept_request_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions class="px-6 pb-4">
-          <v-spacer />
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
           <v-btn
             variant="outlined"
             color="grey"
             size="large"
             @click="showUnacceptDialog = false"
             :disabled="actionLoading === unacceptingRequestId"
-            class="mr-2"
           >
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
@@ -280,7 +304,6 @@
             size="large"
             @click="handleUnaccept(unacceptingRequestId!)"
             :loading="actionLoading === unacceptingRequestId"
-            class="dialog-action-btn"
           >
             <template #prepend v-if="actionLoading !== unacceptingRequestId">
               <v-icon>mdi-undo-variant</v-icon>
@@ -307,15 +330,13 @@
             {{ t('pool_detail.undeliver_request_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions class="px-6 pb-4">
-          <v-spacer />
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
           <v-btn
             variant="outlined"
             color="grey"
             size="large"
             @click="showUndeliverDialog = false"
             :disabled="actionLoading === undeliveringRequestId"
-            class="mr-2"
           >
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
@@ -328,7 +349,6 @@
             size="large"
             @click="handleUndeliver(undeliveringRequestId!)"
             :loading="actionLoading === undeliveringRequestId"
-            class="dialog-action-btn"
           >
             <template #prepend v-if="actionLoading !== undeliveringRequestId">
               <v-icon>mdi-truck-remove</v-icon>
@@ -733,12 +753,25 @@ const handleReport = async () => {
   letter-spacing: 0.5px;
   border-radius: 12px;
   transition: all 0.3s ease;
-  width: 100% !important;
 }
 
 .dialog-action-btn:hover:not(.v-btn--disabled) {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
+}
+
+/* Full width buttons in forms */
+.join-dialog-card .v-card-text .v-btn[type='submit'],
+.join-dialog-card .v-card-text .v-btn.block {
+  width: 100% !important;
+}
+
+/* Buttons in card-actions should be properly spaced */
+.join-dialog-card .v-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>
 

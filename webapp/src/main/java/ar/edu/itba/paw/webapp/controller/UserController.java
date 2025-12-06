@@ -11,10 +11,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
-import ar.edu.itba.paw.webapp.form.RecoverPasswordEmailForm;
-import ar.edu.itba.paw.webapp.form.RecoverPasswordForm;
-import ar.edu.itba.paw.webapp.form.UserEditForm;
-import ar.edu.itba.paw.webapp.form.UserRegisterForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,14 +118,25 @@ public class UserController {
 
     @PATCH
     @Path("/{user_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_CHANGE_PASSWORD_JSON)
+    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
+    public Response changePassword(@PathParam("user_id") final int userId, @Valid @NotNull final ChangePasswordForm form) {
+        userService.changePassword(userId, form.getOldPassword(), form.getNewPassword());
+        LOGGER.info("User password changed: {}", userId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{user_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_USER_VALIDATION_JSON)
+    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
     public Response resendValidationEmail(@PathParam("user_id") final int userId) {
         userService.resendValidationEmail(userId);
         return Response.noContent().build();
     }
 
     @PATCH
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
+    @Consumes(CustomMediaType.APPLICATION_USER_RECOVER_PASSWORD_JSON)
     public Response sendRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
         userService.sendRecoverPasswordToken(form.getEmail());
         return Response.noContent().build();
@@ -136,7 +144,7 @@ public class UserController {
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_PASSWORD_JSON)
+    @Consumes(CustomMediaType.APPLICATION_USER_RECOVER_PASSWORD_JSON)
     public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
         userService.recoverPassword(userId, form.getPassword());
         return Response.noContent().build();

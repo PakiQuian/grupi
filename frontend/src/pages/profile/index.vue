@@ -92,7 +92,10 @@
 
             <!-- Actions -->
             <v-card-actions class="pa-4 pt-0" v-if="isCurrentUser">
-              <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
+              <div class="w-100 d-flex flex-column ga-2">
+                <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
+                <v-btn color="secondary" variant="flat" size="default" block prepend-icon="mdi-lock-reset" to="/profile/change-password" class="text-none">{{ $t('change_password') }}</v-btn>
+              </div>
             </v-card-actions>
           </v-card>
         </v-col>
@@ -304,7 +307,10 @@
 
             <!-- Actions -->
             <v-card-actions class="pa-4 pt-0" v-if="isCurrentUser">
-              <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
+              <div class="w-100 d-flex flex-column ga-2">
+                <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
+                <v-btn color="secondary" variant="flat" size="default" block prepend-icon="mdi-lock-reset" to="/profile/change-password" class="text-none">{{ $t('change_password') }}</v-btn>
+              </div>
             </v-card-actions>
           </v-card>
 

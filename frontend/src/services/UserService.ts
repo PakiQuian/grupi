@@ -265,8 +265,12 @@ export class UserService {
     return response.data;
   }
 
-  async changePassword(data: { currentPassword: string; newPassword: string }): Promise<void> {
-    await api.put('/user/password', data);
+  async changePassword(userId: number, data: { oldPassword: string; newPassword: string }): Promise<void> {
+    await api.patch(`/users/${userId}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.change.password.v1+json',
+      },
+    });
   }
 
   async getUserPools(userId?: number): Promise<User[]> {

@@ -37,6 +37,7 @@ declare module 'vue-router/auto-routes' {
     '/products/[id]/edit': RouteRecordInfo<'/products/[id]/edit', '/products/:id/edit', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/products/create': RouteRecordInfo<'/products/create', '/products/create', Record<never, never>, Record<never, never>>,
     '/profile/': RouteRecordInfo<'/profile/', '/profile', Record<never, never>, Record<never, never>>,
+    '/profile/change-password': RouteRecordInfo<'/profile/change-password', '/profile/change-password', Record<never, never>, Record<never, never>>,
     '/profile/companies/create': RouteRecordInfo<'/profile/companies/create', '/profile/companies/create', Record<never, never>, Record<never, never>>,
     '/profile/companies/edit': RouteRecordInfo<'/profile/companies/edit', '/profile/companies/edit', Record<never, never>, Record<never, never>>,
     '/profile/edit': RouteRecordInfo<'/profile/edit', '/profile/edit', Record<never, never>, Record<never, never>>,

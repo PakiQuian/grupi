@@ -4,7 +4,8 @@ public abstract class CustomMediaType {
 
     // USERS
     public static final String APPLICATION_USER_JSON = "application/vnd.grupi.user.v1+json";
-    public static final String APPLICATION_USER_PASSWORD_JSON = "application/vnd.grupi.user.password.v1+json";
+    public static final String APPLICATION_USER_CHANGE_PASSWORD_JSON = "application/vnd.grupi.user.change.password.v1+json";
+    public static final String APPLICATION_USER_RECOVER_PASSWORD_JSON = "application/vnd.grupi.user.recover.password.v1+json";
     public static final String APPLICATION_USER_VALIDATION_JSON = "application/vnd.grupi.user.validation.v1+json";
     public static final String APPLICATION_USER_BLOCK_JSON = "application/vnd.grupi.user.block.v1+json";
     public static final String APPLICATION_USER_REVIEWER_JSON = "application/vnd.grupi.user.reviewer.v1+json";

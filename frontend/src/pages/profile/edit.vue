@@ -1,72 +1,130 @@
 <template>
-  <v-container class="py-8">
-    <v-row justify="center">
-      <v-col cols="12" md="8" lg="6">
-        <v-card class="elevation-8 rounded-xl overflow-hidden">
-          <v-card-title class="profile-form-header pa-6 text-center">
-            <div class="d-flex align-center justify-center">
-              <v-avatar color="primary" size="64" class="mr-4 elevation-4">
-                <v-icon size="36" color="white">mdi-account</v-icon>
-              </v-avatar>
-              <div>
-                <h1 class="text-h4 font-weight-bold text-white mb-1">{{ $t('edit_profile') }}</h1>
-                <p class="text-subtitle-2 text-white opacity-90">{{ $t('update_personal_information') }}</p>
+  <div class="profile-edit-page">
+    <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
+      <v-row justify="center" class="w-100 ma-0">
+        <v-col cols="12" sm="10" md="8" lg="6" xl="5">
+          <v-card class="profile-card elevation-12 rounded-xl overflow-hidden">
+            <v-card-title class="profile-header pa-6 text-center">
+              <div class="header-section">
+                <v-icon size="64" color="white" class="mb-3">mdi-account</v-icon>
+                <h1 class="text-h4 font-weight-bold text-white mb-1">
+                  {{ $t('edit_profile') }}
+                </h1>
+                <p class="text-subtitle-2 text-white opacity-90">
+                  {{ $t('update_personal_information') }}
+                </p>
               </div>
-            </div>
-          </v-card-title>
-          <v-divider />
-          <v-expand-transition>
-            <v-alert v-if="error" type="error" variant="tonal" class="ma-6 mb-0" closable prominent @click:close="error = null">
-              <template #prepend>
-                <v-icon size="32">mdi-alert-circle</v-icon>
-              </template>
-              {{ error }}
-            </v-alert>
-          </v-expand-transition>
-          <v-card-text class="pa-6">
-            <v-form @submit.prevent="handleSubmit" ref="profileForm">
-              <v-row>
-                <!-- Email (read-only) -->
-                <v-col cols="12">
-                  <v-text-field v-model="form.email" :label="$t('email')" variant="outlined" prepend-inner-icon="mdi-email" density="comfortable" disabled />
-                </v-col>
-                <!-- First Name -->
-                <v-col cols="12" sm="6">
-                  <v-text-field v-model="form.firstName" :label="$t('first_name')" variant="outlined" prepend-inner-icon="mdi-account" density="comfortable" :rules="[rules.required]" required />
-                </v-col>
-                <!-- Last Name -->
-                <v-col cols="12" sm="6">
-                  <v-text-field v-model="form.lastName" :label="$t('last_name')" variant="outlined" prepend-inner-icon="mdi-account" density="comfortable" :rules="[rules.required]" required />
-                </v-col>
-                <!-- Preferred Location -->
-                <v-col cols="12">
-                  <v-select
-                    v-model="form.locationId"
-                    :label="$t('preferred_location')"
-                    :items="locations"
-                    item-title="name"
-                    item-value="id"
-                    variant="outlined"
-                    prepend-inner-icon="mdi-map-marker"
-                    density="comfortable"
-                    :rules="[rules.required]"
-                    required
-                  />
-                </v-col>
-              </v-row>
-              <v-card-actions class="pa-0 mt-4">
-                <v-spacer />
-                <v-btn variant="text" color="grey" @click="$router.push('/profile')">{{ $t('cancel') }}</v-btn>
-                <v-btn type="submit" color="primary" variant="elevated" size="large" :loading="submitting" :disabled="!isFormValid" prepend-icon="mdi-check" class="px-6">
+            </v-card-title>
+
+            <v-card-text class="pa-6">
+              <v-expand-transition>
+                <v-alert v-if="error" type="error" variant="tonal" class="mb-4" closable prominent @click:close="error = null">
+                  <template #prepend>
+                    <v-icon size="32">mdi-alert-circle</v-icon>
+                  </template>
+                  {{ error }}
+                </v-alert>
+              </v-expand-transition>
+              <v-form @submit.prevent="handleSubmit" ref="profileForm">
+                <v-row>
+                  <!-- Email (read-only) -->
+                  <v-col cols="12">
+                    <v-text-field
+                      v-model="form.email"
+                      :label="$t('email')"
+                      variant="outlined"
+                      prepend-inner-icon="mdi-email"
+                      density="comfortable"
+                      color="primary"
+                      class="mb-2"
+                      disabled
+                    />
+                  </v-col>
+                  <!-- First Name -->
+                  <v-col cols="12" sm="6">
+                    <v-text-field
+                      v-model="form.firstName"
+                      :label="$t('first_name')"
+                      variant="outlined"
+                      prepend-inner-icon="mdi-account"
+                      density="comfortable"
+                      color="primary"
+                      class="mb-2"
+                      :rules="[rules.required]"
+                      required
+                    />
+                  </v-col>
+                  <!-- Last Name -->
+                  <v-col cols="12" sm="6">
+                    <v-text-field
+                      v-model="form.lastName"
+                      :label="$t('last_name')"
+                      variant="outlined"
+                      prepend-inner-icon="mdi-account"
+                      density="comfortable"
+                      color="primary"
+                      class="mb-2"
+                      :rules="[rules.required]"
+                      required
+                    />
+                  </v-col>
+                  <!-- Preferred Location -->
+                  <v-col cols="12">
+                    <v-select
+                      v-model="form.locationId"
+                      :label="$t('preferred_location')"
+                      :items="locations"
+                      item-title="name"
+                      item-value="id"
+                      variant="outlined"
+                      prepend-inner-icon="mdi-map-marker"
+                      density="comfortable"
+                      color="primary"
+                      class="mb-2"
+                      :rules="[rules.required]"
+                      required
+                    />
+                  </v-col>
+                </v-row>
+
+                <!-- Submit Button -->
+                <v-btn
+                  type="submit"
+                  color="primary"
+                  size="x-large"
+                  block
+                  :loading="submitting"
+                  :disabled="!isFormValid"
+                  class="profile-btn mb-4"
+                  elevation="2"
+                >
+                  <template #prepend v-if="!submitting">
+                    <v-icon>mdi-check</v-icon>
+                  </template>
                   {{ submitting ? $t('saving') : $t('save_changes') }}
                 </v-btn>
-              </v-card-actions>
-            </v-form>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+
+                <!-- Cancel Button -->
+                <v-btn
+                  variant="outlined"
+                  color="grey"
+                  size="large"
+                  block
+                  @click="$router.push('/profile')"
+                  :disabled="submitting"
+                >
+                  <template #prepend>
+                    <v-icon>mdi-close</v-icon>
+                  </template>
+                  {{ $t('cancel') }}
+                </v-btn>
+              </v-form>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+    </v-container>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -151,12 +209,25 @@ const handleSubmit = async () => {
 </script>
 
 <style scoped>
-.profile-form-header {
+.profile-edit-page {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.profile-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.profile-header {
   background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
   position: relative;
   overflow: hidden;
 }
-.profile-form-header::before {
+
+.profile-header::before {
   content: '';
   position: absolute;
   top: 0;
@@ -165,14 +236,87 @@ const handleSubmit = async () => {
   bottom: 0;
   background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
-.v-card {
-  border-radius: 16px;
+
+.header-section {
+  position: relative;
+  z-index: 2;
+}
+
+.profile-btn {
+  height: 56px !important;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   transition: all 0.3s ease;
 }
-.v-text-field {
-  transition: all 0.3s ease;
+
+.profile-btn:hover:not(.v-btn--disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
-:deep(.v-field--focused) {
-  transform: scale(1.01);
+
+/* Form field improvements */
+.v-text-field :deep(.v-field),
+.v-select :deep(.v-field) {
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+
+.v-text-field :deep(.v-field:hover),
+.v-select :deep(.v-field:hover) {
+  background: #f1f3f4;
+}
+
+.v-text-field :deep(.v-field--focused .v-field__outline),
+.v-select :deep(.v-field--focused .v-field__outline) {
+  border-color: rgb(var(--v-theme-primary)) !important;
+}
+
+.v-text-field :deep(.v-field--focused .v-label),
+.v-select :deep(.v-field--focused .v-label) {
+  color: rgb(var(--v-theme-primary)) !important;
+}
+
+.v-text-field :deep(.v-field__prepend-inner .v-icon),
+.v-select :deep(.v-field__prepend-inner .v-icon) {
+  color: rgb(var(--v-theme-primary));
+}
+
+/* Dark theme adjustments */
+.v-theme--dark .profile-edit-page {
+  background: #121212 !important;
+}
+
+.v-theme--dark .profile-card {
+  background: #1e1e1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.v-theme--dark .v-text-field :deep(.v-field),
+.v-theme--dark .v-select :deep(.v-field) {
+  background: #2a2a2a !important;
+  color: white !important;
+}
+
+.v-theme--dark .v-text-field :deep(.v-field:hover),
+.v-theme--dark .v-select :deep(.v-field:hover) {
+  background: #333333 !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .profile-card {
+    margin: 16px;
+  }
+
+  .profile-header {
+    padding: 20px 16px !important;
+  }
+
+  .v-card-text {
+    padding: 20px 16px !important;
+  }
 }
 </style>

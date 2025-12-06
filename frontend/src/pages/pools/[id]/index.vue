@@ -369,15 +369,14 @@
             {{ t('pool_detail.cancel_pool_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions class="px-6 pb-4">
-          <v-spacer />
-          <v-btn variant="outlined" color="grey" size="large" @click="showCancelDialog = false" :disabled="actionLoading" class="mr-2">
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
+          <v-btn variant="outlined" color="grey" size="large" @click="showCancelDialog = false" :disabled="actionLoading">
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
             </template>
             {{ t('pool_detail.back') }}
           </v-btn>
-          <v-btn color="error" variant="flat" size="large" @click="handleCancel" :loading="actionLoading" class="dialog-action-btn">
+          <v-btn color="error" variant="flat" size="large" @click="handleCancel" :loading="actionLoading">
             <template #prepend v-if="!actionLoading">
               <v-icon>mdi-trash-can</v-icon>
             </template>
@@ -503,15 +502,14 @@
             {{ t('pool_detail.delete_request_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions class="px-6 pb-4">
-          <v-spacer />
-          <v-btn variant="outlined" color="grey" size="large" @click="showDeleteRequestDialog = false" :disabled="actionLoading" class="mr-2">
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
+          <v-btn variant="outlined" color="grey" size="large" @click="showDeleteRequestDialog = false" :disabled="actionLoading">
             <template #prepend>
               <v-icon>mdi-close</v-icon>
             </template>
             {{ t('pool_detail.cancel') }}
           </v-btn>
-          <v-btn color="error" variant="flat" size="large" @click="handleDeleteRequest" :loading="actionLoading" class="dialog-action-btn">
+          <v-btn color="error" variant="flat" size="large" @click="handleDeleteRequest" :loading="actionLoading">
             <template #prepend v-if="!actionLoading">
               <v-icon>mdi-trash-can</v-icon>
             </template>
@@ -1344,7 +1342,6 @@ onMounted(() => {
   letter-spacing: 0.5px;
   border-radius: 12px;
   transition: all 0.3s ease;
-  width: 100% !important;
 }
 
 .dialog-action-btn:hover:not(.v-btn--disabled) {
@@ -1352,8 +1349,9 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
 }
 
-/* Upload buttons should be full width */
-.join-dialog-card .v-btn[type='submit'] {
+/* Full width buttons in forms */
+.join-dialog-card .v-card-text .v-btn[type='submit'],
+.join-dialog-card .v-card-text .v-btn.block {
   width: 100% !important;
 }
 
@@ -1392,5 +1390,13 @@ onMounted(() => {
 /* Dark theme company chip */
 .v-theme--dark .company-chip:hover {
   box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.6) !important;
+}
+
+/* Buttons in card-actions should be properly spaced */
+.join-dialog-card .v-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>
