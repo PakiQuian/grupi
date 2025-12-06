@@ -196,8 +196,8 @@
     </v-alert>
 
     <!-- Reject Request Dialog -->
-    <v-dialog v-model="showRejectDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showRejectDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-close-circle</v-icon>
@@ -244,8 +244,8 @@
     </v-dialog>
 
     <!-- Unaccept Request Dialog -->
-    <v-dialog v-model="showUnacceptDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showUnacceptDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-undo</v-icon>
@@ -292,8 +292,8 @@
     </v-dialog>
 
     <!-- Undeliver Request Dialog -->
-    <v-dialog v-model="showUndeliverDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showUndeliverDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-undo</v-icon>
@@ -340,8 +340,8 @@
     </v-dialog>
 
     <!-- Report User Dialog -->
-    <v-dialog v-model="showReportDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showReportDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-flag</v-icon>

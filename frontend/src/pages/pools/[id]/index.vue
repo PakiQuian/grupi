@@ -332,8 +332,8 @@
     </div>
 
     <!-- Join Pool Dialog -->
-    <v-dialog v-model="showJoinDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showJoinDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-hand-back-right</v-icon>
@@ -452,8 +452,8 @@
     </v-dialog>
 
     <!-- Cancel Pool Confirmation Dialog -->
-    <v-dialog v-model="showCancelDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showCancelDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-close-circle</v-icon>
@@ -500,8 +500,8 @@
     </v-dialog>
 
     <!-- Upload Down Payment Dialog -->
-    <v-dialog v-model="showUploadDownPaymentDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showUploadDownPaymentDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-upload</v-icon>
@@ -564,8 +564,8 @@
     </v-dialog>
 
     <!-- Upload Final Payment Dialog -->
-    <v-dialog v-model="showUploadFinalPaymentDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showUploadFinalPaymentDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-upload</v-icon>
@@ -628,8 +628,8 @@
     </v-dialog>
 
     <!-- Delete Request Confirmation Dialog -->
-    <v-dialog v-model="showDeleteRequestDialog" max-width="550" persistent>
-      <v-card class="join-dialog-card elevation-12 rounded-xl overflow-hidden">
+    <v-dialog v-model="showDeleteRequestDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-trash-can</v-icon>

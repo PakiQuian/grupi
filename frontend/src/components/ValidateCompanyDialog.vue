@@ -1,34 +1,47 @@
 <template>
-  <v-dialog v-model="dialog" max-width="500px" persistent>
-    <v-card class="rounded-xl">
-      <v-card-title class="text-h5 pa-6 d-flex align-center justify-space-between">
-        <span>{{ $t('admin.companies.validate_company') }}</span>
-        <v-btn icon variant="text" size="small" @click="close">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
+  <v-dialog v-model="dialog" max-width="550">
+    <v-card class="join-dialog-card elevation-12 rounded-xl">
+      <v-card-title class="join-dialog-header pa-6 text-center">
+        <div class="header-section">
+          <v-icon size="56" color="white" class="mb-2">mdi-check-circle</v-icon>
+          <h2 class="text-h5 font-weight-bold text-white mb-1">
+            {{ $t('admin.companies.validate_company') }}
+          </h2>
+        </div>
       </v-card-title>
 
-      <v-divider />
-
       <v-card-text class="pa-6">
-        <v-alert type="warning" variant="tonal" class="mb-4" :icon="false">
-          <div class="d-flex align-center" style="gap: 8px">
-            <v-icon class="align-center" color="warning">mdi-alert</v-icon>
-            <div>{{ $t('admin.companies.validate_company_confirmation') }}</div>
-          </div>
+        <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
+          {{ $t('admin.companies.validate_company_confirmation') }}
         </v-alert>
       </v-card-text>
 
-      <v-divider />
-
-      <v-card-actions class="pa-4">
+      <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn color="grey" variant="text" @click="close" :disabled="isValidating">
-          <v-icon start>mdi-close</v-icon>
+        <v-btn
+          variant="outlined"
+          color="grey"
+          size="large"
+          @click="close"
+          :disabled="isValidating"
+          class="mr-2"
+        >
+          <template #prepend>
+            <v-icon>mdi-arrow-left</v-icon>
+          </template>
           {{ $t('back') }}
         </v-btn>
-        <v-btn color="success" variant="elevated" @click="confirmValidate" :loading="isValidating">
-          <v-icon start>mdi-check</v-icon>
+        <v-btn
+          color="success"
+          variant="flat"
+          size="large"
+          @click="confirmValidate"
+          :loading="isValidating"
+          class="dialog-action-btn"
+        >
+          <template #prepend v-if="!isValidating">
+            <v-icon>mdi-check-circle</v-icon>
+          </template>
           {{ $t('admin.companies.validate') }}
         </v-btn>
       </v-card-actions>
@@ -88,7 +101,51 @@ watch(dialog, (newValue) => {
 </script>
 
 <style scoped>
-.text-medium-emphasis {
-  color: rgba(var(--v-theme-on-surface), 0.6) !important;
+/* Join Dialog Styles */
+.join-dialog-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.join-dialog-header {
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.join-dialog-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+.header-section {
+  position: relative;
+  z-index: 2;
+}
+
+/* Dialog Action Buttons */
+.dialog-action-btn {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.dialog-action-btn:hover:not(.v-btn--disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(var(--v-theme-success), 0.3) !important;
+}
+
+/* Dark theme adjustments */
+.v-theme--dark .join-dialog-card {
+  background: #1e1e1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 </style>

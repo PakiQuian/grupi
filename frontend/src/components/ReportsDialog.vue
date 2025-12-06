@@ -1,16 +1,16 @@
 <template>
-  <v-dialog v-model="dialog" max-width="900px" persistent scrollable>
-    <v-card class="rounded-xl">
-      <v-card-title class="text-h5 pa-6 d-flex align-center justify-space-between bg-primary text-white">
-        <span>{{ $t('admin.user_reports') }}</span>
-        <v-btn icon variant="text" size="small" @click="close" color="white">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
+  <v-dialog v-model="dialog" max-width="900px">
+    <v-card class="join-dialog-card elevation-12 rounded-xl">
+      <v-card-title class="join-dialog-header pa-6 text-center">
+        <div class="header-section">
+          <v-icon size="56" color="white" class="mb-2">mdi-flag</v-icon>
+          <h2 class="text-h5 font-weight-bold text-white mb-1">
+            {{ $t('admin.user_reports') }}
+          </h2>
+        </div>
       </v-card-title>
 
-      <v-divider />
-
-      <v-card-text class="pa-6" style="max-height: 600px">
+      <v-card-text class="pa-6">
         <!-- Loading State / Skeleton -->
         <div v-if="isLoading" class="py-6">
           <v-skeleton-loader type="article, table" />
@@ -88,12 +88,17 @@
         </div>
       </v-card-text>
 
-      <v-divider />
-
-      <v-card-actions class="pa-4">
+      <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn color="grey" variant="text" @click="close">
-          <v-icon start>mdi-close</v-icon>
+        <v-btn
+          variant="outlined"
+          color="grey"
+          size="large"
+          @click="close"
+        >
+          <template #prepend>
+            <v-icon>mdi-arrow-left</v-icon>
+          </template>
           {{ $t('back') }}
         </v-btn>
       </v-card-actions>
@@ -282,6 +287,34 @@ const close = () => {
 </script>
 
 <style scoped>
+/* Join Dialog Styles */
+.join-dialog-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.join-dialog-header {
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.join-dialog-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+.header-section {
+  position: relative;
+  z-index: 2;
+}
+
 .table-responsive {
   overflow-x: auto;
 }
@@ -317,5 +350,11 @@ const close = () => {
 
 .bg-primary-lighten-4 {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
+}
+
+/* Dark theme adjustments */
+.v-theme--dark .join-dialog-card {
+  background: #1e1e1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 </style>
