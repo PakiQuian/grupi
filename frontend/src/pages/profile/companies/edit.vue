@@ -352,12 +352,6 @@ const handleUpdate = async () => {
   const { valid } = await companyForm.value.validate();
   if (!valid) return;
 
-  // Backend form requires imageId, so we need to ensure we have one
-  if (!currentImageId.value && !imageFile.value) {
-    fieldErrors.value.document = t('company_image_required');
-    return;
-  }
-
   try {
     isLoading.value = true;
     // Clear previous errors
@@ -382,11 +376,6 @@ const handleUpdate = async () => {
         const document = await documentService.upload(file);
         imageIdToUse = document.id;
       }
-    }
-
-    if (!imageIdToUse) {
-      showError(t('company_image_required'));
-      return;
     }
 
     const updateData: EditCompanyData = {

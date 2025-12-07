@@ -1,0 +1,75 @@
+package ar.edu.itba.paw.webapp.form;
+
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
+import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
+
+import javax.validation.constraints.Digits;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+public class ProductEditForm {
+
+    @NotNull
+    @Size(min = 1, max = 31)
+    private String name;
+
+    @NotNull
+    @Size(min = 1, max = 1024)
+    private String description;
+
+    @NotNull
+    @Min(value = 1)
+    @Digits(integer = 8, fraction = 2)
+    private double price;
+
+    @NotNull
+    @CategoryIdExists
+    private int categoryId;
+
+    @DocumentIdExists
+    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
+    private Integer imageId;
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(final String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(final String description) {
+        this.description = description;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(final double price) {
+        this.price = price;
+    }
+
+    public int getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(final int categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public Integer getImageId() {
+        return imageId;
+    }
+
+    public void setImageId(final int imageId) {
+        this.imageId = imageId;
+    }
+
+}

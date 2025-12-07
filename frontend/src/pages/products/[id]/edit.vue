@@ -172,7 +172,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
-import { productService, documentService } from '@/services';
+import { productService, documentService, type EditProductData } from '@/services';
 import { useCategoriesStore } from '@/stores/categories';
 import { useCompaniesStore } from '@/stores/companies';
 import { useProductsStore } from '@/stores/products';
@@ -360,11 +360,6 @@ const handleUpdate = async () => {
   const { valid } = await productForm.value.validate();
   if (!valid) return;
 
-  if (!currentImageId.value) {
-    fieldErrors.value.document = t('product_image_required');
-    return;
-  }
-
   try {
     isLoading.value = true;
     // Clear previous errors
@@ -391,7 +386,7 @@ const handleUpdate = async () => {
       }
     }
 
-    const updateData = {
+    const updateData: EditProductData = {
       name: form.value.name,
       description: form.value.description,
       price: form.value.price,

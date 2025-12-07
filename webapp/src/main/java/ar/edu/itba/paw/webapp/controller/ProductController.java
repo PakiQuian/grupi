@@ -11,7 +11,8 @@ import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
-import ar.edu.itba.paw.webapp.form.ProductForm;
+import ar.edu.itba.paw.webapp.form.ProductCreateForm;
+import ar.edu.itba.paw.webapp.form.ProductEditForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -87,7 +88,7 @@ public class ProductController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
-    public Response createProduct(@Valid @NotNull final ProductForm form) {
+    public Response createProduct(@Valid @NotNull final ProductCreateForm form) {
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         final Document image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
@@ -105,10 +106,20 @@ public class ProductController {
     @PATCH
     @Path("/{product_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
-    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull ProductForm form) {
+    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull ProductEditForm form) {
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        final Document image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
+        Document image = null;
+        if (form.getImageId() != null)
+            image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
         productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), image, category);
+        return Response.noContent().build();
+    }
+
+    @DELETE
+    @Path("/{product_id:\\d+}")
+    public Response deleteProduct(@PathParam("product_id") final int productId) {
+        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
+        productService.delete(productId);
         return Response.noContent().build();
     }
 

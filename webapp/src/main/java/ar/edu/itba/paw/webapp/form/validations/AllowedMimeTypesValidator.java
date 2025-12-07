@@ -23,9 +23,7 @@ public class AllowedMimeTypesValidator implements ConstraintValidator<AllowedMim
 
     @Override
     public boolean isValid(Integer documentId, ConstraintValidatorContext constraintValidatorContext) {
-        if (documentId == null)
-            return false;
-        if (allowedTypes == null || allowedTypes.length == 0)
+        if (documentId == null || allowedTypes == null || allowedTypes.length == 0)
             return true;
 
         Optional<Document> document = documentService.findById(documentId);

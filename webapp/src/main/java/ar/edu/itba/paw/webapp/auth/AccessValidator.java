@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 public class AccessValidator {
@@ -58,8 +59,7 @@ public class AccessValidator {
     }
 
     public boolean canDeleteProduct(final String id) {
-        final Optional<Product> product = productService.findById(Integer.parseInt(id));
-        return product.isPresent() && product.get().getPools().stream().allMatch(pool -> List.of(Pool.Status.CANCELLED, Pool.Status.FINISHED).contains(pool.getStatus()));
+        return productService.canDelete(Integer.parseInt(id));
     }
 
     public boolean isPoolOwner(final AuthUser authUser, final String id) {

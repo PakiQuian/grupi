@@ -18,7 +18,7 @@ public class DocumentIdExistsValidator implements ConstraintValidator<DocumentId
     @Override
     public boolean isValid(Integer documentId, ConstraintValidatorContext constraintValidatorContext) {
         if (documentId == null)
-            return false;
+            return true;
         return documentService.findById(documentId).isPresent();
     }
 

@@ -104,8 +104,10 @@ public class CompanyController {
     @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
     @PreAuthorize("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
     public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyEditForm form) {
-        final Document document = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
-        companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), document);
+        Document image = null;
+        if (form.getImageId() != null)
+            image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
+        companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), image);
         LOGGER.info("Company updated: {}", companyId);
         return Response.noContent().build();
     }
@@ -114,9 +116,7 @@ public class CompanyController {
     @Path("/{company_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_COMPANY_VALIDATION_JSON)
     @PreAuthorize("hasRole('ADMIN')")
-    public Response validateCompany(
-            @PathParam("company_id") final int companyId
-    ) {
+    public Response validateCompany(@PathParam("company_id") final int companyId) {
         final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
         companyService.validate(company.getId());
         return Response.noContent().build();

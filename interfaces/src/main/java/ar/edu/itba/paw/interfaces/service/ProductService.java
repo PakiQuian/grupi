@@ -21,4 +21,6 @@ public interface ProductService {
 
     Paginator<Product> filter(final QueryArguments conditions, final int page, String orderBy, Boolean desc);
 
+    boolean canDelete(final int id);
+
 }

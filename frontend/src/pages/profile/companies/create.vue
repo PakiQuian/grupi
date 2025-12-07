@@ -189,15 +189,6 @@ definePage({
     requiresAuth: true,
     allowedRoles: [UserRole.COMPANY_PENDING],
   },
-  beforeEnter: (to, from, next) => {
-    const authStore = useAuthStore();
-
-    if (authStore.currentCompany === null) {
-      return next({ path: '/unauthorized' });
-    }
-
-    next();
-  },
 });
 
 // Form data

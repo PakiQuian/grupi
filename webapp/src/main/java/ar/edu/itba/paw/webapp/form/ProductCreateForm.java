@@ -9,7 +9,7 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
-public class ProductForm {
+public class ProductCreateForm {
 
     @NotNull
     @Size(min = 1, max = 31)
@@ -49,7 +49,7 @@ public class ProductForm {
         this.description = description;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
@@ -57,7 +57,7 @@ public class ProductForm {
         this.price = price;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return categoryId;
     }
 
@@ -65,7 +65,7 @@ public class ProductForm {
         this.categoryId = categoryId;
     }
 
-    public int getImageId() {
+    public Integer getImageId() {
         return imageId;
     }
 

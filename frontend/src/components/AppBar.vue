@@ -198,7 +198,7 @@
               <v-list-item
                 v-else-if="authStore.isCompany && !authStore.currentCompany"
                 class="info-warning"
-                :to="'/companies/create'"
+                :to="'/profile/companies/create'"
               >
                 <template #prepend>
                   <v-icon color="info" size="22">mdi-information</v-icon>

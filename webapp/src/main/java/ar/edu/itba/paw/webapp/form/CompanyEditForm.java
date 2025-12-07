@@ -29,7 +29,6 @@ public class CompanyEditForm {
     @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
-    @NotNull
     @DocumentIdExists
     @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
     private Integer imageId;

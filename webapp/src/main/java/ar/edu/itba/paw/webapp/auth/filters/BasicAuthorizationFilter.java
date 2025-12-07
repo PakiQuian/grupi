@@ -74,7 +74,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
         final Optional<User> userOptional = userService.findByEmail(values[0]);
         if (userOptional.isPresent()) {
             final User user = userOptional.get();
-            final AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(user.getEmail());
+            AuthUser userDetails = (AuthUser) userDetailService.loadUserByUsername(user.getEmail());
 
             if (user.getValidationToken() != null || user.getPasswordToken() != null) {
                 final ArrayList<TokenPair> tokens = new ArrayList<>();
@@ -91,6 +91,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                 for (TokenPair pair : tokens) {
                     if (pair.token.equals(values[1]) && pair.expirationTime.isAfter(Instant.now())) {
                         userService.validateAccount(user.getId());
+                        userDetails = (AuthUser) userDetailService.loadUserByUsername(user.getEmail());
                         final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(authentication);

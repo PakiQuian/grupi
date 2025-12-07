@@ -38,12 +38,16 @@ export const useAuthStore = defineStore('auth', {
 
   getters: {
     isAuthenticated: (state) => !!state.accessToken,
-    isAdmin: (state) => state.role === UserRole.ADMIN,
+    isAdmin: (state) => {
+      if (state.currentUser?.admin) return true;
+      return state.role === UserRole.ADMIN;
+    },
     isCompany: (state) => {
       if (state.currentUser?.isCompany) return true;
       return state.role === UserRole.COMPANY_VERIFIED || state.role === UserRole.COMPANY_UNVERIFIED || state.role === UserRole.COMPANY_PENDING;
     },
     isUser: (state) => {
+      if (state.currentUser?.admin) return false;
       if (!state.currentUser?.isCompany) return true;
       return state.role === UserRole.CLIENT;
     },
