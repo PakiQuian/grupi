@@ -110,24 +110,77 @@
     </v-container>
 
     <!-- Delete Confirmation Dialog -->
-    <v-dialog v-model="deleteDialog" max-width="500">
-      <v-card>
-        <v-card-title class="text-h5">
-          <v-icon color="warning" size="large" class="mr-2">mdi-alert</v-icon>
-          {{ $t('delete_product') }}
-        </v-card-title>
-        <v-card-text>
-          <v-alert color="warning" variant="tonal" class="mb-0">
-            <p class="mb-0">{{ $t('delete_product_confirmation') }}</p>
+    <v-dialog v-model="deleteDialog" max-width="560">
+      <v-card class="delete-dialog-card elevation-12 rounded-xl">
+        <div class="delete-dialog__header pa-6">
+          <div class="delete-dialog__icon elevation-2">
+            <v-icon color="white" size="36">mdi-delete-alert</v-icon>
+          </div>
+          <div class="delete-dialog__header-text">
+            <div v-if="productBeingDeleted" class="header-overline">
+              {{ $t('product') }} #{{ productBeingDeleted.product.id }}
+            </div>
+            <h2 class="text-h5 font-weight-bold text-white mb-1">{{ $t('delete_product') }}</h2>
+            <p v-if="deleteProductName" class="text-body-2 text-white header-subtitle">
+              {{ deleteProductName }}
+            </p>
+          </div>
+        </div>
+
+        <v-card-text class="pa-6">
+          <div v-if="productBeingDeleted" class="delete-dialog__body mb-5">
+            <div class="product-preview-wrapper">
+              <v-img
+                v-if="deleteProductImage"
+                :src="deleteProductImage"
+                :alt="deleteProductName"
+                height="120"
+                width="120"
+                cover
+                class="rounded-lg product-preview-image elevation-2"
+              />
+              <div v-else class="product-preview-placeholder rounded-lg elevation-1">
+                <v-icon size="40" color="primary">mdi-image-off</v-icon>
+              </div>
+            </div>
+
+            <div class="delete-dialog__meta flex-grow-1">
+              <div class="meta-grid">
+                <div v-for="meta in deletionMeta" :key="meta.key" class="meta-entry">
+                  <span class="meta-label">{{ meta.label }}</span>
+                  <span class="meta-value">{{ meta.value }}</span>
+                </div>
+              </div>
+
+              <p v-if="deleteProductDescription" class="text-body-2 text-medium-emphasis mt-4">
+                {{ deleteProductDescription }}
+              </p>
+            </div>
+          </div>
+
+          <v-alert
+            type="warning"
+            variant="tonal"
+            density="comfortable"
+            icon="mdi-alert-octagram"
+            class="delete-warning"
+          >
+            {{ $t('delete_product_confirmation') }}
           </v-alert>
         </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn color="secondary" variant="text" @click="deleteDialog = false">
+
+        <v-card-actions class="px-6 pb-6 pt-0 d-flex justify-end ga-3">
+          <v-btn color="secondary" variant="text" @click="deleteDialog = false" :disabled="isDeleting">
             <v-icon start>mdi-close</v-icon>
             {{ $t('cancel') }}
           </v-btn>
-          <v-btn color="error" variant="elevated" :loading="isDeleting" @click="confirmDelete">
+          <v-btn
+            color="error"
+            variant="flat"
+            :loading="isDeleting"
+            class="delete-dialog__action"
+            @click="confirmDelete"
+          >
             <v-icon start>mdi-delete</v-icon>
             {{ $t('delete') }}
           </v-btn>
@@ -138,13 +191,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ProductCard from '@/components/ProductCard.vue';
 import { useMyProductsPage } from '@/composables/useMyProductsPage';
 import { productService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
 import { UserRole } from '@/models/UserRole';
+import type { Product, Company, Category } from '@/models';
 
 definePage({
   meta: {
@@ -156,7 +210,7 @@ definePage({
 // Composables
 const myProductsPage = useMyProductsPage();
 const { showSuccess, showError } = useNotifications();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 // Template refs
 const searchForm = ref();
@@ -190,22 +244,85 @@ const {
 // Delete functionality
 const deleteDialog = ref(false);
 const isDeleting = ref(false);
-const productToDelete = ref<number | null>(null);
+const productToDeleteId = ref<number | null>(null);
+
+type ProductListItem = {
+  product: Product;
+  company?: Company;
+  category?: Category;
+};
+
+const currencyFormatter = computed(() =>
+  new Intl.NumberFormat(locale.value.startsWith('es') ? 'es-AR' : 'en-US', {
+    style: 'currency',
+    currency: 'USD',
+  })
+);
+
+const formatCurrency = (value: number) => currencyFormatter.value.format(value);
+
+const truncateText = (text: string, maxLength: number): string => {
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  return `${text.substring(0, maxLength)}...`;
+};
+
+const productBeingDeleted = computed<ProductListItem | null>(() => {
+  if (productToDeleteId.value === null) {
+    return null;
+  }
+
+  const list = products.value as ProductListItem[];
+  return list.find((item) => item.product.id === productToDeleteId.value) ?? null;
+});
+
+const deletionMeta = computed(() => {
+  const current = productBeingDeleted.value;
+  if (!current) {
+    return [] as Array<{ key: string; label: string; value: string }>;
+  }
+
+  const entries: Array<{ key: string; label: string; value: string }> = [];
+
+  if (typeof current.product.price === 'number') {
+    entries.push({ key: 'price', label: t('product_price'), value: formatCurrency(current.product.price) });
+  }
+
+  entries.push({
+    key: 'category',
+    label: t('product_category'),
+    value: current.category?.name ?? t('product_detail.uncategorized'),
+  });
+
+  if (current.company?.name) {
+    entries.push({ key: 'company', label: t('admin.company_name'), value: current.company.name });
+  }
+
+  return entries;
+});
+
+const deleteProductName = computed(() => productBeingDeleted.value?.product.name ?? '');
+const deleteProductImage = computed(() => productBeingDeleted.value?.product.image ?? '');
+const deleteProductDescription = computed(() =>
+  productBeingDeleted.value?.product.description
+    ? truncateText(productBeingDeleted.value.product.description, 180)
+    : ''
+);
 
 const handleDeleteProduct = (productId: number) => {
-  productToDelete.value = productId;
+  productToDeleteId.value = productId;
   deleteDialog.value = true;
 };
 
 const confirmDelete = async () => {
-  if (!productToDelete.value) return;
+  if (productToDeleteId.value === null) return;
 
   isDeleting.value = true;
   try {
-    await productService.delete(productToDelete.value);
+    await productService.delete(productToDeleteId.value);
     showSuccess(t('product_deleted_success'));
     deleteDialog.value = false;
-    productToDelete.value = null;
+    productToDeleteId.value = null;
 
     // Reload products
     await applyFilters();
@@ -216,6 +333,12 @@ const confirmDelete = async () => {
     isDeleting.value = false;
   }
 };
+
+watch(deleteDialog, (isOpen) => {
+  if (!isOpen) {
+    productToDeleteId.value = null;
+  }
+});
 
 // Computed for template compatibility
 const totalProducts = computed(() => pagination.totalItems);
@@ -309,10 +432,128 @@ onMounted(() => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
+.delete-dialog-card {
+  overflow: hidden;
+  background: rgb(var(--v-theme-surface));
+}
+
+.v-theme--dark .delete-dialog-card {
+  background: rgba(30, 30, 30, 0.95);
+}
+
+.delete-dialog__header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+  color: #ffffff;
+}
+
+.delete-dialog__icon {
+  height: 56px;
+  width: 56px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.header-overline {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.header-subtitle {
+  opacity: 0.85;
+}
+
+.delete-dialog__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.product-preview-wrapper {
+  flex-shrink: 0;
+}
+
+.product-preview-image,
+.product-preview-placeholder {
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--v-theme-surface), 0.8);
+  border-radius: 16px;
+}
+
+.product-preview-placeholder {
+  border: 1px dashed rgba(var(--v-theme-on-surface), 0.2);
+}
+
+.v-theme--dark .product-preview-placeholder {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.delete-dialog__meta {
+  min-width: 0;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.meta-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meta-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(var(--v-theme-on-surface), 0.55);
+}
+
+.meta-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+.delete-warning {
+  border-radius: 14px;
+}
+
+.delete-dialog__action {
+  font-weight: 600;
+  text-transform: none;
+  border-radius: 12px;
+  padding: 0 20px;
+}
+
 /* Mobile responsiveness */
 @media (max-width: 960px) {
   .my-products-page {
     padding-top: 1rem;
+  }
+
+  .delete-dialog__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .product-preview-wrapper {
+    display: flex;
+    justify-content: center;
   }
 }
 </style>
