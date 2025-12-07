@@ -40,7 +40,12 @@ const i18n = createI18n({
       remember_password_signin: "Remember your password? Sign In",
       recovery_email_sent_toast: "Password recovery email sent successfully!",
       no_account_found: "No account found with this email address",
-      failed_send_recovery_email: "Failed to send recovery email. Please try again."
+      failed_send_recovery_email: "Failed to send recovery email. Please try again.",
+      edit_request: "Edit Request",
+      units: "units",
+      cancel: "Cancel",
+      update: "Update",
+      join_error: "Failed to join the pool. Please try again."
     },
     es: {
       ...es,
@@ -54,7 +59,12 @@ const i18n = createI18n({
       remember_password_signin: "¿Recuerdas tu contraseña? Inicia sesión",
       recovery_email_sent_toast: "¡Correo de recuperación enviado con éxito!",
       no_account_found: "No se encontró ninguna cuenta con este correo electrónico",
-      failed_send_recovery_email: "Error al enviar el correo de recuperación. Por favor, inténtalo de nuevo."
+      failed_send_recovery_email: "Error al enviar el correo de recuperación. Por favor, inténtalo de nuevo.",
+      edit_request: "Editar Solicitud",
+      units: "unidades",
+      cancel: "Cancelar",
+      update: "Actualizar",
+      join_error: "Error al unirse al pool. Por favor, intenta de nuevo."
     },
   },
   // Enable global scope for $t in templates
