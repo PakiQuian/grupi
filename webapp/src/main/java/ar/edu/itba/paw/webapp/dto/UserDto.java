@@ -152,6 +152,14 @@ public class UserDto {
         this.isCompany = isCompany;
     }
 
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
     public URI getSelf() {
         return self;
     }
@@ -192,17 +200,9 @@ public class UserDto {
         this.reports = reports;
     }
 
-    public String getPreferredLanguage() {
-        return preferredLanguage;
-    }
-
-    public void setPreferredLanguage(final String preferredLanguage) {
-        this.preferredLanguage = preferredLanguage;
-    }
-
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, isCompany, self, location, company, requests, reports);
+        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, isCompany, preferredLanguage, self, location, company, requests, reports);
     }
 
 }
