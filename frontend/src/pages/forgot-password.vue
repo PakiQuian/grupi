@@ -3,17 +3,18 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-
-          <!-- Password Recovery Card -->
           <v-card class="forgot-password-card elevation-12 rounded-xl overflow-hidden">
-            <!-- Header -->
             <v-card-title class="forgot-password-header pa-8 text-center">
               <div class="logo-section mb-4">
                 <div class="logo-wrapper mb-4">
                   <v-img src="@/assets/logo.png" alt="Logo" width="100" class="mx-auto shake rounded-circle" style="background: white; padding: 8px" />
                 </div>
-                <h1 class="text-h3 font-weight-bold text-white mb-2">{{ $t('grupi') }}</h1>
-                <p class="text-subtitle-1 text-white opacity-90">{{ $t('recover_password_title') }}</p>
+                <h1 class="text-h3 font-weight-bold text-white mb-2">
+                  {{ $t('grupi') }}
+                </h1>
+                <p class="text-subtitle-1 text-white opacity-90">
+                  {{ $t('recover_password_title') }}
+                </p>
               </div>
             </v-card-title>
 
@@ -25,7 +26,6 @@
 
               <!-- Email Form -->
               <v-form @submit.prevent="handleSubmit" ref="emailForm" class="forgot-password-form">
-                <!-- Email Field -->
                 <v-text-field
                   v-model="form.email"
                   :label="$t('email')"
@@ -37,41 +37,26 @@
                   base-color="grey-lighten-1"
                   :rules="emailRules"
                   :error-messages="formErrors.email"
-                  class="mb-6"
+                  class="mb-4"
                   required
                   clearable
                   :loading="isLoading"
                 />
 
-                <!-- Submit Button -->
-                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!form.email" class="forgot-btn mb-6" elevation="2">
+                <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="forgot-btn mb-6" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-email-send</v-icon>
                   </template>
                   {{ $t('send_recovery_email') }}
                 </v-btn>
+
+                <v-btn variant="outlined" color="primary" size="large" block to="/login" class="back-btn">
+                  <template #prepend>
+                    <v-icon>mdi-chevron-left</v-icon>
+                  </template>
+                  {{ $t('remember_password_signin') }}
+                </v-btn>
               </v-form>
-
-              <!-- Success Message -->
-              <v-alert v-if="emailSent" type="success" variant="tonal" class="mb-4" icon="mdi-check-circle">
-                <div class="text-subtitle-2">
-                  <strong>{{ $t('email_sent_success_title') }}</strong><br />
-                  {{ $t('email_sent_success_message') }}
-                </div>
-              </v-alert>
-
-              <!-- Divider -->
-              <v-divider class="my-6">
-                <span class="divider-text px-4">{{ $t('or') }}</span>
-              </v-divider>
-
-              <!-- Back to Login Button -->
-              <v-btn variant="outlined" color="primary" size="large" block to="/login" class="back-btn">
-                <template #prepend>
-                  <v-icon>mdi-chevron-left</v-icon>
-                </template>
-                {{ $t('remember_password_signin') }}
-              </v-btn>
             </v-card-text>
           </v-card>
         </v-col>
@@ -81,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
@@ -95,22 +80,26 @@ definePage({
 
 // Composables
 const router = useRouter();
-const { t } = useI18n({ useScope: 'global' });
+const { t } = useI18n();
 const { showSuccess, showError } = useNotifications();
+
+// Refs
+const emailForm = ref();
+const isLoading = ref(false);
 
 // Form data
 const form = reactive({
   email: '',
 });
 
-// Form state
-const emailForm = ref();
-const isLoading = ref(false);
-const emailSent = ref(false);
+// Field-specific errors
+const formErrors = ref({
+  email: '',
+});
 
-// Form errors
-const formErrors = reactive({
-  email: null as string | null,
+// Computed
+const isFormValid = computed(() => {
+  return form.email && form.email.includes('@');
 });
 
 // Validation rules
@@ -126,17 +115,14 @@ const handleSubmit = async () => {
   isLoading.value = true;
 
   try {
+    formErrors.value = { email: '' };
     // Call password recovery API
     await userService.requestPasswordRecovery({ email: form.email });
 
-    emailSent.value = true;
     showSuccess(t('recovery_email_sent_toast'));
-
-    // Reset form after successful submission
-    // TODO: revisar y sacar
-    // setTimeout(() => {
-    router.push('/login');
-    // }, 3000)
+    
+    // Redirect to reset password page with email parameter
+    router.push({ path: '/reset-password', query: { email: form.email } });
   } catch (error: any) {
     console.error('Password recovery request failed:', error);
 
@@ -156,7 +142,6 @@ const handleSubmit = async () => {
 <style scoped>
 .forgot-password-page {
   min-height: 100vh;
-  background: #ffffff;
   position: relative;
 }
 
@@ -198,37 +183,32 @@ const handleSubmit = async () => {
 .shake {
   cursor: pointer;
   transition: all 0.3s ease;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
 }
 
-.logo-wrapper:hover .shake {
+.shake:hover {
+  animation: animate-logo 0.8s ease-in-out;
   transform: scale(1.05);
-  animation: shake 0.6s ease-in-out;
 }
 
-@keyframes shake {
+@keyframes animate-logo {
   0%,
   100% {
     transform: scale(1.05) rotate(0deg);
   }
   25% {
-    transform: scale(1.05) rotate(-5deg);
+    transform: scale(1.05) rotate(10deg);
+  }
+  50% {
+    transform: scale(1.05) rotate(-10deg);
   }
   75% {
     transform: scale(1.05) rotate(5deg);
   }
 }
 
-.forgot-password-form {
-  position: relative;
-}
-
-.forgot-password-form .v-text-field :deep(.v-field__prepend-inner .v-icon) {
-  color: rgb(var(--v-theme-primary)) !important;
-  opacity: 0.8;
-}
-
-.forgot-password-form .v-text-field:hover :deep(.v-field__prepend-inner .v-icon) {
-  opacity: 1;
+.forgot-password-form .v-text-field {
+  margin-bottom: 8px;
 }
 
 .forgot-btn {
@@ -247,67 +227,89 @@ const handleSubmit = async () => {
 }
 
 .back-btn {
+  height: 52px !important;
   font-weight: 500;
   text-transform: none;
-  letter-spacing: 0.3px;
   border-radius: 12px;
-  border-width: 2px;
-}
-
-.back-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(var(--v-theme-primary), 0.3);
-}
-
-.v-btn--variant-text {
+  border: 2px solid rgb(var(--v-theme-primary)) !important;
   color: rgb(var(--v-theme-primary)) !important;
-  font-weight: 500;
-}
-
-.v-text-field :deep(.v-field) {
-  border-radius: 12px;
   transition: all 0.3s ease;
 }
 
-.v-text-field:hover :deep(.v-field) {
+.back-btn:hover {
+  background: rgb(var(--v-theme-primary)) !important;
+  color: white !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(var(--v-theme-primary), 0.3);
+}
+
+.v-text-field :deep(.v-field--focused .v-field__outline) {
+  --v-field-border-opacity: 1;
+  border-color: rgb(var(--v-theme-primary)) !important;
+}
+
+.v-text-field :deep(.v-field--focused .v-label) {
+  color: rgb(var(--v-theme-primary)) !important;
+}
+
+.v-text-field :deep(.v-field__prepend-inner .v-icon) {
+  color: rgb(var(--v-theme-primary));
 }
 
 .v-alert {
   border-radius: 12px;
-  border-left: 4px solid rgb(var(--v-theme-info));
-}
-
-.divider-text {
-  background-color: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface-variant));
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 /* Dark theme adjustments */
 .v-theme--dark .forgot-password-page {
-  background: rgb(var(--v-theme-background));
+  background: #121212 !important;
 }
 
 .v-theme--dark .forgot-password-card {
-  background: rgb(var(--v-theme-surface));
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #1e1e1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-.v-theme--dark .divider-text {
-  background-color: rgb(var(--v-theme-surface));
+.v-theme--dark .v-text-field :deep(.v-field) {
+  background: #2a2a2a !important;
+  color: white !important;
 }
 
-/* Mobile responsiveness */
+.v-theme--dark .v-text-field :deep(.v-field:hover) {
+  background: #333333 !important;
+}
+
+/* Responsive adjustments */
 @media (max-width: 600px) {
-  .forgot-password-header {
-    padding: 1.5rem 1rem !important;
+  .forgot-password-card {
+    margin: 16px;
   }
 
-  .forgot-password-card {
-    margin: 0 0.5rem;
+  .forgot-password-header {
+    padding: 24px 16px !important;
   }
+
+  .v-card-text {
+    padding: 24px 16px !important;
+  }
+}
+
+/* Loading state improvements */
+.v-btn--loading {
+  pointer-events: none;
+}
+
+.v-btn--disabled {
+  opacity: 0.6 !important;
+}
+
+/* Form field improvements */
+.v-text-field :deep(.v-field) {
+  border-radius: 12px;
+  background: #f8f9fa;
+}
+
+.v-text-field :deep(.v-field:hover) {
+  background: #f1f3f4;
 }
 </style>
