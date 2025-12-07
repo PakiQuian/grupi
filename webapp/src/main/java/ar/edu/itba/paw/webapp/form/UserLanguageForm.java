@@ -16,4 +16,5 @@ public class UserLanguageForm {
     public void setLanguage(final String language) {
         this.language = language;
     }
+
 }

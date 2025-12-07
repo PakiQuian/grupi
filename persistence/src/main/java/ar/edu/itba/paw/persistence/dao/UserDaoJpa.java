@@ -63,9 +63,7 @@ public class UserDaoJpa implements UserDao {
     @Override
     public void updatePreferredLanguage(final int id, final String language) {
         final User user = entityManager.find(User.class, id);
-        if (user != null) {
-            user.setPreferredLanguage(language);
-        }
+        user.setPreferredLanguage(language);
     }
 
     @Override

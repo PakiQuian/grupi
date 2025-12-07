@@ -137,9 +137,8 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void updatePreferredLanguage(final int id, final String language) {
-        if (!("es".equals(language) || "en".equals(language))) {
+        if (language.matches("^(es|en)$"))
             throw new IllegalArgumentException("Invalid language");
-        }
         userDao.updatePreferredLanguage(id, language);
     }
 

@@ -14,8 +14,7 @@ UPDATE categories SET icon_name = 'paw' WHERE id = 5;
 UPDATE categories SET icon_name = 'spray-bottle' WHERE id = 6;
 UPDATE categories SET icon_name = 'hamburger' WHERE id = 7;
 
-ALTER TABLE documents
-    ADD COLUMN is_public BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE documents ADD COLUMN is_public BOOLEAN NOT NULL DEFAULT FALSE;
 
 UPDATE documents
 SET is_public = TRUE
@@ -24,5 +23,7 @@ WHERE id NOT IN (
     UNION
     SELECT final_payment_document_id FROM requests WHERE final_payment_document_id IS NOT NULL
 );
+
+ALTER TABLE users ADD COLUMN preferred_language VARCHAR(5) NOT NULL DEFAULT 'en';
 
 INSERT INTO migrations (id) VALUES (7);
