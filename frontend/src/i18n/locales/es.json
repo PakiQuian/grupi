@@ -583,7 +583,7 @@
   "validate_now": "Validar Ahora",
   "validation_failed": "La validacion fallo. Por favor verifica tu codigo e intenta nuevamente.",
   "validation_subtitle": "Completa estos dos simples pasos para activar tu cuenta",
-  "validation_success": "Tu cuenta ha sido validada exitosamente. Redirigiendote al panel...",
+  "validation_success": "¡Tu cuenta ha sido validada exitosamente!",
   "validation_token_label": "Codigo de Validacion",
   "validation_token_placeholder": "ej., 123456",
   "verified": "Verificado",
