@@ -45,7 +45,8 @@ const i18n = createI18n({
       units: "units",
       cancel: "Cancel",
       update: "Update",
-      join_error: "Failed to join the pool. Please try again."
+      join_error: "Failed to join the pool. Please try again.",
+      request_updated: "Request updated successfully!"
     },
     es: {
       ...es,
@@ -64,7 +65,8 @@ const i18n = createI18n({
       units: "unidades",
       cancel: "Cancelar",
       update: "Actualizar",
-      join_error: "Error al unirse al pool. Por favor, intenta de nuevo."
+      join_error: "Error al unirse al pool. Por favor, intenta de nuevo.",
+      request_updated: "¡Solicitud actualizada exitosamente!"
     },
   },
   // Enable global scope for $t in templates

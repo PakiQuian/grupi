@@ -184,7 +184,7 @@
                     </v-btn>
                   </v-col>
                   <v-col v-if="canEditRequest" cols="12" :sm="needsDownPaymentUpload ? 6 : 12">
-                    <v-btn color="primary" block @click="goToEditRequest">
+                    <v-btn color="primary" block @click="openEditRequestDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ t('pool_detail.edit_request') }}
                     </v-btn>
@@ -347,6 +347,51 @@
                 <v-icon>mdi-close</v-icon>
               </template>
               {{ t('pool_detail.cancel') }}
+            </v-btn>
+          </v-form>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <!-- Edit Request Dialog -->
+    <v-dialog v-model="showEditRequestDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
+        <v-card-title class="join-dialog-header pa-6 text-center">
+          <div class="header-section">
+            <v-icon size="56" color="white" class="mb-2">mdi-pencil</v-icon>
+            <h2 class="text-h5 font-weight-bold text-white mb-1">
+              {{ t('edit_request') }}
+            </h2>
+          </div>
+        </v-card-title>
+        <v-card-text class="pa-6">
+          <v-form ref="editRequestForm" @submit.prevent="handleEditRequest">
+            <v-text-field
+              v-model="editRequestQuantity"
+              :label="t('units')"
+              type="number"
+              min="1"
+              variant="outlined"
+              density="comfortable"
+              prepend-inner-icon="mdi-package-variant"
+              color="primary"
+              class="mb-4"
+              :rules="quantityRules"
+              required
+            />
+            
+            <v-btn type="submit" color="primary" size="large" block :loading="isSubmitting" class="join-btn mb-3" elevation="2">
+              <template #prepend v-if="!isSubmitting">
+                <v-icon>mdi-check-circle</v-icon>
+              </template>
+              {{ t('update') }}
+            </v-btn>
+
+            <v-btn variant="outlined" color="grey" size="large" block @click="showEditRequestDialog = false" :disabled="isSubmitting">
+              <template #prepend>
+                <v-icon>mdi-close</v-icon>
+              </template>
+              {{ t('cancel') }}
             </v-btn>
           </v-form>
         </v-card-text>
@@ -561,6 +606,11 @@ const showJoinDialog = ref(false);
 const joinQuantity = ref<number>(1);
 const isSubmitting = ref(false);
 const joinForm = ref<any>(null);
+
+// Edit Request dialog state
+const showEditRequestDialog = ref(false);
+const editRequestQuantity = ref<number>(0);
+const editRequestForm = ref<any>(null);
 
 // Action loading state
 const actionLoading = ref(false);
@@ -1009,9 +1059,30 @@ const goToEdit = () => {
   }
 };
 
-const goToEditRequest = () => {
-  if (userRequest.value?.id) {
-    router.push(`/requests/${userRequest.value.id}/edit`);
+const openEditRequestDialog = () => {
+  if (userRequest.value) {
+    editRequestQuantity.value = userRequest.value.quantity;
+    showEditRequestDialog.value = true;
+  }
+};
+
+const handleEditRequest = async () => {
+  if (!editRequestForm.value) return;
+  const { valid } = await editRequestForm.value.validate();
+  if (!valid) return;
+
+  if (!userRequest.value?.id) return;
+
+  try {
+    isSubmitting.value = true;
+    await requestService.edit(userRequest.value.id, { quantity: Number(editRequestQuantity.value) });
+    showSuccess(t('pool_detail.request_updated'));
+    showEditRequestDialog.value = false;
+    await loadPoolAndRequests();
+  } catch (error) {
+    handleApiError(error);
+  } finally {
+    isSubmitting.value = false;
   }
 };
 
