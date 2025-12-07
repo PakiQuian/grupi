@@ -205,7 +205,7 @@ const validateAccount = async () => {
     // Redirect after a short delay
     // TODO: revisar y sacar
     // setTimeout(() => {
-    router.push('/');
+    router.push('/profile');
     // }, 3000);
   } catch (err) {
     error.value = err instanceof Error ? err.message : t('validation_failed');

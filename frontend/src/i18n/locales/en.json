@@ -583,7 +583,7 @@
   "validate_now": "Validate Now",
   "validation_failed": "Validation failed. Please verify your code and try again.",
   "validation_subtitle": "Complete these two simple steps to activate your account",
-  "validation_success": "Your account has been validated successfully. Redirecting to dashboard...",
+  "validation_success": "Your account has been validated successfully!",
   "validation_token_label": "Validation Code",
   "validation_token_placeholder": "e.g., ABC123XYZ",
   "verified": "Verified",
