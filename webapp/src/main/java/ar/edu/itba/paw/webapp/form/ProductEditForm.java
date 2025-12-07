@@ -22,11 +22,11 @@ public class ProductEditForm {
     @NotNull
     @Min(value = 1)
     @Digits(integer = 8, fraction = 2)
-    private double price;
+    private Double price;
 
     @NotNull
     @CategoryIdExists
-    private int categoryId;
+    private Integer categoryId;
 
     @DocumentIdExists
     @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
@@ -48,19 +48,19 @@ public class ProductEditForm {
         this.description = description;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
-    public void setPrice(final double price) {
+    public void setPrice(final Double price) {
         this.price = price;
     }
 
-    public int getCategoryId() {
+    public Integer getCategoryId() {
         return categoryId;
     }
 
-    public void setCategoryId(final int categoryId) {
+    public void setCategoryId(final Integer categoryId) {
         this.categoryId = categoryId;
     }
 
@@ -68,7 +68,7 @@ public class ProductEditForm {
         return imageId;
     }
 
-    public void setImageId(final int imageId) {
+    public void setImageId(final Integer imageId) {
         this.imageId = imageId;
     }
 

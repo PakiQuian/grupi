@@ -16,7 +16,7 @@ public class UserEditForm {
     private String lastName;
 
     @LocationIdExists
-    private int locationId;
+    private Integer locationId;
 
     public String getFirstName() {
         return firstName;
@@ -34,11 +34,11 @@ public class UserEditForm {
         this.lastName = lastName;
     }
 
-    public int getLocationId() {
+    public Integer getLocationId() {
         return locationId;
     }
 
-    public void setLocationId(final int locationId) {
+    public void setLocationId(final Integer locationId) {
         this.locationId = locationId;
     }
 

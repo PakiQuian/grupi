@@ -15,19 +15,19 @@ public class RequestForm {
     @Min(value = 1)
     private Integer quantity;
 
-    public int getPoolId() {
+    public Integer getPoolId() {
         return poolId;
     }
 
-    public void setPoolId(final int poolId) {
+    public void setPoolId(final Integer poolId) {
         this.poolId = poolId;
     }
 
-    public int getQuantity() {
+    public Integer getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(int quantity) {
+    public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }
 

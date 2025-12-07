@@ -53,7 +53,7 @@ public class ProductCreateForm {
         return price;
     }
 
-    public void setPrice(final double price) {
+    public void setPrice(final Double price) {
         this.price = price;
     }
 
@@ -61,7 +61,7 @@ public class ProductCreateForm {
         return categoryId;
     }
 
-    public void setCategoryId(final int categoryId) {
+    public void setCategoryId(final Integer categoryId) {
         this.categoryId = categoryId;
     }
 
@@ -69,7 +69,7 @@ public class ProductCreateForm {
         return imageId;
     }
 
-    public void setImageId(final int imageId) {
+    public void setImageId(final Integer imageId) {
         this.imageId = imageId;
     }
 

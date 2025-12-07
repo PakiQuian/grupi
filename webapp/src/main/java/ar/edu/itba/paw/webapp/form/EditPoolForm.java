@@ -7,13 +7,13 @@ public class EditPoolForm {
 
     @NotNull
     @Min(value = 1)
-    private int minQuantity;
+    private Integer minQuantity;
 
-    public int getMinQuantity() {
+    public Integer getMinQuantity() {
         return minQuantity;
     }
 
-    public void setMinQuantity(int minQuantity) {
+    public void setMinQuantity(Integer minQuantity) {
         this.minQuantity = minQuantity;
     }
 

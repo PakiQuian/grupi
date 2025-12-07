@@ -180,5 +180,6 @@ export function useMyProductsPage() {
     initialize,
 
     applyFilters: resetCacheAndApply,
+    loadProducts,
   };
 }

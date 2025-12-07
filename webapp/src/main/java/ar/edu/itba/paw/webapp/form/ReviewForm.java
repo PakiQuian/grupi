@@ -16,11 +16,11 @@ public class ReviewForm {
     @Size(min = 1, max = 1024)
     private String description;
 
-    public double getRating() {
+    public Double getRating() {
         return rating;
     }
 
-    public void setRating(final double rating) {
+    public void setRating(final Double rating) {
         this.rating = rating;
     }
 

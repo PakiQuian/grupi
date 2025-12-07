@@ -117,9 +117,7 @@
             <v-icon color="white" size="36">mdi-delete-alert</v-icon>
           </div>
           <div class="delete-dialog__header-text">
-            <div v-if="productBeingDeleted" class="header-overline">
-              {{ $t('product') }} #{{ productBeingDeleted.product.id }}
-            </div>
+            <div v-if="productBeingDeleted" class="header-overline">{{ $t('product') }} #{{ productBeingDeleted.product.id }}</div>
             <h2 class="text-h5 font-weight-bold text-white mb-1">{{ $t('delete_product') }}</h2>
             <p v-if="deleteProductName" class="text-body-2 text-white header-subtitle">
               {{ deleteProductName }}
@@ -130,15 +128,7 @@
         <v-card-text class="pa-6">
           <div v-if="productBeingDeleted" class="delete-dialog__body mb-5">
             <div class="product-preview-wrapper">
-              <v-img
-                v-if="deleteProductImage"
-                :src="deleteProductImage"
-                :alt="deleteProductName"
-                height="120"
-                width="120"
-                cover
-                class="rounded-lg product-preview-image elevation-2"
-              />
+              <v-img v-if="deleteProductImage" :src="deleteProductImage" :alt="deleteProductName" height="120" width="120" cover class="rounded-lg product-preview-image elevation-2" />
               <div v-else class="product-preview-placeholder rounded-lg elevation-1">
                 <v-icon size="40" color="primary">mdi-image-off</v-icon>
               </div>
@@ -158,13 +148,7 @@
             </div>
           </div>
 
-          <v-alert
-            type="warning"
-            variant="tonal"
-            density="comfortable"
-            icon="mdi-alert-octagram"
-            class="delete-warning"
-          >
+          <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert-octagram" class="delete-warning">
             {{ $t('delete_product_confirmation') }}
           </v-alert>
         </v-card-text>
@@ -174,13 +158,7 @@
             <v-icon start>mdi-close</v-icon>
             {{ $t('cancel') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            :loading="isDeleting"
-            class="delete-dialog__action"
-            @click="confirmDelete"
-          >
+          <v-btn color="error" variant="flat" :loading="isDeleting" class="delete-dialog__action" @click="confirmDelete">
             <v-icon start>mdi-delete</v-icon>
             {{ $t('delete') }}
           </v-btn>
@@ -239,6 +217,7 @@ const {
   handlePageChange,
   setSortOrder,
   initialize,
+  loadProducts,
 } = myProductsPage;
 
 // Delete functionality
@@ -252,11 +231,12 @@ type ProductListItem = {
   category?: Category;
 };
 
-const currencyFormatter = computed(() =>
-  new Intl.NumberFormat(locale.value.startsWith('es') ? 'es-AR' : 'en-US', {
-    style: 'currency',
-    currency: 'USD',
-  })
+const currencyFormatter = computed(
+  () =>
+    new Intl.NumberFormat(locale.value.startsWith('es') ? 'es-AR' : 'en-US', {
+      style: 'currency',
+      currency: 'USD',
+    })
 );
 
 const formatCurrency = (value: number) => currencyFormatter.value.format(value);
@@ -303,11 +283,7 @@ const deletionMeta = computed(() => {
 
 const deleteProductName = computed(() => productBeingDeleted.value?.product.name ?? '');
 const deleteProductImage = computed(() => productBeingDeleted.value?.product.image ?? '');
-const deleteProductDescription = computed(() =>
-  productBeingDeleted.value?.product.description
-    ? truncateText(productBeingDeleted.value.product.description, 180)
-    : ''
-);
+const deleteProductDescription = computed(() => (productBeingDeleted.value?.product.description ? truncateText(productBeingDeleted.value.product.description, 180) : ''));
 
 const handleDeleteProduct = (productId: number) => {
   productToDeleteId.value = productId;
@@ -324,8 +300,7 @@ const confirmDelete = async () => {
     deleteDialog.value = false;
     productToDeleteId.value = null;
 
-    // Reload products
-    await applyFilters();
+    await loadProducts();
   } catch (error) {
     showError(t('product_delete_failed'));
     console.error(error);
@@ -434,11 +409,11 @@ onMounted(() => {
 
 .delete-dialog-card {
   overflow: hidden;
-  background: rgb(var(--v-theme-surface));
+  background: rgb(var(--v-theme-surface)); /* solid background, no transparency */
 }
 
 .v-theme--dark .delete-dialog-card {
-  background: rgba(30, 30, 30, 0.95);
+  background: #1e1e1e; /* solid dark background, no transparency */
 }
 
 .delete-dialog__header {

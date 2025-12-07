@@ -28,35 +28,35 @@ public class PoolForm {
     @Max(value = 100)
     private Integer downPayment;
 
-    public int getProductId() {
+    public Integer getProductId() {
         return productId;
     }
 
-    public void setProductId(final int productId) {
+    public void setProductId(final Integer productId) {
         this.productId = productId;
     }
 
-    public int getMinQuantity() {
+    public Integer getMinQuantity() {
         return minQuantity;
     }
 
-    public void setMinQuantity(final int minQuantity) {
+    public void setMinQuantity(final Integer minQuantity) {
         this.minQuantity = minQuantity;
     }
 
-    public int getDownPayment() {
+    public Integer getDownPayment() {
         return downPayment;
     }
 
-    public void setDownPayment(final int downPayment) {
+    public void setDownPayment(final Integer downPayment) {
         this.downPayment = downPayment;
     }
 
-    public int getLocationId() {
+    public Integer getLocationId() {
         return locationId;
     }
 
-    public void setLocationId(final int locationId) {
+    public void setLocationId(final Integer locationId) {
         this.locationId = locationId;
     }
 

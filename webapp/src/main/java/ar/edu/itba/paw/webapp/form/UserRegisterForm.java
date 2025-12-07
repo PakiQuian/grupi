@@ -35,9 +35,9 @@ public class UserRegisterForm {
     private String lastName;
 
     @LocationIdExists
-    private int locationId;
+    private Integer locationId;
 
-    private boolean isCompany;
+    private Boolean isCompany;
 
     @Pattern(regexp = "en|es")
     private String preferredLanguage;
@@ -82,19 +82,19 @@ public class UserRegisterForm {
         this.lastName = lastName;
     }
 
-    public int getLocationId() {
+    public Integer getLocationId() {
         return locationId;
     }
 
-    public void setLocationId(final int locationId) {
+    public void setLocationId(final Integer locationId) {
         this.locationId = locationId;
     }
 
-    public boolean getIsCompany() {
+    public Boolean getIsCompany() {
         return isCompany;
     }
 
-    public void setIsCompany(boolean isCompany) {
+    public void setIsCompany(Boolean isCompany) {
         this.isCompany = isCompany;
     }
 
