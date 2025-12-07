@@ -24,8 +24,9 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean isCompany, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil) {
+    public User create(String email, String password, String firstName, String lastName, Location location, boolean isCompany, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
         final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
+        user.setPreferredLanguage(preferredLanguage != null ? preferredLanguage : "en");
         entityManager.persist(user);
         return user;
     }
@@ -57,6 +58,14 @@ public class UserDaoJpa implements UserDao {
     public void updateValidationToken(int id, String token) {
         User user = entityManager.find(User.class, id);
         user.setValidationToken(token);
+    }
+
+    @Override
+    public void updatePreferredLanguage(final int id, final String language) {
+        final User user = entityManager.find(User.class, id);
+        if (user != null) {
+            user.setPreferredLanguage(language);
+        }
     }
 
     @Override

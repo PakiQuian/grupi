@@ -229,6 +229,7 @@ const form = ref({
   password: '',
   passwordConfirmation: '',
   locationId: null as number | null,
+  preferredLanguage: null as 'en' | 'es' | null,
 });
 
 // Field-specific errors
@@ -297,6 +298,7 @@ const handleRegister = async () => {
       lastName: form.value.lastName,
       locationId: form.value.locationId!,
       isCompany: form.value.isCompany,
+      preferredLanguage: (localStorage.getItem('locale') as 'en' | 'es') || undefined,
     };
 
     // Attempt registration using UserService

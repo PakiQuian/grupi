@@ -40,8 +40,9 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany) {
-        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null);
+    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final String preferredLanguage) {
+        final String lang = ("es".equals(preferredLanguage) || "en".equals(preferredLanguage)) ? preferredLanguage : "en";
+        final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null, lang);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
         return user;
     }
@@ -131,6 +132,15 @@ public class UserServiceImpl implements UserService {
             return;
         userDao.updatePasswordToken(user.get().getId(), generateToken(1));
         emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
+    }
+
+    @Transactional
+    @Override
+    public void updatePreferredLanguage(final int id, final String language) {
+        if (!("es".equals(language) || "en".equals(language))) {
+            throw new IllegalArgumentException("Invalid language");
+        }
+        userDao.updatePreferredLanguage(id, language);
     }
 
     @Transactional(readOnly = true)

@@ -16,6 +16,7 @@ export interface User {
   isBlocked: boolean;
   hasReports: boolean;
   isCompany: boolean;
+  preferredLanguage?: 'en' | 'es';
 
   self: string;
   location: string;

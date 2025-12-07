@@ -15,6 +15,7 @@ import ar.edu.itba.paw.webapp.form.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
@@ -100,7 +101,14 @@ public class UserController {
     @Consumes(CustomMediaType.APPLICATION_USER_JSON)
     public Response createUser(@Valid @NotNull final UserRegisterForm form) {
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), location, form.getIsCompany());
+        String requestedLang = form.getPreferredLanguage();
+        if (requestedLang == null || !(requestedLang.equals("es") || requestedLang.equals("en"))) {
+            requestedLang = LocaleContextHolder.getLocale().getLanguage();
+        }
+        if (!(requestedLang.equals("es") || requestedLang.equals("en"))) {
+            requestedLang = "en";
+        }
+        final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), location, form.getIsCompany(), requestedLang);
         LOGGER.info("User created: {}", user.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build()).build();
     }
@@ -123,6 +131,16 @@ public class UserController {
     public Response changePassword(@PathParam("user_id") final int userId, @Valid @NotNull final ChangePasswordForm form) {
         userService.changePassword(userId, form.getOldPassword(), form.getNewPassword());
         LOGGER.info("User password changed: {}", userId);
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{user_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_USER_LANGUAGE_JSON)
+    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
+    public Response changeLanguage(@PathParam("user_id") final int userId, @Valid @NotNull final UserLanguageForm form) {
+        userService.updatePreferredLanguage(userId, form.getLanguage());
+        LOGGER.info("User language changed: {} -> {}", userId, form.getLanguage());
         return Response.noContent().build();
     }
 

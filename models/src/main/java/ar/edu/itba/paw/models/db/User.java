@@ -52,6 +52,9 @@ public class User {
     @Column(name = "blocked_until")
     private Date blockedUntil;
 
+    @Column(name = "preferred_language", nullable = false, length = 5)
+    private String preferredLanguage = "en";
+
     @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
     private Company company;
 
@@ -97,6 +100,7 @@ public class User {
         this.admin = admin;
         this.blockLevel = blockLevel;
         this.blockedUntil = blockedUntil;
+        this.preferredLanguage = "en";
     }
 
     public User(
@@ -247,6 +251,14 @@ public class User {
 
     public boolean hasReports() {
         return hasReports;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
     }
 
     @Override

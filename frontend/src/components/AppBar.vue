@@ -264,6 +264,7 @@ import { useRouter } from 'vue-router';
 import { useTheme } from '@/composables/useTheme';
 import { useTheme as useVuetifyTheme } from 'vuetify';
 import { setLocale, type Locale } from '@/i18n';
+import { userService } from '@/services/UserService';
 
 const authStore = useAuthStore();
 const router = useRouter();
@@ -274,8 +275,19 @@ const { locale } = useI18n();
 // Language toggle - use computed to stay in sync with i18n
 const currentLocale = computed<Locale>(() => locale.value as Locale);
 
-const changeLocale = (newLocale: Locale) => {
+const changeLocale = async (newLocale: Locale) => {
+  if (locale.value === newLocale) return;
+
   setLocale(newLocale);
+
+  if (authStore.isAuthenticated && authStore.currentUser) {
+    try {
+      await userService.updatePreferredLanguage(authStore.currentUser.id, newLocale);
+      authStore.setUser({ ...authStore.currentUser, preferredLanguage: newLocale });
+    } catch (err) {
+      console.error('Failed to update preferred language', err);
+    }
+  }
 };
 
 const getThemeIcon = () => {

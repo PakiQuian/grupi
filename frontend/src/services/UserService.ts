@@ -13,6 +13,7 @@ export interface RegisterData {
   password: string;
   confirmPassword: string;
   locationId?: number;
+  preferredLanguage?: 'en' | 'es';
 }
 
 export interface CompanyRegisterData extends RegisterData {
@@ -35,6 +36,7 @@ export interface CreateUserData {
   lastName: string;
   locationId: number;
   isCompany: boolean;
+   preferredLanguage?: 'en' | 'es';
 }
 
 export interface EditUserData {
@@ -277,6 +279,18 @@ export class UserService {
     const endpoint = userId ? `/users/${userId}/pools` : '/user/pools';
     const response = await api.get(endpoint);
     return response.data;
+  }
+
+  async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
+    await api.patch(
+      `/users/${userId}`,
+      { language },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.user.language.v1+json',
+        },
+      }
+    );
   }
 
   async blockUser(userId: number): Promise<void> {

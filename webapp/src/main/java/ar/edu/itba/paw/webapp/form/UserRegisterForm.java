@@ -6,6 +6,7 @@ import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 @PasswordsMatch
@@ -37,6 +38,9 @@ public class UserRegisterForm {
     private int locationId;
 
     private boolean isCompany;
+
+    @Pattern(regexp = "en|es")
+    private String preferredLanguage;
 
     public String getEmail() {
         return email;
@@ -92,6 +96,14 @@ public class UserRegisterForm {
 
     public void setIsCompany(boolean isCompany) {
         this.isCompany = isCompany;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
     }
 
 }

@@ -22,6 +22,7 @@ public class UserDto {
     private boolean isBlocked;
     private boolean hasReports;
     private boolean isCompany;
+    private String preferredLanguage;
 
     private URI self;
     private URI location;
@@ -47,6 +48,7 @@ public class UserDto {
         dto.isBlocked = user.getIsBlocked();
         dto.hasReports = user.hasReports();
         dto.isCompany = user.getIsCompany();
+        dto.preferredLanguage = user.getPreferredLanguage();
 
         // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
@@ -188,6 +190,14 @@ public class UserDto {
 
     public void setReports(URI reports) {
         this.reports = reports;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
     }
 
     @Override

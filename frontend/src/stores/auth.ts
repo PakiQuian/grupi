@@ -6,6 +6,7 @@ import { UserRole } from '@/models/UserRole';
 import router from '@/router';
 import axios from 'axios';
 import i18n from '@/i18n';
+import { setLocale, type Locale } from '@/i18n';
 
 interface AuthState {
   isLoading: boolean;
@@ -205,6 +206,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         const user = await userService.getById(userId);
         this.setUser(user);
+        this.applyPreferredLanguage(user);
 
         // Use the user's isCompany field as the primary source of truth
         // This ensures company users are recognized even if JWT role hasn't updated yet
@@ -409,6 +411,13 @@ export const useAuthStore = defineStore('auth', {
           console.error('Session invalid', error);
           this.logout();
         }
+      }
+    },
+
+    applyPreferredLanguage(user?: User) {
+      const lang = user?.preferredLanguage;
+      if (lang === 'en' || lang === 'es') {
+        setLocale(lang as Locale);
       }
     },
   },
