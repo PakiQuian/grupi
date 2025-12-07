@@ -36,7 +36,7 @@ export interface CreateUserData {
   lastName: string;
   locationId: number;
   isCompany: boolean;
-   preferredLanguage?: 'en' | 'es';
+  preferredLanguage?: 'en' | 'es';
 }
 
 export interface EditUserData {
@@ -184,15 +184,32 @@ export class UserService {
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
     await api.patch('/users', data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.password.v1+json',
+        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
       },
     });
   }
 
-  async recoverPassword(userId: number, data: RecoverPasswordData): Promise<void> {
+  async recoverPassword(email: string, token: string, data: RecoverPasswordData): Promise<void> {
+    // First, authenticate with Basic Auth (email:token) to get userId
+    const encodedCredentials = btoa(`${email}:${token}`);
+
+    const authResponse = await api.head('/users', {
+      headers: {
+        Authorization: `Basic ${encodedCredentials}`,
+        Accept: 'application/vnd.grupi.user.v1+json',
+      },
+    });
+
+    const userId = authResponse.headers['x-grupi-user-id'];
+    if (!userId) {
+      throw new Error('Failed to authenticate with recovery token');
+    }
+
+    // Then send the password reset request with Basic Auth
     await api.patch(`/users/${userId}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.password.v1+json',
+        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
+        Authorization: `Basic ${encodedCredentials}`,
       },
     });
   }
@@ -289,7 +306,7 @@ export class UserService {
         headers: {
           'Content-Type': 'application/vnd.grupi.user.language.v1+json',
         },
-      }
+      },
     );
   }
 
