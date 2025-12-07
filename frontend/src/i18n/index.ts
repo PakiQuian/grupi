@@ -11,8 +11,6 @@ const getLocale = (): Locale => {
   return savedLocale && ['en', 'es'].includes(savedLocale) ? savedLocale : defaultLocale;
 };
 
-console.log('i18n messages loaded:', { en, es });
-
 const i18n = createI18n({
   legacy: false,
   locale: getLocale(),

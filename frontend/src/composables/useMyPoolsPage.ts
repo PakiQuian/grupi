@@ -241,7 +241,6 @@ export function useMyPoolsPage() {
   const loadProducts = async () => {
     isLoadingProducts.value = true;
     try {
-      console.log('Loading products for company');
       const companyId = authStore.getCompanyId;
       if (!companyId) {
         showError('Company not found');
@@ -249,7 +248,6 @@ export function useMyPoolsPage() {
         return;
       }
 
-      console.log('Fetching products for company ID:', companyId);
       const companyProducts = await productsService.list({
         company_id: companyId,
       });

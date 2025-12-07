@@ -12,8 +12,8 @@
 
     <v-spacer />
 
-    <!-- Navigation Links -->
-    <div class="d-flex align-center w-100 justify-space-between">
+    <!-- Navigation Links - Desktop -->
+    <div class="d-none d-md-flex align-center w-100 justify-space-between">
       <!-- Left: Logo, Name, Pools, Products -->
       <div class="d-flex align-center">
         <v-btn variant="text" class="mx-1 nav-link-btn" to="/pools">
@@ -28,12 +28,7 @@
 
       <div class="d-flex align-center">
         <!-- Client: My Requests (only if user is validated) -->
-        <v-btn
-          v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated"
-          variant="text"
-          class="mx-1 nav-link-btn"
-          to="/my-requests"
-        >
+        <v-btn v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated" variant="text" class="mx-1 nav-link-btn" to="/my-requests">
           <v-icon start>mdi-hand-pointing-up</v-icon>
           {{ $t('navbar.user_requests') }}
         </v-btn>
@@ -118,27 +113,11 @@
                   </span>
                   <div v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" class="d-flex flex-column ga-1 mt-1">
                     <!-- Priority 1: User not validated -->
-                    <v-chip
-                      v-if="!authStore.currentUser.validated"
-                      color="error"
-                      size="x-small"
-                      density="compact"
-                      variant="flat"
-                      prepend-icon="mdi-alert-circle"
-                      class="status-chip"
-                    >
+                    <v-chip v-if="!authStore.currentUser.validated" color="error" size="x-small" density="compact" variant="flat" prepend-icon="mdi-alert-circle" class="status-chip">
                       {{ $t('not_validated') }}
                     </v-chip>
                     <!-- Priority 2: Company data missing (only if user is validated) -->
-                    <v-chip
-                      v-else-if="authStore.isCompany && !authStore.currentCompany"
-                      color="info"
-                      size="x-small"
-                      density="compact"
-                      variant="flat"
-                      prepend-icon="mdi-information"
-                      class="status-chip"
-                    >
+                    <v-chip v-else-if="authStore.isCompany && !authStore.currentCompany" color="info" size="x-small" density="compact" variant="flat" prepend-icon="mdi-information" class="status-chip">
                       {{ $t('add_company') }}
                     </v-chip>
                     <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
@@ -159,7 +138,7 @@
               </v-btn>
             </template>
 
-            <v-list>
+            <v-list class="user-dropdown-menu">
               <!-- User Info Header -->
               <v-list-item class="user-info-header">
                 <template #prepend>
@@ -181,11 +160,7 @@
 
               <!-- Validation Warnings (only show one at a time) -->
               <!-- Priority 1: User not validated -->
-              <v-list-item
-                v-if="!authStore.currentUser.validated"
-                class="validation-warning"
-                @click="goToValidateAccount"
-              >
+              <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
                 <template #prepend>
                   <v-icon color="error" size="22">mdi-alert-circle</v-icon>
                 </template>
@@ -195,11 +170,7 @@
               </v-list-item>
 
               <!-- Priority 2: Company data missing (only if user is validated) -->
-              <v-list-item
-                v-else-if="authStore.isCompany && !authStore.currentCompany"
-                class="info-warning"
-                :to="'/profile/companies/create'"
-              >
+              <v-list-item v-else-if="authStore.isCompany && !authStore.currentCompany" class="info-warning" :to="'/profile/companies/create'">
                 <template #prepend>
                   <v-icon color="info" size="22">mdi-information</v-icon>
                 </template>
@@ -209,11 +180,7 @@
               </v-list-item>
 
               <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
-              <v-list-item
-                v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated"
-                class="validation-warning"
-                disabled
-              >
+              <v-list-item v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated" class="validation-warning" disabled>
                 <template #prepend>
                   <v-icon color="warning" size="22">mdi-clock-alert</v-icon>
                 </template>
@@ -252,6 +219,207 @@
           </v-btn>
         </template>
       </div>
+    </div>
+
+    <!-- Mobile Navigation - Hamburger Menu -->
+    <div class="d-flex d-md-none align-center">
+      <!-- Language Toggle (Mobile) -->
+      <v-menu offset-y>
+        <template #activator="{ props }">
+          <v-btn v-bind="props" variant="text" icon class="mx-1" :title="$t('language')">
+            <v-icon>mdi-translate</v-icon>
+          </v-btn>
+        </template>
+        <v-list>
+          <v-list-item @click="changeLocale('en')" :class="{ 'bg-primary': currentLocale === 'en' }">
+            <template #prepend>
+              <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px">
+                <v-icon :color="currentLocale === 'en' ? 'white' : ''">
+                  {{ currentLocale === 'en' ? 'mdi-check' : '' }}
+                </v-icon>
+              </div>
+            </template>
+            <v-list-item-title :class="{ 'text-white': currentLocale === 'en' }">
+              {{ $t('language.english') }}
+            </v-list-item-title>
+          </v-list-item>
+          <v-list-item @click="changeLocale('es')" :class="{ 'bg-primary': currentLocale === 'es' }">
+            <template #prepend>
+              <div style="display: flex; align-items: center; justify-content: center; width: 24px; min-width: 0; margin-right: 8px">
+                <v-icon :color="currentLocale === 'es' ? 'white' : ''">
+                  {{ currentLocale === 'es' ? 'mdi-check' : '' }}
+                </v-icon>
+              </div>
+            </template>
+            <v-list-item-title :class="{ 'text-white': currentLocale === 'es' }">
+              {{ $t('language.spanish') }}
+            </v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
+
+      <!-- Theme Toggle (Mobile) -->
+      <v-btn variant="text" icon class="mx-1" @click="toggleTheme" :title="getThemeTooltip()">
+        <v-icon>{{ getThemeIcon() }}</v-icon>
+      </v-btn>
+
+      <!-- User Menu (Mobile) -->
+      <template v-if="authStore.isAuthenticated && authStore.currentUser">
+        <v-menu offset-y>
+          <template #activator="{ props }">
+            <v-btn v-bind="props" variant="text" icon class="ml-1">
+              <v-avatar size="32" color="secondary">
+                <span class="text-caption font-weight-bold">
+                  {{ getUserInitials() }}
+                </span>
+              </v-avatar>
+            </v-btn>
+          </template>
+
+          <v-list class="user-dropdown-menu">
+            <!-- User Info Header -->
+            <v-list-item class="user-info-header">
+              <template #prepend>
+                <v-avatar size="40" color="secondary">
+                  <span class="text-body-1 font-weight-bold">
+                    {{ getUserInitials() }}
+                  </span>
+                </v-avatar>
+              </template>
+              <v-list-item-title class="font-weight-bold">
+                {{ getUserDisplayName() }}
+              </v-list-item-title>
+              <v-list-item-subtitle>
+                {{ authStore.currentUser.email }}
+              </v-list-item-subtitle>
+            </v-list-item>
+
+            <v-divider />
+
+            <!-- Validation Warnings -->
+            <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
+              <template #prepend>
+                <v-icon color="error" size="22">mdi-alert-circle</v-icon>
+              </template>
+              <v-list-item-title class="text-error font-weight-bold">
+                {{ $t('validate_account') }}
+              </v-list-item-title>
+            </v-list-item>
+
+            <v-list-item v-else-if="authStore.isCompany && !authStore.currentCompany" class="info-warning" :to="'/profile/companies/create'">
+              <template #prepend>
+                <v-icon color="info" size="22">mdi-information</v-icon>
+              </template>
+              <v-list-item-title class="text-info font-weight-bold">
+                {{ $t('add_company') }}
+              </v-list-item-title>
+            </v-list-item>
+
+            <v-list-item v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated" class="validation-warning" disabled>
+              <template #prepend>
+                <v-icon color="warning" size="22">mdi-clock-alert</v-icon>
+              </template>
+              <v-list-item-title class="text-warning font-weight-bold">
+                {{ $t('pending_verification') }}
+              </v-list-item-title>
+            </v-list-item>
+
+            <v-divider v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" />
+
+            <!-- Menu Items -->
+            <v-list-item to="/profile" class="menu-item">
+              <template #prepend>
+                <v-icon color="primary" size="22">mdi-account-circle</v-icon>
+              </template>
+              <v-list-item-title class="font-weight-medium">{{ $t('profile') }}</v-list-item-title>
+            </v-list-item>
+
+            <v-divider />
+
+            <v-list-item @click="handleLogout" class="menu-item logout-item">
+              <template #prepend>
+                <v-icon color="error" size="22">mdi-logout</v-icon>
+              </template>
+              <v-list-item-title class="font-weight-medium text-error">{{ $t('logout') }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </template>
+
+      <!-- Login Button (Mobile) -->
+      <template v-else>
+        <v-btn variant="text" to="/login" icon class="mx-1">
+          <v-icon>mdi-login</v-icon>
+        </v-btn>
+      </template>
+
+      <!-- Hamburger Menu -->
+      <v-menu offset-y>
+        <template #activator="{ props }">
+          <v-btn v-bind="props" variant="text" icon class="ml-1">
+            <v-icon>mdi-menu</v-icon>
+          </v-btn>
+        </template>
+
+        <v-list>
+          <!-- Always visible links -->
+          <v-list-item to="/pools">
+            <template #prepend>
+              <v-icon>mdi-gavel</v-icon>
+            </template>
+            <v-list-item-title>{{ $t('navbar.pools') }}</v-list-item-title>
+          </v-list-item>
+
+          <v-list-item to="/products">
+            <template #prepend>
+              <v-icon>mdi-package-variant</v-icon>
+            </template>
+            <v-list-item-title>{{ $t('navbar.products') }}</v-list-item-title>
+          </v-list-item>
+
+          <!-- Client: My Requests -->
+          <v-list-item v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated" to="/my-requests">
+            <template #prepend>
+              <v-icon>mdi-hand-pointing-up</v-icon>
+            </template>
+            <v-list-item-title>{{ $t('navbar.user_requests') }}</v-list-item-title>
+          </v-list-item>
+
+          <!-- Company: My Pools, My Products -->
+          <template v-if="authStore.isCompany && authStore.currentCompany && authStore.currentCompany.validated">
+            <v-list-item to="/my-pools">
+              <template #prepend>
+                <v-icon>mdi-gavel</v-icon>
+              </template>
+              <v-list-item-title>{{ $t('navbar.company_pools') }}</v-list-item-title>
+            </v-list-item>
+
+            <v-list-item to="/my-products">
+              <template #prepend>
+                <v-icon>mdi-package-variant</v-icon>
+              </template>
+              <v-list-item-title>{{ $t('navbar.company_products') }}</v-list-item-title>
+            </v-list-item>
+          </template>
+
+          <!-- Admin: Users, Companies -->
+          <template v-if="authStore.isAdmin">
+            <v-list-item to="/users">
+              <template #prepend>
+                <v-icon>mdi-account-group</v-icon>
+              </template>
+              <v-list-item-title>{{ $t('navbar.users') }}</v-list-item-title>
+            </v-list-item>
+
+            <v-list-item to="/companies">
+              <template #prepend>
+                <v-icon>mdi-office-building</v-icon>
+              </template>
+              <v-list-item-title>{{ $t('navbar.companies') }}</v-list-item-title>
+            </v-list-item>
+          </template>
+        </v-list>
+      </v-menu>
     </div>
   </v-app-bar>
 </template>
@@ -422,6 +590,33 @@ const goToValidateAccount = () => {
 
 .user-menu-btn:hover {
   background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Fix for horizontal scrollbar in dropdown menu */
+.user-dropdown-menu {
+  min-width: 280px;
+  max-width: 320px;
+  overflow-x: hidden !important;
+}
+
+.user-dropdown-menu :deep(.v-list-item) {
+  overflow-x: hidden !important;
+}
+
+.user-dropdown-menu :deep(.v-list-item__content) {
+  overflow-x: hidden !important;
+}
+
+.user-dropdown-menu :deep(.v-list-item-title) {
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.user-dropdown-menu :deep(.v-list-item-subtitle) {
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 /* User Info Header in Menu */

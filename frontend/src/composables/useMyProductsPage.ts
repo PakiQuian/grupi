@@ -90,7 +90,6 @@ export function useMyProductsPage() {
     isLoading.value = true;
     try {
       const companyId = authStore.getCompanyId;
-      console.log('Current company ID:', companyId);
       if (!companyId) {
         rawProducts.value = [];
         isLoading.value = false;
@@ -104,7 +103,6 @@ export function useMyProductsPage() {
         company_id: companyId,
       };
 
-      console.log('Loading products with params:', params, 'and etag:', productsEtag.value);
       const response = await productService.list(params, productsEtag.value);
 
       if (response.notModified) {
@@ -114,7 +112,6 @@ export function useMyProductsPage() {
 
       rawProducts.value = response.data;
       productsEtag.value = response.etag;
-      console.log('Loaded products:', response.data, 'with etag:', response.etag);
 
       const pageSize = 12;
       baseSearch.value.pagination.totalItems = response.totalCount;
@@ -158,7 +155,6 @@ export function useMyProductsPage() {
 
     isLoading.value = true;
     await Promise.all([companiesStore.fetchAll(), categoriesStore.fetchAll()]);
-    console.log('Initializing My Products Page');
     await loadProducts();
   };
 

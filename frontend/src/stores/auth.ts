@@ -230,7 +230,6 @@ export const useAuthStore = defineStore('auth', {
                 // Only check for validation change if we had a company before
                 // This prevents refreshing on first load when company is already validated
                 if (hadCompanyBefore && !previousCompanyValidated && currentCompanyValidated) {
-                  console.log('Company validation changed to true, refreshing tokens...');
                   try {
                     const { role: newRole } = await this.refreshTokens();
                     // Re-fetch user and company with new role to ensure everything is up to date
@@ -362,7 +361,7 @@ export const useAuthStore = defineStore('auth', {
           atob(base64)
             .split('')
             .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join(''),
+            .join('')
         );
         return JSON.parse(jsonPayload);
       } catch (error) {

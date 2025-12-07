@@ -239,7 +239,6 @@ export function useMyRequestsPage() {
         params.company_id = companyId.value;
       }
 
-      console.log('Loading requests with params:', params);
       const response = await requestService.list(params, requestsEtag.value);
 
       if (response.notModified) {
@@ -270,8 +269,6 @@ export function useMyRequestsPage() {
   const loadProducts = async () => {
     isLoadingProducts.value = true;
     try {
-      console.log('Loading products for filter');
-
       const allProducts = await productsService.list({});
 
       productOptions.value = [{ value: 0, text: 'all' }, ...allProducts.data.map((p) => ({ value: p.id, text: p.name }))];
@@ -286,7 +283,7 @@ export function useMyRequestsPage() {
   const loadCompanies = async () => {
     isLoadingCompanies.value = true;
     try {
-      console.log('Loading companies for filter');
+      ('Loading companies for filter');
       await companiesStore.fetchAll();
 
       const companies = companiesStore.items;
