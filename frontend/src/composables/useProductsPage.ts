@@ -158,6 +158,10 @@ export function useProductsPage() {
     await loadProducts();
   };
 
+  const hasActiveFilters = computed(() => {
+    return baseSearch.value.hasActiveFilters;
+  });
+
   return {
     products: data,
 
@@ -167,6 +171,7 @@ export function useProductsPage() {
     sortOptions,
 
     ...baseSearch.value,
+    hasActiveFilters,
     handleSearch,
 
     isLoading,

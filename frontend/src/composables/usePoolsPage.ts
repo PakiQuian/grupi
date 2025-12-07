@@ -239,6 +239,10 @@ export function usePoolsPage() {
     await loadPools();
   };
 
+  const hasActiveFilters = computed(() => {
+    return baseSearch.value.hasActiveFilters;
+  });
+
   return {
     enrichedPools,
 
@@ -249,6 +253,7 @@ export function usePoolsPage() {
     sortOptions,
 
     ...baseSearch.value,
+    hasActiveFilters,
     handleSearch,
 
     isLoading,

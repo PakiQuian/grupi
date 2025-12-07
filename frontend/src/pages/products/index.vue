@@ -40,7 +40,7 @@
             </v-btn>
 
             <v-btn
-              v-if="hasActiveFilters"
+              v-if="hasActiveFilters || filters.search"
               color="error"
               variant="elevated"
               size="x-large"

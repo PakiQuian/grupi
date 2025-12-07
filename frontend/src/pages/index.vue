@@ -26,6 +26,10 @@
             <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" @click="onSearchSubmit" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
+
+            <v-btn v-if="searchQuery" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearSearch" :title="$t('clear_filters')" icon>
+              <v-icon size="large">mdi-filter-remove</v-icon>
+            </v-btn>
           </div>
         </v-col>
       </v-row>
@@ -108,6 +112,10 @@ const selectedCategoryId = ref<number | undefined>();
 // Methods
 const onSearchSubmit = () => {
   handleSearch(searchQuery.value);
+};
+
+const clearSearch = () => {
+  searchQuery.value = '';
 };
 
 onMounted(async () => {
@@ -277,5 +285,16 @@ router-link:hover {
 .search-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px rgba(127, 0, 255, 0.4) !important;
+}
+
+.clear-btn {
+  width: 56px;
+  height: 56px;
+  transition: all 0.3s ease;
+}
+
+.clear-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(244, 67, 54, 0.4) !important;
 }
 </style>

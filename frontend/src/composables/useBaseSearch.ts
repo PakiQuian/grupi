@@ -27,8 +27,11 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   const route = useRoute();
   const router = useRouter();
 
+  // Create a local copy of initialFilters to prevent external mutations from affecting logic
+  const _initialFilters = { ...initialFilters };
+
   const isSearching = ref(false);
-  const filters = reactive<T>({ ...initialFilters });
+  const filters = reactive<T>({ ..._initialFilters });
   const pagination = reactive<PaginationState>({
     currentPage: 1,
     totalPages: 1,
@@ -36,20 +39,20 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   });
 
   const hasActiveFilters = computed(() => {
-    const baseHasFilters = filters.search || filters.companyId || filters.categoryId || filters.priceMin || filters.priceMax || filters.orderBy !== initialFilters.orderBy || filters.desc !== initialFilters.desc;
+    const keys = Object.keys(_initialFilters) as (keyof T)[];
+    return keys.some((key) => {
+      const value = filters[key];
+      const initialValue = _initialFilters[key];
 
-    const extraKeys = Object.keys(filters).filter((key) => !['search', 'companyId', 'categoryId', 'priceMin', 'priceMax', 'orderBy', 'desc'].includes(key)) as (keyof T)[];
+      // Treat null, undefined, and empty string as equivalent "empty" states
+      const isEmpty = (v: any) => v === null || v === undefined || v === '';
 
-    const _filters = filters as unknown as Record<string, any>;
-    const _initial = initialFilters as unknown as Record<string, any>;
+      if (isEmpty(value) && isEmpty(initialValue)) {
+        return false;
+      }
 
-    const hasExtraFilters = extraKeys.some((key) => {
-      const value = _filters[key as string];
-      const initialValue = _initial[key as string];
-      return value !== initialValue && value !== null && value !== undefined && value !== '';
+      return value !== initialValue;
     });
-
-    return baseHasFilters || hasExtraFilters;
   });
 
   const handleSearch = () => {
@@ -64,7 +67,7 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   };
 
   const clearFilters = () => {
-    Object.assign(filters, initialFilters);
+    Object.assign(filters, _initialFilters);
     pagination.currentPage = 1;
     updateURL();
   };
@@ -82,12 +85,12 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
     if (filters.categoryId) query.categoryId = filters.categoryId.toString();
     if (filters.priceMin) query.priceMin = filters.priceMin.toString();
     if (filters.priceMax) query.priceMax = filters.priceMax.toString();
-    if (filters.orderBy !== initialFilters.orderBy) query.orderBy = filters.orderBy;
-    if (filters.desc !== initialFilters.desc) query.desc = filters.desc.toString();
+    if (filters.orderBy !== _initialFilters.orderBy) query.orderBy = filters.orderBy;
+    if (filters.desc !== _initialFilters.desc) query.desc = filters.desc.toString();
     if (pagination.currentPage > 1) query.page = pagination.currentPage.toString();
 
     if (options?.customURLBuilder) {
-      options.customURLBuilder(filters as T, initialFilters, query);
+      options.customURLBuilder(filters as T, _initialFilters, query);
     }
 
     router.replace({ query });
