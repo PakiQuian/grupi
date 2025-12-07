@@ -38,7 +38,7 @@
 
           <!-- Location only (when showProductDetails is false) -->
           <div v-else class="mb-2">
-            <h4 class="text-h6 font-weight-bold logo-color pb-1">{{$t('pool_detail.pool_fallback')}} {{$t('pool_location_in', { location: enrichedPool.location.name || $t('pool_detail.no_location') })}}</h4>
+            <h4 class="text-h6 font-weight-bold logo-color pb-1">{{ $t('pool_detail.pool_fallback') }} {{ $t('pool_location_in', { location: enrichedPool.location.name || $t('pool_detail.no_location') }) }}</h4>
           </div>
 
           <!-- Price -->
@@ -53,14 +53,14 @@
               <span class="text-caption text-medium-emphasis"> ({{ enrichedPool.product.rating.toFixed(1) }}) </span>
             </div>
             <div v-else class="pb-2">
-              <span class="text-caption text-medium-emphasis">{{$t('product_detail.no_reviews')}}</span>
+              <span class="text-caption text-medium-emphasis">{{ $t('product_detail.no_reviews') }}</span>
             </div>
           </div>
 
           <!-- Pool Status (shown when showing user request) -->
           <div v-if="showUserRequest" class="mt-2 mb-4">
             <p class="font-weight-bold mt-2 text-uppercase mb-0" :class="getStatusClass(enrichedPool.pool.status)">
-              {{ getStatusText(enrichedPool.pool.status) }}
+              {{ $t(getStatusText(enrichedPool.pool.status)) }}
             </p>
           </div>
         </v-col>
@@ -81,13 +81,13 @@
       <div v-if="showUserRequest && userRequest">
         <v-divider class="mt-0 mb-3"></v-divider>
 
-        <h5 class="text-h6 mb-2">{{$t('products_requested')}}: {{ userRequest.quantity }}</h5>
+        <h5 class="text-h6 mb-2">{{ $t('products_requested') }}: {{ userRequest.quantity }}</h5>
 
-        <p class="text-body-1 mb-2">{{$t('total')}}: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
+        <p class="text-body-1 mb-2">{{ $t('total') }}: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
 
         <!-- Request Status -->
         <p class="font-weight-bold text-uppercase" :class="getRequestStatusClass(userRequest.status, enrichedPool.pool.status)">
-          {{ getRequestStatusText(userRequest.status, enrichedPool.pool.status) }}
+          {{ $t(getRequestStatusText(userRequest, enrichedPool)) }}
         </p>
       </div>
 
@@ -120,6 +120,8 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EnrichedPool } from '@/models';
+import { RequestStatus } from '@/models/Request';
+import { PoolStatus } from '@/models/Pool';
 
 interface UserRequest {
   id: number;
@@ -246,17 +248,17 @@ const getStatusClass = (status: any): string => {
 const getStatusText = (status: any): string => {
   switch (status?.name || status) {
     case 'CANCELLED':
-      return 'Cancelled';
+      return 'pool_status.CANCELLED';
     case 'DELIVERING':
-      return 'Delivering';
+      return 'pool_status.DELIVERING';
     case 'FINISHED':
-      return 'Finished';
+      return 'pool_status.FINISHED';
     case 'PAUSED':
-      return 'Paused';
+      return 'pool_status.PAUSED';
     case 'AVAILABLE':
-      return 'Available';
+      return 'pool_status.AVAILABLE';
     default:
-      return 'Unknown';
+      return 'unknown';
   }
 };
 
@@ -291,35 +293,35 @@ const getRequestStatusClass = (requestStatus: string, poolStatus: any): string =
   return 'text-medium-emphasis';
 };
 
-const getRequestStatusText = (requestStatus: string, poolStatus: any): string => {
-  if (requestStatus === 'PENDING') {
-    if (!props.userRequest?.downPaymentDocumentId && props.enrichedPool.pool.downPayment !== 0) {
-      return 'Pending Down Payment';
+const getRequestStatusText = (userRequest: UserRequest, enrichedPool: EnrichedPool): string => {
+  const status = userRequest.status;
+
+  if (status === RequestStatus.PENDING) {
+    if (enrichedPool.pool.downPayment && !userRequest.downPaymentDocumentId) {
+      return 'pool_detail.status_pending_down_payment';
     }
-    return 'Pending';
+    return 'pool_detail.status_pending';
   }
 
-  if (requestStatus === 'ACCEPTED') {
-    if (poolStatus?.name === 'AVAILABLE') {
-      return 'Accepted';
-    }
-    if (poolStatus?.name === 'DELIVERING') {
-      if (!props.userRequest?.finalPaymentDocumentId) {
-        return 'Pending Final Payment';
+  if (status === RequestStatus.ACCEPTED) {
+    if (enrichedPool.pool.status === PoolStatus.DELIVERING) {
+      if (!userRequest.finalPaymentDocumentId) {
+        return 'pool_detail.status_pending_final_payment';
       }
-      return 'Not Delivered';
+      return 'pool_detail.status_not_delivered';
     }
+    return 'pool_detail.status_accepted';
   }
 
-  if (requestStatus === 'DELIVERED') {
-    return 'Delivered';
+  if (status === RequestStatus.DELIVERED) {
+    return 'pool_detail.status_delivered';
   }
 
-  if (requestStatus === 'REJECTED') {
-    return 'Rejected';
+  if (status === RequestStatus.REJECTED) {
+    return 'pool_detail.status_rejected';
   }
 
-  return 'Unknown';
+  return 'unknown';
 };
 
 const navigateToPool = () => {

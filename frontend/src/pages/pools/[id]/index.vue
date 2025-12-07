@@ -62,7 +62,14 @@
               <!-- Header with title and company -->
               <div class="d-flex justify-space-between align-center mb-3">
                 <h2 class="text-h4 font-weight-bold">
-                  {{ product?.name || t('pool_detail.pool_fallback') }}
+                  <router-link v-if="product" :to="`/products/${product.id}`" class="product-link">
+                    <span class="text-primary">
+                      {{ product.name }}
+                    </span>
+                  </router-link>
+                  <span v-else>
+                    {{ t('pool_detail.pool_fallback') }}
+                  </span>
                 </h2>
                 <v-chip v-if="company" prepend-icon="mdi-domain" color="primary" variant="flat" size="large" class="company-chip elevation-2" @click="router.push(`/companies/${company.id}`)">
                   {{ companyName }}
@@ -178,7 +185,7 @@
                 <!-- Action Buttons -->
                 <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2">
                   <!-- Down Payment Actions -->
-                  <v-col v-if="pool?.downPayment && pool.downPayment > 0" cols="12" sm="6">
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0" cols="12">
                     <template v-if="!userRequest.downPaymentDocumentId">
                       <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                         <v-icon start>mdi-upload</v-icon>
@@ -200,7 +207,7 @@
                   </v-col>
 
                   <!-- Edit Request -->
-                  <v-col v-if="canEditRequest" cols="12" :sm="(pool?.downPayment && pool.downPayment > 0) ? 6 : 12">
+                  <v-col v-if="canEditRequest" cols="12">
                     <v-btn color="primary" block @click="openEditRequestDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ t('pool_detail.edit_request') }}
@@ -255,12 +262,19 @@
 
       <!-- Request Management Section (Company Only) -->
       <v-card v-if="isPoolOwner" class="elevation-3 rounded-xl mt-6" id="requests">
-        <v-tabs v-model="requestTab" bg-color="primary" dark>
-          <v-tab v-if="showPendingTab" value="pending"> {{ t('pool_detail.pending_requests') }} ({{ pool?.pendingRequestsCount || 0 }}) </v-tab>
-          <v-tab v-if="showAcceptedTab" value="accepted"> {{ pool?.status === PoolStatus.DELIVERING ? t('pool_detail.undelivered_requests') : t('pool_detail.accepted_requests') }} ({{ pool?.acceptedRequestsCount || 0 }}) </v-tab>
-          <v-tab v-if="showDeliveredTab" value="delivered"> {{ t('pool_detail.delivered_requests') }} ({{ pool?.deliveredRequestsCount || 0 }}) </v-tab>
-          <v-tab value="rejected"> {{ t('pool_detail.rejected_requests') }} ({{ pool?.rejectedRequestsCount || 0 }}) </v-tab>
-        </v-tabs>
+        <div class="request-tabs-bar d-flex align-center bg-primary">
+          <v-tabs v-model="requestTab" bg-color="primary" dark class="flex-grow-1">
+            <v-tab v-if="showPendingTab" value="pending"> {{ t('pool_detail.pending_requests') }} ({{ pendingRequestsCount || 0 }}) </v-tab>
+            <v-tab v-if="showAcceptedTab" value="accepted"> {{ pool?.status === PoolStatus.DELIVERING ? t('pool_detail.undelivered_requests') : t('pool_detail.accepted_requests') }} ({{ acceptedRequestsCount || 0 }}) </v-tab>
+            <v-tab v-if="showDeliveredTab" value="delivered"> {{ t('pool_detail.delivered_requests') }} ({{ deliveredRequestsCount || 0 }}) </v-tab>
+            <v-tab value="rejected"> {{ t('pool_detail.rejected_requests') }} ({{ rejectedRequestsCount || 0 }}) </v-tab>
+          </v-tabs>
+          <v-btn icon variant="plain" class="refresh-requests-btn" :loading="requestsLoading" :title="t('refresh_requests')" @click="loadRequests">
+            <span class="refresh-btn-circle">
+              <v-icon color="primary">mdi-refresh</v-icon>
+            </span>
+          </v-btn>
+        </div>
 
         <v-card-text class="pa-0">
           <v-window v-model="requestTab">
@@ -411,7 +425,7 @@
               :rules="quantityRules"
               required
             />
-            
+
             <v-btn type="submit" color="primary" size="large" block :loading="isSubmitting" class="join-btn mb-3" elevation="2">
               <template #prepend v-if="!isSubmitting">
                 <v-icon>mdi-check-circle</v-icon>
@@ -668,6 +682,11 @@ const rejectedRequests = ref<Request[]>([]);
 const requestsLoading = ref(false);
 const userRequest = ref<Request | null>(null);
 
+const pendingRequestsCount = ref<number>(0);
+const acceptedRequestsCount = ref<number>(0);
+const deliveredRequestsCount = ref<number>(0);
+const rejectedRequestsCount = ref<number>(0);
+
 const productImage = computed(() => {
   if (product.value?.image) {
     return product.value.image;
@@ -724,7 +743,7 @@ const isPoolOwner = computed(() => {
   return authStore.isCompany && company.value?.id === authStore.currentCompany?.id;
 });
 
-const isClient = computed(() => authStore.isUser);
+const isClient = computed(() => authStore.isUser && authStore.isAuthenticated);
 
 // Pool management permissions
 const canEdit = computed(() => {
@@ -927,6 +946,11 @@ const loadPool = async () => {
     const fetched = await poolService.getById(id);
     pool.value = fetched;
 
+    pendingRequestsCount.value = fetched.pendingRequestsCount || 0;
+    acceptedRequestsCount.value = fetched.acceptedRequestsCount || 0;
+    deliveredRequestsCount.value = fetched.deliveredRequestsCount || 0;
+    rejectedRequestsCount.value = fetched.rejectedRequestsCount || 0;
+
     const fetchedProduct = fetched.product ? await productsStore.fetch(fetched.product) : null;
     product.value = fetchedProduct;
 
@@ -958,6 +982,10 @@ const loadRequests = async () => {
     acceptedRequests.value = accepted.data;
     deliveredRequests.value = delivered.data;
     rejectedRequests.value = rejected.data;
+    pendingRequestsCount.value = pending.data.length;
+    acceptedRequestsCount.value = accepted.data.length;
+    deliveredRequestsCount.value = delivered.data.length;
+    rejectedRequestsCount.value = rejected.data.length;
   } catch (error) {
     console.error('Failed to load requests:', error);
   } finally {
@@ -1513,5 +1541,34 @@ onMounted(() => {
   justify-content: flex-end;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.product-link {
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.product-link .text-primary {
+  color: rgb(var(--v-theme-primary));
+}
+.product-link:hover .text-primary {
+  text-decoration: underline;
+}
+
+.request-tabs-bar {
+  position: relative;
+}
+.refresh-requests-btn {
+  margin-left: 12px;
+  margin-right: 12px;
+  align-self: center;
+}
+.refresh-btn-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
 }
 </style>
