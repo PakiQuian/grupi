@@ -177,13 +177,30 @@
 
                 <!-- Action Buttons -->
                 <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2">
-                  <v-col v-if="needsDownPaymentUpload" cols="12" sm="6">
-                    <v-btn color="warning" block @click="openUploadDownPaymentDialog">
-                      <v-icon start>mdi-upload</v-icon>
-                      {{ t('pool_detail.upload_down_payment') }}
-                    </v-btn>
+                  <!-- Down Payment Actions -->
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0" cols="12" sm="6">
+                    <template v-if="!userRequest.downPaymentDocumentId">
+                      <v-btn color="warning" block @click="openUploadDownPaymentDialog">
+                        <v-icon start>mdi-upload</v-icon>
+                        {{ t('pool_detail.upload_down_payment') }}
+                      </v-btn>
+                    </template>
+                    <template v-else>
+                      <div class="d-flex flex-column ga-2">
+                        <v-btn color="info" variant="tonal" block @click="viewReceipt(userRequest.downPaymentDocumentId!)">
+                          <v-icon start>mdi-eye</v-icon>
+                          {{ t('pool_detail.view_down_payment_receipt') }}
+                        </v-btn>
+                        <v-btn color="warning" variant="text" size="small" block @click="openUploadDownPaymentDialog">
+                          <v-icon start>mdi-pencil</v-icon>
+                          {{ t('pool_detail.edit_down_payment_receipt') }}
+                        </v-btn>
+                      </div>
+                    </template>
                   </v-col>
-                  <v-col v-if="canEditRequest" cols="12" :sm="needsDownPaymentUpload ? 6 : 12">
+
+                  <!-- Edit Request -->
+                  <v-col v-if="canEditRequest" cols="12" :sm="(pool?.downPayment && pool.downPayment > 0) ? 6 : 12">
                     <v-btn color="primary" block @click="openEditRequestDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ t('pool_detail.edit_request') }}
@@ -191,12 +208,27 @@
                   </v-col>
                 </v-row>
 
-                <v-row v-if="needsFinalPaymentUpload" class="mt-2">
+                <!-- Final Payment Actions -->
+                <v-row v-if="userRequest.status === RequestStatus.ACCEPTED && pool?.status === PoolStatus.DELIVERING" class="mt-2">
                   <v-col cols="12">
-                    <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
-                      <v-icon start>mdi-upload</v-icon>
-                      {{ t('pool_detail.upload_final_payment') }}
-                    </v-btn>
+                    <template v-if="!userRequest.finalPaymentDocumentId">
+                      <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
+                        <v-icon start>mdi-upload</v-icon>
+                        {{ t('pool_detail.upload_final_payment') }}
+                      </v-btn>
+                    </template>
+                    <template v-else>
+                      <div class="d-flex flex-column ga-2">
+                        <v-btn color="info" variant="tonal" block @click="viewReceipt(userRequest.finalPaymentDocumentId!)">
+                          <v-icon start>mdi-eye</v-icon>
+                          {{ t('pool_detail.view_final_payment_receipt') }}
+                        </v-btn>
+                        <v-btn color="warning" variant="text" size="small" block @click="openUploadFinalPaymentDialog">
+                          <v-icon start>mdi-pencil</v-icon>
+                          {{ t('pool_detail.edit_final_payment_receipt') }}
+                        </v-btn>
+                      </div>
+                    </template>
                   </v-col>
                 </v-row>
               </template>
@@ -1083,6 +1115,18 @@ const handleEditRequest = async () => {
     handleApiError(error);
   } finally {
     isSubmitting.value = false;
+  }
+};
+
+const viewReceipt = async (documentId: number) => {
+  try {
+    const blob = await documentService.getById(documentId);
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    // Clean up the URL object after a delay to allow the new tab to load
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    handleApiError(error);
   }
 };
 

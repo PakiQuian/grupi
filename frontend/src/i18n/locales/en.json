@@ -394,7 +394,11 @@
     "user_loading": "Loading user...",
     "validation_required": "Your account must be validated to make requests",
     "view_down_payment": "View Down Payment Receipt",
+    "view_down_payment_receipt": "View Down Payment Receipt",
+    "edit_down_payment_receipt": "Edit Down Payment Receipt",
     "view_final_payment": "View Final Payment Receipt",
+    "view_final_payment_receipt": "View Final Payment Receipt",
+    "edit_final_payment_receipt": "Edit Final Payment Receipt",
     "you_requested": "You requested {count} units"
   },
   "pool_down_payment": "Down Payment",

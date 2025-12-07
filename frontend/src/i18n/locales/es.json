@@ -395,7 +395,11 @@
     "validation_required": "Tu cuenta debe estar validada para hacer solicitudes",
     "view_down_payment": "Ver Comprobante de Seña",
     "view_final_payment": "Ver Comprobante de Pago Final",
-    "you_requested": "Solicitaste {count} unidades"
+    "you_requested": "Solicitaste {count} unidades",
+    "view_down_payment_receipt": "Ver comprobante de seña",
+    "edit_down_payment_receipt": "Actualizar comprobante de seña",
+    "view_final_payment_receipt": "Ver comprobante de pago final",
+    "edit_final_payment_receipt": "Actualizar comprobante de pago final"
   },
   "pool_down_payment": "Seña",
   "pool_down_payment_max": "La seña no puede exceder el 100%",
