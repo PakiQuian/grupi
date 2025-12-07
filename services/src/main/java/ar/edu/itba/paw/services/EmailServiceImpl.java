@@ -78,7 +78,7 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("token", to.getPasswordToken());
         mailVariables.put("tokenDisplay", extractTokenCode(to.getPasswordToken()));
-        mailVariables.put("userId", to.getId());
+        mailVariables.put("email", to.getEmail());
         mailVariables.put("resetPasswordLink", buildResetPasswordLink(to));
         final String subject = messageSource.getMessage("email.password.reset.subject", null, locale);
         sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, locale);
@@ -307,10 +307,10 @@ public class EmailServiceImpl implements EmailService {
 
     private String buildResetPasswordLink(final User user) {
         final String base = resolveFrontendUrl("/reset-password");
-        final String token = user.getPasswordToken();
-        final String encodedToken = token != null ? URLEncoder.encode(token, StandardCharsets.UTF_8) : "";
+        final String email = user.getEmail();
+        final String encodedEmail = email != null ? URLEncoder.encode(email, StandardCharsets.UTF_8) : "";
         final String separator = base.contains("?") ? "&" : "?";
-        return base + separator + "token=" + encodedToken + "&userId=" + user.getId();
+        return base + separator + "email=" + encodedEmail;
     }
 
 }
