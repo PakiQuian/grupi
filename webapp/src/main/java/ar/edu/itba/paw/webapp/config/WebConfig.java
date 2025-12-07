@@ -80,6 +80,7 @@ public class WebConfig implements WebMvcConfigurer {
         messageSource.setBasename("classpath:i18n/messages");
         messageSource.setDefaultEncoding(StandardCharsets.UTF_8.displayName());
         messageSource.setCacheSeconds(5);
+        messageSource.setFallbackToSystemLocale(false);
         return messageSource;
     }
 
