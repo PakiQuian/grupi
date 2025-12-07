@@ -246,8 +246,8 @@ const handleUpdate = async () => {
 
     showSuccess(t('pool_updated_success'));
 
-    // Redirect to pools page
-    router.push('/pools');
+    // Redirect to pool detail page
+    router.push(`/pools/${poolId.value}`);
   } catch (err) {
     console.error('Pool update failed:', err);
 
