@@ -3,8 +3,6 @@
     <v-container fluid class="d-flex justify-center align-center min-vh-100 pa-4">
       <v-row justify="center" class="w-100 ma-0">
         <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          <!-- Back to Login Button -->
-          <v-btn variant="text" color="primary" class="mb-4" to="/login" prepend-icon="mdi-chevron-left"> Back to Login </v-btn>
 
           <!-- Password Recovery Card -->
           <v-card class="forgot-password-card elevation-12 rounded-xl overflow-hidden">
@@ -14,15 +12,15 @@
                 <div class="logo-wrapper mb-4">
                   <v-img src="@/assets/logo.png" alt="Logo" width="100" class="mx-auto shake rounded-circle" style="background: white; padding: 8px" />
                 </div>
-                <h1 class="text-h3 font-weight-bold text-white mb-2">Grupi</h1>
-                <p class="text-subtitle-1 text-white opacity-90">Recover Your Password</p>
+                <h1 class="text-h3 font-weight-bold text-white mb-2">{{ $t('grupi') }}</h1>
+                <p class="text-subtitle-1 text-white opacity-90">{{ $t('recover_password_title') }}</p>
               </div>
             </v-card-title>
 
             <v-card-text class="pa-8">
               <!-- Instructions -->
               <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-information-outline">
-                <div class="text-body-2">Enter your email address and we'll send you a link to reset your password.</div>
+                <div class="text-body-2">{{ $t('recover_password_subtitle') }}</div>
               </v-alert>
 
               <!-- Email Form -->
@@ -30,7 +28,7 @@
                 <!-- Email Field -->
                 <v-text-field
                   v-model="form.email"
-                  label="Email Address"
+                  :label="$t('email')"
                   type="email"
                   variant="outlined"
                   density="comfortable"
@@ -50,21 +48,21 @@
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-email-send</v-icon>
                   </template>
-                  Send Recovery Email
+                  {{ $t('send_recovery_email') }}
                 </v-btn>
               </v-form>
 
               <!-- Success Message -->
               <v-alert v-if="emailSent" type="success" variant="tonal" class="mb-4" icon="mdi-check-circle">
                 <div class="text-subtitle-2">
-                  <strong>Email sent successfully!</strong><br />
-                  Check your inbox and follow the instructions to reset your password.
+                  <strong>{{ $t('email_sent_success_title') }}</strong><br />
+                  {{ $t('email_sent_success_message') }}
                 </div>
               </v-alert>
 
               <!-- Divider -->
               <v-divider class="my-6">
-                <span class="divider-text px-4">or</span>
+                <span class="divider-text px-4">{{ $t('or') }}</span>
               </v-divider>
 
               <!-- Back to Login Button -->
@@ -72,7 +70,7 @@
                 <template #prepend>
                   <v-icon>mdi-chevron-left</v-icon>
                 </template>
-                Remember your password? Sign In
+                {{ $t('remember_password_signin') }}
               </v-btn>
             </v-card-text>
           </v-card>
@@ -85,6 +83,7 @@
 <script setup lang="ts">
 import { ref, reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
 import { userService } from '@/services';
 
@@ -96,6 +95,7 @@ definePage({
 
 // Composables
 const router = useRouter();
+const { t } = useI18n({ useScope: 'global' });
 const { showSuccess, showError } = useNotifications();
 
 // Form data
@@ -114,7 +114,7 @@ const formErrors = reactive({
 });
 
 // Validation rules
-const emailRules = [(v: string) => !!v || 'Email is required', (v: string) => /.+@.+\..+/.test(v) || 'Please enter a valid email address'];
+const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
 // Handle form submission
 const handleSubmit = async () => {
@@ -130,7 +130,7 @@ const handleSubmit = async () => {
     await userService.requestPasswordRecovery({ email: form.email });
 
     emailSent.value = true;
-    showSuccess('Password recovery email sent successfully!');
+    showSuccess(t('recovery_email_sent_toast'));
 
     // Reset form after successful submission
     // TODO: revisar y sacar
@@ -141,11 +141,11 @@ const handleSubmit = async () => {
     console.error('Password recovery request failed:', error);
 
     if (error.response?.status === 404) {
-      showError('No account found with this email address');
+      showError(t('no_account_found'));
     } else if (error.response?.data?.message) {
       showError(error.response.data.message);
     } else {
-      showError('Failed to send recovery email. Please try again.');
+      showError(t('failed_send_recovery_email'));
     }
   } finally {
     isLoading.value = false;

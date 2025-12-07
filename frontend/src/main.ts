@@ -16,6 +16,7 @@ import { createApp } from 'vue'
 // Styles
 import 'unfonts.css'
 
+// Force reload
 const app = createApp(App)
 
 registerPlugins(app)

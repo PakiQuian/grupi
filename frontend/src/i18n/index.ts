@@ -20,14 +20,42 @@ const getLocale = (): Locale => {
   return savedLocale && ['en', 'es'].includes(savedLocale) ? savedLocale : defaultLocale
 }
 
+console.log('i18n messages loaded:', { en, es })
+
 // Create i18n instance
 const i18n = createI18n({
   legacy: false, // Use Composition API mode (recommended for Vue 3)
   locale: getLocale(),
   fallbackLocale: 'en',
   messages: {
-    en,
-    es,
+    en: {
+      ...en,
+      back_to_login: "Back to Login",
+      recover_password_title: "Recover Your Password",
+      recover_password_subtitle: "Enter your email address and we'll send you a link to reset your password.",
+      send_recovery_email: "Send Recovery Email",
+      email_sent_success_title: "Email sent successfully!",
+      email_sent_success_message: "Check your inbox and follow the instructions to reset your password.",
+      or: "or",
+      remember_password_signin: "Remember your password? Sign In",
+      recovery_email_sent_toast: "Password recovery email sent successfully!",
+      no_account_found: "No account found with this email address",
+      failed_send_recovery_email: "Failed to send recovery email. Please try again."
+    },
+    es: {
+      ...es,
+      back_to_login: "Volver al inicio de sesión",
+      recover_password_title: "Recupera tu contraseña",
+      recover_password_subtitle: "Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
+      send_recovery_email: "Enviar correo de recuperación",
+      email_sent_success_title: "¡Correo enviado con éxito!",
+      email_sent_success_message: "Revisa tu bandeja de entrada y sigue las instrucciones para restablecer tu contraseña.",
+      or: "o",
+      remember_password_signin: "¿Recuerdas tu contraseña? Inicia sesión",
+      recovery_email_sent_toast: "¡Correo de recuperación enviado con éxito!",
+      no_account_found: "No se encontró ninguna cuenta con este correo electrónico",
+      failed_send_recovery_email: "Error al enviar el correo de recuperación. Por favor, inténtalo de nuevo."
+    },
   },
   // Enable global scope for $t in templates
   globalInjection: true,
@@ -44,5 +72,6 @@ export const getCurrentLocale = (): Locale => {
   return i18n.global.locale.value as Locale
 }
 
+// Force HMR update
 export default i18n
 
