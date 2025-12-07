@@ -52,7 +52,15 @@
     "user_validated": "Validado",
     "users": "Administración de Usuarios",
     "users_list": "Lista de Usuarios",
-    "validated": "Validado"
+    "validated": "Validado",
+    "block_dialog_warning_title": "Bloquear deshabilita el acceso",
+    "block_dialog_user_section": "Resumen del usuario",
+    "block_dialog_status_section": "Estado e historial",
+    "block_dialog_block_until": "Bloqueo activo hasta {date}",
+    "block_dialog_reports_section": "Resumen de reportes",
+    "block_dialog_reports_flagged": "Reportes pendientes de revisión",
+    "block_dialog_reports_clean": "Sin reportes asociados",
+    "block_dialog_user_id": "ID de Usuario"
   },
   "admin_companies": {
     "empty_state": "No hay empresas que coincidan con tus filtros.",

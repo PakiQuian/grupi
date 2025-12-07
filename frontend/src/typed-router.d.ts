@@ -42,7 +42,6 @@ declare module 'vue-router/auto-routes' {
     '/profile/companies/edit': RouteRecordInfo<'/profile/companies/edit', '/profile/companies/edit', Record<never, never>, Record<never, never>>,
     '/profile/edit': RouteRecordInfo<'/profile/edit', '/profile/edit', Record<never, never>, Record<never, never>>,
     '/register': RouteRecordInfo<'/register', '/register', Record<never, never>, Record<never, never>>,
-    '/requests/[id]/edit': RouteRecordInfo<'/requests/[id]/edit', '/requests/:id/edit', { id: ParamValue<true> }, { id: ParamValue<false> }>,
     '/reset-password': RouteRecordInfo<'/reset-password', '/reset-password', Record<never, never>, Record<never, never>>,
     '/unauthorized': RouteRecordInfo<'/unauthorized', '/unauthorized', Record<never, never>, Record<never, never>>,
     '/users/': RouteRecordInfo<'/users/', '/users', Record<never, never>, Record<never, never>>,

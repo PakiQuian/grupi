@@ -52,7 +52,15 @@
     "user_validated": "Validated",
     "users": "User Administration",
     "users_list": "Users List",
-    "validated": "Validated"
+    "validated": "Validated",
+    "block_dialog_warning_title": "Blocking disables account access",
+    "block_dialog_user_section": "User overview",
+    "block_dialog_status_section": "Status & history",
+    "block_dialog_block_until": "Block active until {date}",
+    "block_dialog_reports_section": "Reports insight",
+    "block_dialog_reports_flagged": "Reports pending review",
+    "block_dialog_reports_clean": "No reports associated",
+    "block_dialog_user_id": "User ID"
   },
   "admin_companies": {
     "empty_state": "There are no companies matching your filters.",
