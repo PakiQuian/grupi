@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.models.db.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
@@ -16,15 +18,12 @@ import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class EmailServiceImpl implements EmailService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
 
     private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_RELATED;
     private static final String ENCODING = StandardCharsets.UTF_8.name();
@@ -223,9 +222,9 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String resolveCategoryName(final Category category, final Locale locale) {
-        if (category == null) {
+        if (category == null)
             return "";
-        }
+
         return messageSource.getMessage(
                 "category." + category.getName(),
                 null,
@@ -236,21 +235,17 @@ public class EmailServiceImpl implements EmailService {
 
     private Locale resolveLocale(final String preferredLanguage, final Locale requestLocale) {
         if (preferredLanguage != null && !preferredLanguage.isBlank()) {
-            if ("es".equalsIgnoreCase(preferredLanguage)) {
+            if ("es".equalsIgnoreCase(preferredLanguage))
                 return new Locale("es");
-            }
-            if ("en".equalsIgnoreCase(preferredLanguage)) {
+            if ("en".equalsIgnoreCase(preferredLanguage))
                 return Locale.ENGLISH;
-            }
         }
         if (requestLocale != null) {
             final String reqLang = requestLocale.getLanguage();
-            if ("es".equalsIgnoreCase(reqLang)) {
+            if ("es".equalsIgnoreCase(reqLang))
                 return new Locale("es");
-            }
-            if ("en".equalsIgnoreCase(reqLang)) {
+            if ("en".equalsIgnoreCase(reqLang))
                 return Locale.ENGLISH;
-            }
         }
         return Locale.ENGLISH;
     }
@@ -262,9 +257,9 @@ public class EmailServiceImpl implements EmailService {
 
     private void sendPoolEmailToParticipants(final Pool pool, final Locale requestLocale, final String subjectKey, final String template) {
         final Set<User> recipients = new HashSet<>();
-        if (pool.getProduct() != null && pool.getProduct().getCompany() != null && pool.getProduct().getCompany().getOwner() != null) {
+        if (pool.getProduct() != null && pool.getProduct().getCompany() != null && pool.getProduct().getCompany().getOwner() != null)
             recipients.add(pool.getProduct().getCompany().getOwner());
-        }
+
         pool.getRequests().forEach(request -> recipients.add(request.getUser()));
 
         for (final User user : recipients) {
@@ -288,23 +283,23 @@ public class EmailServiceImpl implements EmailService {
             mimeMessageHelper.setTo(to);
             mimeMessageHelper.setFrom(FROM);
             mimeMessageHelper.setSubject(subject);
-            if (bcc != null) {
+            if (bcc != null)
                 mimeMessageHelper.setBcc(bcc);
-            }
+
             mimeMessageHelper.setText(getHtmlBody(template, variables, locale), true);
 
             javaMailSender.send(mimeMessage);
         } catch (MessagingException e) {
-            // ignore
+            LOGGER.error("Sending email to {} with subject {} failed: ", to, subject, e);
         }
     }
 
     private String getHtmlBody(final String template, Map<String, Object> variables, final Locale locale) {
         final Context thymeleafContext = new Context(locale);
 
-        if (variables == null) {
+        if (variables == null)
             variables = Map.of();
-        }
+
 
         variables.put("basePath", basePath);
         variables.put("baseLogoPath", baseLogoPath);
@@ -317,29 +312,29 @@ public class EmailServiceImpl implements EmailService {
     }
 
     private String extractTokenCode(final String token) {
-        if (token == null) {
+        if (token == null)
             return "";
-        }
+
         final int separatorIndex = token.indexOf(':');
-        if (separatorIndex == -1) {
+        if (separatorIndex == -1)
             return token;
-        }
+
         return token.substring(0, separatorIndex);
     }
 
     private String resolveFrontendUrl(final String path) {
         final String base = (frontendBasePath != null && !frontendBasePath.isBlank()) ? frontendBasePath : basePath;
-        if (path == null || path.isBlank()) {
+        if (path == null || path.isBlank())
             return base;
-        }
+
         final boolean baseEndsWithSlash = base.endsWith("/");
         final boolean pathStartsWithSlash = path.startsWith("/");
 
-        if (baseEndsWithSlash && pathStartsWithSlash) {
+        if (baseEndsWithSlash && pathStartsWithSlash)
             return base + path.substring(1);
-        } else if (!baseEndsWithSlash && !pathStartsWithSlash) {
+        else if (!baseEndsWithSlash && !pathStartsWithSlash)
             return base + "/" + path;
-        }
+
         return base + path;
     }
 

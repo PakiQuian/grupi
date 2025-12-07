@@ -502,7 +502,7 @@
   "failed_to_reset_password": "Error al restablecer la contraseña. Por favor intenta nuevamente.",
   "enter_password": "Ingresa una contraseña",
   "update_password": "Actualizar Contraseña",
-  "request_new_reset_link": "Solicitar Nuevo Enlace de Restablecimiento",
+  "request_new_reset_link": "Solicitar Nuevo Link",
   "register": "Registrarse",
   "register_success": "Registro exitoso! Por favor revisa tu correo para validar tu cuenta.",
   "register_success_company": "Registro exitoso! Despues de validar tu cuenta, puedes completar el perfil de tu empresa.",
