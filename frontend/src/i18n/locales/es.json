@@ -460,7 +460,27 @@
     "total_ratings": "Calificaciones totales: {count}",
     "uncategorized": "Sin categoria",
     "unknown_company": "Empresa desconocida",
-    "unknown_date": "Fecha desconocida"
+    "unknown_date": "Fecha desconocida",
+    "review_form": {
+      "title_create": "Compartí tu experiencia",
+      "title_edit": "Actualizá tu reseña",
+      "subtitle_create": "Calificá este producto para ayudar a otros compradores.",
+      "subtitle_edit": "Podés cambiar tu calificación y comentario cuando quieras.",
+      "delete_cta": "Eliminar reseña",
+      "rating_label": "Tu calificación",
+      "description_label": "Comentario",
+      "description_placeholder": "Contanos tu experiencia...",
+      "submit_cta": "Enviar reseña",
+      "update_cta": "Guardar cambios",
+      "delete_confirmation": "¿Seguro que querés eliminar tu reseña?"
+    },
+    "review_feedback": {
+      "created": "Tu reseña se publicó correctamente.",
+      "updated": "Actualizaste tu reseña correctamente.",
+      "deleted": "Eliminaste tu reseña correctamente.",
+      "failed": "No pudimos procesar tu reseña. Intentá nuevamente.",
+      "load_failed": "No pudimos cargar las reseñas en este momento."
+    }
   },
   "product_image": "Imagen del Producto",
   "product_image_required": "La imagen del producto es requerida",

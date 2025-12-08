@@ -460,7 +460,27 @@
     "total_ratings": "Total ratings: {count}",
     "uncategorized": "Uncategorized",
     "unknown_company": "Unknown company",
-    "unknown_date": "Unknown date"
+    "unknown_date": "Unknown date",
+    "review_form": {
+      "title_create": "Share your experience",
+      "title_edit": "Update your review",
+      "subtitle_create": "Rate this product to help other buyers.",
+      "subtitle_edit": "You can update your rating and comment at any time.",
+      "delete_cta": "Delete review",
+      "rating_label": "Your rating",
+      "description_label": "Comment",
+      "description_placeholder": "Describe your experience...",
+      "submit_cta": "Submit review",
+      "update_cta": "Save changes",
+      "delete_confirmation": "Are you sure you want to delete your review?"
+    },
+    "review_feedback": {
+      "created": "Review submitted successfully.",
+      "updated": "Review updated successfully.",
+      "deleted": "Review deleted successfully.",
+      "failed": "We couldn't process your review. Please try again.",
+      "load_failed": "We couldn't load reviews right now."
+    }
   },
   "product_image": "Product Image",
   "product_image_required": "Product image is required",

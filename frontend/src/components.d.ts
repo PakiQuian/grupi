@@ -18,6 +18,7 @@ declare module 'vue' {
     ProductCard: typeof import('./components/ProductCard.vue')['default']
     ReportsDialog: typeof import('./components/ReportsDialog.vue')['default']
     RequestList: typeof import('./components/RequestList.vue')['default']
+    ReviewForm: typeof import('./components/ReviewForm.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchBar: typeof import('./components/SearchBar.vue')['default']

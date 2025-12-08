@@ -37,7 +37,7 @@
                   {{ formatCurrency(product.price) }}
                 </div>
                 <div class="d-flex align-center">
-                  <v-rating :model-value="product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-1" />
+                  <v-rating :model-value="averageRating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-1" />
                   <span class="text-body-2 text-medium-emphasis">
                     {{ ratingLabel }}
                   </span>
@@ -55,7 +55,7 @@
                   {{ t('product_detail.finished_pools_count', { count: finishedPoolsCount }) }}
                 </v-chip>
                 <v-chip size="small" color="warning" variant="tonal" prepend-icon="mdi-message-text-outline">
-                  {{ t('product_detail.reviews_count', { count: reviews.length }) }}
+                  {{ t('product_detail.reviews_count', { count: reviewItems.length }) }}
                 </v-chip>
               </div>
 
@@ -115,9 +115,9 @@
             <v-card class="pa-4 elevation-1 reviews-summary-card">
               <div class="d-flex flex-column ga-4">
                 <div class="d-flex align-center">
-                  <div class="text-h3 font-weight-bold mr-3">{{ (product.rating || 0).toFixed(1) }}</div>
+                  <div class="text-h3 font-weight-bold mr-3">{{ averageRating.toFixed(1) }}</div>
                   <div>
-                    <v-rating :model-value="product.rating || 0" color="warning" density="comfortable" half-increments readonly size="large" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mb-1" />
+                    <v-rating :model-value="averageRating" color="warning" density="comfortable" half-increments readonly size="large" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mb-1" />
                     <div class="text-body-2 text-medium-emphasis">
                       {{ t('product_detail.total_ratings', { count: totalRatings }) }}
                     </div>
@@ -137,8 +137,26 @@
 
           <!-- Reviews List (Right) -->
           <v-col cols="12" md="8" lg="9">
-            <div v-if="reviews.length" class="reviews-list">
-              <v-card v-for="review in reviews" :key="review.id" class="mb-3 rounded-lg elevation-1">
+            <div v-if="canReviewProduct" class="mb-6">
+              <ReviewForm
+                :rating="reviewForm.rating"
+                :description="reviewForm.description"
+                :has-existing-review="hasUserReview"
+                :is-submitting="isSubmittingReview"
+                :can-submit="canSubmitReview"
+                :title="reviewFormTitle"
+                :subtitle="reviewFormSubtitle"
+                @update:rating="reviewForm.rating = $event"
+                @update:description="reviewForm.description = $event"
+                @submit="handleSubmitReview"
+                @delete="handleDeleteReview"
+              />
+            </div>
+
+            <v-skeleton-loader v-if="isLoadingReviews" type="article" class="mb-4" />
+
+            <div v-if="reviewItems.length" class="reviews-list">
+              <v-card v-for="review in reviewItems" :key="review.id" class="mb-3 rounded-lg elevation-1">
                 <v-card-text>
                   <div class="d-flex align-center justify-space-between mb-2">
                     <div class="d-flex align-center">
@@ -155,10 +173,6 @@
                       <v-icon size="small" color="primary" class="mr-1">mdi-account</v-icon>
                       <span class="text-body-2 font-weight-medium"> {{ review.reviewer.firstName }} {{ review.reviewer.lastName }} </span>
                     </div>
-                    <div class="d-flex align-center text-caption text-medium-emphasis">
-                      <v-icon size="small" color="primary" class="mr-1">mdi-email</v-icon>
-                      <span>{{ review.reviewer.email }}</span>
-                    </div>
                   </div>
                   <p class="text-body-2 text-medium-emphasis mb-0">
                     {{ review.description || t('product_detail.no_comment') }}
@@ -166,7 +180,7 @@
                 </v-card-text>
               </v-card>
             </div>
-            <div v-else class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
+            <div v-else-if="!isLoadingReviews" class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
           </v-col>
         </v-row>
       </section>
@@ -205,7 +219,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import type { EnrichedProduct, Product } from '@/models/Product';
@@ -214,13 +228,13 @@ import type { Company, Category } from '@/models';
 import ProductCard from '@/components/ProductCard.vue';
 import PoolCard from '@/components/PoolCard.vue';
 import { productService, poolService } from '@/services';
-import api from '@/services/api';
 import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
 import { useProductsStore } from '@/stores/products';
-import { useReviewersStore } from '@/stores/reviewers';
-import type { Reviewer } from '@/models';
+import ReviewForm from '@/components/ReviewForm.vue';
+import { useProductReviews } from '@/composables/useProductReviews';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
 const router = useRouter();
@@ -228,7 +242,7 @@ const companiesStore = useCompaniesStore();
 const categoriesStore = useCategoriesStore();
 const locationsStore = useLocationsStore();
 const productsStore = useProductsStore();
-const reviewersStore = useReviewersStore();
+const authStore = useAuthStore();
 const { t } = useI18n();
 
 const product = ref<EnrichedProduct | null>(null);
@@ -236,7 +250,27 @@ const isLoading = ref(true);
 const activePools = ref<EnrichedPool[]>([]);
 const otherPools = ref<EnrichedPool[]>([]);
 const similarProducts = ref<{ product: Product; company?: Company; category?: Category }[]>([]);
-const reviews = ref<{ id: number; rating: number; description?: string; createdAt?: string; reviewer?: Reviewer }[]>([]);
+
+const {
+  form: reviewForm,
+  items: reviewItems,
+  isLoading: isLoadingReviews,
+  isSubmitting: isSubmittingReview,
+  hasUserReview,
+  canSubmit: canSubmitReview,
+  submitReview,
+  loadReviews: loadProductReviews,
+  deleteReview,
+  setCurrentUserId,
+  setProductId,
+} = useProductReviews(null);
+
+const rawProductId = Number((route.params as { id?: string }).id);
+const normalizedProductId = Number.isNaN(rawProductId) ? null : rawProductId;
+
+if (normalizedProductId !== null) {
+  setProductId(normalizedProductId);
+}
 
 const productImage = computed(() => {
   if (product.value?.image) {
@@ -248,32 +282,96 @@ const productImage = computed(() => {
 const activePoolsCount = computed(() => activePools.value.length);
 const totalPoolsCount = computed(() => activePools.value.length + otherPools.value.length);
 const finishedPoolsCount = computed(() => [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === 'FINISHED').length);
+const canReviewProduct = computed(() => authStore.isAuthenticated && authStore.isUser);
+const reviewFormTitle = computed(() =>
+  hasUserReview.value ? t('product_detail.review_form.title_edit') : t('product_detail.review_form.title_create')
+);
+const reviewFormSubtitle = computed(() =>
+  hasUserReview.value ? t('product_detail.review_form.subtitle_edit') : t('product_detail.review_form.subtitle_create')
+);
 
-const totalRatings = computed(() => {
-  if (!product.value) return 0;
-  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value as any;
-  return oneStar + twoStars + threeStars + fourStars + fiveStars;
-});
+const reviewCount = computed(() => reviewItems.value.length);
 
-const ratingPercents = computed<Record<number, number>>(() => {
-  const total = totalRatings.value;
-  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = (product.value || {}) as any;
-  if (!total) {
-    return { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const aggregatedDistribution = computed(() => {
+  if (!product.value) {
+    return {
+      total: 0,
+      counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<number, number>,
+    };
   }
+  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value as any;
   return {
-    5: (fiveStars * 100) / total,
-    4: (fourStars * 100) / total,
-    3: (threeStars * 100) / total,
-    2: (twoStars * 100) / total,
-    1: (oneStar * 100) / total,
+    total: oneStar + twoStars + threeStars + fourStars + fiveStars,
+    counts: {
+      1: oneStar,
+      2: twoStars,
+      3: threeStars,
+      4: fourStars,
+      5: fiveStars,
+    } as Record<number, number>,
   };
 });
 
+const averageRating = computed(() => {
+  const aggregatedTotal = aggregatedDistribution.value.total;
+  if (aggregatedTotal > 0 && typeof product.value?.rating === 'number') {
+    return product.value.rating;
+  }
+  if (reviewCount.value > 0) {
+    const total = reviewItems.value.reduce((acc, entry) => acc + entry.rating, 0);
+    return total / reviewCount.value;
+  }
+  return 0;
+});
+
+const totalRatings = computed(() => {
+  const aggregatedTotal = aggregatedDistribution.value.total;
+  if (aggregatedTotal > 0) {
+    return aggregatedTotal;
+  }
+  return reviewCount.value;
+});
+
+const ratingPercents = computed<Record<number, number>>(() => {
+  const { total, counts } = aggregatedDistribution.value;
+  if (total > 0) {
+    return {
+      5: (counts[5] * 100) / total,
+      4: (counts[4] * 100) / total,
+      3: (counts[3] * 100) / total,
+      2: (counts[2] * 100) / total,
+      1: (counts[1] * 100) / total,
+    };
+  }
+
+  if (reviewCount.value > 0) {
+    const buckets: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const entry of reviewItems.value) {
+      const normalized = Number.isFinite(entry.rating) ? entry.rating : 0;
+      const rounded = Math.min(5, Math.max(1, Math.round(normalized)));
+      buckets[rounded] += 1;
+    }
+    return {
+      5: (buckets[5] * 100) / reviewCount.value,
+      4: (buckets[4] * 100) / reviewCount.value,
+      3: (buckets[3] * 100) / reviewCount.value,
+      2: (buckets[2] * 100) / reviewCount.value,
+      1: (buckets[1] * 100) / reviewCount.value,
+    };
+  }
+
+  return { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+});
+
 const ratingLabel = computed(() => {
-  if (!product.value) return '';
-  const r = product.value.rating;
-  return r > 0 ? `${r.toFixed(1)} / 5` : t('product_detail.no_reviews');
+  const aggregatedTotal = aggregatedDistribution.value.total;
+  if (aggregatedTotal > 0 && typeof product.value?.rating === 'number' && product.value.rating > 0) {
+    return `${product.value.rating.toFixed(1)} / 5`;
+  }
+  if (reviewCount.value > 0) {
+    return `${averageRating.value.toFixed(1)} / 5`;
+  }
+  return t('product_detail.no_reviews');
 });
 
 const formatCurrency = (price: number): string => {
@@ -303,7 +401,14 @@ const loadProduct = async () => {
       categoryData: category,
     };
 
-    await Promise.all([loadActivePools(fetched.id, fetched), loadSimilarProducts(category, company, fetched.id), loadOtherPools(category, fetched.id), loadReviews(fetched.id)]);
+    setProductId(fetched.id);
+
+    await Promise.all([
+      loadActivePools(fetched.id, fetched),
+      loadSimilarProducts(category, company, fetched.id),
+      loadOtherPools(category, fetched.id),
+      loadProductReviews(),
+    ]);
   } finally {
     isLoading.value = false;
   }
@@ -316,6 +421,48 @@ const goBack = () => {
 onMounted(() => {
   loadProduct();
 });
+
+const currentUserId = computed(() => authStore.currentUser?.id ?? authStore.userId ?? null);
+
+watch(
+  currentUserId,
+  (id) => {
+    setCurrentUserId(id ?? null);
+  },
+  { immediate: true }
+);
+
+const refreshProductMetrics = async () => {
+  if (!product.value) {
+    return;
+  }
+  try {
+    const updated = await productService.getById(product.value.id);
+    product.value = {
+      ...product.value,
+      ...updated,
+    };
+  } catch (error) {
+    console.error('Failed to refresh product metrics', error);
+  }
+};
+
+const handleSubmitReview = async () => {
+  await submitReview();
+  await refreshProductMetrics();
+};
+
+const handleDeleteReview = async () => {
+  if (!hasUserReview.value) {
+    return;
+  }
+  const confirmation = window.confirm(t('product_detail.review_form.delete_confirmation'));
+  if (!confirmation) {
+    return;
+  }
+  await deleteReview();
+  await refreshProductMetrics();
+};
 
 const idFromUri = (uri?: string | null): number | null => {
   if (!uri) return null;
@@ -400,38 +547,6 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
     similarProducts.value = enriched;
   } catch (e) {
     console.error('Failed to load similar products', e);
-  }
-};
-
-const loadReviews = async (productId: number) => {
-  try {
-    const response = await api.get(`/products/${productId}/reviews`);
-    const reviewsData = response.data || [];
-
-    // Fetch reviewer information for each review
-    const enrichedReviews = await Promise.all(
-      reviewsData.map(async (r: any) => {
-        let reviewer: Reviewer | undefined;
-        if (r.reviewer) {
-          try {
-            reviewer = await reviewersStore.fetch(r.reviewer);
-          } catch (e) {
-            console.error('Failed to fetch reviewer for review', r.id, e);
-          }
-        }
-        return {
-          id: r.id,
-          rating: Number(r.rating) || 0,
-          description: r.description,
-          createdAt: r.createdAt,
-          reviewer,
-        };
-      })
-    );
-
-    reviews.value = enrichedReviews;
-  } catch {
-    reviews.value = [];
   }
 };
 
