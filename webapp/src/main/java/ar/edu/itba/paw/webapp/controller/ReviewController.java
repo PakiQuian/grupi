@@ -82,10 +82,7 @@ public class ReviewController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response createReview(
-            @PathParam("product_id") final int productId,
-            @Valid @NotNull final ReviewForm form
-    ) {
+    public Response createReview(@PathParam("product_id") final int productId, @Valid @NotNull final ReviewForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Review review = reviewService.create(user, productId, form.getDescription(), form.getRating());
         LOGGER.info("Review created: {}", review.getId());

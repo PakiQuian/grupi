@@ -227,7 +227,7 @@ import type { EnrichedPool, Pool } from '@/models';
 import type { Company, Category } from '@/models';
 import ProductCard from '@/components/ProductCard.vue';
 import PoolCard from '@/components/PoolCard.vue';
-import { productService, poolService } from '@/services';
+import { productService, poolService, requestService } from '@/services';
 import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
@@ -235,6 +235,8 @@ import { useProductsStore } from '@/stores/products';
 import ReviewForm from '@/components/ReviewForm.vue';
 import { useProductReviews } from '@/composables/useProductReviews';
 import { useAuthStore } from '@/stores/auth';
+import { RequestStatus } from '@/models/Request';
+import { PoolStatus } from '@/models/Pool';
 
 const route = useRoute();
 const router = useRouter();
@@ -282,7 +284,43 @@ const productImage = computed(() => {
 const activePoolsCount = computed(() => activePools.value.length);
 const totalPoolsCount = computed(() => activePools.value.length + otherPools.value.length);
 const finishedPoolsCount = computed(() => [...activePools.value, ...otherPools.value].filter((p) => getStatusName(p.pool.status) === 'FINISHED').length);
-const canReviewProduct = computed(() => authStore.isAuthenticated && authStore.isUser);
+
+const hasEligibleDeliveredRequest = ref(false);
+const isLoadingEligibilityCheck = ref(false);
+
+const checkEligibilityForReview = async () => {
+  if (!authStore.isAuthenticated || !authStore.isUser || !product.value || !authStore.userId) {
+    hasEligibleDeliveredRequest.value = false;
+    return;
+  }
+
+  isLoadingEligibilityCheck.value = true;
+  try {
+    const response = await requestService.list({
+      user_id: authStore.userId,
+      pool_status: PoolStatus.FINISHED,
+      status: RequestStatus.DELIVERED,
+      product_id: product.value.id,
+    });
+
+    // Check if there's at least one request (using totalCount from header or data length)
+    hasEligibleDeliveredRequest.value = response.totalCount > 0 || (response.data && response.data.length > 0);
+  } catch (error) {
+    console.error('Failed to check review eligibility', error);
+    hasEligibleDeliveredRequest.value = false;
+  } finally {
+    isLoadingEligibilityCheck.value = false;
+  }
+};
+
+const canReviewProduct = computed(() => {
+  // Keep existing checks: must be authenticated and a user (not company/admin/guest)
+  if (!authStore.isAuthenticated || !authStore.isUser) {
+    return false;
+  }
+  // For client users, also check if they have eligible delivered requests
+  return hasEligibleDeliveredRequest.value;
+});
 const reviewFormTitle = computed(() =>
   hasUserReview.value ? t('product_detail.review_form.title_edit') : t('product_detail.review_form.title_create')
 );
@@ -408,6 +446,7 @@ const loadProduct = async () => {
       loadSimilarProducts(category, company, fetched.id),
       loadOtherPools(category, fetched.id),
       loadProductReviews(),
+      checkEligibilityForReview(),
     ]);
   } finally {
     isLoading.value = false;
@@ -428,8 +467,22 @@ watch(
   currentUserId,
   (id) => {
     setCurrentUserId(id ?? null);
+    // Re-check eligibility when user changes
+    if (product.value) {
+      checkEligibilityForReview();
+    }
   },
   { immediate: true }
+);
+
+// Also watch for product changes to re-check eligibility
+watch(
+  () => product.value?.id,
+  () => {
+    if (product.value) {
+      checkEligibilityForReview();
+    }
+  }
 );
 
 const refreshProductMetrics = async () => {

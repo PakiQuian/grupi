@@ -102,12 +102,10 @@ public class UserController {
     public Response createUser(@Valid @NotNull final UserRegisterForm form) {
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         String requestedLang = form.getPreferredLanguage();
-        if (requestedLang == null || !(requestedLang.equals("es") || requestedLang.equals("en"))) {
+        if (requestedLang == null || !(requestedLang.equals("es") || requestedLang.equals("en")))
             requestedLang = LocaleContextHolder.getLocale().getLanguage();
-        }
-        if (!(requestedLang.equals("es") || requestedLang.equals("en"))) {
+        if (!(requestedLang.equals("es") || requestedLang.equals("en")))
             requestedLang = "en";
-        }
         final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), location, form.getIsCompany(), requestedLang);
         LOGGER.info("User created: {}", user.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build()).build();
