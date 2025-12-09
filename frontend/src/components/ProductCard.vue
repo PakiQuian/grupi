@@ -51,7 +51,7 @@
             <v-rating :model-value="product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
             <span class="text-caption text-medium-emphasis"> ({{ product.rating.toFixed(1) }}) </span>
           </div>
-          <div v-else class="text-caption text-medium-emphasis">{{$t('product_detail.no_reviews')}}</div>
+          <div v-else class="text-caption text-medium-emphasis">{{ $t('product_detail.no_reviews') }}</div>
         </v-col>
 
         <!-- Right side - Product Image -->
@@ -65,10 +65,8 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
 import type { Product } from '@/models/Product';
 import type { Category, Company } from '@/models';
-const { t: $t } = useI18n();
 
 const props = defineProps<{
   product: Product;

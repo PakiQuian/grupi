@@ -1,7 +1,6 @@
 import { computed, reactive, ref } from 'vue';
 import { reviewService, type CreateReviewPayload } from '@/services/reviewService';
 import { useNotifications } from '@/composables/useNotifications';
-import { useI18n } from 'vue-i18n';
 import { useReviewersStore } from '@/stores/reviewers';
 import type { Reviewer } from '@/models';
 
@@ -24,19 +23,18 @@ export function useProductReviews(productId: number | null) {
   const activeProductId = ref<number | null>(productId);
 
   const form = reactive({
-    rating: null as number | null,
+    rating: undefined as number | undefined,
     description: '',
   });
 
   const { showError, showSuccess } = useNotifications();
-  const { t } = useI18n();
   const reviewersStore = useReviewersStore();
 
   const hasUserReview = computed(() => userReviewId.value !== null);
   const canSubmit = computed(() => !isSubmitting.value && form.rating !== null && form.description.trim().length > 0);
 
   const resetForm = () => {
-    form.rating = null;
+    form.rating = undefined;
     form.description = '';
   };
 
@@ -108,7 +106,7 @@ export function useProductReviews(productId: number | null) {
         }
       }
     } catch (error) {
-      showError(t('product_detail.review_feedback.load_failed'));
+      showError('product_detail.review_feedback.load_failed');
       console.error('Failed to load reviews', error);
     } finally {
       isLoading.value = false;
@@ -126,10 +124,10 @@ export function useProductReviews(productId: number | null) {
     try {
       if (userReviewId.value !== null) {
         await reviewService.update(activeProductId.value, userReviewId.value, payload);
-        showSuccess(t('product_detail.review_feedback.updated'));
+        showSuccess('product_detail.review_feedback.updated');
       } else {
         await reviewService.create(activeProductId.value, payload);
-        showSuccess(t('product_detail.review_feedback.created'));
+        showSuccess('product_detail.review_feedback.created');
       }
 
       await loadReviews();
@@ -137,7 +135,7 @@ export function useProductReviews(productId: number | null) {
         resetForm();
       }
     } catch (error: any) {
-      showError(t('product_detail.review_feedback.failed'));
+      showError('product_detail.review_feedback.failed');
       console.error('Review submission failed', error?.response || error);
     } finally {
       isSubmitting.value = false;
@@ -150,12 +148,12 @@ export function useProductReviews(productId: number | null) {
 
     try {
       await reviewService.remove(activeProductId.value, userReviewId.value);
-      showSuccess(t('product_detail.review_feedback.deleted'));
+      showSuccess('product_detail.review_feedback.deleted');
       userReviewId.value = null;
       await loadReviews();
       resetForm();
     } catch (error) {
-      showError(t('product_detail.review_feedback.failed'));
+      showError('product_detail.review_feedback.failed');
       console.error('Failed to delete review', error);
     } finally {
       isSubmitting.value = false;

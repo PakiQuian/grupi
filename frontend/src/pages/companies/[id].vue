@@ -30,7 +30,7 @@
               <div class="d-flex align-center justify-space-between mb-4 flex-wrap">
                 <h1 class="text-h3 font-weight-bold">{{ company.name }}</h1>
                 <v-chip :color="company.validated ? 'success' : 'warning'" variant="flat" size="large" :prepend-icon="company.validated ? 'mdi-check-circle' : 'mdi-clock-alert'" class="status-chip">
-                  {{ company.validated ? t('company_detail.verified') : t('company_detail.pending_verification') }}
+                  {{ company.validated ? $t('company_detail.verified') : $t('company_detail.pending_verification') }}
                 </v-chip>
               </div>
 
@@ -77,7 +77,7 @@
                     <div class="d-flex align-center justify-space-between">
                       <div class="d-flex align-center">
                         <v-icon color="primary" size="small" class="mr-2">mdi-package-variant</v-icon>
-                        <span class="text-body-1">{{ t('company_detail.total_products') }}:</span>
+                        <span class="text-body-1">{{ $t('company_detail.total_products') }}:</span>
                       </div>
                       <span class="text-body-1 font-weight-bold text-primary">{{ totalProductsCount }}</span>
                     </div>
@@ -86,7 +86,7 @@
                     <div v-if="averageRating > 0" class="d-flex align-center justify-space-between">
                       <div class="d-flex align-center">
                         <v-icon color="warning" size="small" class="mr-2">mdi-star</v-icon>
-                        <span class="text-body-1">{{ t('company_detail.average_rating') }}:</span>
+                        <span class="text-body-1">{{ $t('company_detail.average_rating') }}:</span>
                       </div>
                       <div class="d-flex align-center">
                         <v-rating :model-value="averageRating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
@@ -98,7 +98,7 @@
                     <div v-if="companyCategories.length > 0">
                       <div class="d-flex align-center mb-2">
                         <v-icon color="primary" size="small" class="mr-2">mdi-tag-multiple</v-icon>
-                        <span class="text-body-1">{{ t('company_detail.categories') }}:</span>
+                        <span class="text-body-1">{{ $t('company_detail.categories') }}:</span>
                       </div>
                       <div class="d-flex flex-wrap ga-2">
                         <v-chip v-for="category in companyCategories" :key="category.id" size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
@@ -111,7 +111,7 @@
               </v-card>
             </div>
             <div v-else class="text-center py-8 text-medium-emphasis">
-              {{ t('company_detail.company_not_found') }}
+              {{ $t('company_detail.company_not_found') }}
             </div>
           </v-col>
         </v-row>
@@ -122,10 +122,10 @@
         <div class="section-header mb-4">
           <h2 class="text-h5 font-weight-bold section-title">
             <v-icon class="mr-2" color="primary">mdi-star</v-icon>
-            {{ t('company_detail.popular_products') }}
+            {{ $t('company_detail.popular_products') }}
           </h2>
           <p class="text-body-2 text-medium-emphasis mt-1">
-            {{ t('company_detail.products_count', { count: totalProductsCount }) }}
+            {{ $t('company_detail.products_count', { count: totalProductsCount }) }}
           </p>
         </div>
 
@@ -146,7 +146,7 @@
         <!-- View All Products Button -->
         <div v-if="totalProductsCount > products.length" class="d-flex justify-center mt-6">
           <v-btn color="primary" variant="outlined" size="large" @click="viewAllProducts" prepend-icon="mdi-arrow-right">
-            {{ t('company_detail.view_all_products') }}
+            {{ $t('company_detail.view_all_products') }}
           </v-btn>
         </div>
       </section>
@@ -157,10 +157,10 @@
           <v-card-text class="text-center py-12">
             <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-package-variant</v-icon>
             <h3 class="text-h6 text-medium-emphasis mb-2">
-              {{ t('company_detail.no_products') }}
+              {{ $t('company_detail.no_products') }}
             </h3>
             <p class="text-body-2 text-medium-emphasis">
-              {{ t('company_detail.no_products_description') }}
+              {{ $t('company_detail.no_products_description') }}
             </p>
           </v-card-text>
         </v-card>
@@ -172,7 +172,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
 import type { Company } from '@/models/Company';
 import type { Product } from '@/models/Product';
 import type { Category } from '@/models';
@@ -185,7 +184,6 @@ const route = useRoute();
 const router = useRouter();
 const companiesStore = useCompaniesStore();
 const categoriesStore = useCategoriesStore();
-const { t } = useI18n();
 
 const company = ref<Company | null>(null);
 const isLoading = ref(true);

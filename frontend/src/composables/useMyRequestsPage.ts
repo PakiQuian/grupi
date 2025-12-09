@@ -6,6 +6,7 @@ import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
 import { useProductsStore } from '@/stores/products';
+import { usePoolsStore } from '@/stores/pools';
 import { ProductService } from '@/services/ProductService';
 import { useAuthStore } from '@/stores/auth';
 import type { Request, EnrichedRequest } from '@/models';
@@ -105,6 +106,7 @@ export function useMyRequestsPage() {
   const categoriesStore = useCategoriesStore();
   const locationsStore = useLocationsStore();
   const productsStore = useProductsStore();
+  const poolsStore = usePoolsStore();
 
   const productsService = new ProductService();
 
@@ -168,11 +170,7 @@ export function useMyRequestsPage() {
       try {
         const resolvedData: EnrichedRequest[] = await Promise.all(
           newRequests.map(async (request: Request) => {
-            // Fetch pool first
-            const poolUrl = request.pool;
-            const poolId = parseInt(poolUrl.split('/').pop() || '0');
-            const poolResponse = await poolService.getById(poolId);
-            const pool = poolResponse;
+            const pool = await poolsStore.fetch(request.pool);
 
             // Then fetch related data
             const product = await productsStore.fetch(pool.product);

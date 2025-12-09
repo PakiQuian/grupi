@@ -116,10 +116,10 @@
                 </v-avatar>
               </div>
               <h1 class="text-h4 font-weight-bold text-white mb-2">
-                {{ currentCompany?.name || t('company_information') }}
+                {{ currentCompany?.name || $t('company_information') }}
               </h1>
               <v-chip :color="companyStatusColor" size="small" variant="flat" class="text-white">
-                {{ companyStatusChip }}
+                {{ $t(companyStatusChip) }}
               </v-chip>
             </v-card-title>
 
@@ -129,7 +129,7 @@
             <v-card-text class="pa-4">
               <div v-if="!currentCompany" class="text-center py-6">
                 <v-icon size="48" color="grey-lighten-1" class="mb-3">mdi-domain-off</v-icon>
-                <p class="text-body-2 mb-3">{{ companyStatusMessage }}</p>
+                <p class="text-body-2 mb-3">{{ $t(companyStatusMessage) }}</p>
                 <v-btn color="primary" variant="flat" size="default" to="/profile/companies/create" prepend-icon="mdi-plus-circle" class="text-none">{{ $t('add_company_information') }}</v-btn>
               </div>
 
@@ -452,15 +452,12 @@
 import { computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import type { User } from '@/models';
-import { useI18n } from 'vue-i18n';
 
 definePage({
   meta: {
     requiresAuth: true,
   },
 });
-
-const { t } = useI18n();
 
 const authStore = useAuthStore();
 
@@ -507,22 +504,22 @@ const companyStatusIcon = computed(() => {
 
 const companyStatusMessage = computed(() => {
   if (!currentCompany.value) {
-    return t('company_info_not_added');
+    return 'company_info_not_added';
   }
   if (!currentCompany.value.validated) {
-    return t('company_pending_verification');
+    return 'company_pending_verification';
   }
-  return t('company_verified_active');
+  return 'company_verified_active';
 });
 
 const companyStatusChip = computed(() => {
   if (!currentCompany.value) {
-    return 'Info Pending';
+    return 'info_pending';
   }
   if (!currentCompany.value.validated) {
-    return 'Pending Verification';
+    return 'pending_verification';
   }
-  return t('verified');
+  return 'verified';
 });
 
 const companyImageUrl = computed(() => {

@@ -610,5 +610,7 @@
   "view_company_details": "View Company Details",
   "view_edit_profile": "View and edit your profile information",
   "waiting_admin_verificacion": "Waiting for admin verification",
-  "welcome_back": "Welcome back!"
+  "welcome_back": "Welcome back!",
+  "profile_updated_successfully": "Profile updated successfully!",
+  "info_pending": "Info pending"
 }

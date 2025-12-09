@@ -137,8 +137,7 @@ export function useLandingPage() {
       }
       const response = await poolService.list(params, nearPoolsEtag.value);
       if (!response.notModified) {
-        const filtered = response.data.filter((pool) => !rawHotPools.value.find((hp) => hp.id === pool.id));
-        rawNearPools.value = filtered.slice(0, limit);
+        rawNearPools.value = response.data.slice(0, limit);
         nearPoolsEtag.value = response.etag;
       } else {
         isLoadingNearPools.value = false;

@@ -90,12 +90,7 @@
 
       <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn
-          variant="outlined"
-          color="grey"
-          size="large"
-          @click="close"
-        >
+        <v-btn variant="outlined" color="grey" size="large" @click="close">
           <template #prepend>
             <v-icon>mdi-arrow-left</v-icon>
           </template>
@@ -111,7 +106,6 @@ import { ref, watch, computed } from 'vue';
 import type { Report, Company, EnrichedUser } from '@/models';
 import { useCompaniesStore } from '@/stores/companies';
 import api from '@/services/api';
-import { useI18n } from 'vue-i18n';
 
 interface Props {
   modelValue: boolean;
@@ -130,7 +124,6 @@ interface EnrichedReport {
 const props = defineProps<Props>();
 const emit = defineEmits<Emits>();
 
-const { t } = useI18n();
 const companiesStore = useCompaniesStore();
 
 const dialog = ref(props.modelValue);
@@ -306,8 +299,7 @@ const close = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .header-section {

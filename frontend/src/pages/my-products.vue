@@ -137,8 +137,8 @@
             <div class="delete-dialog__meta flex-grow-1">
               <div class="meta-grid">
                 <div v-for="meta in deletionMeta" :key="meta.key" class="meta-entry">
-                  <span class="meta-label">{{ meta.label }}</span>
-                  <span class="meta-value">{{ meta.value }}</span>
+                  <span class="meta-label">{{ $t(meta.label) }}</span>
+                  <span class="meta-value">{{ $t(meta.value) }}</span>
                 </div>
               </div>
 
@@ -188,7 +188,7 @@ definePage({
 // Composables
 const myProductsPage = useMyProductsPage();
 const { showSuccess, showError } = useNotifications();
-const { t, locale } = useI18n();
+const { locale } = useI18n();
 
 // Template refs
 const searchForm = ref();
@@ -265,17 +265,17 @@ const deletionMeta = computed(() => {
   const entries: Array<{ key: string; label: string; value: string }> = [];
 
   if (typeof current.product.price === 'number') {
-    entries.push({ key: 'price', label: t('product_price'), value: formatCurrency(current.product.price) });
+    entries.push({ key: 'price', label: 'product_price', value: formatCurrency(current.product.price) });
   }
 
   entries.push({
     key: 'category',
-    label: t('product_category'),
-    value: current.category?.name ?? t('product_detail.uncategorized'),
+    label: 'product_category',
+    value: current.category?.name ?? 'product_detail.uncategorized',
   });
 
   if (current.company?.name) {
-    entries.push({ key: 'company', label: t('admin.company_name'), value: current.company.name });
+    entries.push({ key: 'company', label: 'admin.company_name', value: current.company.name });
   }
 
   return entries;
@@ -296,13 +296,13 @@ const confirmDelete = async () => {
   isDeleting.value = true;
   try {
     await productService.delete(productToDeleteId.value);
-    showSuccess(t('product_deleted_success'));
+    showSuccess('product_deleted_success');
     deleteDialog.value = false;
     productToDeleteId.value = null;
 
     await loadProducts();
   } catch (error) {
-    showError(t('product_delete_failed'));
+    showError('product_delete_failed');
     console.error(error);
   } finally {
     isDeleting.value = false;
@@ -316,7 +316,6 @@ watch(deleteDialog, (isOpen) => {
 });
 
 // Computed for template compatibility
-const totalProducts = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
 const totalPages = computed(() => pagination.totalPages);
 

@@ -13,7 +13,7 @@
 
       <div class="rating-wrapper mb-4">
         <span class="text-body-2 font-weight-medium mr-3">{{ $t('product_detail.review_form.rating_label') }}</span>
-        <v-rating :model-value="rating" color="warning" density="comfortable" size="large" full-icon="mdi-star" empty-icon="mdi-star-outline" half-increments="false" @update:model-value="$emit('update:rating', $event)" />
+        <v-rating :model-value="rating" color="warning" density="comfortable" size="large" full-icon="mdi-star" empty-icon="mdi-star-outline" :half-increments="false" @update:model-value="$emit('update:rating', $event)" />
       </div>
 
       <v-textarea
@@ -42,7 +42,7 @@
 const props = defineProps({
   rating: {
     type: Number,
-    default: null,
+    default: undefined,
   },
   description: {
     type: String,

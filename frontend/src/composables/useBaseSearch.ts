@@ -41,10 +41,9 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   const hasActiveFilters = computed(() => {
     const keys = Object.keys(_initialFilters) as (keyof T)[];
     return keys.some((key) => {
-      const value = filters[key];
+      const value = (filters as T)[key];
       const initialValue = _initialFilters[key];
 
-      // Treat null, undefined, and empty string as equivalent "empty" states
       const isEmpty = (v: any) => v === null || v === undefined || v === '';
 
       if (isEmpty(value) && isEmpty(initialValue)) {

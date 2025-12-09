@@ -1,7 +1,7 @@
 import api from './api';
 
 export interface CreateReviewPayload {
-  rating: number;
+  rating: number | undefined;
   description: string;
 }
 

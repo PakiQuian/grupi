@@ -610,5 +610,7 @@
   "view_company_details": "Ver Detalles de la Empresa",
   "view_edit_profile": "Ver y editar la informacion de tu perfil",
   "waiting_admin_verificacion": "Esperando verificacion del administrador",
-  "welcome_back": "Bienvenido de nuevo!"
+  "welcome_back": "Bienvenido de nuevo!",
+  "profile_updated_successfully": "Perfil actualizado exitosamente!",
+  "info_pending": "Info pendiente"
 }

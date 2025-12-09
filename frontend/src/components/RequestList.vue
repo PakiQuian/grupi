@@ -7,16 +7,16 @@
         <thead>
           <tr>
             <th class="text-left">#</th>
-            <th class="text-left">{{ t('pool_detail.email') }}</th>
-            <th class="text-left">{{ t('pool_detail.name') }}</th>
-            <th class="text-left">{{ t('pool_detail.block_status') }}</th>
-            <th class="text-left">{{ t('pool_detail.quantity_label') }}</th>
-            <th class="text-left">{{ t('pool_detail.price') }}</th>
-            <th v-if="poolDownPayment > 0" class="text-left">{{ t('pool_detail.down_payment', { percent : poolDownPayment }) }}</th>
-            <th v-if="poolDownPayment > 0" class="text-left">{{ t('pool_detail.receipt') }}</th>
-            <th v-if="showFinalPaymentColumn" class="text-left">{{ t('pool_detail.final_payment') }}</th>
-            <th v-if="showFinalPaymentColumn" class="text-left">{{ t('pool_detail.receipt') }}</th>
-            <th class="text-right">{{ t('pool_detail.actions') }}</th>
+            <th class="text-left">{{ $t('pool_detail.email') }}</th>
+            <th class="text-left">{{ $t('pool_detail.name') }}</th>
+            <th class="text-left">{{ $t('pool_detail.block_status') }}</th>
+            <th class="text-left">{{ $t('pool_detail.quantity_label') }}</th>
+            <th class="text-left">{{ $t('pool_detail.price') }}</th>
+            <th v-if="poolDownPayment > 0" class="text-left">{{ $t('pool_detail.down_payment', { percent: poolDownPayment }) }}</th>
+            <th v-if="poolDownPayment > 0" class="text-left">{{ $t('pool_detail.receipt') }}</th>
+            <th v-if="showFinalPaymentColumn" class="text-left">{{ $t('pool_detail.final_payment') }}</th>
+            <th v-if="showFinalPaymentColumn" class="text-left">{{ $t('pool_detail.receipt') }}</th>
+            <th class="text-right">{{ $t('pool_detail.actions') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -30,7 +30,7 @@
             </td>
             <td class="align-middle">
               <div v-if="getUser(request.user)" class="text-body-2">
-                {{ getUserDisplayName(request.user) }}
+                {{ $t(getUserDisplayName(request.user)) }}
               </div>
               <span v-else class="text-caption text-medium-emphasis">-</span>
             </td>
@@ -46,7 +46,7 @@
             <!-- Down Payment Column -->
             <template v-if="poolDownPayment > 0">
               <td class="align-middle">
-                {{ formatCurrency((request.quantity * poolPrice) * (poolDownPayment / 100)) }}
+                {{ formatCurrency(request.quantity * poolPrice * (poolDownPayment / 100)) }}
               </td>
               <td class="align-middle">
                 <v-btn
@@ -58,16 +58,16 @@
                   :loading="viewingDocumentId === request.downPaymentDocumentId"
                   :disabled="viewingDocumentId !== null"
                 >
-                  {{ t('pool_detail.show') }}
+                  {{ $t('pool_detail.show') }}
                 </v-btn>
-                <span v-else class="text-medium-emphasis">{{ t('pool_detail.not_uploaded') }}</span>
+                <span v-else class="text-medium-emphasis">{{ $t('pool_detail.not_uploaded') }}</span>
               </td>
             </template>
 
             <!-- Final Payment Column -->
             <template v-if="showFinalPaymentColumn">
               <td class="align-middle">
-                {{ formatCurrency((request.quantity * poolPrice) * (1 - (poolDownPayment / 100))) }}
+                {{ formatCurrency(request.quantity * poolPrice * (1 - poolDownPayment / 100)) }}
               </td>
               <td class="align-middle">
                 <v-btn
@@ -79,9 +79,9 @@
                   :loading="viewingDocumentId === request.finalPaymentDocumentId"
                   :disabled="viewingDocumentId !== null"
                 >
-                  {{ t('pool_detail.show') }}
+                  {{ $t('pool_detail.show') }}
                 </v-btn>
-                <span v-else class="text-medium-emphasis">{{ t('pool_detail.not_uploaded') }}</span>
+                <span v-else class="text-medium-emphasis">{{ $t('pool_detail.not_uploaded') }}</span>
               </td>
             </template>
 
@@ -93,27 +93,15 @@
                   <!-- Accept Button -->
                   <v-tooltip v-if="canAcceptRequest(request)" location="top">
                     <template #activator="{ props }">
-                      <v-btn
-                        v-bind="props"
-                        icon="mdi-check"
-                        size="small"
-                        color="success"
-                        @click="handleAccept(request.id)"
-                        :loading="actionLoading === request.id"
-                      />
+                      <v-btn v-bind="props" icon="mdi-check" size="small" color="success" @click="handleAccept(request.id)" :loading="actionLoading === request.id" />
                     </template>
-                    <span>{{ t('pool_detail.accept') }}</span>
+                    <span>{{ $t('pool_detail.accept') }}</span>
                   </v-tooltip>
                   <v-tooltip v-else location="top">
                     <template #activator="{ props }">
-                      <v-btn
-                        v-bind="props"
-                        icon="mdi-check"
-                        size="small"
-                        disabled
-                      />
+                      <v-btn v-bind="props" icon="mdi-check" size="small" disabled />
                     </template>
-                    <span>{{ getAcceptDisabledReason(request) }}</span>
+                    <span>{{ $t(getAcceptDisabledReason(request)) }}</span>
                   </v-tooltip>
 
                   <!-- Reject Button -->
@@ -124,11 +112,14 @@
                         icon="mdi-close"
                         size="small"
                         color="error"
-                        @click="rejectingRequestId = request.id; showRejectDialog = true"
+                        @click="
+                          rejectingRequestId = request.id;
+                          showRejectDialog = true;
+                        "
                         :loading="actionLoading === request.id"
                       />
                     </template>
-                    <span>{{ t('pool_detail.reject') }}</span>
+                    <span>{{ $t('pool_detail.reject') }}</span>
                   </v-tooltip>
                 </template>
 
@@ -142,38 +133,29 @@
                         icon="mdi-undo"
                         size="small"
                         color="error"
-                        @click="unacceptingRequestId = request.id; showUnacceptDialog = true"
+                        @click="
+                          unacceptingRequestId = request.id;
+                          showUnacceptDialog = true;
+                        "
                         :loading="actionLoading === request.id"
                       />
                     </template>
-                    <span>{{ t('pool_detail.unaccept') }}</span>
+                    <span>{{ $t('pool_detail.unaccept') }}</span>
                   </v-tooltip>
 
                   <!-- Deliver Button (if pool is DELIVERING) -->
                   <template v-else-if="poolStatus === PoolStatus.DELIVERING">
                     <v-tooltip v-if="request.finalPaymentDocumentId" location="top">
                       <template #activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          icon="mdi-truck-delivery"
-                          size="small"
-                          color="success"
-                          @click="handleDeliver(request.id)"
-                          :loading="actionLoading === request.id"
-                        />
+                        <v-btn v-bind="props" icon="mdi-truck-delivery" size="small" color="success" @click="handleDeliver(request.id)" :loading="actionLoading === request.id" />
                       </template>
-                      <span>{{ t('pool_detail.deliver') }}</span>
+                      <span>{{ $t('pool_detail.deliver') }}</span>
                     </v-tooltip>
                     <v-tooltip v-else location="top">
                       <template #activator="{ props }">
-                        <v-btn
-                          v-bind="props"
-                          icon="mdi-truck-delivery"
-                          size="small"
-                          disabled
-                        />
+                        <v-btn v-bind="props" icon="mdi-truck-delivery" size="small" disabled />
                       </template>
-                      <span>{{ t('pool_detail.needs_final_payment') }}</span>
+                      <span>{{ $t('pool_detail.needs_final_payment') }}</span>
                     </v-tooltip>
                   </template>
                 </template>
@@ -188,11 +170,14 @@
                         icon="mdi-undo"
                         size="small"
                         color="error"
-                        @click="undeliveringRequestId = request.id; showUndeliverDialog = true"
+                        @click="
+                          undeliveringRequestId = request.id;
+                          showUndeliverDialog = true;
+                        "
                         :loading="actionLoading === request.id"
                       />
                     </template>
-                    <span>{{ t('pool_detail.undo_deliver') }}</span>
+                    <span>{{ $t('pool_detail.undo_deliver') }}</span>
                   </v-tooltip>
                   <!-- Checkmark (if pool is FINISHED) -->
                   <v-icon v-else color="success" size="small">mdi-check</v-icon>
@@ -200,16 +185,9 @@
                 <!-- Report User Button (always visible) -->
                 <v-tooltip location="top">
                   <template #activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      icon="mdi-flag"
-                      size="small"
-                      color="error"
-                      variant="flat"
-                      @click="openReportDialog(request.user)"
-                    />
+                    <v-btn v-bind="props" icon="mdi-flag" size="small" color="error" variant="flat" @click="openReportDialog(request.user)" />
                   </template>
-                  <span>{{ t('pool_detail.report_user') }}</span>
+                  <span>{{ $t('pool_detail.report_user') }}</span>
                 </v-tooltip>
               </div>
             </td>
@@ -220,7 +198,7 @@
 
     <v-alert v-else type="info" variant="tonal" class="ma-4">
       <div class="text-center">
-        <div>{{ t('pool_detail.no_requests') }}</div>
+        <div>{{ $t('pool_detail.no_requests') }}</div>
       </div>
     </v-alert>
 
@@ -231,39 +209,27 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-close-circle</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t('pool_detail.reject_request') }}
+              {{ $t('pool_detail.reject_request') }}
             </h2>
           </div>
         </v-card-title>
         <v-card-text class="pa-6">
           <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
-            {{ t('pool_detail.reject_request_confirmation') }}
+            {{ $t('pool_detail.reject_request_confirmation') }}
           </v-alert>
         </v-card-text>
         <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
-          <v-btn
-            variant="outlined"
-            color="grey"
-            size="large"
-            @click="showRejectDialog = false"
-            :disabled="actionLoading === rejectingRequestId"
-          >
+          <v-btn variant="outlined" color="grey" size="large" @click="showRejectDialog = false" :disabled="actionLoading === rejectingRequestId">
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
             </template>
-            {{ t('pool_detail.back') }}
+            {{ $t('pool_detail.back') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            size="large"
-            @click="handleReject(rejectingRequestId!)"
-            :loading="actionLoading === rejectingRequestId"
-          >
+          <v-btn color="error" variant="flat" size="large" @click="handleReject(rejectingRequestId!)" :loading="actionLoading === rejectingRequestId">
             <template #prepend v-if="actionLoading !== rejectingRequestId">
               <v-icon>mdi-close-circle</v-icon>
             </template>
-            {{ t('pool_detail.reject') }}
+            {{ $t('pool_detail.reject') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -276,39 +242,27 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-undo</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t('pool_detail.unaccept_request') }}
+              {{ $t('pool_detail.unaccept_request') }}
             </h2>
           </div>
         </v-card-title>
         <v-card-text class="pa-6">
           <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
-            {{ t('pool_detail.unaccept_request_confirmation') }}
+            {{ $t('pool_detail.unaccept_request_confirmation') }}
           </v-alert>
         </v-card-text>
         <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
-          <v-btn
-            variant="outlined"
-            color="grey"
-            size="large"
-            @click="showUnacceptDialog = false"
-            :disabled="actionLoading === unacceptingRequestId"
-          >
+          <v-btn variant="outlined" color="grey" size="large" @click="showUnacceptDialog = false" :disabled="actionLoading === unacceptingRequestId">
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
             </template>
-            {{ t('pool_detail.back') }}
+            {{ $t('pool_detail.back') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            size="large"
-            @click="handleUnaccept(unacceptingRequestId!)"
-            :loading="actionLoading === unacceptingRequestId"
-          >
+          <v-btn color="error" variant="flat" size="large" @click="handleUnaccept(unacceptingRequestId!)" :loading="actionLoading === unacceptingRequestId">
             <template #prepend v-if="actionLoading !== unacceptingRequestId">
               <v-icon>mdi-undo-variant</v-icon>
             </template>
-            {{ t('pool_detail.unaccept') }}
+            {{ $t('pool_detail.unaccept') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -321,39 +275,27 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-undo</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t('pool_detail.undeliver_request') }}
+              {{ $t('pool_detail.undeliver_request') }}
             </h2>
           </div>
         </v-card-title>
         <v-card-text class="pa-6">
           <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
-            {{ t('pool_detail.undeliver_request_confirmation') }}
+            {{ $t('pool_detail.undeliver_request_confirmation') }}
           </v-alert>
         </v-card-text>
         <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
-          <v-btn
-            variant="outlined"
-            color="grey"
-            size="large"
-            @click="showUndeliverDialog = false"
-            :disabled="actionLoading === undeliveringRequestId"
-          >
+          <v-btn variant="outlined" color="grey" size="large" @click="showUndeliverDialog = false" :disabled="actionLoading === undeliveringRequestId">
             <template #prepend>
               <v-icon>mdi-arrow-left</v-icon>
             </template>
-            {{ t('pool_detail.back') }}
+            {{ $t('pool_detail.back') }}
           </v-btn>
-          <v-btn
-            color="error"
-            variant="flat"
-            size="large"
-            @click="handleUndeliver(undeliveringRequestId!)"
-            :loading="actionLoading === undeliveringRequestId"
-          >
+          <v-btn color="error" variant="flat" size="large" @click="handleUndeliver(undeliveringRequestId!)" :loading="actionLoading === undeliveringRequestId">
             <template #prepend v-if="actionLoading !== undeliveringRequestId">
               <v-icon>mdi-truck-remove</v-icon>
             </template>
-            {{ t('pool_detail.undo_deliver') }}
+            {{ $t('pool_detail.undo_deliver') }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -366,10 +308,10 @@
           <div class="header-section">
             <v-icon size="56" color="white" class="mb-2">mdi-flag</v-icon>
             <h2 class="text-h5 font-weight-bold text-white mb-1">
-              {{ t("pool_detail.report_dialog_title") }}
+              {{ $t('pool_detail.report_dialog_title') }}
             </h2>
             <p class="text-body-2 text-white opacity-90">
-              {{ t("pool_detail.report_dialog_description") }}
+              {{ $t('pool_detail.report_dialog_description') }}
             </p>
           </div>
         </v-card-title>
@@ -378,7 +320,7 @@
           <v-form ref="reportForm" @submit.prevent="handleReport">
             <v-textarea
               v-model="reportDescription"
-              :label="t('pool_detail.report_description_label')"
+              :label="$t('pool_detail.report_description_label')"
               :rules="descriptionRules"
               variant="outlined"
               density="comfortable"
@@ -391,34 +333,20 @@
             />
 
             <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
-              {{ t("pool_detail.report_info") }}
+              {{ $t('pool_detail.report_info') }}
             </v-alert>
 
-            <v-btn
-              type="submit"
-              color="error"
-              size="large"
-              block
-              :loading="isSubmittingReport"
-              class="dialog-action-btn mb-3"
-            >
+            <v-btn type="submit" color="error" size="large" block :loading="isSubmittingReport" class="dialog-action-btn mb-3">
               <template #prepend v-if="!isSubmittingReport">
                 <v-icon>mdi-flag</v-icon>
               </template>
-              {{ t("pool_detail.submit_report") }}
+              {{ $t('pool_detail.submit_report') }}
             </v-btn>
-            <v-btn
-              variant="outlined"
-              color="grey"
-              size="large"
-              block
-              @click="closeReportDialog"
-              :disabled="isSubmittingReport"
-            >
+            <v-btn variant="outlined" color="grey" size="large" block @click="closeReportDialog" :disabled="isSubmittingReport">
               <template #prepend>
                 <v-icon>mdi-close</v-icon>
               </template>
-              {{ t("pool_detail.cancel") }}
+              {{ $t('pool_detail.cancel') }}
             </v-btn>
           </v-form>
         </v-card-text>
@@ -429,10 +357,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useRouter, useRoute } from 'vue-router';
 import type { Request, User } from '@/models';
-import { RequestStatus } from '@/models/Request';
 import { PoolStatus } from '@/models/Pool';
 import { useUsersStore } from '@/stores/users';
 import { requestService, documentService, reportService } from '@/services';
@@ -454,12 +379,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  reload: []
+  reload: [];
 }>();
 
-const { t } = useI18n();
-const router = useRouter();
-const route = useRoute();
 const usersStore = useUsersStore();
 const { showSuccess, showError, handleApiError } = useNotifications();
 
@@ -474,7 +396,7 @@ const viewingDocumentId = ref<number | null>(null);
 
 // Report dialog state
 const showReportDialog = ref(false);
-const reportDescription = ref("");
+const reportDescription = ref('');
 const isSubmittingReport = ref(false);
 const reportingUserId = ref<number | null>(null);
 const reportForm = ref<any>(null);
@@ -486,21 +408,23 @@ const showFinalPaymentColumn = computed(() => {
 // Fetch all users for the requests
 const fetchUsers = async (requests: Request[]) => {
   const userUris = new Set<string>();
-  requests.forEach(request => {
+  requests.forEach((request) => {
     if (request.user) {
       userUris.add(request.user);
     }
   });
 
   // Only fetch users that aren't already cached
-  const usersToFetch = Array.from(userUris).filter(uri => !usersStore.getEntry(uri));
+  const usersToFetch = Array.from(userUris).filter((uri) => !usersStore.getEntry(uri));
 
   if (usersToFetch.length > 0) {
     await Promise.all(
-      usersToFetch.map(uri => usersStore.fetch(uri).catch(err => {
-        console.error(`Failed to fetch user ${uri}:`, err);
-        return null;
-      }))
+      usersToFetch.map((uri) =>
+        usersStore.fetch(uri).catch((err) => {
+          console.error(`Failed to fetch user ${uri}:`, err);
+          return null;
+        })
+      )
     );
   }
 };
@@ -509,11 +433,15 @@ onMounted(async () => {
   await fetchUsers(props.requests);
 });
 
-watch(() => props.requests, async (newRequests) => {
-  if (newRequests && newRequests.length > 0) {
-    await fetchUsers(newRequests);
-  }
-}, { deep: true });
+watch(
+  () => props.requests,
+  async (newRequests) => {
+    if (newRequests && newRequests.length > 0) {
+      await fetchUsers(newRequests);
+    }
+  },
+  { deep: true }
+);
 
 const getUser = (userUri: string): User | undefined => {
   return usersStore.getEntry(userUri);
@@ -521,14 +449,14 @@ const getUser = (userUri: string): User | undefined => {
 
 const getUserDisplayName = (userUri: string): string => {
   const user = getUser(userUri);
-  if (!user) return t('pool_detail.user_loading');
-  return `${user.firstName} ${user.lastName}`.trim() || user.email || t('pool_detail.unknown_user');
+  if (!user) return 'pool_detail.user_loading';
+  return `${user.firstName} ${user.lastName}`.trim() || user.email || 'pool_detail.unknown_user';
 };
 
 const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
   }).format(price);
 };
 
@@ -547,10 +475,10 @@ const canAcceptRequest = (request: Request): boolean => {
 const getAcceptDisabledReason = (request: Request): string => {
   const user = getUser(request.user);
   if (user?.isBlocked) {
-    return t('pool_detail.user_blocked');
+    return 'pool_detail.user_blocked';
   }
   if (props.poolDownPayment > 0 && !request.downPaymentDocumentId) {
-    return t('pool_detail.needs_down_payment');
+    return 'pool_detail.needs_down_payment';
   }
   return '';
 };
@@ -573,7 +501,7 @@ const handleAccept = async (requestId: number) => {
   try {
     actionLoading.value = requestId;
     await requestService.accept(requestId);
-    showSuccess(t('pool_detail.request_accepted'));
+    showSuccess('pool_detail.request_accepted');
     emit('reload');
   } catch (error) {
     handleApiError(error);
@@ -586,7 +514,7 @@ const handleReject = async (requestId: number) => {
   try {
     actionLoading.value = requestId;
     await requestService.reject(requestId);
-    showSuccess(t('pool_detail.request_rejected'));
+    showSuccess('pool_detail.request_rejected');
     showRejectDialog.value = false;
     rejectingRequestId.value = null;
     emit('reload');
@@ -601,7 +529,7 @@ const handleUnaccept = async (requestId: number) => {
   try {
     actionLoading.value = requestId;
     await requestService.await(requestId);
-    showSuccess(t('pool_detail.request_unaccepted'));
+    showSuccess('pool_detail.request_unaccepted');
     showUnacceptDialog.value = false;
     unacceptingRequestId.value = null;
     emit('reload');
@@ -616,7 +544,7 @@ const handleDeliver = async (requestId: number) => {
   try {
     actionLoading.value = requestId;
     await requestService.deliver(requestId);
-    showSuccess(t('pool_detail.request_delivered'));
+    showSuccess('pool_detail.request_delivered');
     emit('reload');
   } catch (error) {
     handleApiError(error);
@@ -630,7 +558,7 @@ const handleUndeliver = async (requestId: number) => {
     actionLoading.value = requestId;
     // Undeliver means setting status back to ACCEPTED
     await requestService.accept(requestId);
-    showSuccess(t('pool_detail.request_undelivered'));
+    showSuccess('pool_detail.request_undelivered');
     showUndeliverDialog.value = false;
     undeliveringRequestId.value = null;
     emit('reload');
@@ -643,25 +571,25 @@ const handleUndeliver = async (requestId: number) => {
 
 // Report description validation rules
 const descriptionRules = computed(() => [
-  (v: string) => !!v || t("pool_detail.report_description_required"),
-  (v: string) => (v && v.length >= 1) || t("pool_detail.report_description_min"),
-  (v: string) => (v && v.length <= 1024) || t("pool_detail.report_description_max"),
+  (v: string) => !!v || 'pool_detail.report_description_required',
+  (v: string) => (v && v.length >= 1) || 'pool_detail.report_description_min',
+  (v: string) => (v && v.length <= 1024) || 'pool_detail.report_description_max',
 ]);
 
 const openReportDialog = (userUri: string) => {
   const user = getUser(userUri);
   if (!user?.id) {
-    showError(t("pool_detail.report_error_no_user"));
+    showError('pool_detail.report_error_no_user');
     return;
   }
   reportingUserId.value = user.id;
-  reportDescription.value = "";
+  reportDescription.value = '';
   showReportDialog.value = true;
 };
 
 const closeReportDialog = () => {
   showReportDialog.value = false;
-  reportDescription.value = "";
+  reportDescription.value = '';
   reportingUserId.value = null;
   if (reportForm.value) {
     reportForm.value.resetValidation();
@@ -675,14 +603,14 @@ const handleReport = async () => {
   if (!valid) return;
 
   if (!reportingUserId.value) {
-    showError(t("pool_detail.report_error_no_user"));
+    showError('pool_detail.report_error_no_user');
     return;
   }
 
   try {
     isSubmittingReport.value = true;
     await reportService.createReportForUser(reportingUserId.value, reportDescription.value);
-    showSuccess(t("pool_detail.report_success"));
+    showSuccess('pool_detail.report_success');
     closeReportDialog();
   } catch (error) {
     handleApiError(error);
@@ -731,8 +659,7 @@ const handleReport = async () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .header-section {
@@ -774,5 +701,3 @@ const handleReport = async () => {
   flex-wrap: wrap;
 }
 </style>
-
-
