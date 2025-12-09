@@ -1,11 +1,9 @@
 <template>
   <div class="pools-page">
-
     <v-container fluid>
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-
             <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="filters.search"
@@ -34,7 +32,6 @@
       </v-row>
 
       <v-row>
-
         <v-col cols="12" md="3" lg="3" xl="3" class="mb-4">
           <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
             <v-card-title class="px-4 py-3 bg-primary text-white">
@@ -42,7 +39,6 @@
               {{ $t('filters') }}
             </v-card-title>
             <v-card-text class="pa-4">
-
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
                   {{ $t('total') }}: <span class="text-medium-emphasis">{{ totalPools }} {{ $t('pools') }}</span>
@@ -70,10 +66,10 @@
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('price_range') }}</h6>
                 <v-row>
                   <v-col cols="6">
-                    <v-text-field v-model.number="filters.priceMin" label="Min" type="number" variant="outlined" density="compact" min="0" @blur="applyFilters" @keyup.enter="applyFilters" />
+                    <v-text-field v-model.number="filters.priceMin" label="Min" type="number" variant="outlined" density="compact" min="0" :rules="priceMinRules" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                   <v-col cols="6">
-                    <v-text-field v-model.number="filters.priceMax" label="Max" type="number" variant="outlined" density="compact" min="0" @blur="applyFilters" @keyup.enter="applyFilters" />
+                    <v-text-field v-model.number="filters.priceMax" label="Max" type="number" variant="outlined" density="compact" min="0" :rules="priceMaxRules" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                 </v-row>
               </div>
@@ -113,7 +109,6 @@
         </v-col>
 
         <v-col cols="12" md="9" lg="9" xl="9">
-
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
@@ -140,7 +135,6 @@
           </div>
 
           <v-row v-else>
-
             <template v-if="isLoading">
               <v-col v-for="n in 8" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="6" xl="6">
                 <v-skeleton-loader type="card" />
@@ -167,13 +161,14 @@
 import { ref, computed, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import { usePoolsPage } from '@/composables/usePoolsPage';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const poolsPage = usePoolsPage();
 
 const searchForm = ref();
 
 const {
-
   enrichedPools,
   companies,
   categories,
@@ -198,6 +193,30 @@ const {
   setSortOrder,
   initialize,
 } = poolsPage;
+
+const priceMinRules = [
+  (v: any) => {
+    if (v === null || v === undefined || v === '') return true;
+    const num = Number(v);
+    if (isNaN(num)) return t('invalid_number');
+    if (num < 0) return t('price_must_be_positive');
+    return true;
+  },
+];
+
+const priceMaxRules = [
+  (v: any) => {
+    if (v === null || v === undefined || v === '') return true;
+    const num = Number(v);
+    if (isNaN(num)) return t('invalid_number');
+    if (num < 0) return t('price_must_be_positive');
+    const minPrice = filters.priceMin;
+    if (minPrice !== null && minPrice !== undefined && minPrice !== '' && num < Number(minPrice)) {
+      return t('price_max_must_be_greater_than_min');
+    }
+    return true;
+  },
+];
 
 const totalPools = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
@@ -293,7 +312,6 @@ onMounted(() => {
 }
 
 .sticky-filters::-webkit-scrollbar {
-
   width: 0;
   height: 0;
 }

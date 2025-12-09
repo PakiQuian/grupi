@@ -184,7 +184,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         configuration.addAllowedHeader("*");
 
         configuration.setExposedHeaders(Arrays.asList(
-
                 "Authorization",
                 "X-Grupi-Access-Token",
                 "X-Grupi-Refresh-Token",

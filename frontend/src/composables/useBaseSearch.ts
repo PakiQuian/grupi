@@ -60,6 +60,20 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   };
 
   const applyFilters = () => {
+    if (filters.priceMin !== null && filters.priceMin !== undefined) {
+      if (isNaN(filters.priceMin) || filters.priceMin < 0) {
+        filters.priceMin = null;
+      }
+    }
+    if (filters.priceMax !== null && filters.priceMax !== undefined) {
+      if (isNaN(filters.priceMax) || filters.priceMax < 0) {
+        filters.priceMax = null;
+      }
+    }
+    if (filters.priceMin !== null && filters.priceMax !== null && filters.priceMax < filters.priceMin) {
+      filters.priceMax = null;
+    }
+
     pagination.currentPage = 1;
     updateURL();
   };
@@ -81,8 +95,26 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
     if (filters.search) query.search = filters.search;
     if (filters.companyId) query.companyId = filters.companyId.toString();
     if (filters.categoryId) query.categoryId = filters.categoryId.toString();
-    if (filters.priceMin) query.priceMin = filters.priceMin.toString();
-    if (filters.priceMax) query.priceMax = filters.priceMax.toString();
+
+    const priceMin = filters.priceMin as any;
+    if (priceMin !== null && priceMin !== undefined && priceMin !== '' && String(priceMin).trim() !== '') {
+      const numMin = Number(priceMin);
+      if (!isNaN(numMin) && numMin >= 0) {
+        query.priceMin = numMin.toString();
+      }
+    }
+
+    const priceMax = filters.priceMax as any;
+    if (priceMax !== null && priceMax !== undefined && priceMax !== '' && String(priceMax).trim() !== '') {
+      const numMax = Number(priceMax);
+      if (!isNaN(numMax) && numMax >= 0) {
+        const minPrice = query.priceMin ? Number(query.priceMin) : 0;
+        if (numMax >= minPrice) {
+          query.priceMax = numMax.toString();
+        }
+      }
+    }
+
     if (filters.orderBy !== _initialFilters.orderBy) query.orderBy = filters.orderBy;
     if (filters.desc !== _initialFilters.desc) query.desc = filters.desc.toString();
     if (pagination.currentPage > 1) query.page = pagination.currentPage.toString();
@@ -100,8 +132,29 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
     filters.search = (query.search as string) || '';
     filters.companyId = query.companyId ? parseInt(query.companyId as string) : null;
     filters.categoryId = query.categoryId ? parseInt(query.categoryId as string) : null;
-    filters.priceMin = query.priceMin ? parseFloat(query.priceMin as string) : null;
-    filters.priceMax = query.priceMax ? parseFloat(query.priceMax as string) : null;
+
+    if (query.priceMin) {
+      const parsedMin = parseFloat(query.priceMin as string);
+      filters.priceMin = !isNaN(parsedMin) && parsedMin >= 0 ? parsedMin : null;
+    } else {
+      filters.priceMin = null;
+    }
+
+    if (query.priceMax) {
+      const parsedMax = parseFloat(query.priceMax as string);
+      if (!isNaN(parsedMax) && parsedMax >= 0) {
+        if (filters.priceMin !== null && parsedMax < filters.priceMin) {
+          filters.priceMax = null;
+        } else {
+          filters.priceMax = parsedMax;
+        }
+      } else {
+        filters.priceMax = null;
+      }
+    } else {
+      filters.priceMax = null;
+    }
+
     filters.orderBy = (query.orderBy as string) || initialFilters.orderBy;
     filters.desc = query.desc ? query.desc === 'true' : initialFilters.desc;
     pagination.currentPage = query.page ? parseInt(query.page as string) : 1;
@@ -121,7 +174,6 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   );
 
   return {
-
     isSearching,
     filters,
     pagination,

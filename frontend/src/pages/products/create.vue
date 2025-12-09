@@ -203,6 +203,7 @@ const descriptionRules = [(v: string) => !!v || t('field_required'), (v: string)
 
 const priceRules = [
   (v: number) => (v !== null && v !== undefined) || t('field_required'),
+  (v: number) => typeof v === 'number' || t('field_required'),
   (v: number) => v >= 1 || t('product_price_min'),
   (v: number) => {
     const price = v.toString();

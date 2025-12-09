@@ -1,16 +1,10 @@
 <template>
   <div class="products-page">
-
     <v-container fluid>
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-
-            <v-form
-              @submit.prevent="handleSearch"
-              ref="searchForm"
-              class="flex-grow-1"
-            >
+            <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="filters.search"
                 :placeholder="$t('product_search_placeholder')"
@@ -26,28 +20,11 @@
               />
             </v-form>
 
-            <v-btn
-              type="submit"
-              color="primary"
-              size="x-large"
-              class="search-btn elevation-6 rounded-xl"
-              :loading="isSearching"
-              @click="handleSearch"
-              icon
-            >
+            <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
 
-            <v-btn
-              v-if="hasActiveFilters || filters.search"
-              color="error"
-              variant="elevated"
-              size="x-large"
-              class="clear-btn elevation-6 rounded-xl"
-              @click="clearFilters"
-              :title="$t('clear_filters')"
-              icon
-            >
+            <v-btn v-if="hasActiveFilters || filters.search" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
               <v-icon size="large">mdi-filter-remove</v-icon>
             </v-btn>
           </div>
@@ -55,7 +32,6 @@
       </v-row>
 
       <v-row>
-
         <v-col cols="12" md="3" lg="3" xl="3" class="mb-4">
           <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
             <v-card-title class="px-4 py-3 bg-primary text-white">
@@ -63,13 +39,10 @@
               {{ $t('filters') }}
             </v-card-title>
             <v-card-text class="pa-4">
-
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
                   {{ $t('total') }}:
-                  <span class="text-medium-emphasis"
-                    >{{ totalProducts }} {{ $t('products') }}</span
-                  >
+                  <span class="text-medium-emphasis">{{ totalProducts }} {{ $t('products') }}</span>
                 </h6>
               </div>
 
@@ -96,28 +69,10 @@
                 </h6>
                 <v-row>
                   <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMin"
-                      label="Min"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
+                    <v-text-field v-model.number="filters.priceMin" label="Min" type="number" variant="outlined" density="compact" min="0" :rules="priceMinRules" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                   <v-col cols="6">
-                    <v-text-field
-                      v-model.number="filters.priceMax"
-                      label="Max"
-                      type="number"
-                      variant="outlined"
-                      density="compact"
-                      min="0"
-                      @blur="applyFilters"
-                      @keyup.enter="applyFilters"
-                    />
+                    <v-text-field v-model.number="filters.priceMax" label="Max" type="number" variant="outlined" density="compact" min="0" :rules="priceMaxRules" @blur="applyFilters" @keyup.enter="applyFilters" />
                   </v-col>
                 </v-row>
               </div>
@@ -131,24 +86,15 @@
                     v-for="category in categories"
                     :key="category.id"
                     :class="{
-                      'bg-primary-lighten-5':
-                        filters.categoryId === category.id,
+                      'bg-primary-lighten-5': filters.categoryId === category.id,
                     }"
                     class="px-2 py-1 rounded cursor-pointer"
                     @click="toggleCategory(category.id)"
                   >
                     <template #prepend>
-                      <v-icon
-                        v-if="filters.categoryId === category.id"
-                        color="primary"
-                        size="small"
-                      >
-                        mdi-chevron-right
-                      </v-icon>
+                      <v-icon v-if="filters.categoryId === category.id" color="primary" size="small"> mdi-chevron-right </v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2">
-                      {{ category.name }} ({{ category.productsCount }})
-                    </v-list-item-title>
+                    <v-list-item-title class="text-body-2"> {{ category.name }} ({{ category.productsCount }}) </v-list-item-title>
                   </v-list-item>
                 </v-list>
               </div>
@@ -157,17 +103,10 @@
         </v-col>
 
         <v-col cols="12" md="9" lg="9" xl="9">
-
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
-                <v-btn
-                  v-bind="props"
-                  variant="outlined"
-                  color="primary"
-                  class="text-none"
-                  prepend-icon="mdi-sort"
-                >
+                <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
                   {{ $t('sort') }}: {{ $t(currentSortText) }}
                   <v-icon end>mdi-chevron-down</v-icon>
                 </v-btn>
@@ -190,66 +129,30 @@
             </v-menu>
           </div>
 
-          <div
-            v-if="products.length === 0 && !isLoading"
-            class="text-center py-8"
-          >
-            <v-img
-              src="@/assets/empty.svg"
-              alt="No products found"
-              max-width="300"
-              class="mx-auto mb-4"
-            />
+          <div v-if="products.length === 0 && !isLoading" class="text-center py-8">
+            <v-img src="@/assets/empty.svg" alt="No products found" max-width="300" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_products_found') }}</h3>
-            <v-btn
-              v-if="hasActiveFilters"
-              color="error"
-              variant="outlined"
-              @click="clearFilters"
-              prepend-icon="mdi-filter-remove"
-            >
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove">
               {{ $t('clear_filters') }}
             </v-btn>
           </div>
 
           <v-row v-else>
-
             <template v-if="isLoading">
-              <v-col
-                v-for="n in 8"
-                :key="`skeleton-${n}`"
-                cols="12"
-                sm="6"
-                md="6"
-                lg="4"
-                xl="3"
-              >
+              <v-col v-for="n in 8" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="3">
                 <v-skeleton-loader type="card" />
               </v-col>
             </template>
 
             <template v-else>
-              <v-col
-                v-for="data in products"
-                :key="data.product.id"
-                cols="12"
-                sm="6"
-                lg="6"
-                xl="4"
-              >
+              <v-col v-for="data in products" :key="data.product.id" cols="12" sm="6" lg="6" xl="4">
                 <ProductCard :product="data.product" :company="data.company" :category="data.category" />
               </v-col>
             </template>
           </v-row>
 
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
-            <v-pagination
-              v-model="currentPage"
-              :length="totalPages"
-              :total-visible="7"
-              color="primary"
-              @update:model-value="handlePageChange"
-            />
+            <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
           </div>
         </v-col>
       </v-row>
@@ -258,16 +161,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import ProductCard from "@/components/ProductCard.vue";
-import { useProductsPage } from "@/composables/useProductsPage";
+import { computed, onMounted } from 'vue';
+import ProductCard from '@/components/ProductCard.vue';
+import { useProductsPage } from '@/composables/useProductsPage';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const productsPage = useProductsPage();
 
-const searchForm = ref();
-
 const {
-
   products,
   companies,
   categories,
@@ -290,6 +192,30 @@ const {
   setSortOrder,
   initialize,
 } = productsPage;
+
+const priceMinRules = [
+  (v: any) => {
+    if (v === null || v === undefined || v === '') return true;
+    const num = Number(v);
+    if (isNaN(num)) return t('invalid_number');
+    if (num < 0) return t('price_must_be_positive');
+    return true;
+  },
+];
+
+const priceMaxRules = [
+  (v: any) => {
+    if (v === null || v === undefined || v === '') return true;
+    const num = Number(v);
+    if (isNaN(num)) return t('invalid_number');
+    if (num < 0) return t('price_must_be_positive');
+    const minPrice = filters.priceMin;
+    if (minPrice !== null && minPrice !== undefined && minPrice !== '' && num < Number(minPrice)) {
+      return t('price_max_must_be_greater_than_min');
+    }
+    return true;
+  },
+];
 
 const totalProducts = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
@@ -385,17 +311,12 @@ onMounted(() => {
 }
 
 .sticky-filters::-webkit-scrollbar {
-
   width: 0;
   height: 0;
 }
 
 .filters-card .v-card-title {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--v-theme-primary)) 0%,
-    rgb(var(--v-theme-secondary)) 100%
-  ) !important;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%) !important;
   border-radius: 12px 12px 0 0;
 }
 
