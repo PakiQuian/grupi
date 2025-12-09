@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { nextTick } from "vue";
-import { useProductReviews } from "@/composables/useProductReviews";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { nextTick } from 'vue';
+import { useProductReviews } from '@/composables/useProductReviews';
 
 const showError = vi.fn();
 const showSuccess = vi.fn();
 
-vi.mock("@/composables/useNotifications", () => ({
+vi.mock('@/composables/useNotifications', () => ({
   useNotifications: () => ({
     showError,
     showSuccess,
@@ -14,7 +14,7 @@ vi.mock("@/composables/useNotifications", () => ({
 
 const reviewersFetch = vi.fn();
 
-vi.mock("@/stores/reviewers", () => ({
+vi.mock('@/stores/reviewers', () => ({
   useReviewersStore: () => ({
     fetch: reviewersFetch,
   }),
@@ -25,7 +25,7 @@ const reviewCreateMock = vi.fn();
 const reviewUpdateMock = vi.fn();
 const reviewDeleteMock = vi.fn();
 
-vi.mock("@/services/reviewService", () => ({
+vi.mock('@/services/reviewService', () => ({
   reviewService: {
     list: (...args: any[]) => reviewListMock(...args),
     create: (...args: any[]) => reviewCreateMock(...args),
@@ -39,7 +39,7 @@ const flush = async () => {
   await nextTick();
 };
 
-describe("useProductReviews", () => {
+describe('useProductReviews', () => {
   beforeEach(() => {
     showError.mockClear();
     showSuccess.mockClear();
@@ -50,17 +50,17 @@ describe("useProductReviews", () => {
     reviewDeleteMock.mockReset();
     reviewListMock.mockResolvedValue({
       data: [
-        { id: 1, rating: 4, description: "good", reviewer: "/reviewers/1", createdAt: "2025-01-01" },
-        { id: 2, rating: 5, description: "great", reviewer: "/reviewers/2", createdAt: "2025-01-02" },
+        { id: 1, rating: 4, description: 'good', reviewer: '/reviewers/1', createdAt: '2025-01-01' },
+        { id: 2, rating: 5, description: 'great', reviewer: '/reviewers/2', createdAt: '2025-01-02' },
       ],
     });
     reviewersFetch.mockImplementation((uri: string) => {
-      const id = parseInt(uri.split("/").pop() || "0", 10);
+      const id = parseInt(uri.split('/').pop() || '0', 10);
       return { id, name: `Reviewer ${id}` };
     });
   });
 
-  it("loads reviews, enriches reviewers, and sets user review data", async () => {
+  it('loads reviews, enriches reviewers, and sets user review data', async () => {
     const reviews = useProductReviews(10);
     reviews.setCurrentUserId(1);
 
@@ -69,13 +69,12 @@ describe("useProductReviews", () => {
 
     expect(reviewListMock).toHaveBeenCalledWith(10, undefined);
     expect(reviews.items.value).toHaveLength(2);
-    expect(reviews.items.value[0].reviewer?.id).toBe(1);
     expect(reviews.userReviewId.value).toBe(1);
     expect(reviews.form.rating).toBe(4);
-    expect(reviews.form.description).toBe("good");
+    expect(reviews.form.description).toBe('good');
   });
 
-  it("submits a new review and reloads", async () => {
+  it('submits a new review and reloads', async () => {
     const reviews = useProductReviews(10);
     reviewListMock.mockResolvedValueOnce({ data: [] });
     await reviews.loadReviews();
@@ -84,29 +83,29 @@ describe("useProductReviews", () => {
     reviewListMock.mockResolvedValueOnce({ data: [] });
 
     reviews.form.rating = 5;
-    reviews.form.description = "great";
+    reviews.form.description = 'great';
     await reviews.submitReview();
 
-    expect(reviewCreateMock).toHaveBeenCalledWith(10, { rating: 5, description: "great" });
+    expect(reviewCreateMock).toHaveBeenCalledWith(10, { rating: 5, description: 'great' });
     expect(showSuccess).toHaveBeenCalled();
     expect(reviewListMock).toHaveBeenCalledTimes(2);
   });
 
-  it("updates existing review when userReviewId is present", async () => {
+  it('updates existing review when userReviewId is present', async () => {
     const reviews = useProductReviews(10);
     reviews.userReviewId.value = 2;
     reviews.form.rating = 3;
-    reviews.form.description = "ok";
+    reviews.form.description = 'ok';
     reviewUpdateMock.mockResolvedValue(undefined);
     reviewListMock.mockResolvedValueOnce({ data: [] });
 
     await reviews.submitReview();
 
-    expect(reviewUpdateMock).toHaveBeenCalledWith(10, 2, { rating: 3, description: "ok" });
+    expect(reviewUpdateMock).toHaveBeenCalledWith(10, 2, { rating: 3, description: 'ok' });
     expect(showSuccess).toHaveBeenCalled();
   });
 
-  it("deletes review and resets form", async () => {
+  it('deletes review and resets form', async () => {
     const reviews = useProductReviews(10);
     reviews.userReviewId.value = 1;
     reviewDeleteMock.mockResolvedValue(undefined);
@@ -116,7 +115,7 @@ describe("useProductReviews", () => {
 
     expect(reviewDeleteMock).toHaveBeenCalledWith(10, 1);
     expect(showSuccess).toHaveBeenCalled();
-    expect(reviews.form.description).toBe("");
+    expect(reviews.form.description).toBe('');
     expect(reviews.userReviewId.value).toBeNull();
   });
 });

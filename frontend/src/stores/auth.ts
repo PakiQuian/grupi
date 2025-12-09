@@ -1,11 +1,10 @@
 import { defineStore } from 'pinia';
 import { userService, api } from '@/services';
-import type { LoginCredentials, RegisterData, CompanyRegisterData } from '@/services/UserService';
+import type { LoginCredentials } from '@/services/UserService';
 import type { User, Company, Location } from '@/models';
 import { UserRole } from '@/models/UserRole';
 import router from '@/router';
-import axios from 'axios';
-import i18n from '@/i18n';
+
 import { setLocale, type Locale } from '@/i18n';
 
 interface AuthState {
@@ -115,38 +114,6 @@ export const useAuthStore = defineStore('auth', {
       this.error = null;
     },
 
-    async register(userData: RegisterData) {
-      this.isLoading = true;
-      this.error = null;
-
-      try {
-        const response = await userService.register(userData);
-        this.setUser(response.user);
-        return response.user;
-      } catch (error) {
-        this.error = error instanceof Error ? error.message : 'Registration failed';
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-
-    async registerCompany(userData: CompanyRegisterData) {
-      this.isLoading = true;
-      this.error = null;
-
-      try {
-        const response = await userService.registerCompany(userData);
-        this.setUser(response.user);
-        return response.user;
-      } catch (error) {
-        this.error = error instanceof Error ? error.message : 'Company registration failed';
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-
     async fetchCurrentUser(userId?: number) {
       this.isLoading = true;
       this.error = null;
@@ -161,22 +128,6 @@ export const useAuthStore = defineStore('auth', {
         return user;
       } catch (error) {
         console.error('Failed to fetch current user:', error);
-        throw error;
-      } finally {
-        this.isLoading = false;
-      }
-    },
-
-    async updateProfile(userData: Partial<User>) {
-      this.isLoading = true;
-      this.error = null;
-
-      try {
-        const updatedUser = await userService.updateProfile(userData);
-        this.setUser(updatedUser);
-        return updatedUser;
-      } catch (error) {
-        this.error = error instanceof Error ? error.message : 'Profile update failed';
         throw error;
       } finally {
         this.isLoading = false;
@@ -232,7 +183,6 @@ export const useAuthStore = defineStore('auth', {
                     return;
                   } catch (refreshError) {
                     console.error('Failed to refresh tokens after company validation:', refreshError);
-
                   }
                 }
 
@@ -246,7 +196,6 @@ export const useAuthStore = defineStore('auth', {
               this.clearCompany();
             }
           } else {
-
             this.clearCompany();
           }
         } else {
@@ -302,7 +251,6 @@ export const useAuthStore = defineStore('auth', {
       }
 
       try {
-
         const response = await api.head('/users', {
           headers: {
             Authorization: `Bearer ${this.refreshToken}`,

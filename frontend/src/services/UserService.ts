@@ -175,7 +175,7 @@ export class UserService {
   async update(id: number, data: EditUserData): Promise<void> {
     await api.patch(`/users/${id}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.v1+json',
+        'Content-Type': 'application/vnd.grupi.user.update.v1+json',
       },
     });
   }
@@ -189,7 +189,6 @@ export class UserService {
   }
 
   async recoverPassword(email: string, token: string, data: RecoverPasswordData): Promise<void> {
-
     const encodedCredentials = btoa(`${email}:${token}`);
 
     const authResponse = await api.head('/users', {
@@ -210,68 +209,6 @@ export class UserService {
         Authorization: `Basic ${encodedCredentials}`,
       },
     });
-  }
-
-  async getCurrentUser(): Promise<User> {
-    const response = await api.get('/user/me');
-    return response.data;
-  }
-
-  async login(credentials: LoginCredentials): Promise<{ user: User; token: string }> {
-    const response = await api.post('/api/user', credentials);
-
-    if (response.data.token) {
-      localStorage.setItem('auth_token', response.data.token);
-    }
-
-    return response.data;
-  }
-
-  async register(userData: RegisterData): Promise<{ user: User; token: string }> {
-    const response = await api.post('/auth/register', userData);
-
-    if (response.data.token) {
-      localStorage.setItem('auth_token', response.data.token);
-    }
-
-    return response.data;
-  }
-
-  async registerCompany(userData: CompanyRegisterData): Promise<{ user: User; token: string }> {
-    const formData = new FormData();
-
-    formData.append('name', userData.name);
-    formData.append('email', userData.email);
-    formData.append('password', userData.password);
-    formData.append('confirmPassword', userData.confirmPassword);
-
-    formData.append('companyName', userData.companyName);
-    formData.append('cbu', userData.cbu);
-
-    if (userData.locationId) {
-      formData.append('locationId', userData.locationId.toString());
-    }
-
-    if (userData.companyImage) {
-      formData.append('companyImage', userData.companyImage);
-    }
-
-    const response = await api.post('/auth/register/company', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-
-    if (response.data.token) {
-      localStorage.setItem('auth_token', response.data.token);
-    }
-
-    return response.data;
-  }
-
-  async updateProfile(userData: Partial<User>): Promise<User> {
-    const response = await api.put('/user/profile', userData);
-    return response.data;
   }
 
   async changePassword(userId: number, data: { oldPassword: string; newPassword: string }): Promise<void> {
@@ -296,7 +233,7 @@ export class UserService {
         headers: {
           'Content-Type': 'application/vnd.grupi.user.language.v1+json',
         },
-      },
+      }
     );
   }
 

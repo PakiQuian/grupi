@@ -69,7 +69,7 @@ export class PoolService {
   async update(id: number, data: EditPoolData): Promise<void> {
     await api.patch(`/pools/${id}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+        'Content-Type': 'application/vnd.grupi.pool.update.v1+json',
       },
     });
   }

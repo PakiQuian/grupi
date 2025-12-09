@@ -105,7 +105,7 @@ public class ProductController {
 
     @PATCH
     @Path("/{product_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
+    @Consumes(CustomMediaType.APPLICATION_PRODUCT_UPDATE_JSON)
     public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull ProductEditForm form) {
         final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
         Document image = null;

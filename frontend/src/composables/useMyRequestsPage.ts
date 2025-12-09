@@ -1,7 +1,7 @@
 import { ref, computed, watch } from 'vue';
 import { useNotifications } from '@/composables/useNotifications';
 import { useBaseSearch, type BaseFilters } from '@/composables/useBaseSearch';
-import { requestService, poolService } from '@/services';
+import { requestService } from '@/services';
 import { useCompaniesStore } from '@/stores/companies';
 import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';

@@ -1,4 +1,3 @@
-import type { CachedListResponse } from '@/models/Http';
 import api from './api';
 import type { Document } from '@/models';
 

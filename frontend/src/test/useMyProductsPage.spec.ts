@@ -1,6 +1,6 @@
-import { reactive, nextTick } from "vue";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { useMyProductsPage } from "@/composables/useMyProductsPage";
+import { reactive, nextTick } from 'vue';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useMyProductsPage } from '@/composables/useMyProductsPage';
 
 let routeState = reactive<{ query: Record<string, any> }>({ query: {} });
 let routerPush = vi.fn(async (location: any) => {
@@ -8,34 +8,34 @@ let routerPush = vi.fn(async (location: any) => {
   return location;
 });
 
-vi.mock("vue-router", () => ({
+vi.mock('vue-router', () => ({
   useRoute: () => routeState,
   useRouter: () => ({
-    push: (...args: any[]) => routerPush(...args),
-    replace: (...args: any[]) => routerPush(...args),
+    push: (arg: any) => routerPush(arg),
+    replace: (arg: any) => routerPush(arg),
   }),
 }));
 
 let mockCompanyId: number | null = 42;
 const companiesFetchAll = vi.fn().mockResolvedValue([]);
 const categoriesFetchAll = vi.fn().mockResolvedValue([]);
-const companiesFetch = vi.fn().mockResolvedValue({ id: 1, name: "Acme" });
-const categoriesFetch = vi.fn().mockResolvedValue({ id: 2, name: "Drinks" });
+const companiesFetch = vi.fn().mockResolvedValue({ id: 1, name: 'Acme' });
+const categoriesFetch = vi.fn().mockResolvedValue({ id: 2, name: 'Drinks' });
 
-vi.mock("@/stores/auth", () => ({
+vi.mock('@/stores/auth', () => ({
   useAuthStore: () => ({
     getCompanyId: mockCompanyId,
   }),
 }));
 
-vi.mock("@/stores/companies", () => ({
+vi.mock('@/stores/companies', () => ({
   useCompaniesStore: () => ({
     fetchAll: companiesFetchAll,
     fetch: companiesFetch,
   }),
 }));
 
-vi.mock("@/stores/categories", () => ({
+vi.mock('@/stores/categories', () => ({
   useCategoriesStore: () => ({
     fetchAll: categoriesFetchAll,
     fetch: categoriesFetch,
@@ -44,7 +44,7 @@ vi.mock("@/stores/categories", () => ({
 
 const productListMock = vi.fn();
 
-vi.mock("@/services", () => ({
+vi.mock('@/services', () => ({
   productService: {
     list: (...args: any[]) => productListMock(...args),
     delete: vi.fn(),
@@ -53,9 +53,9 @@ vi.mock("@/services", () => ({
 
 const productFixture = {
   id: 10,
-  name: "Soda",
-  company: "/companies/1",
-  category: "/categories/2",
+  name: 'Soda',
+  company: '/companies/1',
+  category: '/categories/2',
   price: 100,
 };
 
@@ -78,11 +78,11 @@ const flushWatchers = async () => {
   await nextTick();
 };
 
-describe("useMyProductsPage", () => {
-  it("loads products for the current company and enriches them", async () => {
+describe('useMyProductsPage', () => {
+  it('loads products for the current company and enriches them', async () => {
     productListMock.mockResolvedValue({
       data: [productFixture],
-      etag: "etag-1",
+      etag: 'etag-1',
       totalCount: 24,
       notModified: false,
     });
@@ -94,7 +94,7 @@ describe("useMyProductsPage", () => {
     expect(productListMock).toHaveBeenCalledWith(
       {
         page: 0,
-        order_by: "price",
+        order_by: 'price',
         desc: false,
         search: undefined,
         company_id: mockCompanyId,
@@ -108,7 +108,7 @@ describe("useMyProductsPage", () => {
     expect(page.isLoading.value).toBe(false);
   });
 
-  it("skips loading when the user has no company", async () => {
+  it('skips loading when the user has no company', async () => {
     mockCompanyId = null;
     const page = useMyProductsPage();
 
@@ -120,7 +120,7 @@ describe("useMyProductsPage", () => {
     expect(page.isLoading.value).toBe(false);
   });
 
-  it("applies sort changes via history navigation", async () => {
+  it('applies sort changes via history navigation', async () => {
     productListMock.mockResolvedValue({
       data: [],
       etag: null,
@@ -134,22 +134,19 @@ describe("useMyProductsPage", () => {
     productListMock.mockClear();
     routerPush.mockClear();
 
-    await page.setSortOrder("rating", true);
+    await page.setSortOrder('rating', true);
     await flushWatchers();
 
     expect(routerPush).toHaveBeenCalledWith({
       query: {
-        orderBy: "rating",
-        desc: "true",
+        orderBy: 'rating',
+        desc: 'true',
       },
     });
-    expect(productListMock).toHaveBeenCalledWith(
-      expect.objectContaining({ order_by: "rating", desc: true }),
-      null
-    );
+    expect(productListMock).toHaveBeenCalledWith(expect.objectContaining({ order_by: 'rating', desc: true }), null);
   });
 
-  it("handles search by pushing query and loading with search term", async () => {
+  it('handles search by pushing query and loading with search term', async () => {
     productListMock.mockResolvedValue({
       data: [],
       etag: null,
@@ -163,22 +160,19 @@ describe("useMyProductsPage", () => {
     routerPush.mockClear();
     productListMock.mockClear();
 
-    page.filters.search = "agua";
+    page.filters.search = 'agua';
     page.pagination.currentPage = 3;
     page.handleSearch();
 
-    expect(routerPush).toHaveBeenCalledWith({ query: { search: "agua" } });
+    expect(routerPush).toHaveBeenCalledWith({ query: { search: 'agua' } });
     expect(page.pagination.currentPage).toBe(1);
 
     await flushWatchers();
 
-    expect(productListMock).toHaveBeenCalledWith(
-      expect.objectContaining({ search: "agua" }),
-      null
-    );
+    expect(productListMock).toHaveBeenCalledWith(expect.objectContaining({ search: 'agua' }), null);
   });
 
-  it("clears filters and removes query params", async () => {
+  it('clears filters and removes query params', async () => {
     productListMock.mockResolvedValue({
       data: [],
       etag: null,
@@ -191,28 +185,28 @@ describe("useMyProductsPage", () => {
     await flushWatchers();
     routerPush.mockClear();
 
-    page.filters.search = "agua";
+    page.filters.search = 'agua';
     page.filters.priceMax = 5000;
     page.pagination.currentPage = 2;
 
     page.clearFilters();
     expect(routerPush).toHaveBeenCalledWith({ query: {} });
-    expect(page.filters.search).toBe("");
+    expect(page.filters.search).toBe('');
     expect(page.filters.priceMax).toBeNull();
     expect(page.pagination.currentPage).toBe(1);
   });
 
-  it("short-circuits when response is not modified and leaves data intact", async () => {
+  it('short-circuits when response is not modified and leaves data intact', async () => {
     productListMock
       .mockResolvedValueOnce({
         data: [productFixture],
-        etag: "etag-1",
+        etag: 'etag-1',
         totalCount: 1,
         notModified: false,
       })
       .mockResolvedValueOnce({
         data: [],
-        etag: "etag-1",
+        etag: 'etag-1',
         totalCount: 1,
         notModified: true,
       });
@@ -231,7 +225,7 @@ describe("useMyProductsPage", () => {
     expect(page.isLoading.value).toBe(false);
   });
 
-  it("initializes by fetching companies and categories before loading products", async () => {
+  it('initializes by fetching companies and categories before loading products', async () => {
     productListMock.mockResolvedValue({
       data: [],
       etag: null,

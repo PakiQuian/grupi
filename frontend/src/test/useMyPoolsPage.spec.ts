@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { nextTick } from "vue";
-import { useMyPoolsPage } from "@/composables/useMyPoolsPage";
-import { PoolStatus } from "@/models";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { nextTick } from 'vue';
+import { useMyPoolsPage } from '@/composables/useMyPoolsPage';
+import { PoolStatus } from '@/models';
 
 const showError = vi.fn();
 
-vi.mock("@/composables/useNotifications", () => ({
+vi.mock('@/composables/useNotifications', () => ({
   useNotifications: () => ({
     showError,
   }),
@@ -17,17 +17,17 @@ let routerPush = vi.fn(async (location: any) => {
   return location;
 });
 
-vi.mock("vue-router", () => ({
+vi.mock('vue-router', () => ({
   useRoute: () => routeState,
   useRouter: () => ({
-    push: (...args: any[]) => routerPush(...args),
-    replace: (...args: any[]) => routerPush(...args),
+    push: (arg: any) => routerPush(arg),
+    replace: (arg: any) => routerPush(arg),
   }),
 }));
 
-const authStore = { getCompanyId: 42 };
+const authStore: { getCompanyId: number | null } = { getCompanyId: 42 };
 
-vi.mock("@/stores/auth", () => ({
+vi.mock('@/stores/auth', () => ({
   useAuthStore: () => authStore,
 }));
 
@@ -39,31 +39,31 @@ const locationsFetch = vi.fn();
 const companiesFetch = vi.fn();
 const categoriesFetch = vi.fn();
 
-vi.mock("@/stores/companies", () => ({
+vi.mock('@/stores/companies', () => ({
   useCompaniesStore: () => ({
     fetchAll: companiesFetchAll,
     fetch: companiesFetch,
-    items: [{ id: 1, name: "Acme" }],
+    items: [{ id: 1, name: 'Acme' }],
   }),
 }));
 
-vi.mock("@/stores/categories", () => ({
+vi.mock('@/stores/categories', () => ({
   useCategoriesStore: () => ({
     fetchAll: categoriesFetchAll,
     fetch: categoriesFetch,
-    items: [{ id: 2, name: "Drinks" }],
+    items: [{ id: 2, name: 'Drinks' }],
   }),
 }));
 
-vi.mock("@/stores/locations", () => ({
+vi.mock('@/stores/locations', () => ({
   useLocationsStore: () => ({
     fetchAll: locationsFetchAll,
     fetch: locationsFetch,
-    items: [{ id: 3, name: "BA" }],
+    items: [{ id: 3, name: 'BA' }],
   }),
 }));
 
-vi.mock("@/stores/products", () => ({
+vi.mock('@/stores/products', () => ({
   useProductsStore: () => ({
     fetch: productsFetch,
   }),
@@ -72,14 +72,14 @@ vi.mock("@/stores/products", () => ({
 const poolListMock = vi.fn();
 const productServiceList = vi.fn();
 
-vi.mock("@/services/ProductService", () => {
+vi.mock('@/services/ProductService', () => {
   class ProductServiceMock {
     list = (...args: any[]) => productServiceList(...args);
   }
   return { ProductService: ProductServiceMock };
 });
 
-vi.mock("@/services", () => ({
+vi.mock('@/services', () => ({
   poolService: {
     list: (...args: any[]) => poolListMock(...args),
   },
@@ -87,8 +87,8 @@ vi.mock("@/services", () => ({
 
 const poolFixture = {
   id: 1,
-  product: "/products/10",
-  location: "/locations/3",
+  product: '/products/10',
+  location: '/locations/3',
   price: 100,
   minQuantity: 10,
   pendingRequestsSum: 1,
@@ -102,7 +102,7 @@ const flush = async () => {
   await nextTick();
 };
 
-describe("useMyPoolsPage", () => {
+describe('useMyPoolsPage', () => {
   beforeEach(() => {
     routeState = { query: {} };
     routerPush = vi.fn(async (location: any) => {
@@ -121,21 +121,21 @@ describe("useMyPoolsPage", () => {
     productServiceList.mockReset();
     authStore.getCompanyId = 42;
 
-    productsFetch.mockResolvedValue({ id: 10, name: "Agua", company: "/companies/1", category: "/categories/2" });
-    locationsFetch.mockResolvedValue({ id: 3, name: "BA" });
-    companiesFetch.mockResolvedValue({ id: 1, name: "Acme" });
-    categoriesFetch.mockResolvedValue({ id: 2, name: "Drinks" });
+    productsFetch.mockResolvedValue({ id: 10, name: 'Agua', company: '/companies/1', category: '/categories/2' });
+    locationsFetch.mockResolvedValue({ id: 3, name: 'BA' });
+    companiesFetch.mockResolvedValue({ id: 1, name: 'Acme' });
+    categoriesFetch.mockResolvedValue({ id: 2, name: 'Drinks' });
 
     poolListMock.mockResolvedValue({
       data: [poolFixture],
-      etag: "etag-1",
+      etag: 'etag-1',
       totalCount: 12,
       notModified: false,
     });
-    productServiceList.mockResolvedValue({ data: [{ id: 10, name: "Agua" }] });
+    productServiceList.mockResolvedValue({ data: [{ id: 10, name: 'Agua' }] });
   });
 
-  it("loads pools for current company and enriches data", async () => {
+  it('loads pools for current company and enriches data', async () => {
     const page = useMyPoolsPage();
     await page.initialize();
     await flush();
@@ -152,15 +152,10 @@ describe("useMyPoolsPage", () => {
     );
     expect(page.enrichedPools.value).toHaveLength(1);
     expect(page.enrichedPools.value[0].product).toEqual(expect.objectContaining({ id: 10 }));
-    expect(page.productOptions.value).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ value: 0, text: "all" }),
-        expect.objectContaining({ value: 10, text: "Agua" }),
-      ])
-    );
+    expect(page.productOptions.value).toEqual(expect.arrayContaining([expect.objectContaining({ value: 0, text: 'all' }), expect.objectContaining({ value: 10, text: 'Agua' })]));
   });
 
-  it("sets status filter and pushes query", async () => {
+  it('sets status filter and pushes query', async () => {
     const page = useMyPoolsPage();
     await page.initialize();
     await flush();
@@ -176,24 +171,24 @@ describe("useMyPoolsPage", () => {
     );
   });
 
-  it("clears filters, including status and productId", async () => {
+  it('clears filters, including status and productId', async () => {
     const page = useMyPoolsPage();
     await page.initialize();
     await flush();
 
     page.setStatus(PoolStatus.AVAILABLE);
     page.setProductId(10);
-    page.filters.search = "agua";
+    page.filters.search = 'agua';
     page.pagination.currentPage = 2;
 
     page.clearFilters();
     expect(page.status.value).toBeNull();
     expect(page.productId.value).toBeNull();
-    expect(page.filters.search).toBe("");
+    expect(page.filters.search).toBe('');
     expect(page.pagination.currentPage).toBe(1);
   });
 
-  it("shows error when no company id is present", async () => {
+  it('shows error when no company id is present', async () => {
     authStore.getCompanyId = null;
     const page = useMyPoolsPage();
     await page.initialize();

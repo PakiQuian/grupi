@@ -101,7 +101,7 @@ public class CompanyController {
 
     @PATCH
     @Path("/{company_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
+    @Consumes(CustomMediaType.APPLICATION_COMPANY_UPDATE_JSON)
     @PreAuthorize("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
     public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyEditForm form) {
         Document image = null;

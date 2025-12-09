@@ -122,7 +122,7 @@ public class PoolController {
 
     @PATCH
     @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
+    @Consumes(CustomMediaType.APPLICATION_POOL_UPDATE_JSON)
     @PreAuthorize("@accessValidator.canEditPool(#poolId)")
     public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final EditPoolForm form) {
         poolService.edit(poolId, form.getMinQuantity());

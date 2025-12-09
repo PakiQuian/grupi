@@ -113,7 +113,7 @@ public class UserController {
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_JSON)
+    @Consumes(CustomMediaType.APPLICATION_USER_UPDATE_JSON)
     @PreAuthorize("hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId)")
     public Response updateUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserEditForm userForm) {
         final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);

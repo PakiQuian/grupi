@@ -1,4 +1,4 @@
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useNotifications } from '@/composables/useNotifications';
 import { useBaseSearch, type BaseFilters } from '@/composables/useBaseSearch';
 import { productService } from '@/services';

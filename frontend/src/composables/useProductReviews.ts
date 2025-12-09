@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue';
-import { reviewService, type CreateReviewPayload } from '@/services/reviewService';
+import { reviewService, type CreateReviewPayload } from '@/services/ReviewService';
 import { useNotifications } from '@/composables/useNotifications';
 import { useReviewersStore } from '@/stores/reviewers';
 import type { Reviewer } from '@/models';

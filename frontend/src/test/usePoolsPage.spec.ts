@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { nextTick } from "vue";
-import { usePoolsPage } from "@/composables/usePoolsPage";
-import { PoolStatus } from "@/models";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { nextTick } from 'vue';
+import { usePoolsPage } from '@/composables/usePoolsPage';
+import { PoolStatus } from '@/models';
 
 let routeState = { query: {} as Record<string, any> };
 let routerPush = vi.fn(async (location: any) => {
@@ -9,11 +9,11 @@ let routerPush = vi.fn(async (location: any) => {
   return location;
 });
 
-vi.mock("vue-router", () => ({
+vi.mock('vue-router', () => ({
   useRoute: () => routeState,
   useRouter: () => ({
-    push: (...args: any[]) => routerPush(...args),
-    replace: (...args: any[]) => routerPush(...args),
+    push: (arg: any) => routerPush(arg),
+    replace: (arg: any) => routerPush(arg),
   }),
 }));
 
@@ -25,31 +25,31 @@ const locationsFetch = vi.fn();
 const companiesFetch = vi.fn();
 const categoriesFetch = vi.fn();
 
-vi.mock("@/stores/companies", () => ({
+vi.mock('@/stores/companies', () => ({
   useCompaniesStore: () => ({
     fetchAll: companiesFetchAll,
     fetch: companiesFetch,
-    items: [{ id: 1, name: "Acme" }],
+    items: [{ id: 1, name: 'Acme' }],
   }),
 }));
 
-vi.mock("@/stores/categories", () => ({
+vi.mock('@/stores/categories', () => ({
   useCategoriesStore: () => ({
     fetchAll: categoriesFetchAll,
     fetch: categoriesFetch,
-    items: [{ id: 2, name: "Drinks" }],
+    items: [{ id: 2, name: 'Drinks' }],
   }),
 }));
 
-vi.mock("@/stores/locations", () => ({
+vi.mock('@/stores/locations', () => ({
   useLocationsStore: () => ({
     fetchAll: locationsFetchAll,
     fetch: locationsFetch,
-    items: [{ id: 3, name: "BA" }],
+    items: [{ id: 3, name: 'BA' }],
   }),
 }));
 
-vi.mock("@/stores/products", () => ({
+vi.mock('@/stores/products', () => ({
   useProductsStore: () => ({
     fetch: productsFetch,
   }),
@@ -57,7 +57,7 @@ vi.mock("@/stores/products", () => ({
 
 const poolListMock = vi.fn();
 
-vi.mock("@/services", () => ({
+vi.mock('@/services', () => ({
   poolService: {
     list: (...args: any[]) => poolListMock(...args),
   },
@@ -65,8 +65,8 @@ vi.mock("@/services", () => ({
 
 const poolFixture = {
   id: 1,
-  product: "/products/10",
-  location: "/locations/3",
+  product: '/products/10',
+  location: '/locations/3',
   price: 100,
   minQuantity: 10,
   pendingRequestsSum: 1,
@@ -81,7 +81,7 @@ const flush = async () => {
   await Promise.resolve();
 };
 
-describe("usePoolsPage", () => {
+describe('usePoolsPage', () => {
   beforeEach(() => {
     routeState = { query: {} };
     routerPush = vi.fn(async (location: any) => {
@@ -97,20 +97,20 @@ describe("usePoolsPage", () => {
     categoriesFetch.mockReset();
     poolListMock.mockReset();
 
-    productsFetch.mockResolvedValue({ id: 10, name: "Agua", company: "/companies/1", category: "/categories/2" });
-    locationsFetch.mockResolvedValue({ id: 3, name: "BA" });
-    companiesFetch.mockResolvedValue({ id: 1, name: "Acme" });
-    categoriesFetch.mockResolvedValue({ id: 2, name: "Drinks" });
+    productsFetch.mockResolvedValue({ id: 10, name: 'Agua', company: '/companies/1', category: '/categories/2' });
+    locationsFetch.mockResolvedValue({ id: 3, name: 'BA' });
+    companiesFetch.mockResolvedValue({ id: 1, name: 'Acme' });
+    categoriesFetch.mockResolvedValue({ id: 2, name: 'Drinks' });
 
     poolListMock.mockResolvedValue({
       data: [poolFixture],
-      etag: "etag-1",
+      etag: 'etag-1',
       totalCount: 12,
       notModified: false,
     });
   });
 
-  it("loads pools, enriches data, and sets pagination", async () => {
+  it('loads pools, enriches data, and sets pagination', async () => {
     const page = usePoolsPage();
     await page.initialize();
     await page.loadPools?.();
@@ -121,7 +121,7 @@ describe("usePoolsPage", () => {
     expect(poolListMock).toHaveBeenCalledWith(
       expect.objectContaining({
         page: 0,
-        order_by: "p.productsRequestedCount",
+        order_by: 'p.productsRequestedCount',
         desc: true,
         status: PoolStatus.AVAILABLE,
       }),
@@ -134,23 +134,23 @@ describe("usePoolsPage", () => {
     expect(page.pagination.totalPages).toBe(1);
   });
 
-  it("toggleCategory updates filter and pushes query", async () => {
+  it('toggleCategory updates filter and pushes query', async () => {
     const page = usePoolsPage();
     await page.initialize();
     await flush();
     routerPush.mockClear();
 
     page.toggleCategory(2);
-    expect(routerPush).toHaveBeenCalledWith({ query: { categoryId: "2" } });
+    expect(routerPush).toHaveBeenCalledWith({ query: { categoryId: '2' } });
   });
 
-  it("toggleLocation updates filter and pushes query", async () => {
+  it('toggleLocation updates filter and pushes query', async () => {
     const page = usePoolsPage();
     await page.initialize();
     await flush();
     routerPush.mockClear();
 
     page.toggleLocation(3);
-    expect(routerPush).toHaveBeenCalledWith({ query: { locationId: "3" } });
+    expect(routerPush).toHaveBeenCalledWith({ query: { locationId: '3' } });
   });
 });

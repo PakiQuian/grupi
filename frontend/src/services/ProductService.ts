@@ -85,7 +85,7 @@ export class ProductService {
   async update(id: number, data: EditProductData): Promise<void> {
     await api.patch(`/products/${id}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.product.v1+json',
+        'Content-Type': 'application/vnd.grupi.product.update.v1+json',
       },
     });
   }

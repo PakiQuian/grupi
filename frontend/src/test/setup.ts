@@ -1,12 +1,12 @@
-import { afterEach, vi } from "vitest";
-import { cleanup } from "@testing-library/vue";
+import { afterEach, vi } from 'vitest';
+import { cleanup } from '@testing-library/vue';
 
 afterEach(() => {
   cleanup();
 });
 
-if (!("matchMedia" in window)) {
-  Object.defineProperty(window, "matchMedia", {
+if (!('matchMedia' in window)) {
+  Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: (query: string) => ({
       media: query,
@@ -27,13 +27,25 @@ class ResizeObserverStub implements ResizeObserver {
   disconnect = vi.fn();
 }
 
-if (!("ResizeObserver" in window)) {
+if (!('ResizeObserver' in window)) {
   // @ts-expect-error allow installing stub globally for tests
   window.ResizeObserver = ResizeObserverStub;
 }
 
-// Stub Vuetify CSS imports to avoid Vite CSS handling in unit tests
-const vuetifyCssModules = ["VBtn", "VCard", "VCardText", "VCardTitle", "VRow", "VCol", "VChip", "VIcon", "VImg", "VRating", "VProgressLinear", "VDivider"];
+const vuetifyCssModules = ['VBtn', 'VCard', 'VCardText', 'VCardTitle', 'VRow', 'VCol', 'VChip', 'VIcon', 'VImg', 'VRating', 'VProgressLinear', 'VDivider'];
 vuetifyCssModules.forEach((name) => {
-  vi.mock(`vuetify/lib/components/${name}/${name}.css`, () => ({}), { virtual: true });
+  vi.mock(`vuetify/lib/components/${name}/${name}.css`, () => ({}));
+});
+
+vi.mock('vue-i18n', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('vue-i18n')>();
+
+  return {
+    ...actual,
+    useI18n: () => ({
+      t: (key: string) => key,
+      d: (date: any) => date,
+      n: (val: any) => val,
+    }),
+  };
 });

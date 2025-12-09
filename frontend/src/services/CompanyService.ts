@@ -79,7 +79,7 @@ export class CompanyService {
   async update(id: number, data: EditCompanyData): Promise<void> {
     await api.patch(`/companies/${id}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.company.v1+json',
+        'Content-Type': 'application/vnd.grupi.company.update.v1+json',
       },
     });
   }

@@ -98,7 +98,7 @@ public class ReviewController {
 
     @PATCH
     @Path("/{review_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
+    @Consumes(CustomMediaType.APPLICATION_REVIEW_UPDATE_JSON)
     public Response editReview(
             @PathParam("product_id") final int productId,
             @PathParam("review_id") final int reviewId,
