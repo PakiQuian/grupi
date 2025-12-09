@@ -1,9 +1,5 @@
 <template>
   <div class="not-found-page">
-    <router-link to="/" class="back-link">
-      <span class="arrow">←</span>
-      Back to home
-    </router-link>
     <img src="@/assets/404-error.svg" alt="404 Not Found" class="error-image" />
   </div>
 </template>

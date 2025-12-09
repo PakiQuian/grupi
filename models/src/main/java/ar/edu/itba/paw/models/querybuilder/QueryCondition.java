@@ -7,7 +7,7 @@ public enum QueryCondition {
     LESS_EQUALS("%s <= %s"),
     GREATER("%s > %s"),
     GREATER_EQUALS("%s >= %s"),
-    ILIKE("LOWER(%s) LIKE LOWER(%s)");
+    ILIKE("LOWER(%s) LIKE LOWER(%s) ESCAPE '\\'");
 
     private final String condition;
 

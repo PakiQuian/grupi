@@ -1,9 +1,5 @@
 <template>
   <div class="internal-server-error-page">
-    <router-link to="/" class="back-link">
-      <span class="arrow">←</span>
-      Back to home
-    </router-link>
     <img src="@/assets/500-error.svg" alt="500 Internal Server Error" class="error-image" />
   </div>
 </template>

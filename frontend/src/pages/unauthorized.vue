@@ -1,9 +1,5 @@
 <template>
   <div class="unauthorized-page">
-    <router-link to="/" class="back-link">
-      <span class="arrow">←</span>
-      Back to home
-    </router-link>
     <img src="@/assets/403-error.svg" alt="403 Unauthorized" class="error-image" />
   </div>
 </template>

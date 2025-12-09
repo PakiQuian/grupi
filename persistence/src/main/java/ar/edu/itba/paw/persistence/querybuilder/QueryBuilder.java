@@ -41,6 +41,8 @@ public abstract class QueryBuilder {
     public static String buildOrderByQuery(String column, boolean desc) {
         if (column == null || column.isEmpty())
             return "";
+        if (!column.matches("^[a-zA-Z0-9_.,]+$"))
+            throw new IllegalArgumentException("Invalid order by column name: " + column);
         return " ORDER BY " + column + (desc ? " DESC" : " ASC");
     }
 
@@ -52,10 +54,16 @@ public abstract class QueryBuilder {
             query.setParameter(
                     condition.column.replaceAll("\\.", "_") + condition.condition.name(),
                     condition.condition.equals(QueryCondition.ILIKE) ?
-                            "%" + condition.value.toString().toLowerCase() + "%" :
+                            "%" + escapeLikePattern(condition.value.toString().toLowerCase()) + "%" :
                             condition.value
             );
         }
+    }
+
+    private static String escapeLikePattern(String value) {
+        return value.replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
     }
 
 }
