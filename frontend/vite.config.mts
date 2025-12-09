@@ -15,6 +15,7 @@ import { fileURLToPath, URL } from "node:url";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
+  const isTest = mode === "test";
   return {
     base: mode === "production" ? "/paw-2024a-07" : "/",
     plugins: [
@@ -72,9 +73,20 @@ export default defineConfig(({ mode }) => {
     },
     define: { "process.env": {} },
     resolve: {
-      alias: {
-        "@": fileURLToPath(new URL("src", import.meta.url)),
-      },
+      alias: [
+        {
+          find: "@",
+          replacement: fileURLToPath(new URL("src", import.meta.url)),
+        },
+        ...(isTest
+          ? [
+              {
+                find: /vuetify[\\/]{1}lib[\\/]{1}components[\\/].*\.css$/,
+                replacement: fileURLToPath(new URL("src/test/styleStub.ts", import.meta.url)),
+              },
+            ]
+          : []),
+      ],
       extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
     },
     server: {
@@ -94,6 +106,19 @@ export default defineConfig(({ mode }) => {
         scss: {
           api: "modern-compiler",
         },
+      },
+    },
+    test: {
+      globals: true,
+      environment: "jsdom",
+      setupFiles: "src/test/setup.ts",
+      deps: {
+        inline: ["vuetify"],
+      },
+      css: true,
+      coverage: {
+        reporter: ["text", "html"],
+        reportsDirectory: "coverage",
       },
     },
   };
