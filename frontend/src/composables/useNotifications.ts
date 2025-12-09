@@ -1,31 +1,29 @@
-import { ref } from 'vue'
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { extractValidationErrors, hasValidationErrors } from '@/utils/validationErrors';
 
 export interface NotificationMessage {
-  id: string
-  type: 'success' | 'error' | 'warning' | 'info'
-  code: string
-  message: string
-  icon: string
-  timeout?: number
-  visible: boolean
+  id: string;
+  type: 'success' | 'error' | 'warning' | 'info';
+  code: string;
+  message: string;
+  icon: string;
+  timeout?: number;
+  visible: boolean;
 }
 
-const notifications = ref<NotificationMessage[]>([])
+const notifications = ref<NotificationMessage[]>([]);
 
 export function useNotifications() {
+  const { t } = useI18n();
 
-  const addNotification = (
-    type: NotificationMessage['type'],
-    message: string,
-    code: string = '',
-    timeout: number = 5000
-  ) => {
+  const addNotification = (type: NotificationMessage['type'], message: string, code: string = '', timeout: number = 5000) => {
     const iconMap = {
       success: 'mdi-check-circle',
       error: 'mdi-alert-circle',
       warning: 'mdi-alert',
-      info: 'mdi-information'
-    }
+      info: 'mdi-information',
+    };
 
     const notification: NotificationMessage = {
       id: Date.now().toString() + Math.random().toString(36),
@@ -34,75 +32,77 @@ export function useNotifications() {
       message,
       icon: iconMap[type],
       timeout,
-      visible: true
-    }
+      visible: true,
+    };
 
-    notifications.value.push(notification)
+    notifications.value.push(notification);
 
     if (timeout > 0) {
       setTimeout(() => {
-        removeNotification(notification.id)
-      }, timeout)
+        removeNotification(notification.id);
+      }, timeout);
     }
 
-    return notification.id
-  }
+    return notification.id;
+  };
 
   const removeNotification = (id: string) => {
-    const index = notifications.value.findIndex(n => n.id === id)
-    if (index > -1) {
-      notifications.value.splice(index, 1)
-    }
-  }
+    const index = notifications.value.findIndex((n) => n.id === id);
+    if (index > -1) notifications.value.splice(index, 1);
+  };
 
   const clearAll = () => {
-    notifications.value = []
-  }
+    notifications.value = [];
+  };
 
-  const showSuccess = (message: string, timeout?: number) =>
-    addNotification('success', message, '', timeout)
+  const showSuccess = (message: string, timeout?: number) => addNotification('success', message, '', timeout);
+  const showError = (message: string, timeout?: number) => addNotification('error', message, '', timeout);
+  const showWarning = (message: string, timeout?: number) => addNotification('warning', message, '', timeout);
+  const showInfo = (message: string, timeout?: number) => addNotification('info', message, '', timeout);
 
-  const showError = (message: string, timeout?: number) =>
-    addNotification('error', message, '', timeout)
+  const handleApiError = (error: any, options: { showToast?: boolean } = {}) => {
+    const { showToast = true } = options;
 
-  const showWarning = (message: string, timeout?: number) =>
-    addNotification('warning', message, '', timeout)
+    if (hasValidationErrors(error)) {
+      const fieldErrors = extractValidationErrors(error);
 
-  const showInfo = (message: string, timeout?: number) =>
-    addNotification('info', message, '', timeout)
-
-  const handleApiError = (error: any) => {
-    let message = 'An unexpected error occurred'
-
-    if (error?.response?.data?.message) {
-      message = error.response.data.message
-    } else if (error?.response?.data?.error) {
-      message = error.response.data.error
-    } else if (error?.message) {
-      if (error.message.includes('Network Error')) {
-        message = 'Unable to connect to server. Please check your internet connection.'
-      } else if (error.message.includes('timeout')) {
-        message = 'Request timed out. Please try again.'
-      } else if (error.message.includes('Failed to fetch')) {
-        message = 'Unable to connect to server. Please try again later.'
-      } else {
-        message = error.message
+      if (showToast) {
+        const title = error?.response?.data?.title || t('validation_error');
+        showError(title);
       }
+
+      return { validationErrors: fieldErrors };
+    }
+
+    let message = t('unexpected_error');
+
+    if (error?.response?.data?.title) {
+      message = error.response.data.title;
+    } else if (error?.response?.data?.message) {
+      message = error.response.data.message;
+    } else if (error?.response?.data?.error) {
+      message = error.response.data.error;
+    } else if (error?.message) {
+      if (error.message.includes('Network Error')) message = t('network_error_connection');
+      else if (error.message.includes('timeout')) message = t('request_timeout');
+      else if (error.message.includes('Failed to fetch')) message = t('server_unavailable');
+      else message = error.message;
     } else if (error?.code) {
       switch (error.code) {
         case 'ECONNABORTED':
-          message = 'Request timed out. Please try again.'
-          break
+          message = t('request_timeout');
+          break;
         case 'ERR_NETWORK':
-          message = 'Network error. Please check your connection.'
-          break
+          message = t('network_error');
+          break;
         default:
-          message = 'Connection error. Please try again.'
+          message = t('connection_error');
       }
     }
 
-    showError(message)
-  }
+    if (showToast) showError(message);
+    return { validationErrors: {} };
+  };
 
   return {
     notifications,
@@ -113,6 +113,8 @@ export function useNotifications() {
     showError,
     showWarning,
     showInfo,
-    handleApiError
-  }
+    handleApiError,
+    extractValidationErrors,
+    hasValidationErrors,
+  };
 }

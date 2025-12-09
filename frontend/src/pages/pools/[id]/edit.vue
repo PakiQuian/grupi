@@ -235,12 +235,17 @@ const handleUpdate = async () => {
   } catch (err) {
     console.error('Pool update failed:', err);
 
-    const error = err as any;
-    if (error?.response?.data?.fieldErrors) {
-      fieldErrors.value = { ...fieldErrors.value, ...error.response.data.fieldErrors };
-    }
+    // Handle validation errors from backend
+    const { validationErrors } = handleApiError(err);
 
-    handleApiError(err);
+    // Map validation errors to form fields
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      // Merge validation errors with existing field errors
+      fieldErrors.value = {
+        ...fieldErrors.value,
+        ...validationErrors,
+      };
+    }
   } finally {
     isLoading.value = false;
   }

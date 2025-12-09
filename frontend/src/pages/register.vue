@@ -296,12 +296,14 @@ const handleRegister = async () => {
   } catch (err) {
     console.error('Registration failed:', err);
 
-    const error = err as any;
-    if (error?.response?.data?.fieldErrors) {
-      fieldErrors.value = error.response.data.fieldErrors;
-    }
+    const { validationErrors } = handleApiError(err);
 
-    handleApiError(err);
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      fieldErrors.value = {
+        ...fieldErrors.value,
+        ...validationErrors,
+      };
+    }
   }
 };
 

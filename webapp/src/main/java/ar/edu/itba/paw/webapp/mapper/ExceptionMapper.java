@@ -32,24 +32,25 @@ public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwabl
     @Override
     public Response toResponse(Throwable exception) {
         int status = 500;
-        String title = "Internal Server Error";
-        String messageKey = exception.getMessage() != null ? exception.getMessage() : "An unexpected error occurred";
+        String titleKey = "error.internal.title";
+        String messageKey = exception.getMessage() != null ? exception.getMessage() : "error.unexpected";
         String type = "about:blank";
         String instance = null;
 
         if (exception instanceof WebApplicationException) {
             status = ((WebApplicationException) exception).getResponse().getStatus();
-            title = exception.getClass().getSimpleName();
+            titleKey = "error.webapplication.title";
         } else if (exception instanceof CustomRuntimeException) {
             status = ((CustomRuntimeException) exception).getStatusCode();
-            title = exception.getClass().getSimpleName();
+            titleKey = "error.custom.title";
         } else if (exception instanceof AccessDeniedException) {
             status = 403;
-            title = "Forbidden";
-            messageKey = "You do not have permission to access this resource.";
+            titleKey = "error.forbidden.title";
+            messageKey = "error.forbidden.detail";
         }
 
         Locale locale = getLocaleFromHeaders();
+        String title = resolveMessage(titleKey, locale);
         String detail = resolveMessage(messageKey, locale);
 
         ProblemDetails details = new ProblemDetails(type, title, status, detail, instance);

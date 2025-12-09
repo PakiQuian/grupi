@@ -37,6 +37,7 @@
                   color="primary"
                   class="mb-2"
                   :rules="[rules.required]"
+                  :error-messages="fieldErrors.oldPassword"
                   required
                 />
 
@@ -50,6 +51,7 @@
                   color="primary"
                   class="mb-2"
                   :rules="newPasswordRules"
+                  :error-messages="fieldErrors.newPassword"
                   required
                 />
 
@@ -63,6 +65,7 @@
                   color="primary"
                   class="mb-2"
                   :rules="confirmPasswordRules"
+                  :error-messages="fieldErrors.confirmPassword"
                   required
                 />
 
@@ -115,13 +118,19 @@ import { userService } from '@/services';
 const { t } = useI18n();
 const router = useRouter();
 const authStore = useAuthStore();
-const { showSuccess, showError } = useNotifications();
+const { showSuccess, showError, handleApiError } = useNotifications();
 
 const passwordForm = ref();
 const submitting = ref(false);
 const error = ref<string | null>(null);
 
 const form = ref({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+});
+
+const fieldErrors = ref({
   oldPassword: '',
   newPassword: '',
   confirmPassword: '',
@@ -166,17 +175,40 @@ const handleSubmit = async () => {
 
   submitting.value = true;
   error.value = null;
+  
   try {
+    // Clear previous errors
+    fieldErrors.value = {
+      oldPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    };
+
     await userService.changePassword(authStore.userId!, {
       oldPassword: form.value.oldPassword,
       newPassword: form.value.newPassword,
     });
     showSuccess(t('password_changed_successfully'));
     router.push('/profile');
-  } catch (err: any) {
-    const errorMessage = err?.response?.data?.message || err?.message || t('failed_to_change_password');
-    error.value = errorMessage;
-    showError(errorMessage);
+  } catch (err) {
+    console.error('Password change failed:', err);
+
+    // Handle validation errors from backend
+    const { validationErrors } = handleApiError(err, { showToast: false });
+    
+    // Map validation errors to form fields
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      fieldErrors.value = {
+        ...fieldErrors.value,
+        ...validationErrors,
+      };
+      error.value = t('please_fix_errors');
+    } else {
+      // Generic error
+      const errorMessage = (err as any)?.response?.data?.message || (err as any)?.message || t('failed_to_change_password');
+      error.value = errorMessage;
+      showError(errorMessage);
+    }
   } finally {
     submitting.value = false;
   }

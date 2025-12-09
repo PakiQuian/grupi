@@ -79,7 +79,7 @@ definePage({
 
 const router = useRouter();
 const { t } = useI18n();
-const { showSuccess, showError } = useNotifications();
+const { showSuccess, showError, handleApiError } = useNotifications();
 
 const emailForm = ref();
 const isLoading = ref(false);
@@ -114,15 +114,28 @@ const handleSubmit = async () => {
     showSuccess(t('recovery_email_sent_toast'));
 
     router.push({ path: '/reset-password', query: { email: form.email } });
-  } catch (error: any) {
-    console.error('Password recovery request failed:', error);
+  } catch (err) {
+    console.error('Password recovery request failed:', err);
 
-    if (error.response?.status === 404) {
-      showError(t('no_account_found'));
-    } else if (error.response?.data?.message) {
-      showError(error.response.data.message);
+    // Handle validation errors from backend
+    const { validationErrors } = handleApiError(err, { showToast: false });
+
+    // Map validation errors to form fields
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      formErrors.value = {
+        ...formErrors.value,
+        ...validationErrors,
+      };
     } else {
-      showError(t('failed_send_recovery_email'));
+      // Handle specific error statuses
+      const error = err as any;
+      if (error.response?.status === 404) {
+        showError(t('no_account_found'));
+      } else if (error.response?.data?.message) {
+        showError(error.response.data.message);
+      } else {
+        showError(t('failed_send_recovery_email'));
+      }
     }
   } finally {
     isLoading.value = false;

@@ -50,9 +50,11 @@ public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMappe
         }
 
         String detail = String.join(";", errorMessages);
+        String title = resolveMessage("error.validation.title", locale);
+
         ProblemDetails problemDetails = new ProblemDetails(
             "about:blank",
-            "Validation Error",
+            title,
             400,
             detail,
             null

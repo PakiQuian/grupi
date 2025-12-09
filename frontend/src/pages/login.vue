@@ -382,7 +382,7 @@ const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 const authStore = useAuthStore();
-const { showError } = useNotifications();
+const { showError, handleApiError } = useNotifications();
 
 const loginForm = ref();
 const showPassword = ref(false);
@@ -418,8 +418,22 @@ const handleLogin = async () => {
     await authStore.login(credentials.value);
     const redirect = (route.query.redirect as string) || '/';
     router.push(redirect);
-  } catch (error: any) {
-    showError(t('invalid_login'));
+  } catch (err) {
+    console.error('Login failed:', err);
+
+    // Handle validation errors from backend
+    const { validationErrors } = handleApiError(err, { showToast: false });
+
+    // Map validation errors to form fields
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      fieldErrors.value = {
+        ...fieldErrors.value,
+        ...validationErrors,
+      };
+    } else {
+      // Generic login error
+      showError(t('invalid_login'));
+    }
   }
 };
 

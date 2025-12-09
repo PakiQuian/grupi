@@ -110,7 +110,7 @@ definePage({
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
-const { showSuccess, showError } = useNotifications();
+const { showSuccess, showError, handleApiError } = useNotifications();
 
 const resetForm = ref();
 const isLoading = ref(false);
@@ -191,15 +191,28 @@ const handleSubmit = async () => {
     showSuccess(t('password_updated_successfully'));
 
     router.push('/login');
-  } catch (error: any) {
-    console.error('Password reset failed:', error);
+  } catch (err) {
+    console.error('Password reset failed:', err);
 
-    if (error.response?.status === 400 || error.response?.status === 401) {
-      showError(t('invalid_or_expired_token'));
-    } else if (error.response?.data?.message) {
-      showError(error.response.data.message);
+    // Handle validation errors from backend
+    const { validationErrors } = handleApiError(err, { showToast: false });
+
+    // Map validation errors to form fields
+    if (validationErrors && Object.keys(validationErrors).length > 0) {
+      fieldErrors.value = {
+        ...fieldErrors.value,
+        ...validationErrors,
+      };
     } else {
-      showError(t('failed_to_reset_password'));
+      // Handle specific error statuses
+      const error = err as any;
+      if (error.response?.status === 400 || error.response?.status === 401) {
+        showError(t('invalid_or_expired_token'));
+      } else if (error.response?.data?.message) {
+        showError(error.response.data.message);
+      } else {
+        showError(t('failed_to_reset_password'));
+      }
     }
   } finally {
     isLoading.value = false;
