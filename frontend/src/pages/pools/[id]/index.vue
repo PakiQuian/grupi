@@ -95,7 +95,7 @@
                 {{ t('pool_detail.created_on', { date: createdDate || t('pool_detail.unknown_date') }) }}
               </div>
 
-              <div v-if="pool?.downPayment && pool.downPayment > 0" class="text-body-2 text-medium-emphasis mb-2">{{ t('pool_detail.down_payment') }}: {{ pool.downPayment }}%</div>
+              <div v-if="pool?.downPayment && pool.downPayment > 0" class="text-body-2 text-medium-emphasis mb-2">{{ t('pool_detail.down_payment', { percent: pool.downPayment }) }}</div>
               <div v-else class="text-body-2 text-medium-emphasis mb-2">
                 {{ t('pool_detail.no_down_payment') }}
               </div>
