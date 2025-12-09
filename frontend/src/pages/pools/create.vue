@@ -241,7 +241,7 @@ const handleCreate = async () => {
     };
 
     await poolService.create(createData);
-    showSuccess(t('pool_created_success'));
+    showSuccess('pool_created_success');
     router.push('/pools');
   } catch (err) {
     console.error('Pool creation failed:', err);

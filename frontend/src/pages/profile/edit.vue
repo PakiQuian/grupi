@@ -27,46 +27,16 @@
               </v-expand-transition>
               <v-form @submit.prevent="handleSubmit" ref="profileForm">
                 <v-row>
-
                   <v-col cols="12">
-                    <v-text-field
-                      v-model="form.email"
-                      :label="$t('email')"
-                      variant="outlined"
-                      prepend-inner-icon="mdi-email"
-                      density="comfortable"
-                      color="primary"
-                      class="mb-2"
-                      disabled
-                    />
+                    <v-text-field v-model="form.email" :label="$t('email')" variant="outlined" prepend-inner-icon="mdi-email" density="comfortable" color="primary" class="mb-2" disabled />
                   </v-col>
 
                   <v-col cols="12" sm="6">
-                    <v-text-field
-                      v-model="form.firstName"
-                      :label="$t('first_name')"
-                      variant="outlined"
-                      prepend-inner-icon="mdi-account"
-                      density="comfortable"
-                      color="primary"
-                      class="mb-2"
-                      :rules="[rules.required]"
-                      required
-                    />
+                    <v-text-field v-model="form.firstName" :label="$t('first_name')" variant="outlined" prepend-inner-icon="mdi-account" density="comfortable" color="primary" class="mb-2" :rules="[rules.required]" required />
                   </v-col>
 
                   <v-col cols="12" sm="6">
-                    <v-text-field
-                      v-model="form.lastName"
-                      :label="$t('last_name')"
-                      variant="outlined"
-                      prepend-inner-icon="mdi-account"
-                      density="comfortable"
-                      color="primary"
-                      class="mb-2"
-                      :rules="[rules.required]"
-                      required
-                    />
+                    <v-text-field v-model="form.lastName" :label="$t('last_name')" variant="outlined" prepend-inner-icon="mdi-account" density="comfortable" color="primary" class="mb-2" :rules="[rules.required]" required />
                   </v-col>
 
                   <v-col cols="12">
@@ -87,30 +57,14 @@
                   </v-col>
                 </v-row>
 
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="submitting"
-                  :disabled="!isFormValid"
-                  class="profile-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="submitting" :disabled="!isFormValid" class="profile-btn mb-4" elevation="2">
                   <template #prepend v-if="!submitting">
                     <v-icon>mdi-check</v-icon>
                   </template>
                   {{ submitting ? $t('saving') : $t('save_changes') }}
                 </v-btn>
 
-                <v-btn
-                  variant="outlined"
-                  color="grey"
-                  size="large"
-                  block
-                  @click="$router.push('/profile')"
-                  :disabled="submitting"
-                >
+                <v-btn variant="outlined" color="grey" size="large" block @click="$router.push('/profile')" :disabled="submitting">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
                   </template>
@@ -195,11 +149,11 @@ const handleSubmit = async () => {
       locationId: form.value.locationId!,
     });
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
-    showSuccess(t('profile_updated_successfully'));
+    showSuccess('profile_updated_successfully');
     router.push('/profile');
   } catch (err) {
     error.value = err instanceof Error ? err.message : t('failed_to_update_profile');
-    showError(t('failed_to_update_profile'));
+    showError('failed_to_update_profile');
   } finally {
     submitting.value = false;
   }

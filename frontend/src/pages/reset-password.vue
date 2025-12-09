@@ -142,7 +142,7 @@ onMounted(() => {
   const email = route.query.email as string;
 
   if (!email) {
-    showError(t('email_required'));
+    showError('email_required');
     router.push('/forgot-password');
     return;
   }
@@ -162,12 +162,12 @@ const handleSubmit = async () => {
   if (!valid) return;
 
   if (!form.token) {
-    showError(t('invalid_recovery_token'));
+    showError('invalid_recovery_token');
     return;
   }
 
   if (!form.email) {
-    showError(t('email_required'));
+    showError('email_required');
     return;
   }
 
@@ -176,7 +176,7 @@ const handleSubmit = async () => {
   try {
     fieldErrors.value = { token: '', password: '', passwordConfirmation: '' };
     await userService.recoverPassword(form.email, form.token, { password: form.password });
-    showSuccess(t('password_updated_successfully'));
+    showSuccess('password_updated_successfully');
     router.push('/login');
   } catch (err) {
     console.error('Password reset failed:', err);
@@ -188,9 +188,9 @@ const handleSubmit = async () => {
       };
     } else {
       const error = err as any;
-      if (error.response?.status === 400 || error.response?.status === 401) showError(t('invalid_or_expired_token'));
+      if (error.response?.status === 400 || error.response?.status === 401) showError('invalid_or_expired_token');
       else if (error.response?.data?.message) showError(error.response.data.message);
-      else showError(t('failed_to_reset_password'));
+      else showError('failed_to_reset_password');
     }
   } finally {
     isLoading.value = false;

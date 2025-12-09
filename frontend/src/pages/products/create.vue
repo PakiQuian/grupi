@@ -294,7 +294,7 @@ const handleCreate = async () => {
     };
 
     await productService.create(createData);
-    showSuccess(t('product_created_success'));
+    showSuccess('product_created_success');
     router.push('/my-products');
   } catch (err) {
     console.error('Product creation failed:', err);

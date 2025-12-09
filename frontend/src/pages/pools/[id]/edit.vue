@@ -18,7 +18,6 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleUpdate" ref="poolForm">
-
                 <v-card v-if="currentPool" class="mb-4" outlined>
                   <v-card-text>
                     <div class="text-subtitle-2 text-medium-emphasis mb-3">{{ $t('pool_information') }}</div>
@@ -229,7 +228,7 @@ const handleUpdate = async () => {
 
     await poolService.update(poolId.value, updateData);
 
-    showSuccess(t('pool_updated_success'));
+    showSuccess('pool_updated_success');
 
     router.push(`/pools/${poolId.value}`);
   } catch (err) {

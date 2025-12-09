@@ -26,7 +26,6 @@
                 </v-alert>
               </v-expand-transition>
               <v-form @submit.prevent="handleSubmit" ref="passwordForm">
-
                 <v-text-field
                   v-model="form.oldPassword"
                   :label="$t('current_password')"
@@ -69,30 +68,14 @@
                   required
                 />
 
-                <v-btn
-                  type="submit"
-                  color="primary"
-                  size="x-large"
-                  block
-                  :loading="submitting"
-                  :disabled="!isFormValid"
-                  class="password-btn mb-4"
-                  elevation="2"
-                >
+                <v-btn type="submit" color="primary" size="x-large" block :loading="submitting" :disabled="!isFormValid" class="password-btn mb-4" elevation="2">
                   <template #prepend v-if="!submitting">
                     <v-icon>mdi-check</v-icon>
                   </template>
                   {{ submitting ? $t('changing_password') : $t('change_password') }}
                 </v-btn>
 
-                <v-btn
-                  variant="outlined"
-                  color="grey"
-                  size="large"
-                  block
-                  @click="$router.push('/profile')"
-                  :disabled="submitting"
-                >
+                <v-btn variant="outlined" color="grey" size="large" block @click="$router.push('/profile')" :disabled="submitting">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
                   </template>
@@ -140,24 +123,12 @@ const rules = {
   required: (v: string) => !!v || t('field_required'),
 };
 
-const newPasswordRules = [
-  (v: string) => !!v || t('field_required'),
-  (v: string) => (v && v.length >= 6) || t('password_min_length'),
-];
+const newPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 6) || t('password_min_length')];
 
-const confirmPasswordRules = [
-  (v: string) => !!v || t('field_required'),
-  (v: string) => v === form.value.newPassword || t('passwords_must_match'),
-];
+const confirmPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => v === form.value.newPassword || t('passwords_must_match')];
 
 const isFormValid = computed(() => {
-  return (
-    form.value.oldPassword &&
-    form.value.newPassword &&
-    form.value.confirmPassword &&
-    form.value.newPassword.length >= 6 &&
-    form.value.newPassword === form.value.confirmPassword
-  );
+  return form.value.oldPassword && form.value.newPassword && form.value.confirmPassword && form.value.newPassword.length >= 6 && form.value.newPassword === form.value.confirmPassword;
 });
 
 const handleSubmit = async () => {
@@ -187,7 +158,7 @@ const handleSubmit = async () => {
       oldPassword: form.value.oldPassword,
       newPassword: form.value.newPassword,
     });
-    showSuccess(t('password_changed_successfully'));
+    showSuccess('password_changed_successfully');
     router.push('/profile');
   } catch (err) {
     console.error('Password change failed:', err);
@@ -311,4 +282,3 @@ const handleSubmit = async () => {
   }
 }
 </style>
-

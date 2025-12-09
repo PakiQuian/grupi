@@ -108,7 +108,7 @@ const handleSubmit = async () => {
   try {
     formErrors.value = { email: '' };
     await userService.requestPasswordRecovery({ email: form.email });
-    showSuccess(t('recovery_email_sent_toast'));
+    showSuccess('recovery_email_sent_toast');
     router.push({ path: '/reset-password', query: { email: form.email } });
   } catch (err) {
     console.error('Password recovery request failed:', err);
@@ -120,9 +120,9 @@ const handleSubmit = async () => {
       };
     } else {
       const error = err as any;
-      if (error.response?.status === 404) showError(t('no_account_found'));
+      if (error.response?.status === 404) showError('no_account_found');
       else if (error.response?.data?.message) showError(error.response.data.message);
-      else showError(t('failed_send_recovery_email'));
+      else showError('failed_send_recovery_email');
     }
   } finally {
     isLoading.value = false;

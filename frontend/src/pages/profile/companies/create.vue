@@ -321,7 +321,7 @@ const handleCreate = async () => {
     await companyService.create(companyData);
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
-    showSuccess(t('company_info_added_success'));
+    showSuccess('company_info_added_success');
     router.push('/profile');
   } catch (err) {
     console.error('Company creation failed:', err);

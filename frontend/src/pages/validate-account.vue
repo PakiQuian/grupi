@@ -4,7 +4,6 @@
       <v-col cols="12" sm="10" md="8" lg="6">
         <v-fade-transition>
           <v-card v-if="!validationSuccess" elevation="12" class="validation-card">
-
             <div class="card-header pa-6 text-center">
               <v-avatar color="primary" size="80" class="mb-4 elevation-4">
                 <v-icon size="48" color="white">mdi-shield-check</v-icon>
@@ -29,7 +28,6 @@
             </v-expand-transition>
 
             <v-card-text class="pa-6">
-
               <div class="mb-6">
                 <div class="step-header mb-4">
                   <v-chip color="primary" size="small" class="mr-3 font-weight-bold"> {{ $t('step') }} 1 </v-chip>
@@ -163,10 +161,10 @@ const requestToken = async () => {
   try {
     await userService.requestValidationEmail(authStore.userId);
     tokenRequested.value = true;
-    showSuccess(t('token_sent_success'));
+    showSuccess('token_sent_success');
   } catch (err) {
     error.value = err instanceof Error ? err.message : t('token_request_failed');
-    showError(t('token_request_failed'));
+    showError('token_request_failed');
   } finally {
     requestingToken.value = false;
   }
@@ -182,7 +180,6 @@ const validateAccount = async () => {
   error.value = null;
 
   try {
-
     const authData = await userService.authenticate({
       email: authStore.email,
       password: validationToken.value,
@@ -196,13 +193,12 @@ const validateAccount = async () => {
     authStore.accountValidated = true;
 
     validationSuccess.value = true;
-    showSuccess(t('validation_success'));
+    showSuccess('validation_success');
 
     router.push('/profile');
-
   } catch (err) {
-    error.value = err instanceof Error ? err.message : t('validation_failed');
-    showError(t('validation_failed'));
+    error.value = err instanceof Error ? err.message : 'validation_failed';
+    showError('validation_failed');
   } finally {
     validating.value = false;
   }

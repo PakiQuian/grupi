@@ -427,7 +427,7 @@ const handleLogin = async () => {
         ...validationErrors,
       };
     } else {
-      showError(t('invalid_login'));
+      showError('invalid_login');
     }
   }
 };
@@ -438,6 +438,6 @@ onMounted(() => {
     router.push('/');
     return;
   }
-  if (route.query.error) showError(t('invalid_login'));
+  if (route.query.error) showError('invalid_login');
 });
 </script>

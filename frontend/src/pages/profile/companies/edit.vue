@@ -365,7 +365,7 @@ const handleUpdate = async () => {
     await companyService.update(company.value!.id, updateData);
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
-    showSuccess(t('company_info_updated_success'));
+    showSuccess('company_info_updated_success');
     router.push('/profile');
   } catch (err) {
     console.error('Company update failed:', err);

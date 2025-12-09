@@ -370,7 +370,7 @@ const handleUpdate = async () => {
     };
 
     await productService.update(productId.value, updateData);
-    showSuccess(t('product_updated_success'));
+    showSuccess('product_updated_success');
     router.push('/my-products');
   } catch (err) {
     console.error('Product update failed:', err);
