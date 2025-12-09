@@ -64,16 +64,17 @@ public class ProductController {
 
         Paginator<Product> paginator = productService.filter(productsConditions, page, orderBy, desc);
         List<ProductDto> products = paginator.getList().stream().map(ProductDto.mapper(uriInfo)).toList();
+        UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(products) {
                 })
                 .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
-                .link(uriInfo.getBaseUriBuilder().path("products").queryParam("page", 0).build(), "first")
-                .link(uriInfo.getBaseUriBuilder().path("products").queryParam("page", String.valueOf(paginator.getLastPage())).build(), "last");
+                .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
+                .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
 
         if (paginator.getPage() > 0)
-            r.link(uriInfo.getBaseUriBuilder().path("products").queryParam("page", String.valueOf(paginator.getPage() - 1)).build(), "prev");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() - 1).build(), "prev");
         if (paginator.getPage() < paginator.getLastPage())
-            r.link(uriInfo.getBaseUriBuilder().path("products").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
 
         return r.build();
     }

@@ -53,16 +53,17 @@ public class ReportController {
 
         Paginator<Report> paginator = reportService.filter(conditions, page, null, false);
         List<ReportDto> reports = paginator.getList().stream().map(ReportDto.mapper(uriInfo, userId)).toList();
+        UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reports) {
                 })
                 .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
-                .link(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").queryParam("page", 0).build(), "first")
-                .link(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").queryParam("page", String.valueOf(paginator.getLastPage())).build(), "last");
+                .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
+                .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
 
         if (paginator.getPage() > 0)
-            r.link(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").queryParam("page", String.valueOf(paginator.getPage() - 1)).build(), "prev");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() - 1).build(), "prev");
         if (paginator.getPage() < paginator.getLastPage())
-            r.link(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
 
         return r.build();
     }

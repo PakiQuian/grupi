@@ -54,16 +54,17 @@ public class ReviewController {
 
         Paginator<Review> paginator = reviewService.filter(conditions, page);
         List<ReviewDto> reviews = paginator.getList().stream().map(ReviewDto.mapper(uriInfo, productId)).toList();
+        UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reviews) {
                 })
                 .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
-                .link(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(productId)).path("reviews").queryParam("page", 0).build(), "first")
-                .link(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(productId)).path("reviews").queryParam("page", String.valueOf(paginator.getLastPage())).build(), "last");
+                .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
+                .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
 
         if (paginator.getPage() > 0)
-            r.link(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(productId)).path("reviews").queryParam("page", String.valueOf(paginator.getPage() - 1)).build(), "prev");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() - 1).build(), "prev");
         if (paginator.getPage() < paginator.getLastPage())
-            r.link(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(productId)).path("reviews").queryParam("page", String.valueOf(paginator.getPage() + 1)).build(), "next");
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
 
         return r.build();
     }
