@@ -9,21 +9,21 @@ VALUES  (1, 'location1'),
         (2, 'location2'),
         (3, 'location3');
 
-INSERT INTO documents(id, bytes, filetype, name)
-VALUES  (1, '1111', 'image/png', 'image1'),
-        (2, '2222', 'image/png', 'image2'),
-        (3, '3333', 'image/png', 'image3'),
-        (4, '4444', 'image/png', 'image4'),
-        (5, '5555', 'image/png', 'image5'),
-        (6, '6666', 'image/png', 'image6');
+INSERT INTO documents(id, bytes, filetype, name, is_public)
+VALUES  (1, '1111', 'image/png', 'image1', TRUE),
+        (2, '2222', 'image/png', 'image2', TRUE),
+        (3, '3333', 'image/png', 'image3', TRUE),
+        (4, '4444', 'image/png', 'image4', TRUE),
+        (5, '5555', 'image/png', 'image5', TRUE),
+        (6, '6666', 'image/png', 'image6', TRUE);
 
-INSERT INTO users(id, email, password, first_name, last_name, location_id, token, validated, admin, block_level, blocked_until)
-VALUES  (1, 'email1', 'password1', 'user1', 'user1', 1, 'a', TRUE, FALSE, 0, NULL),
-        (2, 'email2', 'password2', 'user2', 'user2', 2, 'b', TRUE, FALSE, 0, NULL),
-        (3, 'email3', 'password3', 'user3', 'user3', 3, 'c', TRUE, FALSE, 0, NULL),
-        (4, 'email4', 'password4', 'user4', 'user4', 1, 'd', TRUE, FALSE, 0, NULL),
-        (5, 'email5', 'password5', 'user5', 'user5', 2, 'e', FALSE, FALSE, 0, NULL),
-        (6, 'email6', 'password6', 'user6', 'user6', 3, 'f', TRUE, TRUE, 0, NULL);
+INSERT INTO users(id, email, password, first_name, last_name, location_id, validation_token, password_token, is_company, validated, admin, block_level, blocked_until, preferred_language)
+VALUES  (1, 'email1', 'password1', 'user1', 'user1', 1, 'a', NULL, FALSE, TRUE, FALSE, 0, NULL, 'en'),
+        (2, 'email2', 'password2', 'user2', 'user2', 2, 'b', NULL, FALSE, TRUE, FALSE, 0, NULL, 'en'),
+        (3, 'email3', 'password3', 'user3', 'user3', 3, 'c', NULL, FALSE, TRUE, FALSE, 0, NULL, 'en'),
+        (4, 'email4', 'password4', 'user4', 'user4', 1, 'd', NULL, FALSE, TRUE, FALSE, 0, NULL, 'en'),
+        (5, 'email5', 'password5', 'user5', 'user5', 2, 'e', NULL, FALSE, FALSE, FALSE, 0, NULL, 'en'),
+        (6, 'email6', 'password6', 'user6', 'user6', 3, 'f', NULL, FALSE, TRUE, TRUE, 0, NULL, 'en');
 
 INSERT INTO companies(id, name, address, email, phone, validated, owner_id, document_id, cbu)
 VALUES  (1, 'company1', 'address1', 'companyemail1', 'phone1', TRUE, 1, 1, 'cbu1'),
@@ -49,7 +49,7 @@ VALUES  (1, 10, 3, 3, 3, 3, 4),
 
 INSERT INTO reports(id, description, created_at, user_reported, company_id, user_id)
 VALUES  (1, 'description1', current_timestamp, TRUE, 1, 3),
-        (2, 'description2', current_timestamp, TRUE, 1, 4);
+        (2, 'description2', DATEADD(ms, 500, current_timestamp), TRUE, 1, 4);
 
 INSERT INTO reviews(id, description, rating, product_id, reviewer_id, created_at)
 VALUES  (1, 'description1', 5, 3, 3, current_timestamp),
