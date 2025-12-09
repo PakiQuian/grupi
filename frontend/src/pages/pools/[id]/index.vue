@@ -624,6 +624,7 @@ import { useCategoriesStore } from '@/stores/categories';
 import { useLocationsStore } from '@/stores/locations';
 import { useAuthStore } from '@/stores/auth';
 import { useNotifications } from '@/composables/useNotifications';
+import { formatCurrency } from '@/utils/currency';
 
 const route = useRoute();
 const router = useRouter();
@@ -725,12 +726,6 @@ const progressColor = computed(() => {
   return 'success';
 });
 
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 // Pool availability and ownership
 const isPoolAvailable = computed(() => pool.value?.status === PoolStatus.AVAILABLE);

@@ -143,6 +143,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLocationsStore } from '@/stores/locations';
 import type { Product } from '@/models';
 import { UserRole } from '@/models/UserRole';
+import { formatCurrency } from '@/utils/currency';
 
 definePage({
   meta: {
@@ -197,12 +198,6 @@ const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('f
 const downPaymentRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 0 || t('pool_down_payment_min'), (v: number) => v <= 100 || t('pool_down_payment_max')];
 
 // Methods
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 const loadCompanyProducts = async () => {
   try {

@@ -177,6 +177,7 @@ import { productService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
 import { UserRole } from '@/models/UserRole';
 import type { Product, Company, Category } from '@/models';
+import { formatCurrency } from '@/utils/currency';
 
 definePage({
   meta: {
@@ -231,15 +232,6 @@ type ProductListItem = {
   category?: Category;
 };
 
-const currencyFormatter = computed(
-  () =>
-    new Intl.NumberFormat(locale.value.startsWith('es') ? 'es-AR' : 'en-US', {
-      style: 'currency',
-      currency: 'USD',
-    })
-);
-
-const formatCurrency = (value: number) => currencyFormatter.value.format(value);
 
 const truncateText = (text: string, maxLength: number): string => {
   if (!text) return '';

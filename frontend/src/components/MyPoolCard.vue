@@ -11,7 +11,7 @@
 
       <!-- Pool Info -->
       <v-row class="mb-2">
-        <v-col cols="8">
+        <v-col cols="6">
           <!-- Product Name and Location -->
           <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
             {{ enrichedPool.product.name }}
@@ -29,8 +29,8 @@
         </v-col>
 
         <!-- Price and Min Quantity -->
-        <v-col cols="4" class="text-right">
-          <h5 class="text-h6 font-weight-bold mb-1">{{ formatCurrency(enrichedPool.pool.price) }}</h5>
+        <v-col cols="6" class="text-right">
+          <h5 class="text-h6 font-weight-bold mb-1 text-nowrap">{{ formatCurrency(enrichedPool.pool.price) }}</h5>
           <span class="text-body-2 text-medium-emphasis">{{ t('pool_min_quantity') }}: {{ enrichedPool.pool.minQuantity }}</span>
         </v-col>
       </v-row>
@@ -129,6 +129,7 @@ import type { EnrichedPool } from '@/models';
 import { PoolStatus } from '@/models';
 import { useI18n } from 'vue-i18n';
 import { poolService } from '@/services/PoolService';
+import { formatCurrency } from '@/utils/currency';
 
 interface Props {
   enrichedPool: EnrichedPool;
@@ -209,12 +210,6 @@ const canEdit = computed(() => props.enrichedPool.pool.status === PoolStatus.AVA
 const canRestart = computed(() => props.enrichedPool.pool.status === PoolStatus.CANCELLED || props.enrichedPool.pool.status === PoolStatus.FINISHED);
 
 // Helper functions
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 // Actions
 const viewDetails = () => {

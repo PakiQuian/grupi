@@ -363,6 +363,7 @@ import { useUsersStore } from '@/stores/users';
 import { requestService, documentService, reportService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
 import BlockStatus from '@/components/BlockStatus.vue';
+import { formatCurrency } from '@/utils/currency';
 
 interface Props {
   requests: Request[];
@@ -453,12 +454,6 @@ const getUserDisplayName = (userUri: string): string => {
   return `${user.firstName} ${user.lastName}`.trim() || user.email || 'pool_detail.unknown_user';
 };
 
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 const canAcceptRequest = (request: Request): boolean => {
   const user = getUser(request.user);

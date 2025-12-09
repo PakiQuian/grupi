@@ -122,6 +122,7 @@ import { useRouter } from 'vue-router';
 import type { EnrichedPool } from '@/models';
 import { RequestStatus } from '@/models/Request';
 import { PoolStatus } from '@/models/Pool';
+import { formatCurrency } from '@/utils/currency';
 
 interface UserRequest {
   id: number;
@@ -215,12 +216,6 @@ const pendingBarClass = computed(() => {
 });
 
 // Helper functions
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 const getProgressColor = (percentage: number): string => {
   if (percentage < 15) return 'error';

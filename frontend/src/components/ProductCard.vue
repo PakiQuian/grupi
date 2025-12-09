@@ -67,6 +67,7 @@
 import { useRouter } from 'vue-router';
 import type { Product } from '@/models/Product';
 import type { Category, Company } from '@/models';
+import { formatCurrency } from '@/utils/currency';
 
 const props = defineProps<{
   product: Product;
@@ -88,12 +89,6 @@ const truncateText = (text: string, maxLength: number): string => {
   return text.substring(0, maxLength) + '...';
 };
 
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 const goToProduct = () => {
   router.push(`/products/${props.product.id}`);

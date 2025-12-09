@@ -243,6 +243,7 @@ import { useProductReviews } from '@/composables/useProductReviews';
 import { useAuthStore } from '@/stores/auth';
 import { RequestStatus } from '@/models/Request';
 import { PoolStatus } from '@/models/Pool';
+import { formatCurrency } from '@/utils/currency';
 
 const route = useRoute();
 const router = useRouter();
@@ -418,12 +419,6 @@ const ratingLabel = computed(() => {
   return t('product_detail.no_reviews');
 });
 
-const formatCurrency = (price: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(price);
-};
 
 const loadProduct = async () => {
   const id = Number((route.params as { id?: string }).id);
