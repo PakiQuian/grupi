@@ -25,7 +25,14 @@ const reviewCreateMock = vi.fn();
 const reviewUpdateMock = vi.fn();
 const reviewDeleteMock = vi.fn();
 
-vi.mock('@/services/reviewService', () => ({
+vi.mock('@/stores/auth', () => ({
+  useAuthStore: () => ({
+    accessToken: null,
+    refreshToken: null,
+  }),
+}));
+
+vi.mock('@/services/ReviewService', () => ({
   reviewService: {
     list: (...args: any[]) => reviewListMock(...args),
     create: (...args: any[]) => reviewCreateMock(...args),
