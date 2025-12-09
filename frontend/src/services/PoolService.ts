@@ -98,10 +98,12 @@ export class PoolService {
   async await(id: number): Promise<void> {
     await api.patch(
       `/pools/${id}`,
-      {},
+      {
+        status: "AVAILABLE"
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.await.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
       }
     );
@@ -110,10 +112,12 @@ export class PoolService {
   async pause(id: number): Promise<void> {
     await api.patch(
       `/pools/${id}`,
-      {},
+      {
+        status: "PAUSED"
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.pause.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
       }
     );
@@ -122,10 +126,12 @@ export class PoolService {
   async cancel(id: number): Promise<void> {
     await api.patch(
       `/pools/${id}`,
-      {},
+      {
+        status: "CANCELLED"
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.cancel.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
       }
     );
@@ -134,10 +140,12 @@ export class PoolService {
   async deliver(id: number): Promise<void> {
     await api.patch(
       `/pools/${id}`,
-      {},
+      {
+        status: "DELIVERING"
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.deliver.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
       }
     );
@@ -146,10 +154,12 @@ export class PoolService {
   async finish(id: number): Promise<void> {
     await api.patch(
       `/pools/${id}`,
-      {},
+      {
+        status: "FINISHED"
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.finish.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
       }
     );

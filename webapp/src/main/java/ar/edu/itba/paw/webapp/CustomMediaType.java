@@ -29,6 +29,7 @@ public abstract class CustomMediaType {
     public static final String APPLICATION_POOL_JSON = "application/vnd.grupi.pool.v1+json";
     public static final String APPLICATION_POOL_UPDATE_JSON = "application/vnd.grupi.pool.update.v1+json";
     public static final String APPLICATION_POOL_COPY_JSON = "application/vnd.grupi.pool.copy.v1+json";
+    public static final String APPLICATION_POOL_STATUS_JSON = "application/vnd.grupi.pool.status.v1+json";
     public static final String APPLICATION_POOL_AWAIT_JSON = "application/vnd.grupi.pool.await.v1+json";
     public static final String APPLICATION_POOL_PAUSE_JSON = "application/vnd.grupi.pool.pause.v1+json";
     public static final String APPLICATION_POOL_CANCEL_JSON = "application/vnd.grupi.pool.cancel.v1+json";

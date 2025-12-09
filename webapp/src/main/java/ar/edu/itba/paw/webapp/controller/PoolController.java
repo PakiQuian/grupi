@@ -12,6 +12,7 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
+import ar.edu.itba.paw.webapp.form.PoolStatusForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -141,51 +142,12 @@ public class PoolController {
 
     @PATCH
     @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_AWAIT_JSON)
-    @PreAuthorize("@accessValidator.canAwaitPool(#poolId)")
-    public Response awaitPool(@PathParam("pool_id") final int poolId) {
-        poolService.setStatus(poolId, Pool.Status.AVAILABLE);
-        LOGGER.info("Pool status changed to AVAILABLE: {}", poolId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_PAUSE_JSON)
-    @PreAuthorize("@accessValidator.canPausePool(#poolId)")
-    public Response pausePool(@PathParam("pool_id") final int poolId) {
-        poolService.setStatus(poolId, Pool.Status.PAUSED);
-        LOGGER.info("Pool status changed to PAUSED: {}", poolId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_CANCEL_JSON)
-    @PreAuthorize("@accessValidator.canCancelPool(#poolId)")
-    public Response cancelPool(@PathParam("pool_id") final int poolId) {
-        poolService.setStatus(poolId, Pool.Status.CANCELLED);
-        LOGGER.info("Pool status changed to CANCELLED: {}", poolId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_DELIVER_JSON)
-    @PreAuthorize("@accessValidator.canDeliverPool(#poolId)")
-    public Response deliverPool(@PathParam("pool_id") final int poolId) {
-        poolService.setStatus(poolId, Pool.Status.DELIVERING);
-        LOGGER.info("Pool status changed to DELIVERING: {}", poolId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_FINISH_JSON)
-    @PreAuthorize("@accessValidator.canFinishPool(#poolId)")
-    public Response finishPool(@PathParam("pool_id") final int poolId) {
-        poolService.setStatus(poolId, Pool.Status.FINISHED);
-        LOGGER.info("Pool status changed to FINISHED: {}", poolId);
+    @Consumes(CustomMediaType.APPLICATION_POOL_STATUS_JSON)
+    @PreAuthorize("@accessValidator.canChangePoolStatus(#poolId, #form.status)")
+    public Response updatePoolStatus(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolStatusForm form) {
+        final Pool.Status newStatus = Pool.Status.valueOf(form.getStatus());
+        poolService.setStatus(poolId, newStatus);
+        LOGGER.info("Pool status changed to {}: {}", newStatus, poolId);
         return Response.noContent().build();
     }
 

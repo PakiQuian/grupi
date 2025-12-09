@@ -129,6 +129,34 @@ public class AccessValidator {
         return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
     }
 
+    public boolean canChangePoolStatus(final String id, final String statusStr) {
+        if (statusStr == null || statusStr.isEmpty()) {
+            return false;
+        }
+
+        final Pool.Status newStatus;
+        try {
+            newStatus = Pool.Status.valueOf(statusStr);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        switch (newStatus) {
+            case AVAILABLE:
+                return canAwaitPool(id);
+            case PAUSED:
+                return canPausePool(id);
+            case CANCELLED:
+                return canCancelPool(id);
+            case DELIVERING:
+                return canDeliverPool(id);
+            case FINISHED:
+                return canFinishPool(id);
+            default:
+                return false;
+        }
+    }
+
     public boolean canCreateRequest(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
         return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
