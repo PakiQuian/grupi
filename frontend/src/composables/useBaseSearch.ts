@@ -92,7 +92,7 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
       options.customURLBuilder(filters as T, _initialFilters, query);
     }
 
-    router.replace({ query });
+    router.push({ query });
   };
 
   const initializeFromURL = () => {
