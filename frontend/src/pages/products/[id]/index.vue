@@ -87,14 +87,16 @@
 
       <!-- Active pools (prime focus) -->
       <section v-if="activePools.length" class="mt-8 section-block">
-        <div class="section-header">
-          <h2 class="text-subtitle-1 section-title mb-2">
+        <router-link :to="activePoolsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
+          <h2 class="text-h4 font-weight-bold text-primary mb-0">
             {{ t('product_detail.active_pools_section') }}
           </h2>
-        </div>
+          <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
+        </router-link>
+        <v-divider class="mb-4" />
         <div class="horizontal-scroll-pools">
           <div v-for="pool in activePools" :key="pool.pool.id" class="pool-card-scroll">
-            <PoolCard :enriched-pool="pool" />
+            <PoolCard :enriched-pool="pool" :show-product-details="false" :show-user-request="false" />
           </div>
         </div>
       </section>
@@ -103,12 +105,12 @@
 
       <!-- Reviews -->
       <section class="section-block">
-        <div class="section-header">
-          <h2 class="text-subtitle-1 section-title mb-2">
-            {{ t('product_detail.reviews_title') }}
-          </h2>
-        </div>
+        <h2 class="text-h4 font-weight-bold text-primary mb-4">
+          {{ t('product_detail.reviews_title') }}
+        </h2>
+        <v-divider class="mb-4" />
 
+        <div id="reviews"></div>
         <v-row v-if="product" class="reviews-layout">
           <!-- Reviews Summary (Left) -->
           <v-col cols="12" md="4" lg="3">
@@ -189,11 +191,13 @@
 
       <!-- Similar products -->
       <section v-if="similarProducts.length" class="mt-10 section-block">
-        <div class="section-header">
-          <h2 class="text-subtitle-1 section-title mb-2">
+        <router-link :to="similarProductsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
+          <h2 class="text-h4 font-weight-bold text-primary mb-0">
             {{ t('product_detail.similar_products') }}
           </h2>
-        </div>
+          <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
+        </router-link>
+        <v-divider class="mb-4" />
         <div class="horizontal-scroll-pools">
           <div v-for="item in similarProducts" :key="item.product.id" class="pool-card-scroll">
             <ProductCard :product="item.product" :company="item.company" :category="item.category" />
@@ -203,11 +207,13 @@
 
       <!-- Other pools -->
       <section v-if="otherPools.length" class="mt-10 section-block">
-        <div class="section-header">
-          <h2 class="text-subtitle-1 section-title mb-2">
+        <router-link :to="otherPoolsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
+          <h2 class="text-h4 font-weight-bold text-primary mb-0">
             {{ t('product_detail.other_pools') }}
           </h2>
-        </div>
+          <v-icon color="primary" class="ml-2">mdi-chevron-right</v-icon>
+        </router-link>
+        <v-divider class="mb-4" />
         <div class="horizontal-scroll-pools">
           <div v-for="pool in otherPools" :key="pool.pool.id" class="pool-card-scroll">
             <PoolCard :enriched-pool="pool" />
@@ -560,7 +566,7 @@ const enrichPool = async (pool: Pool, productOverride?: Product): Promise<Enrich
 
 const loadActivePools = async (productId: number, productData: Product) => {
   try {
-    const response = await poolService.list({ product_id: productId });
+    const response = await poolService.list({ product_id: productId, status: PoolStatus.AVAILABLE });
     const enriched = await Promise.all(response.data.map((p) => enrichPool(p, productData)));
     activePools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
@@ -608,6 +614,30 @@ const formatDate = (value?: string) => {
   const d = new Date(value);
   return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
 };
+
+// Computed properties for section links
+const activePoolsLink = computed(() => {
+  if (!product.value?.id) return '/pools';
+  return `/pools?productId=${product.value.id}`;
+});
+
+const similarProductsLink = computed(() => {
+  if (!product.value) return '/products';
+  const categoryId = product.value.categoryData?.id;
+  const companyId = product.value.companyData?.id;
+  if (categoryId) {
+    return `/products?categoryId=${categoryId}`;
+  }
+  if (companyId) {
+    return `/products?companyId=${companyId}`;
+  }
+  return '/products';
+});
+
+const otherPoolsLink = computed(() => {
+  if (!product.value?.categoryData?.id) return '/pools';
+  return `/pools?categoryId=${product.value.categoryData.id}`;
+});
 </script>
 
 <style scoped>
@@ -644,9 +674,40 @@ const formatDate = (value?: string) => {
   padding-bottom: 8px;
 }
 
-.section-title {
-  font-weight: 500;
-  color: rgba(var(--v-theme-on-background), 0.8);
+.pools-header-link {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.pools-header-link:hover .text-primary,
+.pools-header-link:hover .v-icon {
+  color: rgb(var(--v-theme-secondary)) !important;
+}
+
+.text-primary {
+  color: rgb(var(--v-theme-primary)) !important;
+}
+
+.text-primary:hover {
+  color: rgb(var(--v-theme-secondary)) !important;
+  transition: color 0.2s ease;
+}
+
+/* Section headers */
+h2.text-primary {
+  position: relative;
+  display: inline-block;
+}
+
+h2.text-primary::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
+  border-radius: 2px;
 }
 
 /* Horizontally scrollable pools row */

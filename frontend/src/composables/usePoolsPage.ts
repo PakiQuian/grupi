@@ -13,6 +13,7 @@ interface PoolFilters {
   companyId: number | null;
   categoryId: number | null;
   locationId: number | null;
+  productId: number | null;
   priceMin: number | null;
   priceMax: number | null;
   orderBy: string;
@@ -25,6 +26,7 @@ const initialFilters: PoolFilters = {
   companyId: null,
   categoryId: null,
   locationId: null,
+  productId: null,
   priceMin: null,
   priceMax: null,
   orderBy: 'p.productsRequestedCount',
@@ -160,6 +162,7 @@ export function usePoolsPage() {
         company_id: baseSearch.value.filters.companyId || undefined,
         category_id: baseSearch.value.filters.categoryId || undefined,
         location_id: baseSearch.value.filters.locationId || undefined,
+        product_id: baseSearch.value.filters.productId || undefined,
         price_min: baseSearch.value.filters.priceMin || undefined,
         price_max: baseSearch.value.filters.priceMax || undefined,
         status: PoolStatus.AVAILABLE,
@@ -189,10 +192,12 @@ export function usePoolsPage() {
     customURLBuilder: (filters, initialFilters, query) => {
       if (filters.locationId) query.locationId = filters.locationId.toString();
       if (filters.categoryId) query.categoryId = filters.categoryId.toString();
+      if (filters.productId) query.productId = filters.productId.toString();
     },
     customURLParser: (filters, query) => {
       filters.locationId = query.locationId ? parseInt(query.locationId as string) : null;
       filters.categoryId = query.categoryId ? parseInt(query.categoryId as string) : null;
+      filters.productId = query.productId ? parseInt(query.productId as string) : null;
     },
   });
 
@@ -240,7 +245,19 @@ export function usePoolsPage() {
   };
 
   const hasActiveFilters = computed(() => {
-    return baseSearch.value.hasActiveFilters;
+    // Exclude productId from active filters check since it's a hidden filter
+    const filters = baseSearch.value.filters;
+    const initial = initialFilters;
+    return (
+      filters.search !== initial.search ||
+      filters.companyId !== initial.companyId ||
+      filters.categoryId !== initial.categoryId ||
+      filters.locationId !== initial.locationId ||
+      filters.priceMin !== initial.priceMin ||
+      filters.priceMax !== initial.priceMax ||
+      filters.orderBy !== initial.orderBy ||
+      filters.desc !== initial.desc
+    );
   });
 
   return {
