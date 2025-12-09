@@ -1,13 +1,7 @@
 import i18n from '@/i18n';
 
-/**
- * Default currency code
- */
 export const DEFAULT_CURRENCY = 'ARS';
 
-/**
- * Maps locale to appropriate locale string for currency formatting
- */
 const getCurrencyLocale = (locale: string): string => {
   if (locale.startsWith('es')) {
     return 'es-AR'; // Argentine Spanish for ARS

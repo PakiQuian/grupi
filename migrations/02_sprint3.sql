@@ -25,12 +25,10 @@ ALTER TABLE companies ADD COLUMN IF NOT EXISTS image_id INTEGER;
 ALTER TABLE requests ADD COLUMN IF NOT EXISTS delivered BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE pools ADD COLUMN IF NOT EXISTS canceled BOOLEAN NOT NULL DEFAULT FALSE;
 
--- UPDATE active column to finished on pools table
 ALTER TABLE pools ADD COLUMN IF NOT EXISTS finished BOOLEAN NOT NULL DEFAULT FALSE;
 UPDATE pools SET finished = NOT active;
 ALTER TABLE pools DROP COLUMN IF EXISTS active;
 
--- Merge all existing requests into the last one
 UPDATE requests a SET quantity = (
     SELECT SUM(quantity) FROM requests r
     WHERE r.user_id = a.user_id AND r.pool_id = a.pool_id
@@ -43,5 +41,4 @@ WHERE id NOT IN (
     GROUP BY user_id, pool_id
 );
 
--- Insert migration 2 applied on migrations table
 INSERT INTO migrations (id) VALUES (2);

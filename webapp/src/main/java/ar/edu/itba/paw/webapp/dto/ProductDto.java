@@ -45,7 +45,6 @@ public class ProductDto {
         dto.twoStars = product.getTwoStars();
         dto.oneStar = product.getOneStar();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id",  String.valueOf(product.getId())).build();
         dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();

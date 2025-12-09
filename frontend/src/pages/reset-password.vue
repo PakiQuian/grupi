@@ -19,14 +19,13 @@
             </v-card-title>
 
             <v-card-text class="pa-8">
-              <!-- Instructions -->
+
               <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-lock-reset">
                 <div class="text-body-2">{{ $t('reset_password_subtitle') }}</div>
               </v-alert>
 
-              <!-- Reset Form -->
               <v-form @submit.prevent="handleSubmit" ref="resetForm" class="reset-password-form">
-                <!-- Token Field -->
+
                 <v-text-field
                   v-model="form.token"
                   :label="$t('recovery_token')"
@@ -41,7 +40,6 @@
                   required
                 />
 
-                <!-- New Password Field -->
                 <v-text-field
                   v-model="form.password"
                   :label="$t('new_password')"
@@ -58,7 +56,6 @@
                   required
                 />
 
-                <!-- Confirm Password Field -->
                 <v-text-field
                   v-model="form.passwordConfirmation"
                   :label="$t('confirm_new_password')"
@@ -75,7 +72,6 @@
                   required
                 />
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="reset-btn mb-6" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
@@ -111,19 +107,16 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 const { showSuccess, showError } = useNotifications();
 
-// Refs
 const resetForm = ref();
 const isLoading = ref(false);
 const showPassword = ref(false);
 const showConfirmPassword = ref(false);
 
-// Form data
 const form = reactive({
   email: '',
   token: '',
@@ -131,14 +124,12 @@ const form = reactive({
   passwordConfirmation: '',
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   token: '',
   password: '',
   passwordConfirmation: '',
 });
 
-// Form validation
 const isFormValid = computed(() => {
   return (
     form.email &&
@@ -150,16 +141,14 @@ const isFormValid = computed(() => {
   );
 });
 
-// Validation rules
 const tokenRules = [(v: string) => !!v || t('token_required')];
 
 const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 6 || t('password_min_length')];
 
 const confirmPasswordRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.password || t('passwords_must_match')];
 
-// Initialize component
 onMounted(() => {
-  // Get email from URL params (required)
+
   const email = route.query.email as string;
 
   if (!email) {
@@ -170,14 +159,12 @@ onMounted(() => {
 
   form.email = email;
 
-  // Get recovery token from URL params (optional, for convenience)
   const token = route.query.token as string;
   if (token) {
     form.token = token;
   }
 });
 
-// Handle form submission
 const handleSubmit = async () => {
   if (!resetForm.value) return;
 
@@ -198,12 +185,11 @@ const handleSubmit = async () => {
 
   try {
     fieldErrors.value = { token: '', password: '', passwordConfirmation: '' };
-    // Call password reset API with email and token
+
     await userService.recoverPassword(form.email, form.token, { password: form.password });
 
     showSuccess(t('password_updated_successfully'));
 
-    // Redirect to login after successful reset
     router.push('/login');
   } catch (error: any) {
     console.error('Password reset failed:', error);
@@ -325,7 +311,6 @@ const handleSubmit = async () => {
   box-shadow: 0 4px 15px rgba(var(--v-theme-primary), 0.3);
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field) {
   border-radius: 12px;
   background: #f8f9fa;
@@ -351,7 +336,6 @@ const handleSubmit = async () => {
   border-radius: 12px;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .reset-password-page {
   background: #121212 !important;
 }
@@ -370,7 +354,6 @@ const handleSubmit = async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .reset-password-card {
     margin: 16px;
@@ -385,7 +368,6 @@ const handleSubmit = async () => {
   }
 }
 
-/* Loading state improvements */
 .v-btn--loading {
   pointer-events: none;
 }

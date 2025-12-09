@@ -208,14 +208,11 @@ export const useAuthStore = defineStore('auth', {
         this.setUser(user);
         this.applyPreferredLanguage(user);
 
-        // Use the user's isCompany field as the primary source of truth
-        // This ensures company users are recognized even if JWT role hasn't updated yet
         const isCompanyUser = user.isCompany || ['ROLE_COMPANY_VERIFIED', 'ROLE_COMPANY_UNVERIFIED', 'ROLE_COMPANY_PENDING'].includes(role);
 
         const companiesLink = user.company;
         const locationLink = user.location;
 
-        // Store previous company validation state (only if company was already loaded)
         const hadCompanyBefore = this.currentCompany !== null;
         const previousCompanyValidated = this.currentCompany?.validated ?? false;
 
@@ -227,17 +224,15 @@ export const useAuthStore = defineStore('auth', {
               if (response.data) {
                 const currentCompanyValidated = response.data.validated ?? false;
 
-                // Only check for validation change if we had a company before
-                // This prevents refreshing on first load when company is already validated
                 if (hadCompanyBefore && !previousCompanyValidated && currentCompanyValidated) {
                   try {
                     const { role: newRole } = await this.refreshTokens();
-                    // Re-fetch user and company with new role to ensure everything is up to date
+
                     await this.fetchUserCompanyAndLocation(userId, newRole);
-                    return; // Early return to avoid duplicate processing
+                    return;
                   } catch (refreshError) {
                     console.error('Failed to refresh tokens after company validation:', refreshError);
-                    // Continue with current data even if refresh fails
+
                   }
                 }
 
@@ -251,8 +246,7 @@ export const useAuthStore = defineStore('auth', {
               this.clearCompany();
             }
           } else {
-            // Company user but no company link yet - they need to create their company
-            // Don't clear company, just leave it as null so the UI can show the "create company" option
+
             this.clearCompany();
           }
         } else {
@@ -308,7 +302,7 @@ export const useAuthStore = defineStore('auth', {
       }
 
       try {
-        // Use the same endpoint as login but with Bearer authorization using refresh token
+
         const response = await api.head('/users', {
           headers: {
             Authorization: `Bearer ${this.refreshToken}`,
@@ -324,7 +318,6 @@ export const useAuthStore = defineStore('auth', {
           throw new Error('Token refresh failed: Missing required headers');
         }
 
-        // Decode the new access token to get the updated role
         const payload = this.decodeJwt(accessToken);
         let role: string;
         if (Array.isArray(payload.role)) {
@@ -333,7 +326,6 @@ export const useAuthStore = defineStore('auth', {
           role = payload.role;
         }
 
-        // Update account validated status if present
         if (accountValidatedHeader === 'true') {
           this.accountValidated = true;
           localStorage.setItem('account_validated', 'true');

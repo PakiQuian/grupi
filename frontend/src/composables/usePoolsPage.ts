@@ -106,7 +106,6 @@ export function usePoolsPage() {
 
   const enrichedPools = ref<EnrichedPool[]>([]);
 
-  //TODO: Chequear si este baseSearch se puede arreglar
   const baseSearch = ref<any>(null);
   const isLoading = ref(true);
 
@@ -245,7 +244,7 @@ export function usePoolsPage() {
   };
 
   const hasActiveFilters = computed(() => {
-    // Exclude productId from active filters check since it's a hidden filter
+
     const filters = baseSearch.value.filters;
     const initial = initialFilters;
     return (

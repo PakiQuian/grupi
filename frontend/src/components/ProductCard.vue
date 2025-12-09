@@ -1,13 +1,13 @@
 <template>
   <v-card class="product-card elevation-2 h-100" rounded="xl" hover @click="goToProduct">
-    <!-- Header with Company -->
+
     <v-card-title class="px-4 py-3 company-header">
       <div class="d-flex align-center justify-space-between text-white">
         <div class="d-flex align-center">
           <v-icon class="mr-2" color="white">mdi-domain</v-icon>
           <span class="text-body-1 font-weight-medium">{{ company ? company.name : $t('product_detail.unknown_company') }}</span>
         </div>
-        <!-- Action Buttons for My Products -->
+
         <div v-if="myProduct" class="action-buttons" @click.stop>
           <v-btn icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
             <v-icon size="small">mdi-pencil</v-icon>
@@ -19,34 +19,29 @@
       </div>
     </v-card-title>
 
-    <!-- Main Content -->
     <v-card-text class="pa-4">
       <v-row align="center">
-        <!-- Left side - Product Info -->
+
         <v-col cols="8">
-          <!-- Product Name -->
+
           <h5 class="text-h6 font-weight-bold text-primary mb-2" :title="product.name">
             {{ truncateText(product.name, 40) }}
           </h5>
 
-          <!-- Category -->
           <div class="d-flex align-center mb-2">
             <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
               {{ category ? category.name : $t('product_detail.uncategorized') }}
             </v-chip>
           </div>
 
-          <!-- Price -->
           <div class="text-h6 font-weight-bold text-success mb-3">
             {{ formatCurrency(product.price) }}
           </div>
 
-          <!-- Description -->
           <p class="text-body-2 text-medium-emphasis mb-3" :title="product.description">
             {{ truncateText(product.description, 80) }}
           </p>
 
-          <!-- Rating -->
           <div v-if="product.rating && product.rating > 0" class="d-flex align-center">
             <v-rating :model-value="product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
             <span class="text-caption text-medium-emphasis"> ({{ product.rating.toFixed(1) }}) </span>
@@ -54,7 +49,6 @@
           <div v-else class="text-caption text-medium-emphasis">{{ $t('product_detail.no_reviews') }}</div>
         </v-col>
 
-        <!-- Right side - Product Image -->
         <v-col cols="4" class="text-center">
           <v-img :src="product.image" :alt="product.name" height="120" class="rounded" cover />
         </v-col>
@@ -83,12 +77,10 @@ const emit = defineEmits<{
 
 const router = useRouter();
 
-// Helper functions
 const truncateText = (text: string, maxLength: number): string => {
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
 };
-
 
 const goToProduct = () => {
   router.push(`/products/${props.product.id}`);
@@ -135,7 +127,6 @@ const handleDelete = () => {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Rating styles */
 .v-rating :deep(.v-icon) {
   color: rgb(var(--v-theme-warning)) !important;
   opacity: 1 !important;

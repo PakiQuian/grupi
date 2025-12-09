@@ -31,7 +31,6 @@ public class ReviewDto {
         dto.description = review.getDescription();
         dto.createdAt = review.getCreatedAt();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder()
                 .path("api/products")
                 .path(String.valueOf(productId))

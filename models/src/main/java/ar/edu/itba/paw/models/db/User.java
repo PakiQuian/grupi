@@ -70,7 +70,6 @@ public class User {
     @Formula("(EXISTS (SELECT 1 FROM reports re WHERE re.user_id = id))")
     private boolean hasReports;
 
-    /* default */
     protected User() {
     }
 

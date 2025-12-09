@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.errors;
 
-// Especificación de error para APIs RESTful, siguiendo el RFC 7807
 public class ProblemDetails {
 
     private String type;     // URI que identifica el tipo de error
@@ -17,7 +16,6 @@ public class ProblemDetails {
         this.instance = instance;
     }
 
-    /* default */
     public ProblemDetails() {
     }
 

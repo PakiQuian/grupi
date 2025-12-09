@@ -34,7 +34,6 @@ public class RequestDto {
         dto.finalPaymentDocumentId = request.getFinalPaymentDocumentId();
         dto.total = request.getTotal();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build();
         dto.user = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(request.getUser().getId())).build();
         dto.pool = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(request.getPool().getId())).build();

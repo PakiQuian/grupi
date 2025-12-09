@@ -283,10 +283,9 @@ const confirmBlock = async () => {
 
   isBlocking.value = true;
   emit('confirm', props.user.user.id);
-  // The parent will handle closing the dialog after the block operation completes
+
 };
 
-// Reset isBlocking when dialog closes
 watch(dialog, (newValue) => {
   if (!newValue) {
     isBlocking.value = false;
@@ -295,7 +294,7 @@ watch(dialog, (newValue) => {
 </script>
 
 <style scoped>
-/* Join Dialog Styles */
+
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -405,7 +404,6 @@ watch(dialog, (newValue) => {
   border-radius: 12px;
 }
 
-/* Dialog Action Buttons */
 .dialog-action-btn {
   font-weight: 600;
   text-transform: none;
@@ -419,7 +417,6 @@ watch(dialog, (newValue) => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;

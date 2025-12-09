@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="poolForm">
-                <!-- Product Selection -->
+
                 <v-select
                   v-model="form.productId"
                   :label="$t('pool_product')"
@@ -49,7 +49,6 @@
                   </template>
                 </v-select>
 
-                <!-- Location Selection -->
                 <v-select
                   v-model="form.locationId"
                   :label="$t('pool_location')"
@@ -66,7 +65,6 @@
                   required
                 />
 
-                <!-- Min Quantity and Down Payment Row -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -104,12 +102,10 @@
                   </v-col>
                 </v-row>
 
-                <!-- Info Alert -->
                 <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
                   {{ $t('pool_info_message') }}
                 </v-alert>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="pool-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-plus-circle</v-icon>
@@ -117,7 +113,6 @@
                   {{ $t('create_pool') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -152,20 +147,17 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const { t } = useI18n();
 const { showSuccess, handleApiError } = useNotifications();
 const authStore = useAuthStore();
 const locationsStore = useLocationsStore();
 
-// Refs
 const poolForm = ref();
 const isLoading = ref(false);
 const isLoadingProducts = ref(false);
 const companyProducts = ref<Array<Product & { imageUrl: string }>>([]);
 
-// Form data
 const form = ref({
   productId: null as number | null,
   locationId: null as number | null,
@@ -173,7 +165,6 @@ const form = ref({
   downPayment: 0,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   productId: '',
   locationId: '',
@@ -181,14 +172,12 @@ const fieldErrors = ref({
   downPayment: '',
 });
 
-// Computed
 const locations = computed(() => locationsStore.items);
 
 const isFormValid = computed(() => {
   return form.value.productId !== null && form.value.locationId !== null && form.value.minQuantity !== null && form.value.minQuantity >= 1 && form.value.downPayment !== null && form.value.downPayment >= 0 && form.value.downPayment <= 100;
 });
 
-// Validation rules
 const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
@@ -197,22 +186,17 @@ const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('f
 
 const downPaymentRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 0 || t('pool_down_payment_min'), (v: number) => v <= 100 || t('pool_down_payment_max')];
 
-// Methods
-
 const loadCompanyProducts = async () => {
   try {
     isLoadingProducts.value = true;
 
-    // Get current user's company
     const company = authStore.currentCompany;
     if (!company) {
       throw new Error('No company found');
     }
 
-    // Fetch products for this company
     const response = await productService.list({ company_id: company.id });
 
-    // Enrich products with image URLs
     companyProducts.value = response.data.map((product: Product) => ({
       ...product,
       imageUrl: product.image,
@@ -242,7 +226,7 @@ const handleCreate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       productId: '',
       locationId: '',
@@ -261,7 +245,6 @@ const handleCreate = async () => {
 
     showSuccess(t('pool_created_success'));
 
-    // Redirect to pools page
     router.push('/pools');
   } catch (err) {
     console.error('Pool creation failed:', err);
@@ -281,7 +264,6 @@ const handleCancel = () => {
   router.back();
 };
 
-// Lifecycle
 onMounted(async () => {
   try {
     await Promise.all([loadCompanyProducts(), loadLocations()]);
@@ -341,7 +323,6 @@ onMounted(async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-select :deep(.v-field) {
   border-radius: 12px;
@@ -368,7 +349,6 @@ onMounted(async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .pool-create-page {
   background: #121212 !important;
 }
@@ -389,7 +369,6 @@ onMounted(async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .pool-card {
     margin: 16px;

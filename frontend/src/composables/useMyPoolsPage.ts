@@ -27,7 +27,6 @@ interface ProductOption {
   text: string;
 }
 
-// Sort options
 const sortOptions = [
   {
     value: 'product.name-asc',
@@ -101,7 +100,6 @@ const sortOptions = [
   },
 ];
 
-// Status options for filter
 const statusOptions = [
   { value: null, text: 'all' },
   { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
@@ -134,7 +132,6 @@ export function useMyPoolsPage() {
   const productOptions = ref<ProductOption[]>([{ value: 0, text: 'all' }]);
   const isLoadingProducts = ref(false);
 
-  // Watch status changes to reload pools
   watch(status, () => {
     if (baseSearch.value) {
       poolsEtag.value = null;
@@ -142,7 +139,6 @@ export function useMyPoolsPage() {
     }
   });
 
-  // Watch productId changes to reload pools
   watch(productId, () => {
     if (baseSearch.value) {
       poolsEtag.value = null;
@@ -299,12 +295,10 @@ export function useMyPoolsPage() {
     await loadPools();
   };
 
-  // Custom hasActiveFilters that includes status and productId
   const hasActiveFilters = computed(() => {
     return baseSearch.value.hasActiveFilters || status.value !== null || productId.value !== null;
   });
 
-  // Custom clearFilters that also resets status and productId
   const clearFilters = () => {
     status.value = null;
     productId.value = null;

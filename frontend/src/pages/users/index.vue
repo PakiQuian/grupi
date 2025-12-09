@@ -1,18 +1,17 @@
 <template>
   <div class="users-admin-page">
     <v-container fluid>
-      <!-- Page Title -->
+
       <v-row justify="center" class="mb-6">
         <v-col cols="12" md="10" lg="10">
           <h1 class="text-h4 font-weight-bold text-primary">{{ $t('admin.users') }}</h1>
         </v-col>
       </v-row>
 
-      <!-- Filters Row -->
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="10">
           <v-row align="center">
-            <!-- Validated Status Filter -->
+
             <v-col cols="12" md="3">
               <v-select
                 v-model="filters.validated"
@@ -36,7 +35,6 @@
               </v-select>
             </v-col>
 
-            <!-- Search Bar -->
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
@@ -55,7 +53,6 @@
                   />
                 </v-form>
 
-                <!-- Action Buttons -->
                 <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
@@ -71,14 +68,12 @@
         </v-col>
       </v-row>
 
-      <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="10">
           <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedUsers.length }} {{ $t('of') }} {{ pagination.totalItems }} {{ $t('navbar.users').toLowerCase() }}</p>
         </v-col>
       </v-row>
 
-      <!-- Empty State -->
       <div v-if="enrichedUsers.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No users found" max-width="300" class="mx-auto mb-4" />
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('admin.no_users_found') }}</h3>
@@ -88,17 +83,15 @@
         </v-btn>
       </div>
 
-      <!-- Users Table -->
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="10">
-          <!-- Loading Skeleton -->
+
           <v-card v-if="isLoading" class="elevation-4 rounded-xl">
             <v-card-text>
               <v-skeleton-loader type="table" />
             </v-card-text>
           </v-card>
 
-          <!-- Users Table -->
           <v-card v-else class="elevation-4 rounded-xl">
             <v-card-text class="pa-0">
               <div class="table-responsive">
@@ -118,19 +111,16 @@
                   </thead>
                   <tbody>
                     <tr v-for="(enrichedUser, index) in enrichedUsers" :key="enrichedUser.user.id">
-                      <!-- Counter -->
+
                       <td>{{ (pagination.currentPage - 1) * pagination.pageSize + index + 1 }}</td>
 
-                      <!-- Email -->
                       <td>{{ enrichedUser.user.email }}</td>
 
-                      <!-- Name -->
                       <td>
                         <span v-if="enrichedUser.user.firstName && enrichedUser.user.lastName"> {{ enrichedUser.user.firstName }} {{ enrichedUser.user.lastName }} </span>
                         <span v-else class="text-medium-emphasis">---</span>
                       </td>
 
-                      <!-- Validated Status -->
                       <td>
                         <v-chip v-if="enrichedUser.user.validated" color="success" size="small" variant="flat">
                           <v-icon start size="small">mdi-check</v-icon>
@@ -142,7 +132,6 @@
                         </v-chip>
                       </td>
 
-                      <!-- Company -->
                       <td>
                         <router-link v-if="enrichedUser.company" :to="`/companies/${enrichedUser.company.id}`" class="text-primary text-decoration-none font-weight-medium">
                           {{ enrichedUser.company.name }}
@@ -150,14 +139,12 @@
                         <span v-else class="text-medium-emphasis">---</span>
                       </td>
 
-                      <!-- Block Level -->
                       <td>
                         <v-chip :color="enrichedUser.user.blockLevel === 0 ? 'success' : enrichedUser.user.blockLevel === 4 ? 'error' : 'warning'" size="small" variant="flat">
                           {{ enrichedUser.user.blockLevel || 0 }}
                         </v-chip>
                       </td>
 
-                      <!-- Block Until -->
                       <td>
                         <span v-if="enrichedUser.user.blockLevel === 0" class="text-success">
                           {{ $t('admin.not_blocked') }}
@@ -171,7 +158,6 @@
                         <span v-else class="text-medium-emphasis">---</span>
                       </td>
 
-                      <!-- Reports -->
                       <td>
                         <span v-if="enrichedUser.user.hasReports" class="text-primary cursor-pointer" @click="viewReports(enrichedUser)">
                           {{ $t('admin.show') }}
@@ -181,7 +167,6 @@
                         </span>
                       </td>
 
-                      <!-- Actions -->
                       <td>
                         <div v-if="canBlockUser(enrichedUser)" class="d-flex ga-2">
                           <v-tooltip :text="$t('admin.block_user')">
@@ -203,7 +188,6 @@
         </v-col>
       </v-row>
 
-      <!-- Pagination -->
       <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="10" class="d-flex justify-center">
           <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
@@ -211,10 +195,8 @@
       </v-row>
     </v-container>
 
-    <!-- Block User Dialog -->
     <BlockUserDialog v-model="blockDialogOpen" :user="selectedUser" @confirm="handleBlockUser" />
 
-    <!-- Reports Dialog -->
     <ReportsDialog v-model="reportsDialogOpen" :enriched-user="selectedUserForReports" />
   </div>
 </template>
@@ -234,31 +216,24 @@ definePage({
   },
 });
 
-// Composables
 const usersPage = useUsersPage();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const { enrichedUsers, isLoading, isSearching, filters, pagination, hasActiveFilters, currentValidatedText, handleSearch, handlePageChange, setValidatedFilter, clearFilters, blockUser, initialize } = usersPage;
 
-// Validated options for filter
 const validatedOptions = [
   { value: null, text: 'admin.all_status' },
   { value: 'true', text: 'admin.validated' },
   { value: 'false', text: 'admin.not_validated' },
 ];
 
-// Block dialog state
 const blockDialogOpen = ref(false);
 const selectedUser = ref<EnrichedUser | null>(null);
 
-// Reports dialog state
 const reportsDialogOpen = ref(false);
 const selectedUserForReports = ref<EnrichedUser | null>(null);
 
-// Helper functions
 const formatDate = (dateString: string): string => {
   try {
     const date = new Date(dateString);
@@ -290,7 +265,6 @@ const handleBlockUser = async (userId: number) => {
   selectedUser.value = null;
 };
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -425,7 +399,6 @@ onMounted(() => {
   opacity: 0.85;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .users-admin-page {
     padding-top: 1rem;

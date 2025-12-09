@@ -27,7 +27,6 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
   const route = useRoute();
   const router = useRouter();
 
-  // Create a local copy of initialFilters to prevent external mutations from affecting logic
   const _initialFilters = { ...initialFilters };
 
   const isSearching = ref(false);
@@ -112,27 +111,23 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
     }
   };
 
-  // Este watcher detecta cambios en la URL (causados por updateURL o Back button)
-  // y dispara la función de carga.
   watch(
     () => route.query,
     async () => {
       initializeFromURL();
       await loadDataFn();
-      isSearching.value = false; // Apagamos el spinner del botón buscar al terminar
+      isSearching.value = false;
     }
   );
 
   return {
-    // State
-    isSearching, // Solo devolvemos isSearching
+
+    isSearching,
     filters,
     pagination,
 
-    // Computed
     hasActiveFilters,
 
-    // Methods
     handleSearch,
     applyFilters,
     clearFilters,

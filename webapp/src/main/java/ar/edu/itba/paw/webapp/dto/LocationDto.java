@@ -28,7 +28,6 @@ public class LocationDto {
         dto.name = location.getName();
         dto.poolsCount = location.getPoolsCount();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(location.getId())).build();
         dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("location_id", String.valueOf(location.getId())).build();
         dto.users = uriInfo.getBaseUriBuilder().path("api/users").queryParam("location_id", String.valueOf(location.getId())).build();

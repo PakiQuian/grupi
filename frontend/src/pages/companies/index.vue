@@ -1,18 +1,17 @@
 <template>
   <div class="companies-admin-page">
     <v-container fluid>
-      <!-- Page Title -->
+
       <v-row justify="center" class="mb-6">
         <v-col cols="12" md="10" lg="10">
           <h1 class="text-h4 font-weight-bold text-primary">{{ $t('admin.companies.title') }}</h1>
         </v-col>
       </v-row>
 
-      <!-- Filters Row -->
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="10">
           <v-row align="center">
-            <!-- Validated Status Filter -->
+
             <v-col cols="12" md="3">
               <v-select
                 v-model="filters.validated"
@@ -36,7 +35,6 @@
               </v-select>
             </v-col>
 
-            <!-- Search Bar -->
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
@@ -55,7 +53,6 @@
                   />
                 </v-form>
 
-                <!-- Action Buttons -->
                 <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
@@ -71,14 +68,12 @@
         </v-col>
       </v-row>
 
-      <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="10">
           <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedCompanies.length }} {{ $t('of') }} {{ pagination.totalItems }} {{ $t('navbar.companies').toLowerCase() }}</p>
         </v-col>
       </v-row>
 
-      <!-- Empty State -->
       <div v-if="enrichedCompanies.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No companies found" max-width="300" class="mx-auto mb-4" />
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('admin.companies.no_companies_found') }}</h3>
@@ -88,17 +83,15 @@
         </v-btn>
       </div>
 
-      <!-- Companies Table -->
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="10">
-          <!-- Loading Skeleton -->
+
           <v-card v-if="isLoading" class="elevation-4 rounded-xl">
             <v-card-text>
               <v-skeleton-loader type="table" />
             </v-card-text>
           </v-card>
 
-          <!-- Companies Table -->
           <v-card v-else class="elevation-4 rounded-xl">
             <v-card-text class="pa-0">
               <div class="table-responsive">
@@ -118,18 +111,15 @@
                   </thead>
                   <tbody>
                     <tr v-for="(enrichedCompany, index) in enrichedCompanies" :key="enrichedCompany.company.id">
-                      <!-- Counter -->
+
                       <td>{{ (pagination.currentPage - 1) * pagination.pageSize + index + 1 }}</td>
 
-                      <!-- Name -->
                       <td>{{ enrichedCompany.company.name }}</td>
 
-                      <!-- Email -->
                       <td class="email-col">
                         <span class="truncate-text">{{ enrichedCompany.company.email }}</span>
                       </td>
 
-                      <!-- CBU -->
                       <td class="cbu-col">
                         <span v-if="enrichedCompany.company.cbu && enrichedCompany.company.cbu !== ''" class="truncate-text">
                           {{ enrichedCompany.company.cbu }}
@@ -139,13 +129,10 @@
                         </span>
                       </td>
 
-                      <!-- Phone -->
                       <td>{{ enrichedCompany.company.phone }}</td>
 
-                      <!-- Address -->
                       <td>{{ enrichedCompany.company.address }}</td>
 
-                      <!-- Owner -->
                       <td>
                         <router-link
                           v-if="enrichedCompany.owner && enrichedCompany.owner?.firstName && enrichedCompany.owner?.lastName"
@@ -160,7 +147,6 @@
                         <span v-else class="text-medium-emphasis">---</span>
                       </td>
 
-                      <!-- Validated Status -->
                       <td>
                         <span class="validated-icon-wrapper">
                           <span v-if="enrichedCompany.company.validated" class="validated-icon success">
@@ -172,7 +158,6 @@
                         </span>
                       </td>
 
-                      <!-- Actions -->
                       <td>
                         <div v-if="!enrichedCompany.company.validated" class="d-flex ga-2">
                           <v-tooltip :text="$t('admin.companies.validate')">
@@ -194,7 +179,6 @@
         </v-col>
       </v-row>
 
-      <!-- Pagination -->
       <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="10" class="d-flex justify-center">
           <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
@@ -202,7 +186,6 @@
       </v-row>
     </v-container>
 
-    <!-- Validate Company Dialog -->
     <ValidateCompanyDialog v-model="validateDialogOpen" :company-id="selectedCompany?.company.id" @confirm="handleValidateCompany" />
   </div>
 </template>
@@ -221,27 +204,21 @@ definePage({
   },
 });
 
-// Composables
 const companiesPage = useCompaniesPage();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const { enrichedCompanies, isLoading, isSearching, filters, pagination, hasActiveFilters, currentValidatedText, handleSearch, handlePageChange, setValidatedFilter, clearFilters, validateCompany, initialize } = companiesPage;
 
-// Validated options for filter
 const validatedOptions = [
   { value: null, text: 'admin.companies.all_status' },
   { value: 'true', text: 'admin.companies.validated' },
   { value: 'false', text: 'admin.companies.not_validated' },
 ];
 
-// Validate dialog state
 const validateDialogOpen = ref(false);
 const selectedCompany = ref<EnrichedCompany | null>(null);
 
-// Helper functions
 const openValidateDialog = (enrichedCompany: EnrichedCompany) => {
   selectedCompany.value = enrichedCompany;
   validateDialogOpen.value = true;
@@ -253,7 +230,6 @@ const handleValidateCompany = async (companyId: number) => {
   selectedCompany.value = null;
 };
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -420,7 +396,6 @@ onMounted(() => {
   opacity: 0.85;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .companies-admin-page {
     padding-top: 1rem;

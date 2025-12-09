@@ -31,7 +31,6 @@ public class ReportDto {
         dto.createdAt = report.getCreatedAt();
         dto.userReported = report.isUserReported();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").path(String.valueOf(report.getId())).build();
         dto.user = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(report.getUser().getId())).build();
         dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(report.getCompany().getId())).build();

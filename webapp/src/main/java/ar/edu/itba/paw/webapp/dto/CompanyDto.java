@@ -37,7 +37,6 @@ public class CompanyDto {
         dto.validated = company.isValidated();
         dto.cbu = company.getCbu();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
         dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("company_id", String.valueOf(company.getId())).build();
         dto.owner = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();

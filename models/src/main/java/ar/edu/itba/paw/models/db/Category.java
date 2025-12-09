@@ -25,7 +25,7 @@ public class Category {
     @Formula("(SELECT COUNT(*) FROM pools po JOIN products p ON po.product_id = p.id WHERE p.category_id = id AND p.active = true AND po.status = 0)")
     private int poolsCount;
 
-    /* default */ protected Category() {
+     protected Category() {
     }
 
     public Category(final String name, final String iconName) {

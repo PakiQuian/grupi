@@ -13,7 +13,7 @@ public class ValidationErrorMapper implements javax.ws.rs.ext.ExceptionMapper<Va
     @Override
     public Response toResponse(ValidationException exception) {
         String detail = exception.getMessage() != null ? exception.getMessage() : "Validation failed";
-        
+
         ProblemDetails problemDetails = new ProblemDetails(
             "about:blank",
             "Validation Error",
@@ -21,7 +21,7 @@ public class ValidationErrorMapper implements javax.ws.rs.ext.ExceptionMapper<Va
             detail,
             null
         );
-        
+
         return Response.status(400)
                 .type(MediaType.APPLICATION_JSON)
                 .entity(problemDetails)

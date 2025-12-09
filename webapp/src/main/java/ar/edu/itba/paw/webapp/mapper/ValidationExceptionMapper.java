@@ -57,7 +57,7 @@ public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMappe
             detail,
             null
         );
-        
+
         return Response.status(400)
                 .type(MediaType.APPLICATION_JSON)
                 .entity(problemDetails)

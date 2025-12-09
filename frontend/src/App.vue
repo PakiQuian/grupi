@@ -34,22 +34,18 @@ onMounted(async () => {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Ensure proper flexbox behavior for sticky footer */
 .min-vh-100 {
   min-height: 100vh;
 }
 
-/* Smooth theme transitions */
 * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-/* Prevent transition on page load */
 .v-application.no-transition * {
   transition: none !important;
 }
 
-/* Light theme specific adjustments */
 .v-theme--light {
   --v-theme-background: #e8e8e8;
   --v-theme-surface: #ffffff;
@@ -59,7 +55,6 @@ onMounted(async () => {
   background: #e8e8e8 !important;
 }
 
-/* Dark theme specific adjustments */
 .v-theme--dark {
   --v-theme-surface: #121212;
 }

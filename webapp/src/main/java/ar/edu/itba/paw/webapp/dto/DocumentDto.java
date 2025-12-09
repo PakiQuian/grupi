@@ -21,7 +21,6 @@ public class DocumentDto {
         dto.name = document.getName();
         dto.fileType = document.getFileType();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build();
 
         return dto;

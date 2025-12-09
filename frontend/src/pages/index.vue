@@ -1,11 +1,11 @@
 <template>
   <div class="landing-page">
     <v-container fluid class="pa-6">
-      <!-- Search Section -->
+
       <v-row justify="center" class="mb-6">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-            <!-- Search Input -->
+
             <v-form @submit.prevent="onSearchSubmit" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="searchQuery"
@@ -22,7 +22,6 @@
               />
             </v-form>
 
-            <!-- Search Button -->
             <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" @click="onSearchSubmit" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
@@ -34,10 +33,8 @@
         </v-col>
       </v-row>
 
-      <!-- Categories -->
       <CategoryList :categories="categories || []" :selected-category-id="selectedCategoryId" :isLoadingCategories="isLoadingCategories" />
 
-      <!-- Hottest Pools Section (always shown) -->
       <div class="mb-8">
         <router-link to="/pools" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
           <h2 class="text-h4 font-weight-bold text-primary mb-0">
@@ -99,17 +96,13 @@ import { useLandingPage } from '@/composables/useLandingPage';
 
 const authStore = useAuthStore();
 
-// Composables
 const landingData = useLandingPage();
 const { isLoadingHotPools, isLoadingNearPools, isLoadingCategories, categories, hotPools, nearPools, searchQuery, handleSearch, loadAll } = landingData;
 
-// Template refs
 const searchForm = ref();
 
-// State
 const selectedCategoryId = ref<number | undefined>();
 
-// Methods
 const onSearchSubmit = () => {
   handleSearch(searchQuery.value);
 };
@@ -122,14 +115,13 @@ onMounted(async () => {
   await loadAll();
 });
 
-// Computed
 const nearYouLink = computed(() => {
   return authStore.preferredLocation ? `/pools?locationId=${authStore.preferredLocation.id}` : '/pools';
 });
 </script>
 
 <style scoped>
-/* Horizontally scrollable pools row */
+
 .horizontal-scroll-pools {
   display: flex;
   flex-direction: row;
@@ -152,7 +144,7 @@ const nearYouLink = computed(() => {
   min-width: 320px;
   max-width: 340px;
   flex: 0 0 auto;
-  /* Match card padding */
+
   padding-top: 8px;
   padding-bottom: 8px;
 }
@@ -177,7 +169,6 @@ const nearYouLink = computed(() => {
   transition: color 0.2s ease;
 }
 
-/* Section headers */
 h2.text-primary {
   position: relative;
   display: inline-block;
@@ -194,30 +185,25 @@ h2.text-primary::after {
   border-radius: 2px;
 }
 
-/* Enhance dividers */
 .v-divider {
   opacity: 0.3;
   margin: 16px 0;
 }
 
-/* Card hover effects */
 .v-col:hover {
   transform: translateY(-2px);
   transition: transform 0.3s ease;
 }
 
-/* Loading states */
 .v-progress-circular {
   margin: 20px auto;
 }
 
-/* Alert improvements */
 .v-alert {
   border-radius: 12px;
   font-weight: 500;
 }
 
-/* Link improvements */
 router-link {
   transition: all 0.2s ease;
 }
@@ -226,13 +212,11 @@ router-link:hover {
   text-decoration: none !important;
 }
 
-/* Empty state styling */
 .text-grey-darken-1 {
   font-size: 16px;
   font-weight: 500;
 }
 
-/* Search container styling */
 .search-container {
   align-items: stretch;
 }

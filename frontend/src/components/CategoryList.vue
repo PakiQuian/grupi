@@ -89,8 +89,8 @@ const navigateToCategory = (categoryId: number) => {
   gap: 20px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 16px 40px 32px 40px; /* Add more padding on left and right for shadows */
-  scrollbar-width: thin; /* Firefox - show thin scrollbar */
+  padding: 16px 40px 32px 40px;
+  scrollbar-width: thin;
   justify-content: flex-start;
   align-items: center;
 }
@@ -99,9 +99,8 @@ const navigateToCategory = (categoryId: number) => {
   justify-content: center;
 }
 
-/* Show scrollbar for testing */
 .categories-container::-webkit-scrollbar {
-  height: 8px; /* Chrome, Safari, Opera - show scrollbar */
+  height: 8px;
 }
 
 .categories-container::-webkit-scrollbar-track {

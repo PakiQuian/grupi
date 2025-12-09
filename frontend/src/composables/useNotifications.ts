@@ -7,16 +7,16 @@ export interface NotificationMessage {
   message: string
   icon: string
   timeout?: number
-  visible: boolean // Required for v-snackbar
+  visible: boolean
 }
 
 const notifications = ref<NotificationMessage[]>([])
 
 export function useNotifications() {
-  
+
   const addNotification = (
-    type: NotificationMessage['type'], 
-    message: string, 
+    type: NotificationMessage['type'],
+    message: string,
     code: string = '',
     timeout: number = 5000
   ) => {
@@ -26,7 +26,7 @@ export function useNotifications() {
       warning: 'mdi-alert',
       info: 'mdi-information'
     }
-    
+
     const notification: NotificationMessage = {
       id: Date.now().toString() + Math.random().toString(36),
       type,
@@ -34,49 +34,46 @@ export function useNotifications() {
       message,
       icon: iconMap[type],
       timeout,
-      visible: true // Initialize as visible
+      visible: true
     }
-    
+
     notifications.value.push(notification)
-    
-    // Auto remove after timeout (unless timeout is 0)
+
     if (timeout > 0) {
       setTimeout(() => {
         removeNotification(notification.id)
       }, timeout)
     }
-    
+
     return notification.id
   }
-  
+
   const removeNotification = (id: string) => {
     const index = notifications.value.findIndex(n => n.id === id)
     if (index > -1) {
       notifications.value.splice(index, 1)
     }
   }
-  
+
   const clearAll = () => {
     notifications.value = []
   }
-  
-  // Convenience methods (unchanged)
-  const showSuccess = (message: string, timeout?: number) => 
+
+  const showSuccess = (message: string, timeout?: number) =>
     addNotification('success', message, '', timeout)
-    
-  const showError = (message: string, timeout?: number) => 
+
+  const showError = (message: string, timeout?: number) =>
     addNotification('error', message, '', timeout)
-    
-  const showWarning = (message: string, timeout?: number) => 
+
+  const showWarning = (message: string, timeout?: number) =>
     addNotification('warning', message, '', timeout)
-    
-  const showInfo = (message: string, timeout?: number) => 
+
+  const showInfo = (message: string, timeout?: number) =>
     addNotification('info', message, '', timeout)
-  
-  // Method to handle API errors (unchanged)
+
   const handleApiError = (error: any) => {
     let message = 'An unexpected error occurred'
-    
+
     if (error?.response?.data?.message) {
       message = error.response.data.message
     } else if (error?.response?.data?.error) {
@@ -103,10 +100,10 @@ export function useNotifications() {
           message = 'Connection error. Please try again.'
       }
     }
-    
+
     showError(message)
   }
-  
+
   return {
     notifications,
     addNotification,

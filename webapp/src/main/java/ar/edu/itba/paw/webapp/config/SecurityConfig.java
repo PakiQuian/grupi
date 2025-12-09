@@ -74,7 +74,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and().authorizeRequests()
 
-                // USERS
                 .antMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                 .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
@@ -82,42 +81,35 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").permitAll()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").permitAll()
 
-                // COMPANIES
                 .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/companies/{company_id:\\d+}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/companies").hasRole("COMPANY_PENDING")
                 .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").authenticated()
 
-                // PRODUCTS
                 .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
                 .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id)")
                 .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 
-                // POOLS
                 .antMatchers(HttpMethod.POST, "/api/pools").access("hasRole('COMPANY_VERIFIED') and @accessValidator.canCreatePool(principal)")
                 .antMatchers(HttpMethod.PATCH, "/api/pools/{pool_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isPoolOwner(principal, #pool_id)")
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
 
-                // REQUESTS
                 .antMatchers(HttpMethod.GET, "/api/requests").authenticated()
                 .antMatchers(HttpMethod.POST,"/api/requests").hasRole("CLIENT")
                 .antMatchers(HttpMethod.GET, "/api/requests/{request_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/requests/{request_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #request_id) and @accessValidator.canDeleteRequest(principal, #request_id)")
 
-                // REVIEWS
                 .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('CLIENT') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
                 .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
                 .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
 
-                // REPORTS
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports").hasRole("ADMIN")
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports/{report_id:\\d+}").hasRole("ADMIN")
                 .antMatchers(HttpMethod.POST, "/api/users/{user_id:\\d+}/reports").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isUserInCompanyProductPool(principal, #user_id)")
 
-                // DOCUMENTS
                 .antMatchers(HttpMethod.POST, "/api/documents").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') || @accessValidator.isNotReceipt(authentication, #document_id)")
 
@@ -190,14 +182,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         configuration.addAllowedHeader("*");
 
         configuration.setExposedHeaders(Arrays.asList(
-                // Custom Auth Headers
+
                 "Authorization",
                 "X-Grupi-Access-Token",
                 "X-Grupi-Refresh-Token",
                 "X-Grupi-User-Id",
                 "X-Grupi-Account-Validated",
 
-                // Pagination & Logic
                 "X-Total-Count",
                 "Link",
                 "ETag",

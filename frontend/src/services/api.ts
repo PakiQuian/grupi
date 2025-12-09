@@ -15,7 +15,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    // Authentication logic
+
     if (!config.headers.Authorization) {
       const authStore = useAuthStore();
       if (authStore.accessToken) {
@@ -24,7 +24,6 @@ api.interceptors.request.use(
       }
     }
 
-    // Locale logic
     const currentLocale = i18n.global.locale.value;
     config.headers = config.headers || {};
     config.headers['Accept-Language'] = currentLocale;
@@ -40,7 +39,6 @@ api.interceptors.request.use(
   },
 );
 
-// Refresh token logic
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -52,7 +50,7 @@ api.interceptors.response.use(
 
       if (authStore.refreshToken) {
         try {
-          // Use the same endpoint as login but with Bearer authorization using refresh token
+
           const response = await axios.head(`${import.meta.env.VITE_API_BASE_URL}/users`, {
             headers: {
               Authorization: `Bearer ${authStore.refreshToken}`,

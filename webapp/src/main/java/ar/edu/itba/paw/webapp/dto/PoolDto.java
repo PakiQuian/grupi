@@ -54,7 +54,6 @@ public class PoolDto {
         dto.deliveredRequestsCount = pool.getDeliveredRequestsCount();
         dto.deliveredRequestsSum = pool.getDeliveredRequestsSum();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build();
         dto.product = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(pool.getProduct().getId())).build();
         dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(pool.getLocation().getId())).build();

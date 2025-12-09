@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="productForm">
-                <!-- Product Name -->
+
                 <v-text-field
                   v-model="form.name"
                   :label="$t('product_name')"
@@ -33,7 +33,6 @@
                   required
                 />
 
-                <!-- Description -->
                 <v-textarea
                   v-model="form.description"
                   :label="$t('product_description')"
@@ -49,7 +48,6 @@
                   required
                 />
 
-                <!-- Price and Category Row -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -87,7 +85,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Image Upload -->
                 <v-card class="image-upload-card mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -117,7 +114,6 @@
                       @update:model-value="handleImageChange"
                     />
 
-                    <!-- Image Preview -->
                     <v-card v-if="imagePreview" class="mt-3" outlined>
                       <v-img :src="imagePreview" max-height="200" contain class="rounded" />
                     </v-card>
@@ -128,7 +124,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="product-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-plus-circle</v-icon>
@@ -136,7 +131,6 @@
                   {{ $t('create_product') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -168,19 +162,16 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const { t } = useI18n();
 const { showSuccess, handleApiError } = useNotifications();
 const categoriesStore = useCategoriesStore();
 
-// Refs
 const productForm = ref();
 const isLoading = ref(false);
 const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
 
-// Form data
 const form = ref({
   name: '',
   description: '',
@@ -188,7 +179,6 @@ const form = ref({
   categoryId: null as number | null,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   name: '',
   description: '',
@@ -197,16 +187,13 @@ const fieldErrors = ref({
   imageId: '',
 });
 
-// Categories
 const categories = computed(() => categoriesStore.items);
 
-// Computed
 const isFormValid = computed(() => {
   const hasImage = imageFile.value !== null && imageFile.value !== undefined;
   return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 1 && form.value.categoryId && hasImage;
 });
 
-// Validation rules
 const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
@@ -238,7 +225,6 @@ const imageRules = [
   (v: File | File[] | null) => {
     if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
@@ -247,14 +233,12 @@ const imageRules = [
   },
 ];
 
-// Methods
 const handleImageChange = () => {
   if (!imageFile.value) {
     imagePreview.value = null;
     return;
   }
 
-  // Handle both single file and array of files
   const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
   if (!file || !(file instanceof File)) {
@@ -262,14 +246,12 @@ const handleImageChange = () => {
     return;
   }
 
-  // Create preview only - don't upload yet
   const reader = new FileReader();
   reader.onload = (e) => {
     imagePreview.value = e.target?.result as string;
   };
   reader.readAsDataURL(file);
 
-  // Clear any previous errors
   fieldErrors.value.imageId = '';
 };
 
@@ -286,7 +268,7 @@ const handleCreate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       name: '',
       description: '',
@@ -295,7 +277,6 @@ const handleCreate = async () => {
       imageId: '',
     };
 
-    // Upload image first - handle both single file and array
     const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
     if (!file || !(file instanceof File)) {
@@ -305,7 +286,6 @@ const handleCreate = async () => {
 
     const document = await documentService.upload(file);
 
-    // Then create product with the uploaded image ID
     const createData = {
       name: form.value.name,
       description: form.value.description,
@@ -318,11 +298,8 @@ const handleCreate = async () => {
 
     showSuccess(t('product_created_success'));
 
-    // Redirect to products page
-    // TODO: revisar y sacar
-    // setTimeout(() => {
     router.push('/my-products');
-    // }, 1000);
+
   } catch (err) {
     console.error('Product creation failed:', err);
 
@@ -341,7 +318,6 @@ const handleCancel = () => {
   router.back();
 };
 
-// Lifecycle
 onMounted(async () => {
   try {
     await categoriesStore.fetchAll();
@@ -412,7 +388,6 @@ onMounted(async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-textarea :deep(.v-field),
 .v-select :deep(.v-field),
@@ -449,7 +424,6 @@ onMounted(async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .product-create-page {
   background: #121212 !important;
 }
@@ -482,7 +456,6 @@ onMounted(async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .product-card {
     margin: 16px;

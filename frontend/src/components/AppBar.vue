@@ -1,6 +1,5 @@
 <template>
   <v-app-bar color="primary" dark elevation="2" height="64" class="px-4">
-    <!-- Brand -->
     <router-link to="/" class="text-decoration-none d-flex align-center navbar-brand ml-2 mr-5">
       <div class="logo-container">
         <v-img src="@/assets/logo.png" alt="logo" width="30" height="30" class="shake" />
@@ -12,9 +11,7 @@
 
     <v-spacer />
 
-    <!-- Navigation Links - Desktop -->
     <div class="d-none d-md-flex align-center w-100 justify-space-between">
-      <!-- Left: Logo, Name, Pools, Products -->
       <div class="d-flex align-center">
         <v-btn variant="text" class="mx-1 nav-link-btn" to="/pools">
           <v-icon start>mdi-gavel</v-icon>
@@ -27,13 +24,11 @@
       </div>
 
       <div class="d-flex align-center">
-        <!-- Client: My Requests (only if user is validated) -->
         <v-btn v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated" variant="text" class="mx-1 nav-link-btn" to="/my-requests">
           <v-icon start>mdi-hand-pointing-up</v-icon>
           {{ $t('navbar.user_requests') }}
         </v-btn>
 
-        <!-- Company: My Pools, My Products (only if company is validated) -->
         <template v-if="authStore.isCompany && authStore.currentCompany && authStore.currentCompany.validated">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/my-pools">
             <v-icon start>mdi-gavel</v-icon>
@@ -45,7 +40,6 @@
           </v-btn>
         </template>
 
-        <!-- Admin: Users, Companies -->
         <template v-if="authStore.isAdmin">
           <v-btn variant="text" class="mx-1 nav-link-btn" to="/users">
             <v-icon start>mdi-account-group</v-icon>
@@ -57,7 +51,6 @@
           </v-btn>
         </template>
 
-        <!-- Language Toggle -->
         <v-menu offset-y>
           <template #activator="{ props }">
             <v-btn v-bind="props" variant="text" icon class="mx-1" :title="$t('language')">
@@ -92,12 +85,10 @@
           </v-list>
         </v-menu>
 
-        <!-- Theme Toggle -->
         <v-btn variant="text" icon class="mx-1" @click="toggleTheme" :title="getThemeTooltip()">
           <v-icon>{{ getThemeIcon() }}</v-icon>
         </v-btn>
 
-        <!-- User Menu -->
         <template v-if="authStore.isAuthenticated && authStore.currentUser">
           <v-menu offset-y>
             <template #activator="{ props }">
@@ -112,15 +103,15 @@
                     {{ getUserDisplayName() }}
                   </span>
                   <div v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" class="d-flex flex-column ga-1 mt-1">
-                    <!-- Priority 1: User not validated -->
+
                     <v-chip v-if="!authStore.currentUser.validated" color="error" size="x-small" density="compact" variant="flat" prepend-icon="mdi-alert-circle" class="status-chip">
                       {{ $t('not_validated') }}
                     </v-chip>
-                    <!-- Priority 2: Company data missing (only if user is validated) -->
+
                     <v-chip v-else-if="authStore.isCompany && !authStore.currentCompany" color="info" size="x-small" density="compact" variant="flat" prepend-icon="mdi-information" class="status-chip">
                       {{ $t('add_company') }}
                     </v-chip>
-                    <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
+
                     <v-chip
                       v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated"
                       color="warning"
@@ -139,7 +130,7 @@
             </template>
 
             <v-list class="user-dropdown-menu">
-              <!-- User Info Header -->
+
               <v-list-item class="user-info-header">
                 <template #prepend>
                   <v-avatar size="40" color="secondary">
@@ -158,8 +149,6 @@
 
               <v-divider />
 
-              <!-- Validation Warnings (only show one at a time) -->
-              <!-- Priority 1: User not validated -->
               <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
                 <template #prepend>
                   <v-icon color="error" size="22">mdi-alert-circle</v-icon>
@@ -169,7 +158,6 @@
                 </v-list-item-title>
               </v-list-item>
 
-              <!-- Priority 2: Company data missing (only if user is validated) -->
               <v-list-item v-else-if="authStore.isCompany && !authStore.currentCompany" class="info-warning" :to="'/profile/companies/create'">
                 <template #prepend>
                   <v-icon color="info" size="22">mdi-information</v-icon>
@@ -179,7 +167,6 @@
                 </v-list-item-title>
               </v-list-item>
 
-              <!-- Priority 3: Company pending validation (only if user is validated and company exists) -->
               <v-list-item v-else-if="authStore.isCompany && authStore.currentCompany && !authStore.currentCompany.validated" class="validation-warning" disabled>
                 <template #prepend>
                   <v-icon color="warning" size="22">mdi-clock-alert</v-icon>
@@ -191,7 +178,6 @@
 
               <v-divider v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" />
 
-              <!-- Menu Items -->
               <v-list-item to="/profile" class="menu-item">
                 <template #prepend>
                   <v-icon color="primary" size="22">mdi-account-circle</v-icon>
@@ -211,7 +197,6 @@
           </v-menu>
         </template>
 
-        <!-- Login Button -->
         <template v-else>
           <v-btn variant="text" to="/login" class="mx-1 nav-link-btn">
             <v-icon start>mdi-login</v-icon>
@@ -221,9 +206,8 @@
       </div>
     </div>
 
-    <!-- Mobile Navigation - Hamburger Menu -->
     <div class="d-flex d-md-none align-center">
-      <!-- Language Toggle (Mobile) -->
+
       <v-menu offset-y>
         <template #activator="{ props }">
           <v-btn v-bind="props" variant="text" icon class="mx-1" :title="$t('language')">
@@ -258,12 +242,10 @@
         </v-list>
       </v-menu>
 
-      <!-- Theme Toggle (Mobile) -->
       <v-btn variant="text" icon class="mx-1" @click="toggleTheme" :title="getThemeTooltip()">
         <v-icon>{{ getThemeIcon() }}</v-icon>
       </v-btn>
 
-      <!-- User Menu (Mobile) -->
       <template v-if="authStore.isAuthenticated && authStore.currentUser">
         <v-menu offset-y>
           <template #activator="{ props }">
@@ -277,7 +259,7 @@
           </template>
 
           <v-list class="user-dropdown-menu">
-            <!-- User Info Header -->
+
             <v-list-item class="user-info-header">
               <template #prepend>
                 <v-avatar size="40" color="secondary">
@@ -296,7 +278,6 @@
 
             <v-divider />
 
-            <!-- Validation Warnings -->
             <v-list-item v-if="!authStore.currentUser.validated" class="validation-warning" @click="goToValidateAccount">
               <template #prepend>
                 <v-icon color="error" size="22">mdi-alert-circle</v-icon>
@@ -326,7 +307,6 @@
 
             <v-divider v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" />
 
-            <!-- Menu Items -->
             <v-list-item to="/profile" class="menu-item">
               <template #prepend>
                 <v-icon color="primary" size="22">mdi-account-circle</v-icon>
@@ -346,14 +326,12 @@
         </v-menu>
       </template>
 
-      <!-- Login Button (Mobile) -->
       <template v-else>
         <v-btn variant="text" to="/login" icon class="mx-1">
           <v-icon>mdi-login</v-icon>
         </v-btn>
       </template>
 
-      <!-- Hamburger Menu -->
       <v-menu offset-y>
         <template #activator="{ props }">
           <v-btn v-bind="props" variant="text" icon class="ml-1">
@@ -362,7 +340,7 @@
         </template>
 
         <v-list>
-          <!-- Always visible links -->
+
           <v-list-item to="/pools">
             <template #prepend>
               <v-icon>mdi-gavel</v-icon>
@@ -377,7 +355,6 @@
             <v-list-item-title>{{ $t('navbar.products') }}</v-list-item-title>
           </v-list-item>
 
-          <!-- Client: My Requests -->
           <v-list-item v-if="authStore.isUser && !authStore.isCompany && authStore.currentUser?.validated" to="/my-requests">
             <template #prepend>
               <v-icon>mdi-hand-pointing-up</v-icon>
@@ -385,7 +362,6 @@
             <v-list-item-title>{{ $t('navbar.user_requests') }}</v-list-item-title>
           </v-list-item>
 
-          <!-- Company: My Pools, My Products -->
           <template v-if="authStore.isCompany && authStore.currentCompany && authStore.currentCompany.validated">
             <v-list-item to="/my-pools">
               <template #prepend>
@@ -402,7 +378,6 @@
             </v-list-item>
           </template>
 
-          <!-- Admin: Users, Companies -->
           <template v-if="authStore.isAdmin">
             <v-list-item to="/users">
               <template #prepend>
@@ -440,7 +415,6 @@ const { toggleTheme, getCurrentTheme } = useTheme();
 const vuetifyTheme = useVuetifyTheme();
 const { locale } = useI18n();
 
-// Language toggle - use computed to stay in sync with i18n
 const currentLocale = computed<Locale>(() => locale.value as Locale);
 
 const changeLocale = async (newLocale: Locale) => {
@@ -477,13 +451,11 @@ const handleLogout = async () => {
   await authStore.logout();
 };
 
-// Get user display name
 const getUserDisplayName = () => {
   if (!authStore.currentUser) return 'User';
   return `${authStore.currentUser.firstName} ${authStore.currentUser.lastName}`.trim() || authStore.currentUser.email?.split('@')[0] || 'User';
 };
 
-// Get user initials
 const getUserInitials = () => {
   if (!authStore.currentUser) return 'U';
 
@@ -579,7 +551,6 @@ const goToValidateAccount = () => {
   color: #ffffff !important;
 }
 
-/* User Menu Button */
 .user-menu-btn {
   border-radius: 24px !important;
   padding: 4px 12px !important;
@@ -592,7 +563,6 @@ const goToValidateAccount = () => {
   background-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Fix for horizontal scrollbar in dropdown menu */
 .user-dropdown-menu {
   min-width: 280px;
   max-width: 320px;
@@ -619,7 +589,6 @@ const goToValidateAccount = () => {
   overflow-wrap: break-word;
 }
 
-/* User Info Header in Menu */
 .user-info-header {
   background-color: rgba(0, 0, 0, 0.02);
   pointer-events: none;
@@ -629,7 +598,6 @@ const goToValidateAccount = () => {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Status Chips */
 .status-chip {
   font-weight: 600 !important;
   letter-spacing: 0.3px;
@@ -641,7 +609,6 @@ const goToValidateAccount = () => {
   margin-inline-end: 4px;
 }
 
-/* Validation Warning */
 .validation-warning {
   background-color: rgba(211, 47, 47, 0.12);
   opacity: 1 !important;
@@ -671,7 +638,6 @@ const goToValidateAccount = () => {
   line-height: 1.5;
 }
 
-/* Info Warning */
 .info-warning {
   background-color: rgba(33, 150, 243, 0.12);
   opacity: 1 !important;
@@ -701,7 +667,6 @@ const goToValidateAccount = () => {
   line-height: 1.5;
 }
 
-/* Menu Items */
 .menu-item {
   transition: all 0.2s;
   min-height: 48px;
@@ -730,7 +695,6 @@ const goToValidateAccount = () => {
   background-color: rgba(211, 47, 47, 0.15) !important;
 }
 
-/* Ensure text doesn't get truncated */
 .v-toolbar-title {
   white-space: nowrap !important;
   overflow: visible !important;

@@ -26,7 +26,7 @@
                 </v-alert>
               </v-expand-transition>
               <v-form @submit.prevent="handleSubmit" ref="passwordForm">
-                <!-- Current Password -->
+
                 <v-text-field
                   v-model="form.oldPassword"
                   :label="$t('current_password')"
@@ -40,7 +40,6 @@
                   required
                 />
 
-                <!-- New Password -->
                 <v-text-field
                   v-model="form.newPassword"
                   :label="$t('new_password')"
@@ -54,7 +53,6 @@
                   required
                 />
 
-                <!-- Confirm New Password -->
                 <v-text-field
                   v-model="form.confirmPassword"
                   :label="$t('confirm_new_password')"
@@ -68,7 +66,6 @@
                   required
                 />
 
-                <!-- Submit Button -->
                 <v-btn
                   type="submit"
                   color="primary"
@@ -85,7 +82,6 @@
                   {{ submitting ? $t('changing_password') : $t('change_password') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn
                   variant="outlined"
                   color="grey"
@@ -236,7 +232,6 @@ const handleSubmit = async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field) {
   border-radius: 12px;
   background: #f8f9fa;
@@ -258,7 +253,6 @@ const handleSubmit = async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .change-password-page {
   background: #121212 !important;
 }
@@ -277,7 +271,6 @@ const handleSubmit = async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .password-card {
     margin: 16px;

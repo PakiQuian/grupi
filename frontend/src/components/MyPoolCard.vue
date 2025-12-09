@@ -1,7 +1,7 @@
 <template>
   <v-card class="my-pool-card elevation-2" rounded="lg" :class="statusCardClass">
     <v-card-text class="pa-3">
-      <!-- Status Badge -->
+
       <div class="d-flex justify-space-between align-center mb-2">
         <v-chip :color="statusColor" variant="flat" size="small" class="font-weight-bold text-uppercase">
           <v-icon :icon="statusIcon" size="small" start></v-icon>
@@ -9,10 +9,9 @@
         </v-chip>
       </div>
 
-      <!-- Pool Info -->
       <v-row class="mb-2">
         <v-col cols="6">
-          <!-- Product Name and Location -->
+
           <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
             {{ enrichedPool.product.name }}
           </h4>
@@ -21,21 +20,18 @@
             <span class="text-body-2 text-medium-emphasis text-truncate">{{ enrichedPool.location.name }}</span>
           </div>
 
-          <!-- Category -->
           <div class="d-flex align-center">
             <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
             <span class="text-body-2 text-medium-emphasis">{{ enrichedPool.category.name }}</span>
           </div>
         </v-col>
 
-        <!-- Price and Min Quantity -->
         <v-col cols="6" class="text-right">
           <h5 class="text-h6 font-weight-bold mb-1 text-nowrap">{{ formatCurrency(enrichedPool.pool.price) }}</h5>
           <span class="text-body-2 text-medium-emphasis">{{ t('pool_min_quantity') }}: {{ enrichedPool.pool.minQuantity }}</span>
         </v-col>
       </v-row>
 
-      <!-- Pool Statistics -->
       <v-divider class="my-2"></v-divider>
 
       <div v-if="isAvailableOrPaused" class="mb-2">
@@ -86,7 +82,6 @@
         </div>
       </div>
 
-      <!-- Progress Bar -->
       <div class="mb-2">
         <v-progress-linear :model-value="progressPercentage" :color="progressColor" height="6" rounded class="mb-1">
           <template v-slot:default>
@@ -99,7 +94,6 @@
         </p>
       </div>
 
-      <!-- Action Buttons -->
       <v-row class="mt-1">
         <v-col cols="6">
           <v-btn color="primary" variant="flat" block @click="viewDetails">
@@ -139,7 +133,6 @@ const props = defineProps<Props>();
 const { t } = useI18n();
 const router = useRouter();
 
-// Computed status checks
 const isAvailableOrPaused = computed(() => props.enrichedPool.pool.status === PoolStatus.AVAILABLE || props.enrichedPool.pool.status === PoolStatus.PAUSED);
 
 const isDelivering = computed(() => props.enrichedPool.pool.status === PoolStatus.DELIVERING);
@@ -148,7 +141,6 @@ const isFinished = computed(() => props.enrichedPool.pool.status === PoolStatus.
 
 const isCancelled = computed(() => props.enrichedPool.pool.status === PoolStatus.CANCELLED);
 
-// Status styling
 const statusColor = computed(() => {
   switch (props.enrichedPool.pool.status) {
     case PoolStatus.AVAILABLE:
@@ -187,7 +179,6 @@ const statusCardClass = computed(() => {
   return `status-${props.enrichedPool.pool.status.toLowerCase()}`;
 });
 
-// Progress calculations
 const progressPercentage = computed(() => {
   const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
   return ((props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum) * 100) / total;
@@ -204,14 +195,10 @@ const progressColor = computed(() => {
   return 'success';
 });
 
-// Action permissions
 const canEdit = computed(() => props.enrichedPool.pool.status === PoolStatus.AVAILABLE || props.enrichedPool.pool.status === PoolStatus.PAUSED);
 
 const canRestart = computed(() => props.enrichedPool.pool.status === PoolStatus.CANCELLED || props.enrichedPool.pool.status === PoolStatus.FINISHED);
 
-// Helper functions
-
-// Actions
 const viewDetails = () => {
   router.push(`/pools/${props.enrichedPool.pool.id}`);
 };
@@ -242,7 +229,6 @@ const restartPool = async () => {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
 }
 
-/* Status-based border colors */
 .status-available {
   border-left-color: rgb(var(--v-theme-success));
 }

@@ -14,14 +14,13 @@
   <url>http://pawserver.it.itba.edu.ar/paw-2024a-07</url>
 
   <dependencies>
-    <!-- Local dependencies -->
+
     <dependency>
       <groupId>ar.edu.itba.paw</groupId>
       <artifactId>interfaces</artifactId>
       <version>${project.parent.version}</version>
     </dependency>
 
-    <!-- Spring base -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-orm</artifactId>
@@ -43,7 +42,6 @@
       <artifactId>postgresql</artifactId>
     </dependency>
 
-    <!-- Unit testing -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>

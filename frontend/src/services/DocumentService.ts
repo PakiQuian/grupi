@@ -11,7 +11,7 @@ export class DocumentService {
   }
 
   async upload(file: File): Promise<Document> {
-    // Validate file
+
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -21,12 +21,12 @@ export class DocumentService {
     }
 
     const formData = new FormData();
-    // Append the file with its original name
+
     formData.append('document', file, file.name);
 
     const response = await api.post('/documents', formData, {
       headers: {
-        // Don't set Content-Type - let axios/browser set it automatically with boundary
+
         Accept: 'application/vnd.grupi.document.picture.v1+json',
       },
     });
@@ -34,7 +34,7 @@ export class DocumentService {
   }
 
   async uploadReceipt(file: File): Promise<Document> {
-    // Validate file
+
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -43,7 +43,6 @@ export class DocumentService {
       throw new Error('File is empty');
     }
 
-    // Validate file type
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
       throw new Error('Invalid file type. Only PDF, JPEG, JPG, and PNG are allowed.');
@@ -54,7 +53,7 @@ export class DocumentService {
 
     const response = await api.post('/documents', formData, {
       headers: {
-        // Don't set Content-Type - let axios/browser set it automatically with boundary
+
         Accept: 'application/vnd.grupi.document.receipt.v1+json',
       },
     });

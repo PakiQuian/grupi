@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleUpdate" ref="poolForm">
-                <!-- Pool Information (Read-only) -->
+
                 <v-card v-if="currentPool" class="mb-4" outlined>
                   <v-card-text>
                     <div class="text-subtitle-2 text-medium-emphasis mb-3">{{ $t('pool_information') }}</div>
@@ -56,7 +56,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Min Quantity (Editable) -->
                 <v-text-field
                   v-model.number="form.minQuantity"
                   :label="$t('pool_min_quantity')"
@@ -72,12 +71,10 @@
                   required
                 />
 
-                <!-- Info Alert -->
                 <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
                   {{ $t('pool_edit_info_message') }}
                 </v-alert>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="pool-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
@@ -85,7 +82,6 @@
                   {{ $t('save_changes') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -131,7 +127,6 @@ definePage({
 
       const productData = await productsStore.fetch(poolData.product);
       const companyData = await companiesStore.fetch(productData.company);
-      // TODO: ver race condition del seteo de currentCompany
 
       const currentCompanyId = authStore.currentCompany?.id;
 
@@ -146,7 +141,6 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -154,26 +148,21 @@ const { showSuccess, handleApiError } = useNotifications();
 const productsStore = useProductsStore();
 const locationsStore = useLocationsStore();
 
-// Refs
 const poolForm = ref();
 const isLoading = ref(false);
 const isLoadingPool = ref(true);
 const currentPool = ref<Pool | null>(null);
 
-// Form data
 const form = ref({
   minQuantity: null as number | null,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   minQuantity: '',
 });
 
-// Pool ID from route
 const poolId = computed(() => parseInt((route.params as { id: string }).id));
 
-// Computed
 const isFormValid = computed(() => {
   return form.value.minQuantity !== null && form.value.minQuantity >= 1;
 });
@@ -190,10 +179,8 @@ const locationName = computed(() => {
   return location?.name || t('loading');
 });
 
-// Validation rules
 const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 1 || t('pool_min_quantity_min')];
 
-// Methods
 const getStatusColor = (status: string): string => {
   const colors: Record<string, string> = {
     AVAILABLE: 'success',
@@ -211,10 +198,8 @@ const loadPool = async () => {
     const pool = await poolService.getById(poolId.value);
     currentPool.value = pool;
 
-    // Populate form with existing data
     form.value.minQuantity = pool.minQuantity;
 
-    // Load related data
     await Promise.all([productsStore.fetch(pool.product), locationsStore.fetch(pool.location)]);
   } catch (error) {
     console.error('Failed to load pool:', error);
@@ -233,7 +218,7 @@ const handleUpdate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       minQuantity: '',
     };
@@ -246,7 +231,6 @@ const handleUpdate = async () => {
 
     showSuccess(t('pool_updated_success'));
 
-    // Redirect to pool detail page
     router.push(`/pools/${poolId.value}`);
   } catch (err) {
     console.error('Pool update failed:', err);
@@ -266,7 +250,6 @@ const handleCancel = () => {
   router.back();
 };
 
-// Lifecycle
 onMounted(async () => {
   try {
     await loadPool();
@@ -326,7 +309,6 @@ onMounted(async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-select :deep(.v-field) {
   border-radius: 12px;
@@ -353,7 +335,6 @@ onMounted(async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .pool-edit-page {
   background: #121212 !important;
 }
@@ -374,7 +355,6 @@ onMounted(async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .pool-card {
     margin: 16px;

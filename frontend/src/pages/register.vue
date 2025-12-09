@@ -92,7 +92,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Email -->
                 <v-text-field
                   v-model="form.email"
                   :label="$t('email')"
@@ -107,7 +106,6 @@
                   required
                 />
 
-                <!-- Password Fields -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -145,7 +143,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Location -->
                 <v-select
                   v-model="form.locationId"
                   :label="$t('preferred_location')"
@@ -162,12 +159,10 @@
                   required
                 />
 
-                <!-- Info Alert for Company Users -->
                 <v-alert v-if="form.isCompany" type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
                   {{ $t('company_info_message') }}
                 </v-alert>
 
-                <!-- Register Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="register-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>{{ form.isCompany ? 'mdi-office-building-plus' : 'mdi-account-plus' }}</v-icon>
@@ -175,7 +170,6 @@
                   {{ $t('register') }}
                 </v-btn>
 
-                <!-- Login Link -->
                 <div class="text-center">
                   <p class="text-body-2 text-grey-darken-1 mb-2">
                     {{ $t('already_have_account') }}
@@ -208,19 +202,16 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const { t } = useI18n();
 const authStore = useAuthStore();
 const { showSuccess, handleApiError } = useNotifications();
 const locationsStore = useLocationsStore();
 
-// Refs
 const registerForm = ref();
 const showPassword = ref(false);
 const showPasswordConfirm = ref(false);
 
-// Form data
 const form = ref({
   isCompany: false,
   firstName: '',
@@ -232,7 +223,6 @@ const form = ref({
   preferredLanguage: null as 'en' | 'es' | null,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   firstName: '',
   lastName: '',
@@ -242,7 +232,6 @@ const fieldErrors = ref({
   locationId: '',
 });
 
-// Computed
 const locations = computed(() => locationsStore.items);
 
 const isLoading = computed(() => authStore.isLoading);
@@ -260,7 +249,6 @@ const isFormValid = computed(() => {
   );
 });
 
-// Validation rules
 const rules = {
   required: (v: string) => !!v || t('field_required'),
 };
@@ -271,7 +259,6 @@ const passwordRules = [(v: string) => !!v || t('password_required'), (v: string)
 
 const passwordConfirmRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.value.password || t('passwords_must_match')];
 
-// Methods
 const handleRegister = async () => {
   if (!registerForm.value) return;
 
@@ -279,7 +266,7 @@ const handleRegister = async () => {
   if (!valid) return;
 
   try {
-    // Clear previous errors
+
     fieldErrors.value = {
       firstName: '',
       lastName: '',
@@ -289,7 +276,6 @@ const handleRegister = async () => {
       locationId: '',
     };
 
-    // Prepare registration data for UserController
     const registerData = {
       email: form.value.email,
       password: form.value.password,
@@ -301,27 +287,20 @@ const handleRegister = async () => {
       preferredLanguage: (localStorage.getItem('locale') as 'en' | 'es') || undefined,
     };
 
-    // Attempt registration using UserService
     await userService.create(registerData);
 
-    // Show success notification
     showSuccess(form.value.isCompany ? t('register_success_company') : t('register_success'));
 
-    // Redirect to login or OTP validation page
-    // TODO: revisar y sacar
-    // setTimeout(() => {
     router.push('/login');
-    // }, 1500);
+
   } catch (err) {
     console.error('Registration failed:', err);
 
-    // Handle specific field errors if returned by API
     const error = err as any;
     if (error?.response?.data?.fieldErrors) {
       fieldErrors.value = error.response.data.fieldErrors;
     }
 
-    // Show error notification
     handleApiError(err);
   }
 };
@@ -335,7 +314,6 @@ const loadLocations = async () => {
   }
 };
 
-// Lifecycle
 onMounted(() => {
   loadLocations();
 });
@@ -406,7 +384,6 @@ onMounted(() => {
   }
 }
 
-/* Account Type Selector */
 .account-type-card {
   cursor: pointer;
   transition: all 0.3s ease;
@@ -442,7 +419,6 @@ onMounted(() => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-select :deep(.v-field) {
   border-radius: 12px;
@@ -469,7 +445,6 @@ onMounted(() => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .register-page {
   background: #121212 !important;
 }
@@ -502,7 +477,6 @@ onMounted(() => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .register-card {
     margin: 16px;

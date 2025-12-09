@@ -27,7 +27,6 @@ public class Report {
     @ManyToOne(optional = false)
     private User user;
 
-    /* default */
     protected Report() {
     }
 
@@ -68,5 +67,5 @@ public class Report {
     public User getUser() {
         return user;
     }
-    
+
 }

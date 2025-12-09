@@ -1,12 +1,12 @@
 <template>
   <v-container class="py-8 profile-container">
-    <!-- Two Column Layout for Company Users -->
+
     <template v-if="isCompanyUser && user">
       <v-row class="profile-row">
-        <!-- User Profile Column -->
+
         <v-col cols="12" md="6" class="profile-column">
           <v-card class="profile-card elevation-4" :class="{ 'mb-6': !isCompanyUser }">
-            <!-- Header with gradient -->
+
             <v-card-title class="profile-header pa-6 text-center">
               <div class="profile-avatar mb-4">
                 <v-avatar size="120" color="primary" class="elevation-6">
@@ -25,10 +25,9 @@
 
             <v-divider />
 
-            <!-- User Information -->
             <v-card-text class="pa-4">
               <v-list class="bg-transparent">
-                <!-- Email -->
+
                 <v-list-item class="info-item">
                   <template v-slot:prepend>
                     <v-icon color="primary" size="20">mdi-email</v-icon>
@@ -39,7 +38,6 @@
 
                 <v-divider class="my-1" />
 
-                <!-- Name -->
                 <v-list-item v-if="user.firstName" class="info-item">
                   <template v-slot:prepend>
                     <v-icon color="primary" size="20">mdi-account</v-icon>
@@ -50,7 +48,6 @@
 
                 <v-divider class="my-1" v-if="user.firstName" />
 
-                <!-- Location -->
                 <v-list-item v-if="authStore.preferredLocation" class="info-item">
                   <template v-slot:prepend>
                     <v-icon color="primary" size="20">mdi-map-marker</v-icon>
@@ -61,7 +58,6 @@
 
                 <v-divider class="my-1" v-if="authStore.preferredLocation" />
 
-                <!-- Admin Badge -->
                 <v-list-item v-if="user.admin" class="info-item">
                   <template v-slot:prepend>
                     <v-icon color="error" size="20">mdi-shield-crown</v-icon>
@@ -74,7 +70,6 @@
               </v-list>
             </v-card-text>
 
-            <!-- Validation Alert -->
             <v-card-text v-if="isCurrentUser && user && !user.validated" class="pa-4 pt-0">
               <v-alert type="warning" variant="tonal" density="compact" class="mb-0">
                 <template #prepend>
@@ -90,7 +85,6 @@
               </v-alert>
             </v-card-text>
 
-            <!-- Actions -->
             <v-card-actions class="pa-4 pt-0" v-if="isCurrentUser">
               <div class="w-100 d-flex flex-column ga-2">
                 <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
@@ -100,10 +94,9 @@
           </v-card>
         </v-col>
 
-        <!-- Company Info Column -->
         <v-col cols="12" md="6" class="profile-column">
           <v-card class="company-card elevation-4 mb-2">
-            <!-- Header with gradient -->
+
             <v-card-title :class="`company-header ${companyStatusColor} pa-6 text-center`">
               <div class="company-avatar mb-4">
                 <v-avatar v-if="currentCompany && companyImageUrl" size="120" class="elevation-6">
@@ -125,7 +118,6 @@
 
             <v-divider />
 
-            <!-- Company Information -->
             <v-card-text class="pa-4">
               <div v-if="!currentCompany" class="text-center py-6">
                 <v-icon size="48" color="grey-lighten-1" class="mb-3">mdi-domain-off</v-icon>
@@ -135,7 +127,7 @@
 
               <template v-else>
                 <v-list class="bg-transparent">
-                  <!-- Company Name -->
+
                   <v-list-item class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-domain</v-icon>
@@ -146,7 +138,6 @@
 
                   <v-divider class="my-1" />
 
-                  <!-- Email -->
                   <v-list-item class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-email</v-icon>
@@ -157,7 +148,6 @@
 
                   <v-divider class="my-1" />
 
-                  <!-- Address -->
                   <v-list-item class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-map-marker</v-icon>
@@ -168,7 +158,6 @@
 
                   <v-divider class="my-1" v-if="currentCompany.phone || currentCompany.cbu" />
 
-                  <!-- Phone -->
                   <v-list-item v-if="currentCompany.phone" class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-phone</v-icon>
@@ -179,7 +168,6 @@
 
                   <v-divider class="my-1" v-if="currentCompany.phone && currentCompany.cbu" />
 
-                  <!-- CBU -->
                   <v-list-item v-if="currentCompany.cbu" class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-bank</v-icon>
@@ -191,7 +179,6 @@
               </template>
             </v-card-text>
 
-            <!-- Actions -->
             <v-card-actions v-if="currentCompany" class="pa-4 pt-0">
               <div class="w-100 d-flex flex-column ga-2">
                 <v-btn v-if="companyId" color="secondary" variant="flat" size="default" block :to="`/companies/${companyId}`" prepend-icon="mdi-eye" class="text-none">
@@ -207,13 +194,12 @@
       </v-row>
     </template>
 
-    <!-- Single Column Layout for Non-Company Users -->
     <template v-else>
       <v-row justify="center">
         <v-col cols="12" md="8" lg="6">
-          <!-- User Profile Card -->
+
           <v-card v-if="user" class="profile-card elevation-4">
-            <!-- Header with gradient -->
+
             <v-card-title class="profile-header pa-6 text-center">
               <div class="profile-avatar mb-4">
                 <v-avatar size="120" color="primary" class="elevation-6">
@@ -232,13 +218,12 @@
 
             <v-divider />
 
-            <!-- User Information -->
             <v-card-text class="pa-4">
               <v-row>
-                <!-- Left Column -->
+
                 <v-col cols="12" md="6">
                   <v-list class="bg-transparent">
-                    <!-- Email -->
+
                     <v-list-item class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="primary" size="20">mdi-email</v-icon>
@@ -249,7 +234,6 @@
 
                     <v-divider class="my-1" />
 
-                    <!-- Name -->
                     <v-list-item v-if="user.firstName" class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="primary" size="20">mdi-account</v-icon>
@@ -260,10 +244,9 @@
                   </v-list>
                 </v-col>
 
-                <!-- Right Column -->
                 <v-col cols="12" md="6">
                   <v-list class="bg-transparent">
-                    <!-- Location -->
+
                     <v-list-item v-if="authStore.preferredLocation" class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="primary" size="20">mdi-map-marker</v-icon>
@@ -274,7 +257,6 @@
 
                     <v-divider class="my-1" v-if="authStore.preferredLocation" />
 
-                    <!-- Admin Badge -->
                     <v-list-item v-if="user.admin" class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="error" size="20">mdi-shield-crown</v-icon>
@@ -289,7 +271,6 @@
               </v-row>
             </v-card-text>
 
-            <!-- Validation Alert -->
             <v-card-text v-if="isCurrentUser && user && !user.validated" class="pa-4 pt-0">
               <v-alert type="warning" variant="tonal" density="compact" class="mb-0">
                 <template #prepend>
@@ -305,7 +286,6 @@
               </v-alert>
             </v-card-text>
 
-            <!-- Actions -->
             <v-card-actions class="pa-4 pt-0" v-if="isCurrentUser">
               <div class="w-100 d-flex flex-column ga-2">
                 <v-btn color="primary" variant="flat" size="default" block prepend-icon="mdi-pencil" to="/profile/edit" class="text-none">{{ $t('edit_profile') }}</v-btn>
@@ -314,7 +294,6 @@
             </v-card-actions>
           </v-card>
 
-          <!-- Loading State -->
           <v-card v-else-if="isLoading" class="elevation-4">
             <v-card-text class="text-center py-12">
               <v-progress-circular indeterminate color="primary" size="64" />
@@ -322,7 +301,6 @@
             </v-card-text>
           </v-card>
 
-          <!-- Error State -->
           <v-card v-else class="elevation-4">
             <v-card-text class="text-center py-12">
               <v-icon size="64" color="error" class="mb-4">mdi-alert-circle</v-icon>
@@ -435,7 +413,6 @@
   background: #1e1e1e !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .profile-column {
     padding: 0;
@@ -468,12 +445,11 @@ const currentCompany = computed(() => authStore.currentCompany);
 const isCurrentUser = computed(() => true);
 const isCompanyUser = computed(() => authStore.isCompany);
 
-// Extract company ID from URI or use direct ID
 const companyId = computed(() => {
   if (currentCompany.value?.id) {
     return currentCompany.value.id;
   }
-  // Fallback: try to extract from user's company URI
+
   if (user.value?.company) {
     const match = user.value.company.match(/\/(\d+)(\/)?$/);
     return match ? Number(match[1]) : null;
@@ -481,15 +457,14 @@ const companyId = computed(() => {
   return null;
 });
 
-// Company status computed properties
 const companyStatusColor = computed(() => {
   if (!currentCompany.value) {
-    return 'info'; // Company info not yet added
+    return 'info';
   }
   if (!currentCompany.value.validated) {
-    return 'warning'; // Company not validated
+    return 'warning';
   }
-  return 'success'; // Company validated
+  return 'success';
 });
 
 const companyStatusIcon = computed(() => {
@@ -544,7 +519,6 @@ const getInitials = (user: User): string => {
   return 'U';
 };
 
-// Fetch user and company data when component mounts
 onMounted(async () => {
   if (authStore.isAuthenticated && authStore.userId && authStore.role) {
     try {

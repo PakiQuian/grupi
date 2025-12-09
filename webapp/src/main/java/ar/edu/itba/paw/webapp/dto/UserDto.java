@@ -50,7 +50,6 @@ public class UserDto {
         dto.isCompany = user.getIsCompany();
         dto.preferredLanguage = user.getPreferredLanguage();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
         dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
         if (user.getCompany() != null) {

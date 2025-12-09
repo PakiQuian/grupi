@@ -90,7 +90,7 @@ const confirmValidate = async () => {
   if (!props.companyId) return;
   isValidating.value = true;
   emit('confirm', props.companyId);
-  // El padre debe cerrar el dialog después de validar
+
 };
 
 watch(dialog, (newValue) => {
@@ -101,7 +101,7 @@ watch(dialog, (newValue) => {
 </script>
 
 <style scoped>
-/* Join Dialog Styles */
+
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -129,7 +129,6 @@ watch(dialog, (newValue) => {
   z-index: 2;
 }
 
-/* Dialog Action Buttons */
 .dialog-action-btn {
   font-weight: 600;
   text-transform: none;
@@ -143,7 +142,6 @@ watch(dialog, (newValue) => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-success), 0.3) !important;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;

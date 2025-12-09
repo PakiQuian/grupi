@@ -1,16 +1,15 @@
 <template>
   <div class="my-requests-page">
     <v-container fluid>
-      <!-- Filters Row -->
+
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
             <v-col cols="12" md="3"> </v-col>
 
-            <!-- Search Bar -->
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
-                <!-- Search Input -->
+
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
@@ -27,7 +26,6 @@
                   />
                 </v-form>
 
-                <!-- Action Buttons -->
                 <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
@@ -38,16 +36,14 @@
               </div>
             </v-col>
 
-            <!-- Empty space for consistency -->
             <v-col cols="12" md="3" class="text-center text-md-right"> </v-col>
           </v-row>
         </v-col>
       </v-row>
 
-      <!-- Filter and Sort Row -->
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center flex-wrap ga-3">
-          <!-- Company Filter Menu -->
+
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-domain" :loading="isLoadingCompanies">
@@ -62,7 +58,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Product Filter Menu -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
@@ -77,7 +72,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Pool Status Filter Menu -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-pie">
@@ -92,7 +86,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Request Status Filter Menu -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-box-outline">
@@ -107,7 +100,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Sort Dropdown -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-sort">
@@ -127,7 +119,6 @@
         </v-col>
       </v-row>
 
-      <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
           <p class="text-body-2 text-medium-emphasis">
@@ -136,7 +127,6 @@
         </v-col>
       </v-row>
 
-      <!-- Empty State -->
       <div v-if="enrichedRequests.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No requests found" max-width="300" class="mx-auto mb-4" />
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_requests_found') }}</h3>
@@ -146,10 +136,9 @@
         <v-btn v-else color="primary" variant="elevated" to="/pools" prepend-icon="mdi-magnify"> {{ $t('browse_pools') }} </v-btn>
       </div>
 
-      <!-- Requests Grid -->
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="8">
-          <!-- Loading Skeletons -->
+
           <template v-if="isLoading">
             <v-row>
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -158,7 +147,6 @@
             </v-row>
           </template>
 
-          <!-- Request Cards -->
           <template v-else>
             <v-row>
               <v-col v-for="enrichedRequest in enrichedRequests" :key="enrichedRequest.request.id" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -186,7 +174,6 @@
         </v-col>
       </v-row>
 
-      <!-- Pagination -->
       <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center">
           <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
@@ -209,15 +196,12 @@ definePage({
   },
 });
 
-// Composables
 const myRequestsPage = useMyRequestsPage();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const {
-  // Data
+
   enrichedRequests,
   sortOptions,
   poolStatusOptions,
@@ -225,7 +209,6 @@ const {
   productOptions,
   companyOptions,
 
-  // State
   isLoading,
   isSearching,
   filters,
@@ -237,12 +220,10 @@ const {
   isLoadingProducts,
   isLoadingCompanies,
 
-  // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
 
-  // Methods
   handleSearch,
   clearFilters,
   handlePageChange,
@@ -254,31 +235,26 @@ const {
   initialize,
 } = myRequestsPage;
 
-// Get current company text for display
 const currentCompanyText = computed(() => {
   const option = companyOptions.value.find((opt: { value: number; text: string }) => opt.value === (companyId.value || 0));
   return option ? option.text : 'all';
 });
 
-// Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
   return option ? option.text : 'all';
 });
 
-// Get current pool status text for display
 const currentPoolStatusText = computed(() => {
   const option = poolStatusOptions.find((opt: { value: any; text: string }) => opt.value === poolStatus.value);
   return option ? option.text : 'all';
 });
 
-// Get current request status text for display
 const currentRequestStatusText = computed(() => {
   const option = requestStatusOptions.find((opt: { value: any; text: string }) => opt.value === requestStatus.value);
   return option ? option.text : 'all';
 });
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -364,7 +340,6 @@ onMounted(() => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .my-requests-page {
     padding-top: 1rem;

@@ -4,7 +4,7 @@
       <v-col cols="12" sm="10" md="8" lg="6">
         <v-fade-transition>
           <v-card v-if="!validationSuccess" elevation="12" class="validation-card">
-            <!-- Header Section -->
+
             <div class="card-header pa-6 text-center">
               <v-avatar color="primary" size="80" class="mb-4 elevation-4">
                 <v-icon size="48" color="white">mdi-shield-check</v-icon>
@@ -19,7 +19,6 @@
 
             <v-divider />
 
-            <!-- Error Message -->
             <v-expand-transition>
               <v-alert v-if="error" type="error" variant="tonal" class="ma-6 mb-0" closable prominent @click:close="error = null">
                 <template #prepend>
@@ -30,7 +29,7 @@
             </v-expand-transition>
 
             <v-card-text class="pa-6">
-              <!-- Step 1: Request Token -->
+
               <div class="mb-6">
                 <div class="step-header mb-4">
                   <v-chip color="primary" size="small" class="mr-3 font-weight-bold"> {{ $t('step') }} 1 </v-chip>
@@ -61,7 +60,6 @@
                 </v-chip>
               </v-divider>
 
-              <!-- Step 2: Enter Token -->
               <div>
                 <div class="step-header mb-4">
                   <v-chip color="success" size="small" class="mr-3 font-weight-bold"> {{ $t('step') }} 2 </v-chip>
@@ -93,7 +91,6 @@
           </v-card>
         </v-fade-transition>
 
-        <!-- Success Card -->
         <v-fade-transition>
           <v-card v-if="validationSuccess" elevation="12" class="validation-card text-center pa-8">
             <v-avatar color="success" size="120" class="mb-6 elevation-8">
@@ -185,13 +182,12 @@ const validateAccount = async () => {
   error.value = null;
 
   try {
-    // Use Basic Authorization with email:token to validate the account
+
     const authData = await userService.authenticate({
       email: authStore.email,
       password: validationToken.value,
     });
 
-    // Update auth data in store and fetch user/company
     authStore.setAuthData(authData);
     await authStore.fetchUserCompanyAndLocation(authData.userId, authData.role);
     if (authStore.currentUser) {
@@ -202,11 +198,8 @@ const validateAccount = async () => {
     validationSuccess.value = true;
     showSuccess(t('validation_success'));
 
-    // Redirect after a short delay
-    // TODO: revisar y sacar
-    // setTimeout(() => {
     router.push('/profile');
-    // }, 3000);
+
   } catch (err) {
     error.value = err instanceof Error ? err.message : t('validation_failed');
     showError(t('validation_failed'));

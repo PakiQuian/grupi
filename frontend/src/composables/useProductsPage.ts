@@ -47,7 +47,6 @@ export function useProductsPage() {
   const productsEtag = ref<string | null>(null);
   const data = ref<any[]>([]);
 
-  // TODO: esto no tendría que estar así. es un provisiempre nomas
   const baseSearch = ref<any>(null);
   const isLoading = ref(true);
 

@@ -169,7 +169,7 @@ export function useLandingPage() {
         isLoadingNearPools.value = false;
       }
     } finally {
-      // Both loading refs are handled in their respective functions and watchers
+
     }
   };
 

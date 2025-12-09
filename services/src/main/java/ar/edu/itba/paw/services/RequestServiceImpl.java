@@ -50,7 +50,6 @@ public class RequestServiceImpl implements RequestService {
         return request;
     }
 
-    //TODO: Arreglar esto ya que las imágenes se deben subir por separado y actualizar el document id
     @Transactional
     @Override
     public Request uploadDownPaymentReceipt(final int id, final int documentId) {

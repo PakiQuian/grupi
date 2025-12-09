@@ -59,7 +59,6 @@ public class Product {
     @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 1)")
     private int oneStar;
 
-    /* default */
     protected Product() {
     }
 

@@ -1,11 +1,11 @@
 <template>
   <div class="pools-page">
-    <!-- Search Section -->
+
     <v-container fluid>
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-            <!-- Search Input -->
+
             <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="filters.search"
@@ -22,7 +22,6 @@
               />
             </v-form>
 
-            <!-- Action Buttons -->
             <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
@@ -35,7 +34,7 @@
       </v-row>
 
       <v-row>
-        <!-- Filters Sidebar -->
+
         <v-col cols="12" md="3" lg="3" xl="3" class="mb-4">
           <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
             <v-card-title class="px-4 py-3 bg-primary text-white">
@@ -43,14 +42,13 @@
               {{ $t('filters') }}
             </v-card-title>
             <v-card-text class="pa-4">
-              <!-- Total Results -->
+
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
                   {{ $t('total') }}: <span class="text-medium-emphasis">{{ totalPools }} {{ $t('pools') }}</span>
                 </h6>
               </div>
 
-              <!-- Company Filter -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('company') }}</h6>
                 <v-select
@@ -68,7 +66,6 @@
                 />
               </div>
 
-              <!-- Price Range -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('price_range') }}</h6>
                 <v-row>
@@ -81,7 +78,6 @@
                 </v-row>
               </div>
 
-              <!-- Location Filter -->
               <div v-if="locations.length > 0" class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('location') }}</h6>
                 <v-list class="pa-0" density="compact">
@@ -101,7 +97,6 @@
                 </v-list>
               </div>
 
-              <!-- Category Filter -->
               <div v-if="categories.length > 0" class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('categories') }}</h6>
                 <v-list class="pa-0" density="compact">
@@ -117,9 +112,8 @@
           </v-card>
         </v-col>
 
-        <!-- Pools Section -->
         <v-col cols="12" md="9" lg="9" xl="9">
-          <!-- Sort Controls -->
+
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
@@ -139,23 +133,20 @@
             </v-menu>
           </div>
 
-          <!-- Empty State -->
           <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
             <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
           </div>
 
-          <!-- Pools Grid -->
           <v-row v-else>
-            <!-- Loading Skeletons -->
+
             <template v-if="isLoading">
               <v-col v-for="n in 8" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="6" xl="6">
                 <v-skeleton-loader type="card" />
               </v-col>
             </template>
 
-            <!-- Pools -->
             <template v-else>
               <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" lg="6" xl="6">
                 <PoolCard :enrichedPool="enrichedPool" :show-product-details="true" :show-user-request="false" />
@@ -163,7 +154,6 @@
             </template>
           </v-row>
 
-          <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
             <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
           </div>
@@ -178,33 +168,27 @@ import { ref, computed, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import { usePoolsPage } from '@/composables/usePoolsPage';
 
-// Composables
 const poolsPage = usePoolsPage();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const {
-  // Data
+
   enrichedPools,
   companies,
   categories,
   locations,
   sortOptions,
 
-  // State
   isLoading,
   isSearching,
   filters,
   pagination,
 
-  // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
 
-  // Methods
   handleSearch,
   applyFilters,
   clearFilters,
@@ -215,12 +199,10 @@ const {
   initialize,
 } = poolsPage;
 
-// Computed for template compatibility
 const totalPools = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
 const totalPages = computed(() => pagination.totalPages);
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -306,12 +288,12 @@ onMounted(() => {
   top: 80px;
   max-height: calc(100vh - 100px);
   overflow-y: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .sticky-filters::-webkit-scrollbar {
-  /* WebKit */
+
   width: 0;
   height: 0;
 }
@@ -341,7 +323,6 @@ onMounted(() => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
-/* Mobile responsiveness */
 @media (max-width: 960px) {
   .sticky-filters {
     position: relative;

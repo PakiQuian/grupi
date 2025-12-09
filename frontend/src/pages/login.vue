@@ -224,7 +224,6 @@
   border-radius: 12px;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .login-page {
   background: #121212 !important;
 }
@@ -248,7 +247,6 @@
   color: rgba(255, 255, 255, 0.7) !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .login-card {
     margin: 16px;
@@ -263,7 +261,6 @@
   }
 }
 
-/* Loading state improvements */
 .v-btn--loading {
   pointer-events: none;
 }
@@ -272,7 +269,6 @@
   opacity: 0.6 !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field) {
   border-radius: 12px;
   background: #f8f9fa;
@@ -286,7 +282,6 @@
   margin-left: 4px;
 }
 
-/* Remember Me Checkbox Fixes */
 .login-form .v-text-field {
   margin-bottom: 4px !important;
 }
@@ -295,7 +290,6 @@
   margin-bottom: 16px !important;
 }
 
-/* REMEMBER ME FIXES */
 .remember-simple {
   margin: 8px 0;
   align-items: center;
@@ -335,7 +329,6 @@
   transition: opacity 0.2s ease;
 }
 
-/* When checked */
 .remember-checkbox.checkbox-checked :deep(.v-selection-control__wrapper) {
   border-color: rgb(var(--v-theme-primary)) !important;
   background-color: rgb(var(--v-theme-primary)) !important;
@@ -345,7 +338,6 @@
   opacity: 1 !important;
 }
 
-/* Hover effect */
 .remember-checkbox:hover :deep(.v-selection-control__wrapper) {
   border-color: rgb(var(--v-theme-primary)) !important;
 }
@@ -359,7 +351,6 @@
   user-select: none;
 }
 
-/* Dark theme adjustments for checkbox */
 .v-theme--dark .remember-checkbox :deep(.v-selection-control__wrapper) {
   border-color: rgba(255, 255, 255, 0.38) !important;
 }
@@ -387,42 +378,35 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 const authStore = useAuthStore();
 const { showError } = useNotifications();
 
-// Refs
 const loginForm = ref();
 const showPassword = ref(false);
 
-// Form data
 const credentials = ref<LoginCredentials>({
   email: '',
   password: '',
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   email: '',
   password: '',
 });
 
-// Computed
 const isLoading = computed(() => authStore.isLoading);
 
 const isFormValid = computed(() => {
   return credentials.value.email && credentials.value.password && credentials.value.email.includes('@');
 });
 
-// Validation rules
 const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
 const passwordRules = [(v: string) => !!v || t('password_required')];
 
-// Methods
 const handleLogin = async () => {
   if (!loginForm.value) return;
 

@@ -3,7 +3,7 @@
     <div class="page-wrap">
       <v-card class="product-hero elevation-3 rounded-xl">
         <v-row class="ma-0" no-gutters align="start">
-          <!-- Image -->
+
           <v-col cols="12" md="6" class="image-col d-flex align-center justify-center">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100" />
             <v-img v-else :src="productImage" :alt="product?.name" max-height="420" contain class="product-image">
@@ -15,7 +15,6 @@
             </v-img>
           </v-col>
 
-          <!-- Details -->
           <v-col cols="12" md="6" class="pa-8 d-flex flex-column">
             <div v-if="isLoading">
               <v-skeleton-loader type="heading, text@3, actions"></v-skeleton-loader>
@@ -85,7 +84,6 @@
         </v-row>
       </v-card>
 
-      <!-- Active pools (prime focus) -->
       <section v-if="activePools.length" class="mt-8 section-block">
         <router-link :to="activePoolsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
           <h2 class="text-h4 font-weight-bold text-primary mb-0">
@@ -103,7 +101,6 @@
 
       <v-divider class="my-8"></v-divider>
 
-      <!-- Reviews -->
       <section class="section-block">
         <h2 class="text-h4 font-weight-bold text-primary mb-4">
           {{ t('product_detail.reviews_title') }}
@@ -112,7 +109,7 @@
 
         <div id="reviews"></div>
         <v-row v-if="product" class="reviews-layout">
-          <!-- Reviews Summary (Left) -->
+
           <v-col cols="12" md="4" lg="3">
             <v-card class="pa-4 elevation-1 reviews-summary-card">
               <div class="d-flex flex-column ga-4">
@@ -137,7 +134,6 @@
             </v-card>
           </v-col>
 
-          <!-- Reviews List (Right) -->
           <v-col cols="12" md="8" lg="9">
             <div v-if="canReviewProduct" class="mb-6">
               <ReviewForm
@@ -189,7 +185,6 @@
 
       <v-divider class="my-8"></v-divider>
 
-      <!-- Similar products -->
       <section v-if="similarProducts.length" class="mt-10 section-block">
         <router-link :to="similarProductsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
           <h2 class="text-h4 font-weight-bold text-primary mb-0">
@@ -205,7 +200,6 @@
         </div>
       </section>
 
-      <!-- Other pools -->
       <section v-if="otherPools.length" class="mt-10 section-block">
         <router-link :to="otherPoolsLink" class="d-flex align-center mb-4 text-decoration-none text-primary pools-header-link">
           <h2 class="text-h4 font-weight-bold text-primary mb-0">
@@ -222,7 +216,6 @@
       </section>
     </div>
 
-    <!-- Delete Review Confirmation Dialog -->
     <v-dialog v-model="showDeleteReviewDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -293,7 +286,6 @@ const activePools = ref<EnrichedPool[]>([]);
 const otherPools = ref<EnrichedPool[]>([]);
 const similarProducts = ref<{ product: Product; company?: Company; category?: Category }[]>([]);
 
-// Delete review dialog state
 const showDeleteReviewDialog = ref(false);
 const isDeletingReview = ref(false);
 
@@ -347,7 +339,6 @@ const checkEligibilityForReview = async () => {
       product_id: product.value.id,
     });
 
-    // Check if there's at least one request (using totalCount from header or data length)
     hasEligibleDeliveredRequest.value = response.totalCount > 0 || (response.data && response.data.length > 0);
   } catch (error) {
     console.error('Failed to check review eligibility', error);
@@ -358,11 +349,11 @@ const checkEligibilityForReview = async () => {
 };
 
 const canReviewProduct = computed(() => {
-  // Keep existing checks: must be authenticated and a user (not company/admin/guest)
+
   if (!authStore.isAuthenticated || !authStore.isUser) {
     return false;
   }
-  // For client users, also check if they have eligible delivered requests
+
   return hasEligibleDeliveredRequest.value;
 });
 const reviewFormTitle = computed(() =>
@@ -456,7 +447,6 @@ const ratingLabel = computed(() => {
   return t('product_detail.no_reviews');
 });
 
-
 const loadProduct = async () => {
   const id = Number((route.params as { id?: string }).id);
   if (Number.isNaN(id)) {
@@ -467,7 +457,6 @@ const loadProduct = async () => {
     isLoading.value = true;
     const fetched = await productService.getById(id);
 
-    // hydrate company/category
     const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
     const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
 
@@ -505,7 +494,7 @@ watch(
   currentUserId,
   (id) => {
     setCurrentUserId(id ?? null);
-    // Re-check eligibility when user changes
+
     if (product.value) {
       checkEligibilityForReview();
     }
@@ -513,7 +502,6 @@ watch(
   { immediate: true }
 );
 
-// Also watch for product changes to re-check eligibility
 watch(
   () => product.value?.id,
   () => {
@@ -655,7 +643,6 @@ const formatDate = (value?: string) => {
   return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
 };
 
-// Computed properties for section links
 const activePoolsLink = computed(() => {
   if (!product.value?.id) return '/pools';
   return `/pools?productId=${product.value.id}`;
@@ -733,7 +720,6 @@ const otherPoolsLink = computed(() => {
   transition: color 0.2s ease;
 }
 
-/* Section headers */
 h2.text-primary {
   position: relative;
   display: inline-block;
@@ -750,7 +736,6 @@ h2.text-primary::after {
   border-radius: 2px;
 }
 
-/* Horizontally scrollable pools row */
 .horizontal-scroll-pools {
   display: flex;
   flex-direction: row;
@@ -776,7 +761,7 @@ h2.text-primary::after {
   min-width: 320px;
   max-width: 340px;
   flex: 0 0 auto;
-  /* Match card padding */
+
   padding-top: 8px;
   padding-bottom: 8px;
 }
@@ -806,7 +791,6 @@ h2.text-primary::after {
   border-radius: 4px;
 }
 
-/* Category and Company Chip Styling */
 .category-chip,
 .company-chip {
   cursor: pointer !important;
@@ -858,7 +842,6 @@ h2.text-primary::after {
   transform: scale(1.1);
 }
 
-/* Dark theme */
 .v-theme--dark .category-chip:hover {
   box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.6) !important;
 }
@@ -867,7 +850,6 @@ h2.text-primary::after {
   box-shadow: 0 6px 20px rgba(var(--v-theme-secondary), 0.6) !important;
 }
 
-/* Join Dialog Styles */
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -894,13 +876,11 @@ h2.text-primary::after {
   z-index: 2;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Buttons in card-actions should be properly spaced */
 .join-dialog-card .v-card-actions {
   display: flex;
   justify-content: flex-end;

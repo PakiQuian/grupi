@@ -300,7 +300,6 @@ public class EmailServiceImpl implements EmailService {
         if (variables == null)
             variables = Map.of();
 
-
         variables.put("basePath", basePath);
         variables.put("baseLogoPath", baseLogoPath);
         variables.put("frontendBasePath", resolveFrontendUrl(""));

@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleUpdate" ref="companyForm">
-                <!-- Company Name (Disabled) -->
+
                 <v-text-field
                   v-model="form.name"
                   :label="$t('company_name')"
@@ -32,7 +32,6 @@
                   persistent-hint
                 />
 
-                <!-- Email and Phone Row -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -65,7 +64,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Address -->
                 <v-text-field
                   v-model="form.address"
                   :label="$t('address')"
@@ -80,7 +78,6 @@
                   required
                 />
 
-                <!-- CBU -->
                 <v-text-field
                   v-model="form.cbu"
                   :label="$t('cbu')"
@@ -95,7 +92,6 @@
                   required
                 />
 
-                <!-- Image Preview (Current or New) -->
                 <v-card v-if="imagePreview || currentImageUrl" class="mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -118,7 +114,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Image Upload (Optional) -->
                 <v-card class="image-upload-card mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -151,7 +146,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="company-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
@@ -159,7 +153,6 @@
                   {{ $t('save_changes') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -201,14 +194,12 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
 const { showError, showSuccess, handleApiError } = useNotifications();
 const authStore = useAuthStore();
 
-// Refs
 const companyForm = ref();
 const isLoading = ref(false);
 const isLoadingCompany = ref(true);
@@ -218,7 +209,6 @@ const company = ref<Company | null>(null);
 const currentImageUrl = ref<string | null>(null);
 const currentImageId = ref<number | null>(null);
 
-// Form data
 const form = ref({
   name: '',
   address: '',
@@ -227,7 +217,6 @@ const form = ref({
   cbu: '',
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   email: '',
   phone: '',
@@ -236,12 +225,10 @@ const fieldErrors = ref({
   document: '',
 });
 
-// Computed
 const isFormValid = computed(() => {
   return form.value.email && form.value.address && form.value.phone && form.value.cbu;
 });
 
-// Validation rules
 const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
@@ -276,9 +263,8 @@ const cbuRules = [
 
 const imageRules = [
   (v: File | File[] | null) => {
-    if (!v) return true; // Optional for edit
+    if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
@@ -286,18 +272,16 @@ const imageRules = [
     return validTypes.includes(file.type) || t('product_image_type');
   },
   (v: File | File[] | null) => {
-    if (!v) return true; // Optional for edit
+    if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 10 * 1024 * 1024;
     return file.size <= maxSize || t('file_size_exceeds_limit');
   },
 ];
 
-// Methods
 const loadCompany = async () => {
   try {
     isLoadingCompany.value = true;
@@ -327,7 +311,6 @@ const handleImageChange = () => {
     return;
   }
 
-  // Handle both single file and array of files
   const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
   if (!file || !(file instanceof File)) {
@@ -335,14 +318,12 @@ const handleImageChange = () => {
     return;
   }
 
-  // Create preview only - don't upload yet
   const reader = new FileReader();
   reader.onload = (e) => {
     imagePreview.value = e.target?.result as string;
   };
   reader.readAsDataURL(file);
 
-  // Clear any previous errors
   fieldErrors.value.document = '';
 };
 
@@ -354,7 +335,7 @@ const handleUpdate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       email: '',
       phone: '',
@@ -363,16 +344,14 @@ const handleUpdate = async () => {
       document: '',
     };
 
-    // Determine which image ID to use
     let imageIdToUse = currentImageId.value;
 
-    // If there's a new image, upload it first
     if (imageFile.value) {
-      // Handle both single file and array of files
+
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
-        // Upload the new image
+
         const document = await documentService.upload(file);
         imageIdToUse = document.id;
       }
@@ -388,12 +367,10 @@ const handleUpdate = async () => {
 
     await companyService.update(company.value!.id, updateData);
 
-    // Refresh user and company data
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
     showSuccess(t('company_info_updated_success'));
 
-    // Redirect to profile page
     router.push('/profile');
   } catch (err) {
     console.error('Company update failed:', err);
@@ -413,7 +390,6 @@ const handleCancel = () => {
   router.back();
 };
 
-// Lifecycle
 onMounted(async () => {
   try {
     await loadCompany();
@@ -479,7 +455,6 @@ onMounted(async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-file-input :deep(.v-field) {
   border-radius: 12px;
@@ -506,7 +481,6 @@ onMounted(async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .company-edit-page {
   background: #121212 !important;
 }
@@ -535,7 +509,6 @@ onMounted(async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .company-card {
     margin: 16px;

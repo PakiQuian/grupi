@@ -33,7 +33,6 @@ interface CompanyOption {
   text: string;
 }
 
-// Sort options
 const sortOptions = [
   {
     value: 'r.total-asc',
@@ -79,7 +78,6 @@ const sortOptions = [
   },
 ];
 
-// Pool status options for filter
 const poolStatusOptions = [
   { value: null, text: 'all' },
   { value: PoolStatus.AVAILABLE, text: 'pool_status.AVAILABLE' },
@@ -89,7 +87,6 @@ const poolStatusOptions = [
   { value: PoolStatus.FINISHED, text: 'pool_status.FINISHED' },
 ];
 
-// Request status options for filter
 const requestStatusOptions = [
   { value: null, text: 'all' },
   { value: RequestStatus.PENDING, text: 'request_status.pending' },
@@ -126,7 +123,6 @@ export function useMyRequestsPage() {
   const isLoadingProducts = ref(false);
   const isLoadingCompanies = ref(false);
 
-  // Watch pool status changes to reload requests
   watch(poolStatus, () => {
     if (baseSearch.value) {
       requestsEtag.value = null;
@@ -134,7 +130,6 @@ export function useMyRequestsPage() {
     }
   });
 
-  // Watch request status changes to reload requests
   watch(requestStatus, () => {
     if (baseSearch.value) {
       requestsEtag.value = null;
@@ -142,7 +137,6 @@ export function useMyRequestsPage() {
     }
   });
 
-  // Watch productId changes to reload requests
   watch(productId, () => {
     if (baseSearch.value) {
       requestsEtag.value = null;
@@ -150,7 +144,6 @@ export function useMyRequestsPage() {
     }
   });
 
-  // Watch companyId changes to reload requests
   watch(companyId, () => {
     if (baseSearch.value) {
       requestsEtag.value = null;
@@ -172,7 +165,6 @@ export function useMyRequestsPage() {
           newRequests.map(async (request: Request) => {
             const pool = await poolsStore.fetch(request.pool);
 
-            // Then fetch related data
             const product = await productsStore.fetch(pool.product);
             const location = await locationsStore.fetch(pool.location);
             const company = product ? await companiesStore.fetch(product.company) : null;
@@ -220,7 +212,6 @@ export function useMyRequestsPage() {
         user_id: userId,
       };
 
-      // Add optional filters
       if (baseSearch.value.filters.search) {
         params.search = baseSearch.value.filters.search;
       }
@@ -342,12 +333,10 @@ export function useMyRequestsPage() {
     await loadRequests();
   };
 
-  // Custom hasActiveFilters that includes pool status, request status, productId, and companyId
   const hasActiveFilters = computed(() => {
     return baseSearch.value.hasActiveFilters || poolStatus.value !== null || requestStatus.value !== null || productId.value !== null || companyId.value !== null;
   });
 
-  // Custom clearFilters that also resets pool status, request status, productId, and companyId
   const clearFilters = () => {
     poolStatus.value = null;
     requestStatus.value = null;

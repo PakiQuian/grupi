@@ -2,16 +2,15 @@
   <v-card class="pool-card shadow-card elevation-2" rounded="lg" hover @click="navigateToPool">
     <v-card-text class="pa-4">
       <v-row>
-        <!-- Left side - Pool information -->
+
         <v-col :cols="showProductDetails ? 8 : 12">
-          <!-- Product details (when showProductDetails is true) -->
+
           <div v-if="showProductDetails">
-            <!-- Product Name -->
+
             <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="enrichedPool.product.name">
               {{ enrichedPool.product.name || $t('product_detail.uncategorized') }}
             </h4>
 
-            <!-- Company -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-domain</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.company.name">
@@ -19,7 +18,6 @@
               </span>
             </div>
 
-            <!-- Category -->
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.category.name">
@@ -27,7 +25,6 @@
               </span>
             </div>
 
-            <!-- Location -->
             <div class="d-flex align-center mb-2">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-map-marker</v-icon>
               <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.location.name">
@@ -36,17 +33,14 @@
             </div>
           </div>
 
-          <!-- Location only (when showProductDetails is false) -->
           <div v-else class="mb-2">
             <h4 class="text-h6 font-weight-bold logo-color pb-1">{{ $t('pool_detail.pool_fallback') }} {{ $t('pool_location_in', { location: enrichedPool.location.name || $t('pool_detail.no_location') }) }}</h4>
           </div>
 
-          <!-- Price -->
           <h5 class="text-h6 font-weight-bold pt-2 mb-2">
             {{ formatCurrency(enrichedPool.pool.price) }}
           </h5>
 
-          <!-- Product Rating (when showProductDetails is true) -->
           <div v-if="showProductDetails" class="mb-2">
             <div v-if="enrichedPool.product.rating && enrichedPool.product.rating > 0" class="pb-2 d-flex align-center" :title="enrichedPool.product.rating.toFixed(1)">
               <v-rating :model-value="enrichedPool.product.rating" color="warning" density="compact" half-increments readonly size="small" empty-icon="mdi-star-outline" full-icon="mdi-star" half-icon="mdi-star-half-full" class="mr-2" />
@@ -57,7 +51,6 @@
             </div>
           </div>
 
-          <!-- Pool Status (shown when showing user request) -->
           <div v-if="showUserRequest" class="mt-2 mb-4">
             <p class="font-weight-bold mt-2 text-uppercase mb-0" :class="getStatusClass(enrichedPool.pool.status)">
               {{ $t(getStatusText(enrichedPool.pool.status)) }}
@@ -65,7 +58,6 @@
           </div>
         </v-col>
 
-        <!-- Right side - Product image (when showProductDetails is true) -->
         <v-col v-if="showProductDetails" cols="4" class="d-flex align-center">
           <v-img :src="enrichedPool.product.image || ''" :alt="enrichedPool.product.name || 'Product'" height="150" class="rounded" cover>
             <template v-slot:placeholder>
@@ -77,7 +69,6 @@
         </v-col>
       </v-row>
 
-      <!-- User Request Information (when showUserRequest is true) -->
       <div v-if="showUserRequest && userRequest">
         <v-divider class="mt-0 mb-3"></v-divider>
 
@@ -85,13 +76,11 @@
 
         <p class="text-body-1 mb-2">{{ $t('total') }}: {{ formatCurrency(enrichedPool.pool.price * userRequest.quantity) }}</p>
 
-        <!-- Request Status -->
         <p class="font-weight-bold text-uppercase" :class="getRequestStatusClass(userRequest.status, enrichedPool.pool.status)">
           {{ $t(getRequestStatusText(userRequest, enrichedPool)) }}
         </p>
       </div>
 
-      <!-- Progress Bar -->
       <div class="mt-2 mb-2">
         <v-progress-linear
           :model-value="acceptedPercentage"
@@ -101,7 +90,7 @@
           :class="['mb-1 progress-container', progressBarClass]"
           :title="$t('pool_progress', { percent: acceptedPercentage.toFixed(1) })"
         >
-          <!-- Pending requests overlay -->
+
           <template v-slot:default>
             <div :class="['bg-requests', pendingBarClass]" :style="{ width: pendingPercentage + '%', height: '100%', position: 'absolute', left: acceptedPercentage + '%' }"></div>
           </template>
@@ -146,7 +135,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const router = useRouter();
 
-// Computed properties
 const locationText = computed(() => {
   if (!props.enrichedPool.location || props.enrichedPool.location.id === null || props.enrichedPool.location.id === 1) {
     return 'No location';
@@ -164,7 +152,6 @@ const pendingPercentage = computed(() => {
   return (props.enrichedPool.pool.pendingRequestsSum * 100) / total;
 });
 
-// Smart border radius logic for progress bars
 const hasAccepted = computed(() => acceptedPercentage.value > 0);
 const hasPending = computed(() => pendingPercentage.value > 0);
 const totalProgress = computed(() => acceptedPercentage.value + pendingPercentage.value);
@@ -172,13 +159,11 @@ const totalProgress = computed(() => acceptedPercentage.value + pendingPercentag
 const progressBarClass = computed(() => {
   const classes = [];
 
-  // If no accepted items, green bar should be fully rounded
-  // If has accepted items, determine rounded corners based on content
   if (hasAccepted.value && hasPending.value) {
-    // Both bars exist - green bar should be rounded left, flat right
+
     classes.push('progress-bar-left-rounded');
   } else if (hasAccepted.value && !hasPending.value) {
-    // Only green bar - fully rounded if it fills completely, or rounded left if partial
+
     if (totalProgress.value >= 100) {
       classes.push('progress-bar-fully-rounded');
     } else {
@@ -194,16 +179,16 @@ const pendingBarClass = computed(() => {
 
   if (hasPending.value) {
     if (hasAccepted.value) {
-      // Blue bar follows green bar - flat left side
+
       if (totalProgress.value >= 100) {
-        // Blue bar reaches the end - rounded right
+
         classes.push('pending-bar-right-rounded');
       } else {
-        // Blue bar doesn't reach end - flat both sides
+
         classes.push('pending-bar-flat');
       }
     } else {
-      // Blue bar is alone - rounded left, conditionally rounded right
+
       if (totalProgress.value >= 100) {
         classes.push('pending-bar-fully-rounded');
       } else {
@@ -214,8 +199,6 @@ const pendingBarClass = computed(() => {
 
   return classes.join(' ');
 });
-
-// Helper functions
 
 const getProgressColor = (percentage: number): string => {
   if (percentage < 15) return 'error';
@@ -351,14 +334,12 @@ const navigateToPool = () => {
   text-overflow: ellipsis;
 }
 
-/* Base styling for pending requests */
 .bg-requests {
   background-color: rgba(var(--v-theme-info), 0.3);
   border-radius: 0;
   z-index: 1;
 }
 
-/* Smart border radius for pending (blue) bar */
 .pending-bar-fully-rounded {
   border-radius: 4px !important;
 }
@@ -375,7 +356,6 @@ const navigateToPool = () => {
   border-radius: 0 !important;
 }
 
-/* Status colors similar to Bootstrap classes */
 .text-error {
   color: rgb(var(--v-theme-error)) !important;
 }
@@ -396,7 +376,6 @@ const navigateToPool = () => {
   color: rgba(var(--v-theme-on-surface), 0.6) !important;
 }
 
-/* Progress bar styling */
 .v-progress-linear {
   border-radius: 0px;
   overflow: hidden;
@@ -407,7 +386,6 @@ const navigateToPool = () => {
   border-radius: 4px;
 }
 
-/* Smart border radius for accepted progress bar */
 .progress-container.progress-bar-fully-rounded {
   border-radius: 4px;
 }
@@ -424,12 +402,10 @@ const navigateToPool = () => {
   border-radius: 4px 0 0 4px;
 }
 
-/* Ensure the progress bar background has proper border radius */
 .progress-container :deep(.v-progress-linear__background) {
   border-radius: 4px;
 }
 
-/* Rating styles */
 .v-rating :deep(.v-icon) {
   color: rgb(var(--v-theme-warning)) !important;
   opacity: 1 !important;

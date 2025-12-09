@@ -44,7 +44,7 @@ watch(model, (val) => emit('update:modelValue', val));
 
 const handleSearch = () => {
   emit('search', model.value);
-  // Navigate to pools page with search query
+
   router.push({
     path: '/pools',
     query: { search: model.value || undefined },

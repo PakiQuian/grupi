@@ -68,7 +68,7 @@ public class Pool {
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
     private int deliveredRequestsSum;
 
-    /* default */ protected Pool() {
+     protected Pool() {
     }
 
     public Pool(

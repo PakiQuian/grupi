@@ -1,9 +1,9 @@
 <template>
   <v-container class="py-8 pool-detail-page" fluid>
     <div class="page-wrap">
-      <!-- Company Management Buttons -->
+
       <v-row v-if="isPoolOwner" class="mb-4" justify="center">
-        <!-- Edit Button (Available or Paused) -->
+
         <v-col v-if="canEdit" cols="12" sm="4" mx="auto">
           <v-btn color="primary" block @click="goToEdit">
             <v-icon start>mdi-pencil</v-icon>
@@ -11,7 +11,6 @@
           </v-btn>
         </v-col>
 
-        <!-- Pause Button (Available) -->
         <v-col v-if="pool?.status === PoolStatus.AVAILABLE" cols="12" sm="4" mx="auto">
           <v-btn color="info" block @click="handlePause" :loading="actionLoading">
             <v-icon start>mdi-pause</v-icon>
@@ -19,7 +18,6 @@
           </v-btn>
         </v-col>
 
-        <!-- Resume Button (Paused) -->
         <v-col v-if="pool?.status === PoolStatus.PAUSED" cols="12" sm="4" mx="auto">
           <v-btn color="info" block @click="handleResume" :loading="actionLoading">
             <v-icon start>mdi-play</v-icon>
@@ -27,7 +25,6 @@
           </v-btn>
         </v-col>
 
-        <!-- Start Delivery Button (Available/Paused, min reached) -->
         <v-col v-if="canStartDelivery" cols="12" sm="4" mx="auto">
           <v-btn color="warning" block @click="handleStartDelivery" :loading="actionLoading">
             <v-icon start>mdi-truck</v-icon>
@@ -35,7 +32,6 @@
           </v-btn>
         </v-col>
 
-        <!-- Cancel Button (Available/Paused, no accepted) -->
         <v-col v-if="canCancel" cols="12" sm="4" mx="auto">
           <v-btn color="error" block @click="showCancelDialog = true">
             <v-icon start>mdi-close-circle</v-icon>
@@ -43,7 +39,6 @@
           </v-btn>
         </v-col>
 
-        <!-- Finish Button (Delivering, all delivered) -->
         <v-col v-if="canFinish" cols="12" sm="4" mx="auto">
           <v-btn color="success" block @click="handleFinish" :loading="actionLoading">
             <v-icon start>mdi-flag-checkered</v-icon>
@@ -52,14 +47,13 @@
         </v-col>
       </v-row>
 
-      <!-- Two Column Layout -->
       <v-row>
-        <!-- Left Column: Pool Details & Request Form -->
+
         <v-col cols="12" md="7">
-          <!-- Pool Details Card -->
+
           <v-card class="elevation-3 rounded-xl mb-4">
             <v-card-text class="pa-6">
-              <!-- Header with title and company -->
+
               <div class="d-flex justify-space-between align-center mb-3">
                 <h2 class="text-h4 font-weight-bold">
                   <router-link v-if="product" :to="`/products/${product.id}`" class="product-link">
@@ -80,7 +74,6 @@
                 {{ formatCurrency(pool?.price || 0) }}
               </div>
 
-              <!-- Info chips -->
               <div class="d-flex flex-wrap ga-2 mb-4">
                 <v-chip size="small" prepend-icon="mdi-tag" variant="tonal">
                   {{ categoryName }}
@@ -90,7 +83,6 @@
                 </v-chip>
               </div>
 
-              <!-- Meta information -->
               <div class="text-body-2 text-medium-emphasis mb-2">
                 {{ t('pool_detail.created_on', { date: createdDate || t('pool_detail.unknown_date') }) }}
               </div>
@@ -100,10 +92,8 @@
                 {{ t('pool_detail.no_down_payment') }}
               </div>
 
-              <!-- Description -->
               <div class="text-body-1 my-4">{{ product?.description }}</div>
 
-              <!-- Progress Bar -->
               <div class="mt-4">
                 <v-progress-linear :model-value="progressPercent" height="16" :color="progressColor" bg-color="grey-lighten-3" class="mb-2" rounded>
                   <template #default>
@@ -115,23 +105,20 @@
             </v-card-text>
           </v-card>
 
-          <!-- Client Request Card -->
           <v-card v-if="!isPoolOwner && isClient" class="elevation-3 rounded-xl">
             <v-card-text class="pa-6">
-              <!-- No Request Yet - Show Form -->
+
               <template v-if="!userRequest && isPoolAvailable">
                 <h3 class="text-h5 font-weight-bold text-primary mb-4">
                   {{ t('pool_detail.make_your_request') }}
                 </h3>
 
-                <!-- Account validation warning -->
                 <v-alert v-if="!authStore.accountValidated" type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
                   <div class="text-body-2 font-weight-medium">
                     {{ t('pool_detail.validation_required') }}
                   </div>
                 </v-alert>
 
-                <!-- Down payment warning -->
                 <v-alert v-if="pool?.downPayment && pool.downPayment > 0" type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
                   <div class="text-body-2">
                     <strong>{{ t('pool_detail.down_payment_warning_title') }}</strong
@@ -146,7 +133,6 @@
                 </v-btn>
               </template>
 
-              <!-- Pool Not Available -->
               <template v-else-if="!userRequest && !isPoolAvailable">
                 <v-alert :type="poolStatusAlertType" variant="tonal" density="comfortable" :icon="poolStatusIcon">
                   <div class="text-body-2 font-weight-medium">
@@ -155,7 +141,6 @@
                 </v-alert>
               </template>
 
-              <!-- Has Request - Show Status -->
               <template v-if="userRequest">
                 <div class="d-flex justify-space-between align-center mb-3">
                   <h3 class="text-h5 font-weight-bold text-primary">
@@ -171,10 +156,8 @@
                   <div class="text-body-2 text-medium-emphasis mb-3">{{ $t('pool_detail.final_payment_amount') }}: {{ formatCurrency(userRequest.total * (1 - pool.downPayment / 100)) }}</div>
                 </template>
 
-                <!-- CBU Info -->
                 <div v-if="shouldShowCBU" class="text-body-2 font-weight-medium text-secondary mb-3">{{ t('pool_detail.company_cbu') }}: {{ company?.cbu }}</div>
 
-                <!-- Request Status -->
                 <div class="mb-3">
                   <span class="text-body-2 text-medium-emphasis">{{ t('pool_detail.status_label_text') }}: </span>
                   <v-chip :color="requestStatusColor" size="small" variant="flat" class="font-weight-bold">
@@ -182,9 +165,8 @@
                   </v-chip>
                 </div>
 
-                <!-- Action Buttons -->
                 <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2 compact-buttons-row">
-                  <!-- Down Payment Actions -->
+
                   <v-col v-if="pool?.downPayment && pool.downPayment > 0 && !userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>
@@ -204,7 +186,6 @@
                     </v-btn>
                   </v-col>
 
-                  <!-- Edit Request -->
                   <v-col v-if="canEditRequest" cols="12" class="compact-button-col">
                     <v-btn color="primary" block @click="openEditRequestDialog">
                       <v-icon start>mdi-pencil</v-icon>
@@ -213,7 +194,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Final Payment Actions -->
                 <v-row v-if="userRequest.status === RequestStatus.ACCEPTED && pool?.status === PoolStatus.DELIVERING" class="mt-2 compact-buttons-row">
                   <v-col v-if="!userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
@@ -239,7 +219,6 @@
           </v-card>
         </v-col>
 
-        <!-- Right Column: Product Image & Status -->
         <v-col cols="12" md="5">
           <v-card class="elevation-3 rounded-xl overflow-hidden">
             <v-img :src="productImage" :alt="product?.name" height="450" cover class="product-image">
@@ -256,7 +235,6 @@
         </v-col>
       </v-row>
 
-      <!-- Request Management Section (Company Only) -->
       <v-card v-if="isPoolOwner" class="elevation-3 rounded-xl mt-6" id="requests">
         <div class="request-tabs-bar d-flex align-center bg-primary">
           <v-tabs v-model="requestTab" bg-color="primary" dark class="flex-grow-1">
@@ -299,7 +277,6 @@
       </v-card>
     </div>
 
-    <!-- Join Pool Dialog -->
     <v-dialog v-model="showJoinDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -330,7 +307,6 @@
               required
             />
 
-            <!-- Real-time Price Calculation -->
             <v-card class="price-summary-card mb-4" variant="outlined">
               <v-card-text class="pa-4">
                 <div class="d-flex justify-space-between align-center mb-3">
@@ -360,7 +336,6 @@
               </v-card-text>
             </v-card>
 
-            <!-- Pool Status Info -->
             <v-alert type="info" variant="tonal" density="compact" class="mb-4" icon="mdi-information">
               <div class="text-body-2">
                 <div class="mb-1">
@@ -375,7 +350,6 @@
               </div>
             </v-alert>
 
-            <!-- Submit Button -->
             <v-btn type="submit" color="primary" size="large" block :loading="isSubmitting" class="join-btn mb-3" elevation="2">
               <template #prepend v-if="!isSubmitting">
                 <v-icon>mdi-check-circle</v-icon>
@@ -383,7 +357,6 @@
               {{ t('pool_detail.confirm_join') }}
             </v-btn>
 
-            <!-- Cancel Button -->
             <v-btn variant="outlined" color="grey" size="large" block @click="closeJoinDialog" :disabled="isSubmitting">
               <template #prepend>
                 <v-icon>mdi-close</v-icon>
@@ -395,7 +368,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Edit Request Dialog -->
     <v-dialog v-model="showEditRequestDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -440,7 +412,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Cancel Pool Confirmation Dialog -->
     <v-dialog v-model="showCancelDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -473,7 +444,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Upload Down Payment Dialog -->
     <v-dialog v-model="showUploadDownPaymentDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -523,7 +493,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Upload Final Payment Dialog -->
     <v-dialog v-model="showUploadFinalPaymentDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -573,7 +542,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Delete Request Confirmation Dialog -->
     <v-dialog v-model="showDeleteRequestDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -644,23 +612,19 @@ const location = ref<Location | null>(null);
 const isLoading = ref(true);
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-// Join dialog state
 const showJoinDialog = ref(false);
 const joinQuantity = ref<number>(1);
 const isSubmitting = ref(false);
 const joinForm = ref<any>(null);
 
-// Edit Request dialog state
 const showEditRequestDialog = ref(false);
 const editRequestQuantity = ref<number>(0);
 const editRequestForm = ref<any>(null);
 
-// Action loading state
 const actionLoading = ref(false);
 const showCancelDialog = ref(false);
 const showDeleteRequestDialog = ref(false);
 
-// Upload dialogs state
 const showUploadDownPaymentDialog = ref(false);
 const showUploadFinalPaymentDialog = ref(false);
 const downPaymentFile = ref<File | File[] | null>(null);
@@ -670,7 +634,6 @@ const uploadError = ref('');
 const uploadDownPaymentForm = ref<any>(null);
 const uploadFinalPaymentForm = ref<any>(null);
 
-// Requests management
 const requestTab = ref('pending');
 const pendingRequests = ref<Request[]>([]);
 const acceptedRequests = ref<Request[]>([]);
@@ -726,8 +689,6 @@ const progressColor = computed(() => {
   return 'success';
 });
 
-
-// Pool availability and ownership
 const isPoolAvailable = computed(() => pool.value?.status === PoolStatus.AVAILABLE);
 
 const isPoolOwner = computed(() => {
@@ -736,7 +697,6 @@ const isPoolOwner = computed(() => {
 
 const isClient = computed(() => authStore.isUser && authStore.isAuthenticated);
 
-// Pool management permissions
 const canEdit = computed(() => {
   return pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED;
 });
@@ -753,7 +713,6 @@ const canFinish = computed(() => {
   return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.acceptedRequestsCount || 0) === 0;
 });
 
-// Pool status display
 const poolStatusBadge = computed(() => {
   if (!pool.value) return '';
   switch (pool.value.status) {
@@ -820,14 +779,12 @@ const poolStatusMessage = computed(() => {
   }
 });
 
-// Request tabs visibility
 const showPendingTab = computed(() => pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED);
 
 const showAcceptedTab = computed(() => pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED || pool.value?.status === PoolStatus.DELIVERING);
 
 const showDeliveredTab = computed(() => pool.value?.status === PoolStatus.DELIVERING || pool.value?.status === PoolStatus.FINISHED);
 
-// Request status helpers
 const requestStatusColor = computed(() => {
   if (!userRequest.value) return 'grey';
   switch (userRequest.value.status) {
@@ -899,7 +856,6 @@ const canDeleteRequest = computed(() => {
   return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && userRequest.value?.status === RequestStatus.PENDING;
 });
 
-// Real-time calculations for join dialog
 const quantityRules = computed(() => [(v: any) => !!v || t('pool_detail.quantity_required'), (v: any) => (v && v >= 1) || t('pool_detail.quantity_min')]);
 
 const totalPrice = computed(() => {
@@ -925,7 +881,6 @@ const remainingUnitsNeeded = computed(() => {
   return Math.max(0, remaining);
 });
 
-// Load pool data
 const loadPool = async () => {
   const id = Number((route.params as { id?: string }).id);
   if (Number.isNaN(id)) {
@@ -953,14 +908,11 @@ const loadPool = async () => {
   }
 };
 
-// Load requests for company owners
 const loadRequests = async () => {
   if (!pool.value?.requests || !isPoolOwner.value) return;
 
   try {
     requestsLoading.value = true;
-
-    // Fetch requests by status using the pool's requests URI
 
     const [pending, accepted, delivered, rejected] = await Promise.all([
       requestService.list({ pool_id: pool.value.id, status: RequestStatus.PENDING }),
@@ -984,7 +936,6 @@ const loadRequests = async () => {
   }
 };
 
-// Load user's own request
 const loadUserRequest = async () => {
   if (!authStore.isUser || !pool.value) return;
 
@@ -1011,7 +962,6 @@ const loadPoolAndRequests = async () => {
   }
 };
 
-// Pool management actions
 const handlePause = async () => {
   if (!pool.value) return;
   try {
@@ -1099,7 +1049,6 @@ const handleDeleteRequest = async () => {
   }
 };
 
-// Navigation
 const goBack = () => {
   router.push('/pools');
 };
@@ -1142,14 +1091,13 @@ const viewReceipt = async (documentId: number) => {
     const blob = await documentService.getById(documentId);
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
-    // Clean up the URL object after a delay to allow the new tab to load
+
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
     handleApiError(error);
   }
 };
 
-// Upload dialog handlers
 const openUploadDownPaymentDialog = () => {
   downPaymentFile.value = null;
   uploadError.value = '';
@@ -1189,7 +1137,6 @@ const handleUploadDownPayment = async () => {
     isUploading.value = true;
     uploadError.value = '';
 
-    // Handle both single file and array of files
     const file = Array.isArray(downPaymentFile.value) ? downPaymentFile.value[0] : downPaymentFile.value;
 
     if (!file || !(file instanceof File)) {
@@ -1197,10 +1144,8 @@ const handleUploadDownPayment = async () => {
       return;
     }
 
-    // First upload the document
     const document = await documentService.uploadReceipt(file);
 
-    // Then update the request with the document ID
     await requestService.uploadDownPayment(userRequest.value.id, document.id);
 
     showSuccess('pool_detail.down_payment_uploaded');
@@ -1229,7 +1174,6 @@ const handleUploadFinalPayment = async () => {
     isUploading.value = true;
     uploadError.value = '';
 
-    // Handle both single file and array of files
     const file = Array.isArray(finalPaymentFile.value) ? finalPaymentFile.value[0] : finalPaymentFile.value;
 
     if (!file || !(file instanceof File)) {
@@ -1237,10 +1181,8 @@ const handleUploadFinalPayment = async () => {
       return;
     }
 
-    // First upload the document
     const document = await documentService.uploadReceipt(file);
 
-    // Then update the request with the document ID
     await requestService.uploadFinalPayment(userRequest.value.id, document.id);
 
     showSuccess('pool_detail.final_payment_uploaded');
@@ -1254,7 +1196,6 @@ const handleUploadFinalPayment = async () => {
   }
 };
 
-// Join dialog
 const openJoinDialog = () => {
   if (!isPoolAvailable.value) {
     showError('pool_detail.pool_not_available');
@@ -1277,7 +1218,6 @@ const handleJoinPool = async () => {
 
   if (!pool.value?.id) return;
 
-  // Double-check pool is available
   if (!isPoolAvailable.value) {
     showError('pool_detail.pool_not_available');
     closeJoinDialog();
@@ -1297,19 +1237,17 @@ const handleJoinPool = async () => {
   }
 };
 
-// File validation rules
 const fileRules = [
   (v: File | File[] | null) => {
     if (!v) return 'pool_detail.file_required';
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file || !(file instanceof File)) return 'pool_detail.file_required';
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
       return 'pool_detail.invalid_file_type';
     }
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
       return 'pool_detail.file_too_large';
     }
@@ -1371,7 +1309,6 @@ onMounted(() => {
   color: white;
 }
 
-/* Join Dialog Styles */
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -1413,7 +1350,6 @@ onMounted(() => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .join-dialog-card :deep(.v-text-field .v-field) {
   border-radius: 12px;
   background: #f8f9fa;
@@ -1435,7 +1371,6 @@ onMounted(() => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Price Summary Card */
 .price-summary-card {
   border: 2px solid rgba(var(--v-theme-primary), 0.2) !important;
   background: linear-gradient(135deg, rgba(var(--v-theme-primary), 0.03), rgba(var(--v-theme-secondary), 0.03));
@@ -1448,7 +1383,6 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-primary), 0.1);
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1468,7 +1402,6 @@ onMounted(() => {
   border-color: rgba(var(--v-theme-primary), 0.3) !important;
 }
 
-/* Dialog Action Buttons */
 .dialog-action-btn {
   font-weight: 600;
   text-transform: none;
@@ -1482,13 +1415,11 @@ onMounted(() => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
 }
 
-/* Full width buttons in forms */
 .join-dialog-card .v-card-text .v-btn[type='submit'],
 .join-dialog-card .v-card-text .v-btn.block {
   width: 100% !important;
 }
 
-/* Company Chip Styling */
 .company-chip {
   cursor: pointer !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1520,12 +1451,10 @@ onMounted(() => {
   transform: scale(1.1);
 }
 
-/* Dark theme company chip */
 .v-theme--dark .company-chip:hover {
   box-shadow: 0 6px 20px rgba(var(--v-theme-primary), 0.6) !important;
 }
 
-/* Buttons in card-actions should be properly spaced */
 .join-dialog-card .v-card-actions {
   display: flex;
   justify-content: flex-end;
@@ -1562,7 +1491,6 @@ onMounted(() => {
   height: 40px;
 }
 
-/* Compact button spacing */
 .compact-buttons-row {
   margin-bottom: 0 !important;
 }

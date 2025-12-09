@@ -1,11 +1,11 @@
 <template>
   <div class="products-page">
-    <!-- Search Section -->
+
     <v-container fluid>
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-            <!-- Search Input -->
+
             <v-form
               @submit.prevent="handleSearch"
               ref="searchForm"
@@ -26,7 +26,6 @@
               />
             </v-form>
 
-            <!-- Action Buttons -->
             <v-btn
               type="submit"
               color="primary"
@@ -56,7 +55,7 @@
       </v-row>
 
       <v-row>
-        <!-- Filters Sidebar -->
+
         <v-col cols="12" md="3" lg="3" xl="3" class="mb-4">
           <v-card class="filters-card elevation-2 rounded-xl sticky-filters">
             <v-card-title class="px-4 py-3 bg-primary text-white">
@@ -64,7 +63,7 @@
               {{ $t('filters') }}
             </v-card-title>
             <v-card-text class="pa-4">
-              <!-- Total Results -->
+
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-1">
                   {{ $t('total') }}:
@@ -74,7 +73,6 @@
                 </h6>
               </div>
 
-              <!-- Company Filter -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('company') }}</h6>
                 <v-select
@@ -92,7 +90,6 @@
                 />
               </div>
 
-              <!-- Price Range -->
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">
                   {{ $t('price_range') }}
@@ -125,7 +122,6 @@
                 </v-row>
               </div>
 
-              <!-- Category Filter -->
               <div v-if="categories.length > 0" class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">
                   {{ $t('categories') }}
@@ -160,9 +156,8 @@
           </v-card>
         </v-col>
 
-        <!-- Products Section -->
         <v-col cols="12" md="9" lg="9" xl="9">
-          <!-- Sort Controls -->
+
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
@@ -195,7 +190,6 @@
             </v-menu>
           </div>
 
-          <!-- Empty State -->
           <div
             v-if="products.length === 0 && !isLoading"
             class="text-center py-8"
@@ -218,9 +212,8 @@
             </v-btn>
           </div>
 
-          <!-- Products Grid -->
           <v-row v-else>
-            <!-- Loading Skeletons -->
+
             <template v-if="isLoading">
               <v-col
                 v-for="n in 8"
@@ -235,7 +228,6 @@
               </v-col>
             </template>
 
-            <!-- Products -->
             <template v-else>
               <v-col
                 v-for="data in products"
@@ -250,7 +242,6 @@
             </template>
           </v-row>
 
-          <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
             <v-pagination
               v-model="currentPage"
@@ -271,32 +262,26 @@ import { ref, computed, onMounted } from "vue";
 import ProductCard from "@/components/ProductCard.vue";
 import { useProductsPage } from "@/composables/useProductsPage";
 
-// Composables
 const productsPage = useProductsPage();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const {
-  // Data
+
   products,
   companies,
   categories,
   sortOptions,
 
-  // State
   isLoading,
   isSearching,
   filters,
   pagination,
 
-  // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
 
-  // Methods
   handleSearch,
   applyFilters,
   clearFilters,
@@ -306,12 +291,10 @@ const {
   initialize,
 } = productsPage;
 
-// Computed for template compatibility
 const totalProducts = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
 const totalPages = computed(() => pagination.totalPages);
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -397,12 +380,12 @@ onMounted(() => {
   top: 80px;
   max-height: calc(100vh - 100px);
   overflow-y: auto;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .sticky-filters::-webkit-scrollbar {
-  /* WebKit */
+
   width: 0;
   height: 0;
 }
@@ -436,7 +419,6 @@ onMounted(() => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
-/* Mobile responsiveness */
 @media (max-width: 960px) {
   .sticky-filters {
     position: relative;

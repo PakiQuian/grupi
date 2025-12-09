@@ -1,13 +1,12 @@
 <template>
   <div class="my-products-page">
     <v-container fluid>
-      <!-- Header Section -->
+
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
             <v-col cols="12" md="3"> </v-col>
 
-            <!-- Search Bar -->
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
@@ -36,7 +35,6 @@
               </div>
             </v-col>
 
-            <!-- Create Product Button -->
             <v-col cols="12" md="3" class="text-center text-md-right">
               <v-btn color="primary" size="large" class="create-btn elevation-6 rounded-xl" to="/products/create" prepend-icon="mdi-plus-circle"> {{ $t('create_product') }} </v-btn>
             </v-col>
@@ -44,10 +42,9 @@
         </v-col>
       </v-row>
 
-      <!-- Content Section -->
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">
-          <!-- Sort Controls -->
+
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
@@ -74,7 +71,6 @@
             </v-menu>
           </div>
 
-          <!-- Empty State -->
           <div v-if="products.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No products found" max-width="250" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">
@@ -84,16 +80,14 @@
             <v-btn v-else color="primary" variant="elevated" to="/products/create" prepend-icon="mdi-plus-circle"> {{ $t('create_your_first_product') }} </v-btn>
           </div>
 
-          <!-- Products Grid -->
           <v-row v-else>
-            <!-- Loading Skeletons -->
+
             <template v-if="isLoading">
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6">
                 <v-skeleton-loader type="card" />
               </v-col>
             </template>
 
-            <!-- Products -->
             <template v-else>
               <v-col v-for="data in products" :key="data.product.id" cols="12" sm="6">
                 <ProductCard :product="data.product" :company="data.company" :category="data.category" :my-product="true" @delete="handleDeleteProduct" />
@@ -101,7 +95,6 @@
             </template>
           </v-row>
 
-          <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
             <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
           </div>
@@ -109,7 +102,6 @@
       </v-row>
     </v-container>
 
-    <!-- Delete Confirmation Dialog -->
     <v-dialog v-model="deleteDialog" max-width="560">
       <v-card class="delete-dialog-card elevation-12 rounded-xl">
         <div class="delete-dialog__header pa-6">
@@ -186,32 +178,26 @@ definePage({
   },
 });
 
-// Composables
 const myProductsPage = useMyProductsPage();
 const { showSuccess, showError } = useNotifications();
 const { locale } = useI18n();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const {
-  // Data
+
   products,
   sortOptions,
 
-  // State
   isLoading,
   isSearching,
   filters,
   pagination,
 
-  // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
 
-  // Methods
   handleSearch,
   applyFilters,
   clearFilters,
@@ -221,7 +207,6 @@ const {
   loadProducts,
 } = myProductsPage;
 
-// Delete functionality
 const deleteDialog = ref(false);
 const isDeleting = ref(false);
 const productToDeleteId = ref<number | null>(null);
@@ -231,7 +216,6 @@ type ProductListItem = {
   company?: Company;
   category?: Category;
 };
-
 
 const truncateText = (text: string, maxLength: number): string => {
   if (!text) return '';
@@ -307,11 +291,9 @@ watch(deleteDialog, (isOpen) => {
   }
 });
 
-// Computed for template compatibility
 const currentPage = computed(() => pagination.currentPage);
 const totalPages = computed(() => pagination.totalPages);
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -400,11 +382,11 @@ onMounted(() => {
 
 .delete-dialog-card {
   overflow: hidden;
-  background: rgb(var(--v-theme-surface)); /* solid background, no transparency */
+  background: rgb(var(--v-theme-surface));
 }
 
 .v-theme--dark .delete-dialog-card {
-  background: #1e1e1e; /* solid dark background, no transparency */
+  background: #1e1e1e;
 }
 
 .delete-dialog__header {
@@ -506,7 +488,6 @@ onMounted(() => {
   padding: 0 20px;
 }
 
-/* Mobile responsiveness */
 @media (max-width: 960px) {
   .my-products-page {
     padding-top: 1rem;

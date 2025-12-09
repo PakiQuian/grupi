@@ -60,7 +60,7 @@ export class CompanyService {
   async getById(id: number): Promise<Company> {
     const response = await api.get(`/companies/${id}`, {
       headers: {
-        // Explicitly requesting the specific version/format
+
         Accept: 'application/vnd.grupi.company.v1+json',
       },
     });

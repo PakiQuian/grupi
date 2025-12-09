@@ -25,7 +25,7 @@ export class ResourceCache<T> {
   }
 
   async get(uri: string, customHeaders?: Record<string, string> | null): Promise<T> {
-    // 1. Request Coalescing
+
     if (this.inflight.has(uri)) {
       return this.inflight.get(uri)!;
     }

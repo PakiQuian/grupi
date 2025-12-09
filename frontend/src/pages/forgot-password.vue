@@ -19,12 +19,11 @@
             </v-card-title>
 
             <v-card-text class="pa-8">
-              <!-- Instructions -->
+
               <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-information-outline">
                 <div class="text-body-2">{{ $t('recover_password_subtitle') }}</div>
               </v-alert>
 
-              <!-- Email Form -->
               <v-form @submit.prevent="handleSubmit" ref="emailForm" class="forgot-password-form">
                 <v-text-field
                   v-model="form.email"
@@ -78,34 +77,27 @@ definePage({
   },
 });
 
-// Composables
 const router = useRouter();
 const { t } = useI18n();
 const { showSuccess, showError } = useNotifications();
 
-// Refs
 const emailForm = ref();
 const isLoading = ref(false);
 
-// Form data
 const form = reactive({
   email: '',
 });
 
-// Field-specific errors
 const formErrors = ref({
   email: '',
 });
 
-// Computed
 const isFormValid = computed(() => {
   return form.email && form.email.includes('@');
 });
 
-// Validation rules
 const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
-// Handle form submission
 const handleSubmit = async () => {
   if (!emailForm.value) return;
 
@@ -116,12 +108,11 @@ const handleSubmit = async () => {
 
   try {
     formErrors.value = { email: '' };
-    // Call password recovery API
+
     await userService.requestPasswordRecovery({ email: form.email });
 
     showSuccess(t('recovery_email_sent_toast'));
-    
-    // Redirect to reset password page with email parameter
+
     router.push({ path: '/reset-password', query: { email: form.email } });
   } catch (error: any) {
     console.error('Password recovery request failed:', error);
@@ -260,7 +251,6 @@ const handleSubmit = async () => {
   border-radius: 12px;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .forgot-password-page {
   background: #121212 !important;
 }
@@ -279,7 +269,6 @@ const handleSubmit = async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .forgot-password-card {
     margin: 16px;
@@ -294,7 +283,6 @@ const handleSubmit = async () => {
   }
 }
 
-/* Loading state improvements */
 .v-btn--loading {
   pointer-events: none;
 }
@@ -303,7 +291,6 @@ const handleSubmit = async () => {
   opacity: 0.6 !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field) {
   border-radius: 12px;
   background: #f8f9fa;

@@ -1,16 +1,15 @@
 <template>
   <div class="my-pools-page">
     <v-container fluid>
-      <!-- Filters Row -->
+
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
             <v-col cols="12" md="3"> </v-col>
 
-            <!-- Search Bar -->
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
-                <!-- Search Input -->
+
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
@@ -27,7 +26,6 @@
                   />
                 </v-form>
 
-                <!-- Action Buttons -->
                 <v-btn type="submit" color="primary" size="x-large" class="search-btn elevation-6 rounded-xl" :loading="isSearching" @click="handleSearch" icon>
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
@@ -38,7 +36,6 @@
               </div>
             </v-col>
 
-            <!-- Create Pool Button -->
             <v-col cols="12" md="3" class="text-center text-md-right">
               <v-tooltip v-if="!hasCbu" :text="$t('cbu_required_create_pool')">
                 <template v-slot:activator="{ props: tooltipProps }">
@@ -55,10 +52,9 @@
         </v-col>
       </v-row>
 
-      <!-- Filter and Sort Row -->
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center ga-3">
-          <!-- Status Filter Menu -->
+
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-box-outline">
@@ -73,7 +69,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Product Filter Menu -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
@@ -88,7 +83,6 @@
             </v-list>
           </v-menu>
 
-          <!-- Sort Dropdown -->
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-sort">
@@ -108,14 +102,12 @@
         </v-col>
       </v-row>
 
-      <!-- Results Count -->
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
           <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedPools.length }} {{ $t('of') }} {{ pagination.totalItems }} {{ $t('pools') }}</p>
         </v-col>
       </v-row>
 
-      <!-- Empty State -->
       <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-12">
         <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
@@ -125,10 +117,9 @@
         <v-btn v-else-if="hasCbu" color="primary" variant="elevated" @click="createPool" prepend-icon="mdi-plus-circle"> {{ $t('create_your_first_pool') }} </v-btn>
       </div>
 
-      <!-- Pools Grid -->
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="8">
-          <!-- Loading Skeletons -->
+
           <template v-if="isLoading">
             <v-row>
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -137,7 +128,6 @@
             </v-row>
           </template>
 
-          <!-- Pool Cards -->
           <template v-else>
             <v-row>
               <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -148,7 +138,6 @@
         </v-col>
       </v-row>
 
-      <!-- Pagination -->
       <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center">
           <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
@@ -173,23 +162,19 @@ definePage({
   },
 });
 
-// Composables
 const myPoolsPage = useMyPoolsPage();
 const authStore = useAuthStore();
 const router = useRouter();
 
-// Template refs
 const searchForm = ref();
 
-// Destructure for template usage
 const {
-  // Data
+
   enrichedPools,
   sortOptions,
   statusOptions,
   productOptions,
 
-  // State
   isLoading,
   isSearching,
   filters,
@@ -198,12 +183,10 @@ const {
   productId,
   isLoadingProducts,
 
-  // Computed
   hasActiveFilters,
   currentSort,
   currentSortText,
 
-  // Methods
   handleSearch,
   clearFilters,
   handlePageChange,
@@ -213,29 +196,24 @@ const {
   initialize,
 } = myPoolsPage;
 
-// Check if company has CBU
 const hasCbu = computed(() => {
   return authStore.currentCompany?.cbu !== null && authStore.currentCompany?.cbu !== undefined && authStore.currentCompany?.cbu !== '';
 });
 
-// Get current status text for display
 const currentStatusText = computed(() => {
   const option = statusOptions.find((opt: { value: any; text: string }) => opt.value === status.value);
   return option ? option.text : 'all';
 });
 
-// Get current product text for display
 const currentProductText = computed(() => {
   const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
   return option ? option.text : 'all';
 });
 
-// Actions
 const createPool = () => {
   router.push('/pools/create');
 };
 
-// Lifecycle
 onMounted(() => {
   initialize();
 });
@@ -328,7 +306,6 @@ onMounted(() => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .my-pools-page {
     padding-top: 1rem;

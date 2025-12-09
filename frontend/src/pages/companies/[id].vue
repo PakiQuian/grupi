@@ -1,10 +1,10 @@
 <template>
   <v-container class="py-8 company-detail-page" fluid>
     <div class="page-wrap">
-      <!-- Company Hero Section -->
+
       <v-card class="company-hero elevation-3 rounded-xl mb-8">
         <v-row class="ma-0" no-gutters align="start">
-          <!-- Company Image -->
+
           <v-col cols="12" md="5" class="image-col d-flex align-center justify-center pa-8">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100 w-100" />
             <v-img v-else-if="companyImage" :src="companyImage" :alt="company?.name" max-height="400" max-width="400" contain class="company-image rounded-xl">
@@ -20,13 +20,12 @@
             <v-img v-else src="@/assets/empty.svg" alt="No image" max-height="400" max-width="400" contain class="empty-image rounded-xl" />
           </v-col>
 
-          <!-- Company Details -->
           <v-col cols="12" md="7" class="pa-8 d-flex flex-column">
             <div v-if="isLoading">
               <v-skeleton-loader type="heading, text@4, actions"></v-skeleton-loader>
             </div>
             <div v-else-if="company">
-              <!-- Company Name with Validation Badge -->
+
               <div class="d-flex align-center justify-space-between mb-4 flex-wrap">
                 <h1 class="text-h3 font-weight-bold">{{ company.name }}</h1>
                 <v-chip :color="company.validated ? 'success' : 'warning'" variant="flat" size="large" :prepend-icon="company.validated ? 'mdi-check-circle' : 'mdi-clock-alert'" class="status-chip">
@@ -34,17 +33,15 @@
                 </v-chip>
               </div>
 
-              <!-- Contact Information -->
               <v-card class="info-card elevation-1 rounded-lg mb-4" variant="outlined">
                 <v-card-text class="pa-4">
                   <div class="d-flex flex-column ga-3">
-                    <!-- Address -->
+
                     <div v-if="company.address" class="d-flex align-center">
                       <v-icon color="primary" class="mr-3">mdi-map-marker</v-icon>
                       <span class="text-body-1">{{ company.address }}</span>
                     </div>
 
-                    <!-- Email -->
                     <div v-if="company.email" class="d-flex align-center">
                       <v-icon color="primary" class="mr-3">mdi-email</v-icon>
                       <a :href="`mailto:${company.email}`" class="text-body-1 text-primary text-decoration-none">
@@ -52,7 +49,6 @@
                       </a>
                     </div>
 
-                    <!-- Phone -->
                     <div v-if="company.phone" class="d-flex align-center">
                       <v-icon color="primary" class="mr-3">mdi-phone</v-icon>
                       <a :href="`tel:${company.phone}`" class="text-body-1 text-primary text-decoration-none">
@@ -60,7 +56,6 @@
                       </a>
                     </div>
 
-                    <!-- CBU -->
                     <div v-if="company.cbu" class="d-flex align-center">
                       <v-icon color="primary" class="mr-3">mdi-bank</v-icon>
                       <span class="text-body-1 font-weight-medium">{{ company.cbu }}</span>
@@ -69,11 +64,10 @@
                 </v-card-text>
               </v-card>
 
-              <!-- Company Statistics -->
               <v-card class="stats-card elevation-1 rounded-lg mt-4" variant="outlined">
                 <v-card-text class="pa-4">
                   <div class="d-flex flex-column ga-3">
-                    <!-- Total Products -->
+
                     <div class="d-flex align-center justify-space-between">
                       <div class="d-flex align-center">
                         <v-icon color="primary" size="small" class="mr-2">mdi-package-variant</v-icon>
@@ -82,7 +76,6 @@
                       <span class="text-body-1 font-weight-bold text-primary">{{ totalProductsCount }}</span>
                     </div>
 
-                    <!-- Average Rating -->
                     <div v-if="averageRating > 0" class="d-flex align-center justify-space-between">
                       <div class="d-flex align-center">
                         <v-icon color="warning" size="small" class="mr-2">mdi-star</v-icon>
@@ -94,7 +87,6 @@
                       </div>
                     </div>
 
-                    <!-- Categories -->
                     <div v-if="companyCategories.length > 0">
                       <div class="d-flex align-center mb-2">
                         <v-icon color="primary" size="small" class="mr-2">mdi-tag-multiple</v-icon>
@@ -117,7 +109,6 @@
         </v-row>
       </v-card>
 
-      <!-- Popular Products Section -->
       <section v-if="products.length > 0" class="mt-8 section-block">
         <div class="section-header mb-4">
           <h2 class="text-h5 font-weight-bold section-title">
@@ -129,7 +120,6 @@
           </p>
         </div>
 
-        <!-- Products Grid -->
         <v-row>
           <template v-if="isLoadingProducts">
             <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="4" lg="3">
@@ -143,7 +133,6 @@
           </template>
         </v-row>
 
-        <!-- View All Products Button -->
         <div v-if="totalProductsCount > products.length" class="d-flex justify-center mt-6">
           <v-btn color="primary" variant="outlined" size="large" @click="viewAllProducts" prepend-icon="mdi-arrow-right">
             {{ $t('company_detail.view_all_products') }}
@@ -151,7 +140,6 @@
         </div>
       </section>
 
-      <!-- Empty Products State -->
       <section v-else-if="!isLoadingProducts" class="mt-8 section-block">
         <v-card class="elevation-1 rounded-xl">
           <v-card-text class="text-center py-12">
@@ -213,7 +201,6 @@ const loadCompany = async () => {
     const fetched = await companyService.getById(id);
     company.value = fetched;
 
-    // Load products for this company
     await loadProducts(id);
   } catch (error) {
     console.error('Failed to load company:', error);
@@ -230,17 +217,14 @@ const loadProducts = async (companyId: number) => {
     totalProductsCount.value = response.totalCount;
     allProducts.value = response.data;
 
-    // Get popular products (first 12, already sorted by rating desc from API)
-    // Also sort locally to ensure proper ordering
     const sortedProducts = [...response.data].sort((a, b) => {
       const ratingA = a.rating || 0;
       const ratingB = b.rating || 0;
-      return ratingB - ratingA; // Descending order
+      return ratingB - ratingA;
     });
 
     const popularProducts = sortedProducts.slice(0, 12);
 
-    // Enrich products with company and category data
     const enriched = await Promise.all(
       popularProducts.map(async (p) => {
         const comp = p.company ? await companiesStore.fetch(p.company) : undefined;
@@ -263,7 +247,6 @@ const loadProducts = async (companyId: number) => {
   }
 };
 
-// Computed statistics
 const averageRating = computed(() => {
   if (allProducts.value.length === 0) return 0;
   const totalRating = allProducts.value.reduce((sum, p) => sum + (p.rating || 0), 0);
@@ -389,13 +372,11 @@ onMounted(() => {
   align-items: center;
 }
 
-/* Link hover effects */
 a.text-primary:hover {
   text-decoration: underline !important;
   opacity: 0.8;
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .company-hero .v-row {
     flex-direction: column-reverse;

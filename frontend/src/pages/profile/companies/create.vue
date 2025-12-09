@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="companyForm">
-                <!-- Company Name -->
+
                 <v-text-field
                   v-model="form.name"
                   :label="$t('company_name')"
@@ -34,7 +34,6 @@
                   required
                 />
 
-                <!-- Email and Phone Row -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -70,7 +69,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Address -->
                 <v-text-field
                   v-model="form.address"
                   :label="$t('address')"
@@ -86,7 +84,6 @@
                   required
                 />
 
-                <!-- CBU -->
                 <v-text-field
                   v-model="form.cbu"
                   :label="$t('cbu')"
@@ -102,7 +99,6 @@
                   required
                 />
 
-                <!-- Image Upload (Required) -->
                 <v-card class="image-upload-card mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -138,7 +134,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="company-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-plus-circle</v-icon>
@@ -146,7 +141,6 @@
                   {{ $t('submit') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -172,13 +166,11 @@ import { useAuthStore } from '@/stores/auth';
 import type { CreateCompanyData } from '@/services/CompanyService';
 import { UserRole } from '@/models/UserRole';
 
-// Composables
 const router = useRouter();
 const { t } = useI18n();
 const { showSuccess, handleApiError } = useNotifications();
 const authStore = useAuthStore();
 
-// Refs
 const companyForm = ref();
 const isLoading = ref(false);
 const imageFile = ref<File | File[] | null>(null);
@@ -191,7 +183,6 @@ definePage({
   },
 });
 
-// Form data
 const form = ref<CreateCompanyData>({
   name: '',
   address: '',
@@ -201,7 +192,6 @@ const form = ref<CreateCompanyData>({
   imageId: 0,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   name: '',
   email: '',
@@ -211,12 +201,10 @@ const fieldErrors = ref({
   document: '',
 });
 
-// Computed
 const isFormValid = computed(() => {
   return form.value.name && form.value.email && form.value.address && form.value.phone && form.value.cbu && imageFile.value !== null;
 });
 
-// Validation rules
 const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
@@ -255,7 +243,6 @@ const imageRules = [
   (v: File | File[] | null) => {
     if (!v) return t('company_image_required');
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return t('company_image_required');
 
@@ -265,23 +252,20 @@ const imageRules = [
   (v: File | File[] | null) => {
     if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
-    const maxSize = 10 * 1024 * 1024; // 10MB
+    const maxSize = 10 * 1024 * 1024;
     return file.size <= maxSize || t('file_size_exceeds_limit');
   },
 ];
 
-// Methods
 const handleImageChange = () => {
   if (!imageFile.value) {
     imagePreview.value = null;
     return;
   }
 
-  // Handle both single file and array of files
   const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
   if (!file || !(file instanceof File)) {
@@ -289,14 +273,12 @@ const handleImageChange = () => {
     return;
   }
 
-  // Create preview only - don't upload yet
   const reader = new FileReader();
   reader.onload = (e) => {
     imagePreview.value = e.target?.result as string;
   };
   reader.readAsDataURL(file);
 
-  // Clear any previous errors
   fieldErrors.value.document = '';
 };
 
@@ -313,7 +295,7 @@ const handleCreate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       name: '',
       email: '',
@@ -323,7 +305,6 @@ const handleCreate = async () => {
       document: '',
     };
 
-    // Upload image first
     const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
     if (!file || !(file instanceof File)) {
       fieldErrors.value.document = t('company_image_required');
@@ -333,7 +314,6 @@ const handleCreate = async () => {
 
     const document = await documentService.upload(file);
 
-    // Create company with uploaded image
     const companyData: CreateCompanyData = {
       ...form.value,
       imageId: document.id,
@@ -341,12 +321,10 @@ const handleCreate = async () => {
 
     await companyService.create(companyData);
 
-    // Refresh user and company data
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
     showSuccess(t('company_info_added_success'));
 
-    // Redirect to profile page
     router.push('/profile');
   } catch (err) {
     console.error('Company creation failed:', err);
@@ -422,7 +400,6 @@ const handleCancel = () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-file-input :deep(.v-field) {
   border-radius: 12px;
@@ -449,7 +426,6 @@ const handleCancel = () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .company-create-page {
   background: #121212 !important;
 }
@@ -478,7 +454,6 @@ const handleCancel = () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .company-card {
     margin: 16px;

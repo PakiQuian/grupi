@@ -11,12 +11,11 @@
       </v-card-title>
 
       <v-card-text class="pa-6">
-        <!-- Loading State / Skeleton -->
+
         <div v-if="isLoading" class="py-6">
           <v-skeleton-loader type="article, table" />
         </div>
 
-        <!-- Empty State -->
         <div v-else-if="enrichedReports.length === 0" class="text-center py-12">
           <v-img src="@/assets/empty.svg" alt="No reports" max-width="250" class="mx-auto mb-4" />
           <h3 class="text-h6 text-medium-emphasis mb-2">
@@ -24,13 +23,11 @@
           </h3>
         </div>
 
-        <!-- Reports Content -->
         <div v-else>
           <h3 class="text-h6 text-center mb-4 font-weight-bold">
             {{ $t('admin.reports_for_user', [enrichedUser?.user.email || '']) }}
           </h3>
 
-          <!-- Sort Dropdown -->
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props: menuProps }">
@@ -50,7 +47,6 @@
             </v-menu>
           </div>
 
-          <!-- Reports Table -->
           <v-card class="elevation-2 rounded-lg">
             <v-card-text class="pa-0">
               <div class="table-responsive">
@@ -81,7 +77,6 @@
             </v-card-text>
           </v-card>
 
-          <!-- Pagination -->
           <div v-if="totalPages > 1" class="d-flex justify-center mt-4">
             <v-pagination v-model="currentPage" :length="totalPages" :total-visible="5" color="primary" size="small" />
           </div>
@@ -131,11 +126,9 @@ const isLoading = ref(false);
 const rawReports = ref<Report[]>([]);
 const enrichedReports = ref<EnrichedReport[]>([]);
 
-// Sorting
 const sortBy = ref('createdAt');
 const sortDesc = ref(true);
 
-// Pagination
 const currentPage = ref(1);
 const pageSize = 10;
 
@@ -163,7 +156,6 @@ const currentSortLabel = computed(() => {
   return option?.label || sortOptions[1].label;
 });
 
-// Watch rawReports and enrich them (pattern similar to useProductsPage)
 watch(
   rawReports,
   async (newReports) => {
@@ -237,7 +229,7 @@ watch(
 watch(dialog, (newValue) => {
   emit('update:modelValue', newValue);
   if (!newValue) {
-    // Reset state when closing
+
     rawReports.value = [];
     enrichedReports.value = [];
     currentPage.value = 1;
@@ -249,7 +241,7 @@ const loadReports = async () => {
 
   isLoading.value = true;
   try {
-    // Fetch reports from the URI in enrichedUser.user.reports
+
     const response = await api.get(props.enrichedUser.user.reports);
     rawReports.value = response.data;
   } catch (error) {
@@ -280,7 +272,7 @@ const close = () => {
 </script>
 
 <style scoped>
-/* Join Dialog Styles */
+
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -344,7 +336,6 @@ const close = () => {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;

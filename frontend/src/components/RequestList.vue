@@ -43,7 +43,6 @@
             <td class="align-middle">{{ request.quantity }}</td>
             <td class="align-middle">{{ formatCurrency(request.quantity * poolPrice) }}</td>
 
-            <!-- Down Payment Column -->
             <template v-if="poolDownPayment > 0">
               <td class="align-middle">
                 {{ formatCurrency(request.quantity * poolPrice * (poolDownPayment / 100)) }}
@@ -64,7 +63,6 @@
               </td>
             </template>
 
-            <!-- Final Payment Column -->
             <template v-if="showFinalPaymentColumn">
               <td class="align-middle">
                 {{ formatCurrency(request.quantity * poolPrice * (1 - poolDownPayment / 100)) }}
@@ -85,12 +83,11 @@
               </td>
             </template>
 
-            <!-- Actions Column -->
             <td class="align-middle">
               <div class="d-flex gap-2 justify-end align-center">
-                <!-- Pending Requests Actions -->
+
                 <template v-if="status === 'pending'">
-                  <!-- Accept Button -->
+
                   <v-tooltip v-if="canAcceptRequest(request)" location="top">
                     <template #activator="{ props }">
                       <v-btn v-bind="props" icon="mdi-check" size="small" color="success" @click="handleAccept(request.id)" :loading="actionLoading === request.id" />
@@ -104,7 +101,6 @@
                     <span>{{ $t(getAcceptDisabledReason(request)) }}</span>
                   </v-tooltip>
 
-                  <!-- Reject Button -->
                   <v-tooltip location="top">
                     <template #activator="{ props }">
                       <v-btn
@@ -123,9 +119,8 @@
                   </v-tooltip>
                 </template>
 
-                <!-- Accepted Requests Actions -->
                 <template v-if="status === 'accepted' || status === 'undelivered'">
-                  <!-- Unaccept Button (if pool is AVAILABLE/PAUSED) -->
+
                   <v-tooltip v-if="poolStatus === PoolStatus.AVAILABLE || poolStatus === PoolStatus.PAUSED" location="top">
                     <template #activator="{ props }">
                       <v-btn
@@ -143,7 +138,6 @@
                     <span>{{ $t('pool_detail.unaccept') }}</span>
                   </v-tooltip>
 
-                  <!-- Deliver Button (if pool is DELIVERING) -->
                   <template v-else-if="poolStatus === PoolStatus.DELIVERING">
                     <v-tooltip v-if="request.finalPaymentDocumentId" location="top">
                       <template #activator="{ props }">
@@ -160,9 +154,8 @@
                   </template>
                 </template>
 
-                <!-- Delivered Requests Actions -->
                 <template v-if="status === 'delivered'">
-                  <!-- Undeliver Button (if pool is DELIVERING) -->
+
                   <v-tooltip v-if="poolStatus === PoolStatus.DELIVERING" location="top">
                     <template #activator="{ props }">
                       <v-btn
@@ -179,10 +172,10 @@
                     </template>
                     <span>{{ $t('pool_detail.undo_deliver') }}</span>
                   </v-tooltip>
-                  <!-- Checkmark (if pool is FINISHED) -->
+
                   <v-icon v-else color="success" size="small">mdi-check</v-icon>
                 </template>
-                <!-- Report User Button (always visible) -->
+
                 <v-tooltip location="top">
                   <template #activator="{ props }">
                     <v-btn v-bind="props" icon="mdi-flag" size="small" color="error" variant="flat" @click="openReportDialog(request.user)" />
@@ -202,7 +195,6 @@
       </div>
     </v-alert>
 
-    <!-- Reject Request Dialog -->
     <v-dialog v-model="showRejectDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -235,7 +227,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Unaccept Request Dialog -->
     <v-dialog v-model="showUnacceptDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -268,7 +259,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Undeliver Request Dialog -->
     <v-dialog v-model="showUndeliverDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -301,7 +291,6 @@
       </v-card>
     </v-dialog>
 
-    <!-- Report User Dialog -->
     <v-dialog v-model="showReportDialog" max-width="550">
       <v-card class="join-dialog-card elevation-12 rounded-xl">
         <v-card-title class="join-dialog-header pa-6 text-center">
@@ -395,7 +384,6 @@ const unacceptingRequestId = ref<number | null>(null);
 const undeliveringRequestId = ref<number | null>(null);
 const viewingDocumentId = ref<number | null>(null);
 
-// Report dialog state
 const showReportDialog = ref(false);
 const reportDescription = ref('');
 const isSubmittingReport = ref(false);
@@ -406,7 +394,6 @@ const showFinalPaymentColumn = computed(() => {
   return props.poolStatus === PoolStatus.DELIVERING || props.poolStatus === PoolStatus.FINISHED;
 });
 
-// Fetch all users for the requests
 const fetchUsers = async (requests: Request[]) => {
   const userUris = new Set<string>();
   requests.forEach((request) => {
@@ -415,7 +402,6 @@ const fetchUsers = async (requests: Request[]) => {
     }
   });
 
-  // Only fetch users that aren't already cached
   const usersToFetch = Array.from(userUris).filter((uri) => !usersStore.getEntry(uri));
 
   if (usersToFetch.length > 0) {
@@ -454,15 +440,12 @@ const getUserDisplayName = (userUri: string): string => {
   return `${user.firstName} ${user.lastName}`.trim() || user.email || 'pool_detail.unknown_user';
 };
 
-
 const canAcceptRequest = (request: Request): boolean => {
   const user = getUser(request.user);
   if (!user) return false;
 
-  // Cannot accept if user is blocked
   if (user.isBlocked) return false;
 
-  // Can accept if no down payment needed OR down payment is uploaded
   if (props.poolDownPayment === 0) return true;
   return request.downPaymentDocumentId != null;
 };
@@ -551,7 +534,7 @@ const handleDeliver = async (requestId: number) => {
 const handleUndeliver = async (requestId: number) => {
   try {
     actionLoading.value = requestId;
-    // Undeliver means setting status back to ACCEPTED
+
     await requestService.accept(requestId);
     showSuccess('pool_detail.request_undelivered');
     showUndeliverDialog.value = false;
@@ -564,7 +547,6 @@ const handleUndeliver = async (requestId: number) => {
   }
 };
 
-// Report description validation rules
 const descriptionRules = computed(() => [
   (v: string) => !!v || 'pool_detail.report_description_required',
   (v: string) => (v && v.length >= 1) || 'pool_detail.report_description_min',
@@ -635,7 +617,6 @@ const handleReport = async () => {
   gap: 8px;
 }
 
-/* Dialog Styles (matching join dialog) */
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -662,13 +643,11 @@ const handleReport = async () => {
   z-index: 2;
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .join-dialog-card {
   background: #1e1e1e !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Dialog Action Buttons */
 .dialog-action-btn {
   font-weight: 600;
   text-transform: none;
@@ -682,13 +661,11 @@ const handleReport = async () => {
   box-shadow: 0 4px 12px rgba(var(--v-theme-error), 0.3) !important;
 }
 
-/* Full width buttons in forms */
 .join-dialog-card .v-card-text .v-btn[type='submit'],
 .join-dialog-card .v-card-text .v-btn.block {
   width: 100% !important;
 }
 
-/* Buttons in card-actions should be properly spaced */
 .join-dialog-card .v-card-actions {
   display: flex;
   justify-content: flex-end;

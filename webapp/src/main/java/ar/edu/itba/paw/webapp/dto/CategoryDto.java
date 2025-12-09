@@ -31,7 +31,6 @@ public class CategoryDto {
         dto.productsCount = category.getProductsCount();
         dto.poolsCount = category.getPoolsCount();
 
-        // URIs
         dto.self = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(category.getId())).build();
         dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("category_id", String.valueOf(category.getId())).build();
 

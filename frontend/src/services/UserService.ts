@@ -114,7 +114,6 @@ export class UserService {
       role = payload.role;
     }
 
-    // Check if account validation header is present
     let accountValidated: boolean | undefined = undefined;
     if (accountValidatedHeader === 'true') {
       accountValidated = true;
@@ -190,7 +189,7 @@ export class UserService {
   }
 
   async recoverPassword(email: string, token: string, data: RecoverPasswordData): Promise<void> {
-    // First, authenticate with Basic Auth (email:token) to get userId
+
     const encodedCredentials = btoa(`${email}:${token}`);
 
     const authResponse = await api.head('/users', {
@@ -205,7 +204,6 @@ export class UserService {
       throw new Error('Failed to authenticate with recovery token');
     }
 
-    // Then send the password reset request with Basic Auth
     await api.patch(`/users/${userId}`, data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
@@ -214,7 +212,6 @@ export class UserService {
     });
   }
 
-  // Legacy/auth methods (may be handled by separate auth system)
   async getCurrentUser(): Promise<User> {
     const response = await api.get('/user/me');
     return response.data;
@@ -223,7 +220,6 @@ export class UserService {
   async login(credentials: LoginCredentials): Promise<{ user: User; token: string }> {
     const response = await api.post('/api/user', credentials);
 
-    // Store the token for future requests
     if (response.data.token) {
       localStorage.setItem('auth_token', response.data.token);
     }
@@ -234,7 +230,6 @@ export class UserService {
   async register(userData: RegisterData): Promise<{ user: User; token: string }> {
     const response = await api.post('/auth/register', userData);
 
-    // Store the token for future requests
     if (response.data.token) {
       localStorage.setItem('auth_token', response.data.token);
     }
@@ -245,22 +240,18 @@ export class UserService {
   async registerCompany(userData: CompanyRegisterData): Promise<{ user: User; token: string }> {
     const formData = new FormData();
 
-    // Add basic user data
     formData.append('name', userData.name);
     formData.append('email', userData.email);
     formData.append('password', userData.password);
     formData.append('confirmPassword', userData.confirmPassword);
 
-    // Add company-specific data
     formData.append('companyName', userData.companyName);
     formData.append('cbu', userData.cbu);
 
-    // Add location if provided
     if (userData.locationId) {
       formData.append('locationId', userData.locationId.toString());
     }
 
-    // Add company image if provided
     if (userData.companyImage) {
       formData.append('companyImage', userData.companyImage);
     }
@@ -271,7 +262,6 @@ export class UserService {
       },
     });
 
-    // Store the token for future requests
     if (response.data.token) {
       localStorage.setItem('auth_token', response.data.token);
     }

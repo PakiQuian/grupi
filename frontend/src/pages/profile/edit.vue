@@ -27,7 +27,7 @@
               </v-expand-transition>
               <v-form @submit.prevent="handleSubmit" ref="profileForm">
                 <v-row>
-                  <!-- Email (read-only) -->
+
                   <v-col cols="12">
                     <v-text-field
                       v-model="form.email"
@@ -40,7 +40,7 @@
                       disabled
                     />
                   </v-col>
-                  <!-- First Name -->
+
                   <v-col cols="12" sm="6">
                     <v-text-field
                       v-model="form.firstName"
@@ -54,7 +54,7 @@
                       required
                     />
                   </v-col>
-                  <!-- Last Name -->
+
                   <v-col cols="12" sm="6">
                     <v-text-field
                       v-model="form.lastName"
@@ -68,7 +68,7 @@
                       required
                     />
                   </v-col>
-                  <!-- Preferred Location -->
+
                   <v-col cols="12">
                     <v-select
                       v-model="form.locationId"
@@ -87,7 +87,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Submit Button -->
                 <v-btn
                   type="submit"
                   color="primary"
@@ -104,7 +103,6 @@
                   {{ submitting ? $t('saving') : $t('save_changes') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn
                   variant="outlined"
                   color="grey"
@@ -257,7 +255,6 @@ const handleSubmit = async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-select :deep(.v-field) {
   border-radius: 12px;
@@ -284,7 +281,6 @@ const handleSubmit = async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .profile-edit-page {
   background: #121212 !important;
 }
@@ -305,7 +301,6 @@ const handleSubmit = async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .profile-card {
     margin: 16px;

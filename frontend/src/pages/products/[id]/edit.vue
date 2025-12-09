@@ -18,7 +18,7 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleUpdate" ref="productForm">
-                <!-- Product Name -->
+
                 <v-text-field
                   v-model="form.name"
                   :label="$t('product_name')"
@@ -33,7 +33,6 @@
                   required
                 />
 
-                <!-- Description -->
                 <v-textarea
                   v-model="form.description"
                   :label="$t('product_description')"
@@ -49,7 +48,6 @@
                   required
                 />
 
-                <!-- Price and Category Row -->
                 <v-row>
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -87,7 +85,6 @@
                   </v-col>
                 </v-row>
 
-                <!-- Image Preview (Current or New) -->
                 <v-card v-if="imagePreview || currentImageUrl" class="mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -110,7 +107,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Image Upload (Optional) -->
                 <v-card class="image-upload-card mb-4" outlined>
                   <v-card-text>
                     <div class="d-flex align-center justify-space-between mb-2">
@@ -143,7 +139,6 @@
                   </v-card-text>
                 </v-card>
 
-                <!-- Submit Button -->
                 <v-btn type="submit" color="primary" size="x-large" block :loading="isLoading" :disabled="!isFormValid" class="product-btn mb-4" elevation="2">
                   <template #prepend v-if="!isLoading">
                     <v-icon>mdi-content-save</v-icon>
@@ -151,7 +146,6 @@
                   {{ $t('save_changes') }}
                 </v-btn>
 
-                <!-- Cancel Button -->
                 <v-btn variant="outlined" color="grey" size="large" block @click="handleCancel" :disabled="isLoading">
                   <template #prepend>
                     <v-icon>mdi-close</v-icon>
@@ -180,7 +174,6 @@ import type { EnrichedProduct } from '@/models';
 import { useAuthStore } from '@/stores/auth';
 import { UserRole } from '@/models/UserRole';
 
-// Composables
 const router = useRouter();
 const route = useRoute();
 const { t } = useI18n();
@@ -188,7 +181,6 @@ const { showSuccess, handleApiError } = useNotifications();
 const categoriesStore = useCategoriesStore();
 const companiesStore = useCompaniesStore();
 
-// Refs
 const productForm = ref();
 const isLoading = ref(false);
 const imageFile = ref<File | File[] | null>(null);
@@ -212,7 +204,6 @@ definePage({
       const productData = await productService.getById(productId);
 
       const companyData = await companiesStore.fetch(productData.company);
-      // TODO: ver race condition del seteo de currentCompany
 
       const currentCompanyId = authStore.currentCompany?.id;
 
@@ -227,7 +218,6 @@ definePage({
   },
 });
 
-// Form data
 const form = ref({
   name: '',
   description: '',
@@ -235,7 +225,6 @@ const form = ref({
   categoryId: null as number | null,
 });
 
-// Field-specific errors
 const fieldErrors = ref({
   name: '',
   description: '',
@@ -244,18 +233,14 @@ const fieldErrors = ref({
   document: '',
 });
 
-// Categories
 const categories = computed(() => categoriesStore.items);
 
-// Product ID from route
 const productId = computed(() => parseInt((route.params as { id?: string }).id ?? '0'));
 
-// Computed
 const isFormValid = computed(() => {
   return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 0 && form.value.categoryId;
 });
 
-// Validation rules
 const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
@@ -279,9 +264,8 @@ const priceRules = [
 
 const imageRules = [
   (v: File | File[] | null) => {
-    if (!v) return true; // Optional for edit
+    if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
@@ -289,13 +273,12 @@ const imageRules = [
     return validTypes.includes(file.type) || t('product_image_type');
   },
   (v: File | File[] | null) => {
-    if (!v) return true; // Optional for edit
+    if (!v) return true;
 
-    // Handle both single file and array of files
     const file = Array.isArray(v) ? v[0] : v;
     if (!file) return true;
 
-    const maxSize = 5 * 1024 * 1024; // 5MB
+    const maxSize = 5 * 1024 * 1024;
     return file.size <= maxSize || t('product_image_size');
   },
 ];
@@ -335,7 +318,6 @@ const handleImageChange = () => {
     return;
   }
 
-  // Handle both single file and array of files
   const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
   if (!file || !(file instanceof File)) {
@@ -343,14 +325,12 @@ const handleImageChange = () => {
     return;
   }
 
-  // Create preview only - don't upload yet
   const reader = new FileReader();
   reader.onload = (e) => {
     imagePreview.value = e.target?.result as string;
   };
   reader.readAsDataURL(file);
 
-  // Clear any previous errors
   fieldErrors.value.document = '';
 };
 
@@ -362,7 +342,7 @@ const handleUpdate = async () => {
 
   try {
     isLoading.value = true;
-    // Clear previous errors
+
     fieldErrors.value = {
       name: '',
       description: '',
@@ -371,16 +351,14 @@ const handleUpdate = async () => {
       document: '',
     };
 
-    // Determine which image ID to use
     let imageIdToUse = currentImageId.value;
 
-    // If there's a new image, upload it first
     if (imageFile.value) {
-      // Handle both single file and array of files
+
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
-        // Upload the new image
+
         const document = await documentService.upload(file);
         imageIdToUse = document.id;
       }
@@ -398,11 +376,8 @@ const handleUpdate = async () => {
 
     showSuccess(t('product_updated_success'));
 
-    // Redirect to products page
-    // TODO: revisar y sacar
-    // setTimeout(() => {
     router.push('/my-products');
-    // }, 1000);
+
   } catch (err) {
     console.error('Product update failed:', err);
 
@@ -421,7 +396,6 @@ const handleCancel = () => {
   router.back();
 };
 
-// Lifecycle
 onMounted(async () => {
   try {
     await Promise.all([categoriesStore.fetchAll(), loadProduct()]);
@@ -492,7 +466,6 @@ onMounted(async () => {
   box-shadow: 0 8px 25px rgba(var(--v-theme-primary), 0.4) !important;
 }
 
-/* Form field improvements */
 .v-text-field :deep(.v-field),
 .v-textarea :deep(.v-field),
 .v-select :deep(.v-field),
@@ -529,7 +502,6 @@ onMounted(async () => {
   color: rgb(var(--v-theme-primary));
 }
 
-/* Dark theme adjustments */
 .v-theme--dark .product-edit-page {
   background: #121212 !important;
 }
@@ -562,7 +534,6 @@ onMounted(async () => {
   background: #333333 !important;
 }
 
-/* Responsive adjustments */
 @media (max-width: 600px) {
   .product-card {
     margin: 16px;

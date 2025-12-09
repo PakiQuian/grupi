@@ -40,7 +40,7 @@ public class Company {
     @OneToMany(mappedBy = "company")
     private Set<Product> products;
 
-    /* default */ protected Company() {
+     protected Company() {
     }
 
     public Company(

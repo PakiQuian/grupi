@@ -64,7 +64,6 @@ public class CompanyServiceImpl implements CompanyService {
         companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getDocumentId());
     }
 
-
     @Transactional(readOnly = true)
     @Override
     public Optional<Company> findById(final int id) {
