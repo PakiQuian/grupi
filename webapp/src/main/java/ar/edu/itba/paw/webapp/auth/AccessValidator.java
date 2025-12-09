@@ -141,20 +141,13 @@ public class AccessValidator {
             return false;
         }
 
-        switch (newStatus) {
-            case AVAILABLE:
-                return canAwaitPool(id);
-            case PAUSED:
-                return canPausePool(id);
-            case CANCELLED:
-                return canCancelPool(id);
-            case DELIVERING:
-                return canDeliverPool(id);
-            case FINISHED:
-                return canFinishPool(id);
-            default:
-                return false;
-        }
+        return switch (newStatus) {
+            case AVAILABLE -> canAwaitPool(id);
+            case PAUSED -> canPausePool(id);
+            case CANCELLED -> canCancelPool(id);
+            case DELIVERING -> canDeliverPool(id);
+            case FINISHED -> canFinishPool(id);
+        };
     }
 
     public boolean canCreateRequest(final String id) {
@@ -200,6 +193,26 @@ public class AccessValidator {
         return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING &&
                 request.get().getStatus() == Request.Status.ACCEPTED &&
                 request.get().getFinalPaymentDocumentId() != null;
+    }
+
+    public boolean canChangeRequestStatus(final String id, final String statusStr) {
+        if (statusStr == null || statusStr.isEmpty()) {
+            return false;
+        }
+
+        final Request.Status newStatus;
+        try {
+            newStatus = Request.Status.valueOf(statusStr);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        return switch (newStatus) {
+            case PENDING -> canAwaitRequest(id);
+            case ACCEPTED -> canAcceptRequest(id);
+            case REJECTED -> canRejectRequest(id);
+            case DELIVERED -> canDeliverRequest(id);
+        };
     }
 
     public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {

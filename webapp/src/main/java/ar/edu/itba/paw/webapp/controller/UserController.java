@@ -77,7 +77,7 @@ public class UserController {
     @GET
     @Path("/{user_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_USER_JSON)
-    @PreAuthorize("hasRole('CLIENT') or @accessValidator.isUserSelf(principal, #userId)")
+    @PreAuthorize("@accessValidator.isUserSelf(principal, #userId)")
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return Response.ok(UserDto.fromUser(uriInfo, user)).build();

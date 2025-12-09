@@ -15,6 +15,7 @@ import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.form.RequestStatusForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -169,41 +170,12 @@ public class RequestController {
 
     @PATCH
     @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_AWAIT_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canAwaitRequest(#requestId)")
-    public Response awaitRequest(@PathParam("request_id") final int requestId) {
-        requestService.setStatus(requestId, Request.Status.PENDING);
-        LOGGER.info("Request status changed to PENDING: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_ACCEPT_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canAcceptRequest(#requestId)")
-    public Response acceptRequest(@PathParam("request_id") final int requestId) {
-        final Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.ACCEPTED);
-        LOGGER.info("Request status changed to ACCEPTED: {} (from {})", requestId, oldStatus);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_REJECT_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canRejectRequest(#requestId)")
-    public Response rejectRequest(@PathParam("request_id") final int requestId) {
-        requestService.setStatus(requestId, Request.Status.REJECTED);
-        LOGGER.info("Request status changed to REJECTED: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_DELIVER_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canDeliverRequest(#requestId)")
-    public Response deliverRequest(@PathParam("request_id") final int requestId) {
-        requestService.setStatus(requestId, Request.Status.DELIVERED);
-        LOGGER.info("Request status changed to DELIVERED: {}", requestId);
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_STATUS_JSON)
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canChangeRequestStatus(#requestId, #form.status)")
+    public Response updateRequestStatus(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestStatusForm form) {
+        final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
+        requestService.setStatus(requestId, newStatus);
+        LOGGER.info("Request status changed to {}: {}", newStatus, requestId);
         return Response.noContent().build();
     }
 

@@ -30,21 +30,13 @@ public abstract class CustomMediaType {
     public static final String APPLICATION_POOL_UPDATE_JSON = "application/vnd.grupi.pool.update.v1+json";
     public static final String APPLICATION_POOL_COPY_JSON = "application/vnd.grupi.pool.copy.v1+json";
     public static final String APPLICATION_POOL_STATUS_JSON = "application/vnd.grupi.pool.status.v1+json";
-    public static final String APPLICATION_POOL_AWAIT_JSON = "application/vnd.grupi.pool.await.v1+json";
-    public static final String APPLICATION_POOL_PAUSE_JSON = "application/vnd.grupi.pool.pause.v1+json";
-    public static final String APPLICATION_POOL_CANCEL_JSON = "application/vnd.grupi.pool.cancel.v1+json";
-    public static final String APPLICATION_POOL_DELIVER_JSON = "application/vnd.grupi.pool.deliver.v1+json";
-    public static final String APPLICATION_POOL_FINISH_JSON = "application/vnd.grupi.pool.finish.v1+json";
 
     // REQUESTS
     public static final String APPLICATION_REQUEST_JSON = "application/vnd.grupi.request.v1+json";
     public static final String APPLICATION_REQUEST_EDIT_JSON = "application/vnd.grupi.request.edit.v1+json";
     public static final String APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON = "application/vnd.grupi.request.upload.down_payment.v1+json";
     public static final String APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON = "application/vnd.grupi.request.upload.final_payment.v1+json";
-    public static final String APPLICATION_REQUEST_AWAIT_JSON = "application/vnd.grupi.request.await.v1+json";
-    public static final String APPLICATION_REQUEST_ACCEPT_JSON = "application/vnd.grupi.request.accept.v1+json";
-    public static final String APPLICATION_REQUEST_REJECT_JSON = "application/vnd.grupi.request.reject.v1+json";
-    public static final String APPLICATION_REQUEST_DELIVER_JSON = "application/vnd.grupi.request.deliver.v1+json";
+    public static final String APPLICATION_REQUEST_STATUS_JSON = "application/vnd.grupi.request.status.v1+json";
 
     // CATEGORIES
     public static final String APPLICATION_CATEGORY_JSON = "application/vnd.grupi.category.v1+json";
