@@ -36,10 +36,15 @@ public class ConditionalCacheFilter implements ContainerResponseFilter {
         if (builder != null) {
             responseContext.setStatus(Response.Status.NOT_MODIFIED.getStatusCode());
             responseContext.setEntity(null);
+            responseContext.getHeaders().remove(HttpHeaders.CONTENT_TYPE);
+            responseContext.getHeaders().remove(HttpHeaders.CONTENT_LENGTH);
+            responseContext.getHeaders().putSingle(HttpHeaders.ETAG, etag);
+            responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL, "no-transform, must-revalidate, max-age=0");
+            return;
         }
 
         responseContext.getHeaders().add(HttpHeaders.ETAG, etag);
-        responseContext.getHeaders().add(HttpHeaders.CACHE_CONTROL, "no-cache");
+        responseContext.getHeaders().add(HttpHeaders.CACHE_CONTROL, "no-transform, must-revalidate, max-age=0");
     }
 
 }
