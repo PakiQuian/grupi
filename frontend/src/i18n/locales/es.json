@@ -476,6 +476,7 @@
     "review_form": {
       "delete_confirmation": "¿Seguro que querés eliminar tu reseña?",
       "delete_cta": "Eliminar reseña",
+      "delete_review": "Eliminar Reseña",
       "description_label": "Comentario",
       "description_placeholder": "Contanos tu experiencia...",
       "rating_label": "Tu calificación",

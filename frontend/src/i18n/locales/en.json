@@ -476,6 +476,7 @@
     "review_form": {
       "delete_confirmation": "Are you sure you want to delete your review?",
       "delete_cta": "Delete review",
+      "delete_review": "Delete Review",
       "description_label": "Comment",
       "description_placeholder": "Describe your experience...",
       "rating_label": "Your rating",

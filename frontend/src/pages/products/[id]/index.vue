@@ -221,6 +221,39 @@
         </div>
       </section>
     </div>
+
+    <!-- Delete Review Confirmation Dialog -->
+    <v-dialog v-model="showDeleteReviewDialog" max-width="550">
+      <v-card class="join-dialog-card elevation-12 rounded-xl">
+        <v-card-title class="join-dialog-header pa-6 text-center">
+          <div class="header-section">
+            <v-icon size="56" color="white" class="mb-2">mdi-trash-can</v-icon>
+            <h2 class="text-h5 font-weight-bold text-white mb-1">
+              {{ t('product_detail.review_form.delete_review') }}
+            </h2>
+          </div>
+        </v-card-title>
+        <v-card-text class="pa-6">
+          <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert" class="mb-4">
+            {{ t('product_detail.review_form.delete_confirmation') }}
+          </v-alert>
+        </v-card-text>
+        <v-card-actions class="px-6 pb-4 d-flex justify-end ga-2">
+          <v-btn variant="outlined" color="grey" size="large" @click="showDeleteReviewDialog = false" :disabled="isDeletingReview">
+            <template #prepend>
+              <v-icon>mdi-close</v-icon>
+            </template>
+            {{ t('pool_detail.cancel') }}
+          </v-btn>
+          <v-btn color="error" variant="flat" size="large" @click="confirmDeleteReview" :loading="isDeletingReview">
+            <template #prepend v-if="!isDeletingReview">
+              <v-icon>mdi-trash-can</v-icon>
+            </template>
+            {{ t('pool_detail.delete') }}
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -259,6 +292,10 @@ const isLoading = ref(true);
 const activePools = ref<EnrichedPool[]>([]);
 const otherPools = ref<EnrichedPool[]>([]);
 const similarProducts = ref<{ product: Product; company?: Company; category?: Category }[]>([]);
+
+// Delete review dialog state
+const showDeleteReviewDialog = ref(false);
+const isDeletingReview = ref(false);
 
 const {
   form: reviewForm,
@@ -506,16 +543,24 @@ const handleSubmitReview = async () => {
   await refreshProductMetrics();
 };
 
-const handleDeleteReview = async () => {
+const handleDeleteReview = () => {
   if (!hasUserReview.value) {
     return;
   }
-  const confirmation = window.confirm(t('product_detail.review_form.delete_confirmation'));
-  if (!confirmation) {
-    return;
+  showDeleteReviewDialog.value = true;
+};
+
+const confirmDeleteReview = async () => {
+  try {
+    isDeletingReview.value = true;
+    await deleteReview();
+    await refreshProductMetrics();
+    showDeleteReviewDialog.value = false;
+  } catch (error) {
+    console.error('Failed to delete review:', error);
+  } finally {
+    isDeletingReview.value = false;
   }
-  await deleteReview();
-  await refreshProductMetrics();
 };
 
 const idFromUri = (uri?: string | null): number | null => {
@@ -820,5 +865,46 @@ h2.text-primary::after {
 
 .v-theme--dark .company-chip:hover {
   box-shadow: 0 6px 20px rgba(var(--v-theme-secondary), 0.6) !important;
+}
+
+/* Join Dialog Styles */
+.join-dialog-card {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.join-dialog-header {
+  background: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.join-dialog-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+}
+
+.header-section {
+  position: relative;
+  z-index: 2;
+}
+
+/* Dark theme adjustments */
+.v-theme--dark .join-dialog-card {
+  background: #1e1e1e !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Buttons in card-actions should be properly spaced */
+.join-dialog-card .v-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>
