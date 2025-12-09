@@ -183,31 +183,29 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2">
+                <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2 compact-buttons-row">
                   <!-- Down Payment Actions -->
-                  <v-col v-if="pool?.downPayment && pool.downPayment > 0" cols="12">
-                    <template v-if="!userRequest.downPaymentDocumentId">
-                      <v-btn color="warning" block @click="openUploadDownPaymentDialog">
-                        <v-icon start>mdi-upload</v-icon>
-                        {{ $t('pool_detail.upload_down_payment') }}
-                      </v-btn>
-                    </template>
-                    <template v-else>
-                      <div class="d-flex flex-column ga-2">
-                        <v-btn color="info" block @click="viewReceipt(userRequest.downPaymentDocumentId!)">
-                          <v-icon start>mdi-eye</v-icon>
-                          {{ $t('pool_detail.view_down_payment_receipt') }}
-                        </v-btn>
-                        <v-btn color="warning" block @click="openUploadDownPaymentDialog">
-                          <v-icon start>mdi-pencil</v-icon>
-                          {{ $t('pool_detail.edit_down_payment_receipt') }}
-                        </v-btn>
-                      </div>
-                    </template>
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && !userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="warning" block @click="openUploadDownPaymentDialog">
+                      <v-icon start>mdi-upload</v-icon>
+                      {{ $t('pool_detail.upload_down_payment') }}
+                    </v-btn>
+                  </v-col>
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="info" block @click="viewReceipt(userRequest.downPaymentDocumentId!)">
+                      <v-icon start>mdi-eye</v-icon>
+                      {{ $t('pool_detail.view_down_payment_receipt') }}
+                    </v-btn>
+                  </v-col>
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="warning" block @click="openUploadDownPaymentDialog">
+                      <v-icon start>mdi-pencil</v-icon>
+                      {{ $t('pool_detail.edit_down_payment_receipt') }}
+                    </v-btn>
                   </v-col>
 
                   <!-- Edit Request -->
-                  <v-col v-if="canEditRequest" cols="12">
+                  <v-col v-if="canEditRequest" cols="12" class="compact-button-col">
                     <v-btn color="primary" block @click="openEditRequestDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ t('pool_detail.edit_request') }}
@@ -216,26 +214,24 @@
                 </v-row>
 
                 <!-- Final Payment Actions -->
-                <v-row v-if="userRequest.status === RequestStatus.ACCEPTED && pool?.status === PoolStatus.DELIVERING" class="mt-2">
-                  <v-col cols="12">
-                    <template v-if="!userRequest.finalPaymentDocumentId">
-                      <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
-                        <v-icon start>mdi-upload</v-icon>
-                        {{ t('pool_detail.upload_final_payment') }}
-                      </v-btn>
-                    </template>
-                    <template v-else>
-                      <div class="d-flex flex-column ga-2">
-                        <v-btn color="info" block @click="viewReceipt(userRequest.finalPaymentDocumentId!)">
-                          <v-icon start>mdi-eye</v-icon>
-                          {{ t('pool_detail.view_final_payment_receipt') }}
-                        </v-btn>
-                        <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
-                          <v-icon start>mdi-pencil</v-icon>
-                          {{ t('pool_detail.edit_final_payment_receipt') }}
-                        </v-btn>
-                      </div>
-                    </template>
+                <v-row v-if="userRequest.status === RequestStatus.ACCEPTED && pool?.status === PoolStatus.DELIVERING" class="mt-2 compact-buttons-row">
+                  <v-col v-if="!userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
+                      <v-icon start>mdi-upload</v-icon>
+                      {{ t('pool_detail.upload_final_payment') }}
+                    </v-btn>
+                  </v-col>
+                  <v-col v-if="userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="info" block @click="viewReceipt(userRequest.finalPaymentDocumentId!)">
+                      <v-icon start>mdi-eye</v-icon>
+                      {{ t('pool_detail.view_final_payment_receipt') }}
+                    </v-btn>
+                  </v-col>
+                  <v-col v-if="userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
+                    <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
+                      <v-icon start>mdi-pencil</v-icon>
+                      {{ t('pool_detail.edit_final_payment_receipt') }}
+                    </v-btn>
                   </v-col>
                 </v-row>
               </template>
@@ -1569,5 +1565,15 @@ onMounted(() => {
   border-radius: 50%;
   width: 40px;
   height: 40px;
+}
+
+/* Compact button spacing */
+.compact-buttons-row {
+  margin-bottom: 0 !important;
+}
+
+.compact-button-col {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
 }
 </style>
