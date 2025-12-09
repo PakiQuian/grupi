@@ -19,13 +19,11 @@
             </v-card-title>
 
             <v-card-text class="pa-8">
-
               <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-lock-reset">
                 <div class="text-body-2">{{ $t('reset_password_subtitle') }}</div>
               </v-alert>
 
               <v-form @submit.prevent="handleSubmit" ref="resetForm" class="reset-password-form">
-
                 <v-text-field
                   v-model="form.token"
                   :label="$t('recovery_token')"
@@ -131,14 +129,7 @@ const fieldErrors = ref({
 });
 
 const isFormValid = computed(() => {
-  return (
-    form.email &&
-    form.email.includes('@') &&
-    form.token &&
-    form.password &&
-    form.passwordConfirmation &&
-    form.password === form.passwordConfirmation
-  );
+  return form.email && form.email.includes('@') && form.token && form.password && form.passwordConfirmation && form.password === form.passwordConfirmation;
 });
 
 const tokenRules = [(v: string) => !!v || t('token_required')];
@@ -148,7 +139,6 @@ const passwordRules = [(v: string) => !!v || t('password_required'), (v: string)
 const confirmPasswordRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.password || t('passwords_must_match')];
 
 onMounted(() => {
-
   const email = route.query.email as string;
 
   if (!email) {
@@ -185,34 +175,22 @@ const handleSubmit = async () => {
 
   try {
     fieldErrors.value = { token: '', password: '', passwordConfirmation: '' };
-
     await userService.recoverPassword(form.email, form.token, { password: form.password });
-
     showSuccess(t('password_updated_successfully'));
-
     router.push('/login');
   } catch (err) {
     console.error('Password reset failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err, { showToast: false });
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,
       };
     } else {
-      // Handle specific error statuses
       const error = err as any;
-      if (error.response?.status === 400 || error.response?.status === 401) {
-        showError(t('invalid_or_expired_token'));
-      } else if (error.response?.data?.message) {
-        showError(error.response.data.message);
-      } else {
-        showError(t('failed_to_reset_password'));
-      }
+      if (error.response?.status === 400 || error.response?.status === 401) showError(t('invalid_or_expired_token'));
+      else if (error.response?.data?.message) showError(error.response.data.message);
+      else showError(t('failed_to_reset_password'));
     }
   } finally {
     isLoading.value = false;

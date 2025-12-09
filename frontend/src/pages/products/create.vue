@@ -18,7 +18,6 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="productForm">
-
                 <v-text-field
                   v-model="form.name"
                   :label="$t('product_name')"
@@ -295,20 +294,12 @@ const handleCreate = async () => {
     };
 
     await productService.create(createData);
-
     showSuccess(t('product_created_success'));
-
     router.push('/my-products');
-
   } catch (err) {
     console.error('Product creation failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err);
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Merge validation errors with existing field errors
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,

@@ -420,18 +420,13 @@ const handleLogin = async () => {
     router.push(redirect);
   } catch (err) {
     console.error('Login failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err, { showToast: false });
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,
       };
     } else {
-      // Generic login error
       showError(t('invalid_login'));
     }
   }
@@ -439,14 +434,10 @@ const handleLogin = async () => {
 
 onMounted(() => {
   authStore.initializeAuth();
-
   if (authStore.isAuthenticated) {
     router.push('/');
     return;
   }
-
-  if (route.query.error) {
-    showError(t('invalid_login'));
-  }
+  if (route.query.error) showError(t('invalid_login'));
 });
 </script>

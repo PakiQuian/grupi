@@ -175,9 +175,8 @@ const handleSubmit = async () => {
 
   submitting.value = true;
   error.value = null;
-  
+
   try {
-    // Clear previous errors
     fieldErrors.value = {
       oldPassword: '',
       newPassword: '',
@@ -192,11 +191,7 @@ const handleSubmit = async () => {
     router.push('/profile');
   } catch (err) {
     console.error('Password change failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err, { showToast: false });
-    
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
       fieldErrors.value = {
         ...fieldErrors.value,
@@ -204,7 +199,6 @@ const handleSubmit = async () => {
       };
       error.value = t('please_fix_errors');
     } else {
-      // Generic error
       const errorMessage = (err as any)?.response?.data?.message || (err as any)?.message || t('failed_to_change_password');
       error.value = errorMessage;
       showError(errorMessage);

@@ -18,7 +18,6 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleUpdate" ref="productForm">
-
                 <v-text-field
                   v-model="form.name"
                   :label="$t('product_name')"
@@ -354,11 +353,9 @@ const handleUpdate = async () => {
     let imageIdToUse = currentImageId.value;
 
     if (imageFile.value) {
-
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
-
         const document = await documentService.upload(file);
         imageIdToUse = document.id;
       }
@@ -373,20 +370,12 @@ const handleUpdate = async () => {
     };
 
     await productService.update(productId.value, updateData);
-
     showSuccess(t('product_updated_success'));
-
     router.push('/my-products');
-
   } catch (err) {
     console.error('Product update failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err);
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Merge validation errors with existing field errors
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,

@@ -19,7 +19,6 @@
             </v-card-title>
 
             <v-card-text class="pa-8">
-
               <v-alert type="info" variant="tonal" class="mb-6" icon="mdi-information-outline">
                 <div class="text-body-2">{{ $t('recover_password_subtitle') }}</div>
               </v-alert>
@@ -108,34 +107,22 @@ const handleSubmit = async () => {
 
   try {
     formErrors.value = { email: '' };
-
     await userService.requestPasswordRecovery({ email: form.email });
-
     showSuccess(t('recovery_email_sent_toast'));
-
     router.push({ path: '/reset-password', query: { email: form.email } });
   } catch (err) {
     console.error('Password recovery request failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err, { showToast: false });
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
       formErrors.value = {
         ...formErrors.value,
         ...validationErrors,
       };
     } else {
-      // Handle specific error statuses
       const error = err as any;
-      if (error.response?.status === 404) {
-        showError(t('no_account_found'));
-      } else if (error.response?.data?.message) {
-        showError(error.response.data.message);
-      } else {
-        showError(t('failed_send_recovery_email'));
-      }
+      if (error.response?.status === 404) showError(t('no_account_found'));
+      else if (error.response?.data?.message) showError(error.response.data.message);
+      else showError(t('failed_send_recovery_email'));
     }
   } finally {
     isLoading.value = false;

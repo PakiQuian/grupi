@@ -18,7 +18,6 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="companyForm">
-
                 <v-text-field
                   v-model="form.name"
                   :label="$t('company_name')"
@@ -320,21 +319,14 @@ const handleCreate = async () => {
     };
 
     await companyService.create(companyData);
-
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
 
     showSuccess(t('company_info_added_success'));
-
     router.push('/profile');
   } catch (err) {
     console.error('Company creation failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err);
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Merge validation errors with existing field errors
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,

@@ -18,7 +18,6 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="poolForm">
-
                 <v-select
                   v-model="form.productId"
                   :label="$t('pool_product')"
@@ -242,19 +241,12 @@ const handleCreate = async () => {
     };
 
     await poolService.create(createData);
-
     showSuccess(t('pool_created_success'));
-
     router.push('/pools');
   } catch (err) {
     console.error('Pool creation failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err);
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Merge validation errors with existing field errors
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,
