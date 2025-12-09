@@ -74,10 +74,16 @@ public class UserController {
         return r.build();
     }
 
+    @HEAD
+    @Produces(CustomMediaType.APPLICATION_USER_JSON)
+    public Response headUsers() {
+        return Response.noContent().build();
+    }
+
     @GET
     @Path("/{user_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_USER_JSON)
-    @PreAuthorize("@accessValidator.isUserSelf(principal, #userId)")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('COMPANY_VERIFIED') or (hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId))")
     public Response getUser(@PathParam("user_id") final int userId, @Context final Request request) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return Response.ok(UserDto.fromUser(uriInfo, user)).build();
@@ -89,12 +95,6 @@ public class UserController {
     public Response getReviewer(@PathParam("user_id") final int userId) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
         return Response.ok(ReviewerDto.fromUser(user)).build();
-    }
-
-    @HEAD
-    @Produces(CustomMediaType.APPLICATION_USER_JSON)
-    public Response headUsers() {
-        return Response.noContent().build();
     }
 
     @POST
