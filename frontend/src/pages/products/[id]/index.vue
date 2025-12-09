@@ -3,7 +3,6 @@
     <div class="page-wrap">
       <v-card class="product-hero elevation-3 rounded-xl">
         <v-row class="ma-0" no-gutters align="start">
-
           <v-col cols="12" md="6" class="image-col d-flex align-center justify-center">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100" />
             <v-img v-else :src="productImage" :alt="product?.name" max-height="420" contain class="product-image">
@@ -109,7 +108,6 @@
 
         <div id="reviews"></div>
         <v-row v-if="product" class="reviews-layout">
-
           <v-col cols="12" md="4" lg="3">
             <v-card class="pa-4 elevation-1 reviews-summary-card">
               <div class="d-flex flex-column ga-4">
@@ -349,19 +347,14 @@ const checkEligibilityForReview = async () => {
 };
 
 const canReviewProduct = computed(() => {
-
   if (!authStore.isAuthenticated || !authStore.isUser) {
     return false;
   }
 
   return hasEligibleDeliveredRequest.value;
 });
-const reviewFormTitle = computed(() =>
-  hasUserReview.value ? t('product_detail.review_form.title_edit') : t('product_detail.review_form.title_create')
-);
-const reviewFormSubtitle = computed(() =>
-  hasUserReview.value ? t('product_detail.review_form.subtitle_edit') : t('product_detail.review_form.subtitle_create')
-);
+const reviewFormTitle = computed(() => (hasUserReview.value ? t('product_detail.review_form.title_edit') : t('product_detail.review_form.title_create')));
+const reviewFormSubtitle = computed(() => (hasUserReview.value ? t('product_detail.review_form.subtitle_edit') : t('product_detail.review_form.subtitle_create')));
 
 const reviewCount = computed(() => reviewItems.value.length);
 
@@ -468,13 +461,7 @@ const loadProduct = async () => {
 
     setProductId(fetched.id);
 
-    await Promise.all([
-      loadActivePools(fetched.id, fetched),
-      loadSimilarProducts(category, company, fetched.id),
-      loadOtherPools(category, fetched.id),
-      loadProductReviews(),
-      checkEligibilityForReview(),
-    ]);
+    await Promise.all([loadActivePools(fetched.id, fetched), loadSimilarProducts(category, company, fetched.id), loadOtherPools(category, fetched.id), loadProductReviews(), checkEligibilityForReview()]);
   } finally {
     isLoading.value = false;
   }
@@ -499,7 +486,7 @@ watch(
       checkEligibilityForReview();
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 watch(
@@ -508,7 +495,7 @@ watch(
     if (product.value) {
       checkEligibilityForReview();
     }
-  }
+  },
 );
 
 const refreshProductMetrics = async () => {
@@ -629,7 +616,7 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
         const comp = p.company ? await companiesStore.fetch(p.company) : undefined;
         const cat = p.category ? await categoriesStore.fetch(p.category) : undefined;
         return { product: { ...p, companyData: comp, categoryData: cat }, company: comp, category: cat };
-      })
+      }),
     );
     similarProducts.value = enriched;
   } catch (e) {

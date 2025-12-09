@@ -15,7 +15,6 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-
     if (!config.headers.Authorization) {
       const authStore = useAuthStore();
       if (authStore.accessToken) {
@@ -50,7 +49,6 @@ api.interceptors.response.use(
 
       if (authStore.refreshToken) {
         try {
-
           const response = await axios.head(`${import.meta.env.VITE_API_BASE_URL}/users`, {
             headers: {
               Authorization: `Bearer ${authStore.refreshToken}`,

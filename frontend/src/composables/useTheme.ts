@@ -38,7 +38,6 @@ export function useTheme() {
       if (savedPreference && ['light', 'dark', 'auto'].includes(savedPreference)) {
         updateTheme(savedPreference as 'light' | 'dark' | 'auto');
       } else {
-
         updateTheme('auto');
       }
     } catch (error) {
@@ -49,11 +48,9 @@ export function useTheme() {
 
   const toggleTheme = () => {
     if (isAutoTheme.value) {
-
       const currentTheme = theme.global.name.value as string;
       updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
     } else {
-
       const currentTheme = theme.global.name.value as string;
       updateTheme(currentTheme === 'dark' ? 'light' : 'dark');
     }
@@ -68,7 +65,6 @@ export function useTheme() {
   let mediaQuery: MediaQueryList;
 
   onMounted(() => {
-
     if (typeof document !== 'undefined') {
       document.documentElement.classList.add('no-transition');
 

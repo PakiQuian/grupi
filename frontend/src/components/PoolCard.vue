@@ -2,11 +2,8 @@
   <v-card class="pool-card shadow-card elevation-2" rounded="lg" hover @click="navigateToPool">
     <v-card-text class="pa-4">
       <v-row>
-
         <v-col :cols="showProductDetails ? 8 : 12">
-
           <div v-if="showProductDetails">
-
             <h4 class="text-h6 font-weight-bold logo-color mb-1 text-truncate" :title="enrichedPool.product.name">
               {{ enrichedPool.product.name || $t('product_detail.uncategorized') }}
             </h4>
@@ -90,7 +87,6 @@
           :class="['mb-1 progress-container', progressBarClass]"
           :title="$t('pool_progress', { percent: acceptedPercentage.toFixed(1) })"
         >
-
           <template v-slot:default>
             <div :class="['bg-requests', pendingBarClass]" :style="{ width: pendingPercentage + '%', height: '100%', position: 'absolute', left: acceptedPercentage + '%' }"></div>
           </template>
@@ -160,10 +156,8 @@ const progressBarClass = computed(() => {
   const classes = [];
 
   if (hasAccepted.value && hasPending.value) {
-
     classes.push('progress-bar-left-rounded');
   } else if (hasAccepted.value && !hasPending.value) {
-
     if (totalProgress.value >= 100) {
       classes.push('progress-bar-fully-rounded');
     } else {
@@ -179,16 +173,12 @@ const pendingBarClass = computed(() => {
 
   if (hasPending.value) {
     if (hasAccepted.value) {
-
       if (totalProgress.value >= 100) {
-
         classes.push('pending-bar-right-rounded');
       } else {
-
         classes.push('pending-bar-flat');
       }
     } else {
-
       if (totalProgress.value >= 100) {
         classes.push('pending-bar-fully-rounded');
       } else {

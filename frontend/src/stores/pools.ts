@@ -13,7 +13,7 @@ export const usePoolsStore = defineStore('pools', () => {
   const cache = new ResourceCache<Pool>(
     300,
     (uri, data) => itemsMap.set(uri, data),
-    (uri) => itemsMap.get(uri)
+    (uri) => itemsMap.get(uri),
   );
 
   const items = computed(() => Array.from(itemsMap.values()));

@@ -1,18 +1,16 @@
+import '@mdi/font/css/materialdesignicons.css';
+import 'vuetify/styles';
 
+import { createVuetify } from 'vuetify';
+import { aliases, mdi } from 'vuetify/iconsets/mdi';
 
-import '@mdi/font/css/materialdesignicons.css'
-import 'vuetify/styles'
-
-import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi'
-
-import { VRating } from 'vuetify/components'
+import { VRating } from 'vuetify/components';
 
 function getSystemTheme(): 'light' | 'dark' {
   if (typeof window !== 'undefined') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  return 'light'
+  return 'light';
 }
 
 export default createVuetify({
@@ -55,4 +53,4 @@ export default createVuetify({
       mdi,
     },
   },
-})
+});

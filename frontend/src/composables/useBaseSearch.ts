@@ -172,7 +172,7 @@ export function useBaseSearch<T extends BaseFilters>(initialFilters: T, loadData
       initializeFromURL();
       await loadDataFn();
       isSearching.value = false;
-    }
+    },
   );
 
   return {

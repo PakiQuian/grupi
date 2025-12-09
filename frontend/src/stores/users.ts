@@ -13,7 +13,7 @@ export const useUsersStore = defineStore('users', () => {
   const cache = new ResourceCache<User>(
     300,
     (uri, data) => itemsMap.set(uri, data),
-    (uri) => itemsMap.get(uri)
+    (uri) => itemsMap.get(uri),
   );
 
   const items = computed(() => Array.from(itemsMap.values()));

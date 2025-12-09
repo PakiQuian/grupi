@@ -148,7 +148,7 @@ describe('useMyPoolsPage', () => {
         status: undefined,
         product_id: undefined,
       }),
-      null
+      null,
     );
     expect(page.enrichedPools.value).toHaveLength(1);
     expect(page.enrichedPools.value[0].product).toEqual(expect.objectContaining({ id: 10 }));
@@ -167,7 +167,7 @@ describe('useMyPoolsPage', () => {
       expect.objectContaining({
         status: PoolStatus.DELIVERING,
       }),
-      null
+      null,
     );
   });
 

@@ -125,7 +125,7 @@ describe('usePoolsPage', () => {
         desc: true,
         status: PoolStatus.AVAILABLE,
       }),
-      null
+      null,
     );
     expect(page.enrichedPools.value).toHaveLength(1);
     expect(page.enrichedPools.value[0].product).toEqual(expect.objectContaining({ id: 10 }));

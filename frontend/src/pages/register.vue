@@ -266,7 +266,6 @@ const handleRegister = async () => {
   if (!valid) return;
 
   try {
-
     fieldErrors.value = {
       firstName: '',
       lastName: '',
@@ -292,7 +291,6 @@ const handleRegister = async () => {
     showSuccess(form.value.isCompany ? t('register_success_company') : t('register_success'));
 
     router.push('/login');
-
   } catch (err) {
     console.error('Registration failed:', err);
 

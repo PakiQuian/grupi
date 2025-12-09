@@ -31,7 +31,9 @@ onMounted(async () => {
 <style>
 .v-application {
   min-height: 100vh;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
 .min-vh-100 {
@@ -39,7 +41,10 @@ onMounted(async () => {
 }
 
 * {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .v-application.no-transition * {

@@ -99,7 +99,7 @@ describe('useMyProductsPage', () => {
         search: undefined,
         company_id: mockCompanyId,
       },
-      null
+      null,
     );
     expect(page.products.value).toHaveLength(1);
     expect(page.products.value[0].company).toEqual(expect.objectContaining({ id: 1 }));

@@ -1,7 +1,6 @@
 <template>
   <v-card class="my-pool-card elevation-2" rounded="lg" :class="statusCardClass">
     <v-card-text class="pa-3">
-
       <div class="d-flex justify-space-between align-center mb-2">
         <v-chip :color="statusColor" variant="flat" size="small" class="font-weight-bold text-uppercase">
           <v-icon :icon="statusIcon" size="small" start></v-icon>
@@ -11,7 +10,6 @@
 
       <v-row class="mb-2">
         <v-col cols="6">
-
           <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
             {{ enrichedPool.product.name }}
           </h4>

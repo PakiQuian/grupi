@@ -9,7 +9,7 @@ export const useDocumentsStore = defineStore('documents', () => {
   const cache = new ResourceCache<Document>(
     300,
     (uri, data) => itemsMap.set(uri, data),
-    (uri) => itemsMap.get(uri)
+    (uri) => itemsMap.get(uri),
   );
 
   const items = computed(() => Array.from(itemsMap.values()));

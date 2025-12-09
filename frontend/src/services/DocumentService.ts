@@ -10,7 +10,6 @@ export class DocumentService {
   }
 
   async upload(file: File): Promise<Document> {
-
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -25,7 +24,6 @@ export class DocumentService {
 
     const response = await api.post('/documents', formData, {
       headers: {
-
         Accept: 'application/vnd.grupi.document.picture.v1+json',
       },
     });
@@ -33,7 +31,6 @@ export class DocumentService {
   }
 
   async uploadReceipt(file: File): Promise<Document> {
-
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -52,7 +49,6 @@ export class DocumentService {
 
     const response = await api.post('/documents', formData, {
       headers: {
-
         Accept: 'application/vnd.grupi.document.receipt.v1+json',
       },
     });

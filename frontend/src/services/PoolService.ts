@@ -87,7 +87,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.copy.v1+json',
         },
-      }
+      },
     );
     const location = response.headers['location'];
     if (!location) {
@@ -110,7 +110,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
-      }
+      },
     );
   }
 
@@ -124,7 +124,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
-      }
+      },
     );
   }
 
@@ -138,7 +138,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
-      }
+      },
     );
   }
 
@@ -152,7 +152,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
-      }
+      },
     );
   }
 
@@ -166,7 +166,7 @@ export class PoolService {
         headers: {
           'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
         },
-      }
+      },
     );
   }
 }

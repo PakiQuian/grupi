@@ -1,12 +1,9 @@
 <template>
   <v-container class="py-8 profile-container">
-
     <template v-if="isCompanyUser && user">
       <v-row class="profile-row">
-
         <v-col cols="12" md="6" class="profile-column">
           <v-card class="profile-card elevation-4" :class="{ 'mb-6': !isCompanyUser }">
-
             <v-card-title class="profile-header pa-6 text-center">
               <div class="profile-avatar mb-4">
                 <v-avatar size="120" color="primary" class="elevation-6">
@@ -27,7 +24,6 @@
 
             <v-card-text class="pa-4">
               <v-list class="bg-transparent">
-
                 <v-list-item class="info-item">
                   <template v-slot:prepend>
                     <v-icon color="primary" size="20">mdi-email</v-icon>
@@ -96,7 +92,6 @@
 
         <v-col cols="12" md="6" class="profile-column">
           <v-card class="company-card elevation-4 mb-2">
-
             <v-card-title :class="`company-header ${companyStatusColor} pa-6 text-center`">
               <div class="company-avatar mb-4">
                 <v-avatar v-if="currentCompany && companyImageUrl" size="120" class="elevation-6">
@@ -127,7 +122,6 @@
 
               <template v-else>
                 <v-list class="bg-transparent">
-
                   <v-list-item class="info-item">
                     <template v-slot:prepend>
                       <v-icon color="primary" size="20">mdi-domain</v-icon>
@@ -197,9 +191,7 @@
     <template v-else>
       <v-row justify="center">
         <v-col cols="12" md="8" lg="6">
-
           <v-card v-if="user" class="profile-card elevation-4">
-
             <v-card-title class="profile-header pa-6 text-center">
               <div class="profile-avatar mb-4">
                 <v-avatar size="120" color="primary" class="elevation-6">
@@ -220,10 +212,8 @@
 
             <v-card-text class="pa-4">
               <v-row>
-
                 <v-col cols="12" md="6">
                   <v-list class="bg-transparent">
-
                     <v-list-item class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="primary" size="20">mdi-email</v-icon>
@@ -246,7 +236,6 @@
 
                 <v-col cols="12" md="6">
                   <v-list class="bg-transparent">
-
                     <v-list-item v-if="authStore.preferredLocation" class="info-item">
                       <template v-slot:prepend>
                         <v-icon color="primary" size="20">mdi-map-marker</v-icon>

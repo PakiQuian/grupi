@@ -70,7 +70,7 @@ export function useProductsPage() {
               company,
               category,
             };
-          })
+          }),
         );
 
         data.value = resolvedData;
@@ -80,7 +80,7 @@ export function useProductsPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadProducts = async () => {

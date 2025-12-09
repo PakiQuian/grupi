@@ -1,10 +1,8 @@
 <template>
   <v-container class="py-8 company-detail-page" fluid>
     <div class="page-wrap">
-
       <v-card class="company-hero elevation-3 rounded-xl mb-8">
         <v-row class="ma-0" no-gutters align="start">
-
           <v-col cols="12" md="5" class="image-col d-flex align-center justify-center pa-8">
             <v-skeleton-loader v-if="isLoading" type="image" class="h-100 w-100" />
             <v-img v-else-if="companyImage" :src="companyImage" :alt="company?.name" max-height="400" max-width="400" contain class="company-image rounded-xl">
@@ -25,7 +23,6 @@
               <v-skeleton-loader type="heading, text@4, actions"></v-skeleton-loader>
             </div>
             <div v-else-if="company">
-
               <div class="d-flex align-center justify-space-between mb-4 flex-wrap">
                 <h1 class="text-h3 font-weight-bold">{{ company.name }}</h1>
                 <v-chip :color="company.validated ? 'success' : 'warning'" variant="flat" size="large" :prepend-icon="company.validated ? 'mdi-check-circle' : 'mdi-clock-alert'" class="status-chip">
@@ -36,7 +33,6 @@
               <v-card class="info-card elevation-1 rounded-lg mb-4" variant="outlined">
                 <v-card-text class="pa-4">
                   <div class="d-flex flex-column ga-3">
-
                     <div v-if="company.address" class="d-flex align-center">
                       <v-icon color="primary" class="mr-3">mdi-map-marker</v-icon>
                       <span class="text-body-1">{{ company.address }}</span>
@@ -67,7 +63,6 @@
               <v-card class="stats-card elevation-1 rounded-lg mt-4" variant="outlined">
                 <v-card-text class="pa-4">
                   <div class="d-flex flex-column ga-3">
-
                     <div class="d-flex align-center justify-space-between">
                       <div class="d-flex align-center">
                         <v-icon color="primary" size="small" class="mr-2">mdi-package-variant</v-icon>
@@ -234,7 +229,7 @@ const loadProducts = async (companyId: number) => {
           company: comp,
           category: cat,
         };
-      })
+      }),
     );
 
     products.value = enriched;

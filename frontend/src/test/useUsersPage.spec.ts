@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { nextTick } from "vue";
-import { useUsersPage } from "@/composables/useUsersPage";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { nextTick } from 'vue';
+import { useUsersPage } from '@/composables/useUsersPage';
 
 const showError = vi.fn();
 const showSuccess = vi.fn();
 
-vi.mock("@/composables/useNotifications", () => ({
+vi.mock('@/composables/useNotifications', () => ({
   useNotifications: () => ({
     showError,
     showSuccess,
@@ -13,7 +13,7 @@ vi.mock("@/composables/useNotifications", () => ({
 }));
 
 const companiesFetch = vi.fn();
-vi.mock("@/stores/companies", () => ({
+vi.mock('@/stores/companies', () => ({
   useCompaniesStore: () => ({
     fetch: companiesFetch,
   }),
@@ -22,7 +22,7 @@ vi.mock("@/stores/companies", () => ({
 const userListMock = vi.fn();
 const blockUserMock = vi.fn();
 
-vi.mock("@/services", () => ({
+vi.mock('@/services', () => ({
   userService: {
     list: (...args: any[]) => userListMock(...args),
     blockUser: (...args: any[]) => blockUserMock(...args),
@@ -31,8 +31,8 @@ vi.mock("@/services", () => ({
 
 const userFixture = {
   id: 1,
-  email: "a@b.com",
-  company: "/companies/1",
+  email: 'a@b.com',
+  company: '/companies/1',
 };
 
 const flush = async () => {
@@ -40,7 +40,7 @@ const flush = async () => {
   await nextTick();
 };
 
-describe("useUsersPage", () => {
+describe('useUsersPage', () => {
   beforeEach(() => {
     showError.mockClear();
     showSuccess.mockClear();
@@ -49,15 +49,15 @@ describe("useUsersPage", () => {
     blockUserMock.mockReset();
     userListMock.mockResolvedValue({
       data: [userFixture],
-      etag: "etag-1",
+      etag: 'etag-1',
       totalCount: 12,
       notModified: false,
     });
-    companiesFetch.mockResolvedValue({ id: 1, name: "Acme" });
-    window.history.pushState({}, "", "/");
+    companiesFetch.mockResolvedValue({ id: 1, name: 'Acme' });
+    window.history.pushState({}, '', '/');
   });
 
-  it("loads and enriches users", async () => {
+  it('loads and enriches users', async () => {
     const page = useUsersPage();
     await page.initialize();
     await flush();
@@ -68,34 +68,34 @@ describe("useUsersPage", () => {
     expect(page.pagination.value.totalPages).toBe(1);
   });
 
-  it("applies validated filter and resets page", async () => {
+  it('applies validated filter and resets page', async () => {
     const page = useUsersPage();
     await page.initialize();
     await flush();
     userListMock.mockClear();
 
-    page.setValidatedFilter("true");
+    page.setValidatedFilter('true');
     await flush();
 
     expect(userListMock).toHaveBeenCalledWith({ page: 0, validated: true }, null);
     expect(page.pagination.value.currentPage).toBe(1);
   });
 
-  it("handleSearch resets page and toggles searching flag", async () => {
+  it('handleSearch resets page and toggles searching flag', async () => {
     const page = useUsersPage();
     await page.initialize();
     await flush();
     userListMock.mockClear();
 
-    page.filters.value.search = "john";
+    page.filters.value.search = 'john';
     await page.handleSearch();
 
     expect(page.isSearching.value).toBe(false);
-    expect(userListMock).toHaveBeenCalledWith({ page: 0, search: "john" }, null);
+    expect(userListMock).toHaveBeenCalledWith({ page: 0, search: 'john' }, null);
     expect(page.pagination.value.currentPage).toBe(1);
   });
 
-  it("blockUser calls service and reloads", async () => {
+  it('blockUser calls service and reloads', async () => {
     blockUserMock.mockResolvedValue(undefined);
     const page = useUsersPage();
     await page.initialize();

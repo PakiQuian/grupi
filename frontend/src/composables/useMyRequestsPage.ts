@@ -182,7 +182,7 @@ export function useMyRequestsPage() {
               company,
               category,
             };
-          })
+          }),
         );
 
         enrichedRequests.value = resolvedData;
@@ -192,7 +192,7 @@ export function useMyRequestsPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadRequests = async () => {
@@ -378,7 +378,7 @@ export function useMyRequestsPage() {
           currentPage: 1,
           totalPages: 1,
           totalItems: 0,
-        }
+        },
     ),
     isSearching: computed(() => baseSearch.value?.isSearching || false),
 

@@ -43,7 +43,7 @@ export function useUsersPage() {
       usersEtag.value = null;
       pagination.value.currentPage = 1;
       loadUsers();
-    }
+    },
   );
 
   watch(
@@ -69,7 +69,7 @@ export function useUsersPage() {
               location: undefined,
               reports: undefined,
             };
-          })
+          }),
         );
 
         enrichedUsers.value = resolvedData;
@@ -79,7 +79,7 @@ export function useUsersPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadUsers = async () => {

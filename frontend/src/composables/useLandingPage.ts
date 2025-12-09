@@ -75,7 +75,7 @@ export function useLandingPage() {
         isLoadingHotPools.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   watch(
@@ -95,7 +95,7 @@ export function useLandingPage() {
         isLoadingNearPools.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadHotPools = async (limit: number = 6) => {
@@ -108,7 +108,7 @@ export function useLandingPage() {
           desc: true,
           status: PoolStatus.AVAILABLE,
         },
-        hotPoolsEtag.value
+        hotPoolsEtag.value,
       );
       if (!response.notModified) {
         rawHotPools.value = response.data.slice(0, limit);
@@ -169,7 +169,6 @@ export function useLandingPage() {
         isLoadingNearPools.value = false;
       }
     } finally {
-
     }
   };
 

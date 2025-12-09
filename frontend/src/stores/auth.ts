@@ -301,7 +301,7 @@ export const useAuthStore = defineStore('auth', {
           atob(base64)
             .split('')
             .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join('')
+            .join(''),
         );
         return JSON.parse(jsonPayload);
       } catch (error) {

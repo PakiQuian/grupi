@@ -174,7 +174,7 @@ export function useMyPoolsPage() {
               company,
               category,
             };
-          })
+          }),
         );
 
         enrichedPools.value = resolvedData;
@@ -184,7 +184,7 @@ export function useMyPoolsPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadPools = async () => {
@@ -336,7 +336,7 @@ export function useMyPoolsPage() {
           currentPage: 1,
           totalPages: 1,
           totalItems: 0,
-        }
+        },
     ),
     isSearching: computed(() => baseSearch.value?.isSearching || false),
 

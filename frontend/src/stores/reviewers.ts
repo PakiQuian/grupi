@@ -10,7 +10,7 @@ export const useReviewersStore = defineStore('reviewers', () => {
   const cache = new ResourceCache<Reviewer>(
     300,
     (uri, data) => itemsMap.set(uri, data),
-    (uri) => itemsMap.get(uri)
+    (uri) => itemsMap.get(uri),
   );
 
   const items = computed(() => Array.from(itemsMap.values()));
@@ -29,4 +29,3 @@ export const useReviewersStore = defineStore('reviewers', () => {
     getEntry,
   };
 });
-

@@ -1,11 +1,9 @@
 <template>
   <div class="landing-page">
     <v-container fluid class="pa-6">
-
       <v-row justify="center" class="mb-6">
         <v-col cols="12" md="8" lg="6" xl="5">
           <div class="search-container d-flex align-center ga-3">
-
             <v-form @submit.prevent="onSearchSubmit" ref="searchForm" class="flex-grow-1">
               <v-text-field
                 v-model="searchQuery"
@@ -121,7 +119,6 @@ const nearYouLink = computed(() => {
 </script>
 
 <style scoped>
-
 .horizontal-scroll-pools {
   display: flex;
   flex-direction: row;

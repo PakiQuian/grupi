@@ -64,7 +64,6 @@ export class CompanyService {
   async getById(id: number): Promise<Company> {
     const response = await api.get(`/companies/${id}`, {
       headers: {
-
         Accept: 'application/vnd.grupi.company.v1+json',
       },
     });
@@ -96,7 +95,7 @@ export class CompanyService {
         headers: {
           'Content-Type': 'application/vnd.grupi.company.validation.v1+json',
         },
-      }
+      },
     );
   }
 }

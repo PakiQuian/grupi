@@ -85,9 +85,7 @@
 
             <td class="align-middle">
               <div class="d-flex gap-2 justify-end align-center">
-
                 <template v-if="status === 'pending'">
-
                   <v-tooltip v-if="canAcceptRequest(request)" location="top">
                     <template #activator="{ props }">
                       <v-btn v-bind="props" icon="mdi-check" size="small" color="success" @click="handleAccept(request.id)" :loading="actionLoading === request.id" />
@@ -120,7 +118,6 @@
                 </template>
 
                 <template v-if="status === 'accepted' || status === 'undelivered'">
-
                   <v-tooltip v-if="poolStatus === PoolStatus.AVAILABLE || poolStatus === PoolStatus.PAUSED" location="top">
                     <template #activator="{ props }">
                       <v-btn
@@ -155,7 +152,6 @@
                 </template>
 
                 <template v-if="status === 'delivered'">
-
                   <v-tooltip v-if="poolStatus === PoolStatus.DELIVERING" location="top">
                     <template #activator="{ props }">
                       <v-btn
@@ -410,8 +406,8 @@ const fetchUsers = async (requests: Request[]) => {
         usersStore.fetch(uri).catch((err) => {
           console.error(`Failed to fetch user ${uri}:`, err);
           return null;
-        })
-      )
+        }),
+      ),
     );
   }
 };
@@ -427,7 +423,7 @@ watch(
       await fetchUsers(newRequests);
     }
   },
-  { deep: true }
+  { deep: true },
 );
 
 const getUser = (userUri: string): User | undefined => {

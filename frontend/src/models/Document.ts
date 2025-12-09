@@ -4,4 +4,3 @@ export interface Document {
   fileType: string;
   self: string;
 }
-

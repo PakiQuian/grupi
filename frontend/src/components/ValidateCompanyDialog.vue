@@ -18,27 +18,13 @@
 
       <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn
-          variant="outlined"
-          color="grey"
-          size="large"
-          @click="close"
-          :disabled="isValidating"
-          class="mr-2"
-        >
+        <v-btn variant="outlined" color="grey" size="large" @click="close" :disabled="isValidating" class="mr-2">
           <template #prepend>
             <v-icon>mdi-arrow-left</v-icon>
           </template>
           {{ $t('back') }}
         </v-btn>
-        <v-btn
-          color="success"
-          variant="flat"
-          size="large"
-          @click="confirmValidate"
-          :loading="isValidating"
-          class="dialog-action-btn"
-        >
+        <v-btn color="success" variant="flat" size="large" @click="confirmValidate" :loading="isValidating" class="dialog-action-btn">
           <template #prepend v-if="!isValidating">
             <v-icon>mdi-check-circle</v-icon>
           </template>
@@ -73,7 +59,7 @@ watch(
   () => props.modelValue,
   (newValue) => {
     dialog.value = newValue;
-  }
+  },
 );
 
 watch(dialog, (newValue) => {
@@ -90,7 +76,6 @@ const confirmValidate = async () => {
   if (!props.companyId) return;
   isValidating.value = true;
   emit('confirm', props.companyId);
-
 };
 
 watch(dialog, (newValue) => {
@@ -101,7 +86,6 @@ watch(dialog, (newValue) => {
 </script>
 
 <style scoped>
-
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -120,8 +104,7 @@ watch(dialog, (newValue) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .header-section {

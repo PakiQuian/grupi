@@ -11,13 +11,7 @@
       </v-card-title>
 
       <v-card-text class="pa-6">
-        <v-alert
-          type="warning"
-          variant="tonal"
-          density="comfortable"
-          prepend-icon="mdi-alert-octagon"
-          class="mb-4 block-warning"
-        >
+        <v-alert type="warning" variant="tonal" density="comfortable" prepend-icon="mdi-alert-octagon" class="mb-4 block-warning">
           <div class="alert-heading">{{ $t('admin.block_dialog_warning_title') }}</div>
           <div class="alert-body">{{ $t('admin.block_user_confirmation') }}</div>
         </v-alert>
@@ -48,13 +42,7 @@
 
           <div v-if="reportsInsight" class="mt-5">
             <div class="section-title mb-2">{{ $t('admin.block_dialog_reports_section') }}</div>
-            <v-alert
-              :type="reportsInsight.type"
-              :variant="reportsInsight.variant"
-              :density="reportsInsight.density"
-              class="reports-alert"
-              :icon="reportsInsight.icon"
-            >
+            <v-alert :type="reportsInsight.type" :variant="reportsInsight.variant" :density="reportsInsight.density" class="reports-alert" :icon="reportsInsight.icon">
               {{ reportsInsight.text }}
             </v-alert>
           </div>
@@ -63,27 +51,13 @@
 
       <v-card-actions class="px-6 pb-4">
         <v-spacer />
-        <v-btn
-          variant="outlined"
-          color="grey"
-          size="large"
-          @click="close"
-          :disabled="isBlocking"
-          class="mr-2"
-        >
+        <v-btn variant="outlined" color="grey" size="large" @click="close" :disabled="isBlocking" class="mr-2">
           <template #prepend>
             <v-icon>mdi-arrow-left</v-icon>
           </template>
           {{ $t('back') }}
         </v-btn>
-        <v-btn
-          color="error"
-          variant="flat"
-          size="large"
-          @click="confirmBlock"
-          :loading="isBlocking"
-          class="dialog-action-btn"
-        >
+        <v-btn color="error" variant="flat" size="large" @click="confirmBlock" :loading="isBlocking" class="dialog-action-btn">
           <template #prepend v-if="!isBlocking">
             <v-icon>mdi-account-cancel</v-icon>
           </template>
@@ -221,9 +195,7 @@ const statusChips = computed<StatusChip[]>(() => {
       label: t('admin.blocked_permanently'),
     });
   } else {
-    const description = blockedUntil
-      ? t('admin.block_dialog_block_until', { date: formatDateTime(blockedUntil) })
-      : undefined;
+    const description = blockedUntil ? t('admin.block_dialog_block_until', { date: formatDateTime(blockedUntil) }) : undefined;
 
     chips.push({
       key: 'block-status',
@@ -265,7 +237,7 @@ watch(
   () => props.modelValue,
   (newValue) => {
     dialog.value = newValue;
-  }
+  },
 );
 
 watch(dialog, (newValue) => {
@@ -283,7 +255,6 @@ const confirmBlock = async () => {
 
   isBlocking.value = true;
   emit('confirm', props.user.user.id);
-
 };
 
 watch(dialog, (newValue) => {
@@ -294,7 +265,6 @@ watch(dialog, (newValue) => {
 </script>
 
 <style scoped>
-
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -313,8 +283,7 @@ watch(dialog, (newValue) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-              radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
 }
 
 .header-section {

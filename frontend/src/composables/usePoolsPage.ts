@@ -137,7 +137,7 @@ export function usePoolsPage() {
               company,
               category,
             };
-          })
+          }),
         );
 
         enrichedPools.value = resolvedData;
@@ -147,7 +147,7 @@ export function usePoolsPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadPools = async () => {

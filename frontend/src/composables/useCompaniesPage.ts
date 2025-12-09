@@ -43,7 +43,7 @@ export function useCompaniesPage() {
       companiesEtag.value = null;
       pagination.value.currentPage = 1;
       loadCompanies();
-    }
+    },
   );
 
   watch(
@@ -65,7 +65,7 @@ export function useCompaniesPage() {
               owner: owner,
               products: undefined,
             };
-          })
+          }),
         );
 
         enrichedCompanies.value = resolvedData;
@@ -75,7 +75,7 @@ export function useCompaniesPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadCompanies = async () => {

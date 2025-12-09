@@ -161,7 +161,7 @@ describe('useMyRequestsPage', () => {
       expect.objectContaining({
         user_id: 99,
       }),
-      null
+      null,
     );
     expect(page.enrichedRequests.value).toHaveLength(1);
     expect(page.enrichedRequests.value[0].product).toEqual(expect.objectContaining({ id: 10 }));

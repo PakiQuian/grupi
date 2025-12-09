@@ -37,13 +37,14 @@ export class ReportService {
   }
 
   async createReportForUser(userId: number, description: string): Promise<void> {
-    await api.post(`/users/${userId}/reports`, 
+    await api.post(
+      `/users/${userId}/reports`,
       { description },
       {
         headers: {
           'Content-Type': 'application/vnd.grupi.report.v1+json',
         },
-      }
+      },
     );
   }
 

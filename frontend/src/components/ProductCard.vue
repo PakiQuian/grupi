@@ -1,6 +1,5 @@
 <template>
   <v-card class="product-card elevation-2 h-100" rounded="xl" hover @click="goToProduct">
-
     <v-card-title class="px-4 py-3 company-header">
       <div class="d-flex align-center justify-space-between text-white">
         <div class="d-flex align-center">
@@ -21,9 +20,7 @@
 
     <v-card-text class="pa-4">
       <v-row align="center">
-
         <v-col cols="8">
-
           <h5 class="text-h6 font-weight-bold text-primary mb-2" :title="product.name">
             {{ truncateText(product.name, 40) }}
           </h5>

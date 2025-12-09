@@ -90,7 +90,7 @@ export function useProductReviews(productId: number | null) {
             reviewerUri,
             reviewerId: parseIdFromUri(reviewerUri),
           } as ReviewEntry;
-        })
+        }),
       );
 
       items.value = enriched;

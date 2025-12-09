@@ -1,9 +1,7 @@
 <template>
   <v-container class="py-8 pool-detail-page" fluid>
     <div class="page-wrap">
-
       <v-row v-if="isPoolOwner" class="mb-4" justify="center">
-
         <v-col v-if="canEdit" cols="12" sm="4" mx="auto">
           <v-btn color="primary" block @click="goToEdit">
             <v-icon start>mdi-pencil</v-icon>
@@ -48,12 +46,9 @@
       </v-row>
 
       <v-row>
-
         <v-col cols="12" md="7">
-
           <v-card class="elevation-3 rounded-xl mb-4">
             <v-card-text class="pa-6">
-
               <div class="d-flex justify-space-between align-center mb-3">
                 <h2 class="text-h4 font-weight-bold">
                   <router-link v-if="product" :to="`/products/${product.id}`" class="product-link">
@@ -107,7 +102,6 @@
 
           <v-card v-if="!isPoolOwner && isClient" class="elevation-3 rounded-xl">
             <v-card-text class="pa-6">
-
               <template v-if="!userRequest && isPoolAvailable">
                 <h3 class="text-h5 font-weight-bold text-primary mb-4">
                   {{ t('pool_detail.make_your_request') }}
@@ -166,7 +160,6 @@
                 </div>
 
                 <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2 compact-buttons-row">
-
                   <v-col v-if="pool?.downPayment && pool.downPayment > 0 && !userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>

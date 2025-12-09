@@ -97,7 +97,7 @@ describe('useProductsPage', () => {
         price_min: undefined,
         price_max: undefined,
       },
-      null
+      null,
     );
     expect(page.products.value).toHaveLength(1);
     expect(page.products.value[0].company).toEqual(expect.objectContaining({ id: 1 }));

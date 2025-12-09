@@ -129,7 +129,7 @@ describe('useLandingPage', () => {
         desc: true,
         status: PoolStatus.AVAILABLE,
       }),
-      null
+      null,
     );
     expect(landing.hotPools.value).toHaveLength(1);
     expect(landing.nearPools.value).toHaveLength(1);

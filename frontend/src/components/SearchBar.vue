@@ -38,7 +38,7 @@ const model = ref(props.modelValue);
 
 watch(
   () => props.modelValue,
-  (val) => (model.value = val)
+  (val) => (model.value = val),
 );
 watch(model, (val) => emit('update:modelValue', val));
 

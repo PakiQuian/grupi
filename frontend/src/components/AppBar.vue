@@ -103,7 +103,6 @@
                     {{ getUserDisplayName() }}
                   </span>
                   <div v-if="!authStore.currentUser.validated || (authStore.isCompany && (!authStore.currentCompany || !authStore.currentCompany.validated))" class="d-flex flex-column ga-1 mt-1">
-
                     <v-chip v-if="!authStore.currentUser.validated" color="error" size="x-small" density="compact" variant="flat" prepend-icon="mdi-alert-circle" class="status-chip">
                       {{ $t('not_validated') }}
                     </v-chip>
@@ -130,7 +129,6 @@
             </template>
 
             <v-list class="user-dropdown-menu">
-
               <v-list-item class="user-info-header">
                 <template #prepend>
                   <v-avatar size="40" color="secondary">
@@ -207,7 +205,6 @@
     </div>
 
     <div class="d-flex d-md-none align-center">
-
       <v-menu offset-y>
         <template #activator="{ props }">
           <v-btn v-bind="props" variant="text" icon class="mx-1" :title="$t('language')">
@@ -259,7 +256,6 @@
           </template>
 
           <v-list class="user-dropdown-menu">
-
             <v-list-item class="user-info-header">
               <template #prepend>
                 <v-avatar size="40" color="secondary">
@@ -340,7 +336,6 @@
         </template>
 
         <v-list>
-
           <v-list-item to="/pools">
             <template #prepend>
               <v-icon>mdi-gavel</v-icon>
@@ -537,7 +532,9 @@ const goToValidateAccount = () => {
 
 .nav-link-btn {
   border-radius: 20px !important;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   margin: 0 4px;
 }
 

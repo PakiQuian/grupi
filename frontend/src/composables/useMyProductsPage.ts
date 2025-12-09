@@ -73,7 +73,7 @@ export function useMyProductsPage() {
               company,
               category,
             };
-          })
+          }),
         );
 
         data.value = resolvedData;
@@ -83,7 +83,7 @@ export function useMyProductsPage() {
         isLoading.value = false;
       }
     },
-    { deep: true, immediate: true }
+    { deep: true, immediate: true },
   );
 
   const loadProducts = async () => {
@@ -191,7 +191,7 @@ export function useMyProductsPage() {
           currentPage: 1,
           totalPages: 1,
           totalItems: 0,
-        }
+        },
     ),
     isSearching: computed(() => baseSearch.value?.isSearching || false),
 

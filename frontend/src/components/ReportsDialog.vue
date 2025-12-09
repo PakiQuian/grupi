@@ -11,7 +11,6 @@
       </v-card-title>
 
       <v-card-text class="pa-6">
-
         <div v-if="isLoading" class="py-6">
           <v-skeleton-loader type="article, table" />
         </div>
@@ -182,7 +181,7 @@ watch(
             report,
             company,
           };
-        })
+        }),
       );
 
       enrichedReports.value = enriched;
@@ -192,7 +191,7 @@ watch(
       isLoading.value = false;
     }
   },
-  { deep: true, immediate: true }
+  { deep: true, immediate: true },
 );
 
 const sortedReports = computed(() => {
@@ -223,13 +222,12 @@ watch(
     if (newValue && props.enrichedUser?.user.reports) {
       loadReports();
     }
-  }
+  },
 );
 
 watch(dialog, (newValue) => {
   emit('update:modelValue', newValue);
   if (!newValue) {
-
     rawReports.value = [];
     enrichedReports.value = [];
     currentPage.value = 1;
@@ -241,7 +239,6 @@ const loadReports = async () => {
 
   isLoading.value = true;
   try {
-
     const response = await api.get(props.enrichedUser.user.reports);
     rawReports.value = response.data;
   } catch (error) {
@@ -272,7 +269,6 @@ const close = () => {
 </script>
 
 <style scoped>
-
 .join-dialog-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);

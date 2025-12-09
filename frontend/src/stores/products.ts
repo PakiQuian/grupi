@@ -13,7 +13,7 @@ export const useProductsStore = defineStore('products', () => {
   const cache = new ResourceCache<Product>(
     300,
     (uri, data) => itemsMap.set(uri, data),
-    (uri) => itemsMap.get(uri)
+    (uri) => itemsMap.get(uri),
   );
 
   const items = computed(() => Array.from(itemsMap.values()));
