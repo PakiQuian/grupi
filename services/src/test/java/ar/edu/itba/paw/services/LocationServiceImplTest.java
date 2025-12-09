@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,26 +59,26 @@ public class LocationServiceImplTest {
 
     @Test
     public void testGetAll() {
-        List<Location> locations = Arrays.asList(mockLocation);
+        List<Location> locations = Collections.singletonList(mockLocation);
         when(locationDao.getAll()).thenReturn(locations);
 
         List<Location> result = locationService.getAll();
 
         assertEquals(1, result.size());
-        assertEquals(mockLocation, result.get(0));
+        assertEquals(mockLocation, result.getFirst());
         verify(locationDao, times(1)).getAll();
     }
 
     @Test
     public void testFilter() {
         QueryArguments conditions = new QueryArguments();
-        List<Location> locations = Arrays.asList(mockLocation);
+        List<Location> locations = Collections.singletonList(mockLocation);
         when(locationDao.filter(conditions)).thenReturn(locations);
 
         List<Location> result = locationService.filter(conditions);
 
         assertEquals(1, result.size());
-        assertEquals(mockLocation, result.get(0));
+        assertEquals(mockLocation, result.getFirst());
         verify(locationDao, times(1)).filter(conditions);
     }
 

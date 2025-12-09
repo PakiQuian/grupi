@@ -37,16 +37,22 @@ public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwabl
         String type = "about:blank";
         String instance = null;
 
-        if (exception instanceof WebApplicationException) {
-            status = ((WebApplicationException) exception).getResponse().getStatus();
-            titleKey = "error.webapplication.title";
-        } else if (exception instanceof CustomRuntimeException) {
-            status = ((CustomRuntimeException) exception).getStatusCode();
-            titleKey = "error.custom.title";
-        } else if (exception instanceof AccessDeniedException) {
-            status = 403;
-            titleKey = "error.forbidden.title";
-            messageKey = "error.forbidden.detail";
+        switch (exception) {
+            case WebApplicationException webApplicationException -> {
+                status = webApplicationException.getResponse().getStatus();
+                titleKey = "error.webapplication.title";
+            }
+            case CustomRuntimeException customRuntimeException -> {
+                status = customRuntimeException.getStatusCode();
+                titleKey = "error.custom.title";
+            }
+            case AccessDeniedException accessDeniedException -> {
+                status = 403;
+                titleKey = "error.forbidden.title";
+                messageKey = "error.forbidden.detail";
+            }
+            default -> {
+            }
         }
 
         Locale locale = getLocaleFromHeaders();

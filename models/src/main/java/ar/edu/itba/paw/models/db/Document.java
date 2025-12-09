@@ -23,7 +23,8 @@ public class Document {
     @Column(nullable = false, name = "is_public")
     private boolean isPublic;
 
-     protected Document() {
+    /* default */
+    protected Document() {
     }
 
     public Document(

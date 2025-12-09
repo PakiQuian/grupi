@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
@@ -24,14 +23,12 @@ public class ProductServiceImpl implements ProductService {
     private final ProductDao productDao;
 
     private final PoolService poolService;
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
+    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final EmailService emailService) {
         this.productDao = productDao;
         this.poolService = poolService;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 

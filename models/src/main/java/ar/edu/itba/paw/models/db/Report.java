@@ -27,6 +27,7 @@ public class Report {
     @ManyToOne(optional = false)
     private User user;
 
+    /* default */
     protected Report() {
     }
 

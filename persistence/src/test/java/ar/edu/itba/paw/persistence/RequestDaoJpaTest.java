@@ -104,13 +104,13 @@ public class RequestDaoJpaTest {
     @Rollback
     public void testDelete() {
         final int initialCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests");
-        
+
         requestDao.delete(1);
         em.flush();
 
         final int finalCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests");
         assertEquals(initialCount - 1, finalCount);
-        
+
         final Optional<Request> deletedRequest = requestDao.findById(1);
         assertFalse(deletedRequest.isPresent());
     }
@@ -215,7 +215,7 @@ public class RequestDaoJpaTest {
         final Paginator<Request> requests = requestDao.filter(conditions, 0, "id", false);
 
         assertEquals(2, requests.getTotalItems());
-        
+
         for (Request request : requests.getList()) {
             assertEquals(Request.Status.PENDING, request.getStatus());
         }
@@ -230,7 +230,7 @@ public class RequestDaoJpaTest {
         final Paginator<Request> requests = requestDao.filter(conditions, 0, "id", false);
 
         assertEquals(2, requests.getTotalItems());
-        
+
         for (Request request : requests.getList()) {
             assertEquals(3, request.getPool().getId());
         }

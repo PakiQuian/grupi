@@ -62,8 +62,8 @@ public abstract class QueryBuilder {
 
     private static String escapeLikePattern(String value) {
         return value.replace("\\", "\\\\")
-                    .replace("%", "\\%")
-                    .replace("_", "\\_");
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 
 }

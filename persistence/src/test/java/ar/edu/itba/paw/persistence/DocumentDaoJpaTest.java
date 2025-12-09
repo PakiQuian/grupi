@@ -73,7 +73,7 @@ public class DocumentDaoJpaTest {
     @Test
     @Rollback
     public void testCreateImageDocument() {
-        final byte[] bytes = new byte[]{(byte)0x89, 0x50, 0x4E, 0x47}; // PNG header
+        final byte[] bytes = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47}; // PNG header
         final Document document = documentDao.create("image.png", "image/png", bytes, true);
         em.flush();
 
@@ -85,13 +85,13 @@ public class DocumentDaoJpaTest {
     @Rollback
     public void testDelete() {
         final int initialCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "documents");
-        
+
         documentDao.delete(1);
         em.flush();
 
         final int finalCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "documents");
         assertEquals(initialCount - 1, finalCount);
-        
+
         final Optional<Document> deletedDocument = documentDao.findById(1);
         assertFalse(deletedDocument.isPresent());
     }
@@ -124,7 +124,7 @@ public class DocumentDaoJpaTest {
         assertTrue(document.isPresent());
         assertNotNull(document.get().getBytes());
         assertTrue(document.get().getBytes().length > 0);
-        
+
         assertEquals("image1", document.get().getName());
         assertEquals("image/png", document.get().getFileType());
     }
@@ -157,7 +157,7 @@ public class DocumentDaoJpaTest {
     public void testMultipleDocuments() {
         final byte[] bytes1 = "document 1".getBytes();
         final byte[] bytes2 = "document 2".getBytes();
-        
+
         final Document doc1 = documentDao.create("doc1.txt", "text/plain", bytes1, true);
         final Document doc2 = documentDao.create("doc2.txt", "text/plain", bytes2, false);
         em.flush();
@@ -173,7 +173,7 @@ public class DocumentDaoJpaTest {
     @Rollback
     public void testDocumentFileTypes() {
         final byte[] bytes = "test".getBytes();
-        
+
         final Document pdfDoc = documentDao.create("test.pdf", "application/pdf", bytes, true);
         final Document jpegDoc = documentDao.create("test.jpg", "image/jpeg", bytes, true);
         final Document pngDoc = documentDao.create("test.png", "image/png", bytes, true);

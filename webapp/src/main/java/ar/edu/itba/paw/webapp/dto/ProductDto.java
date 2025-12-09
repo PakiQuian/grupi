@@ -46,7 +46,7 @@ public class ProductDto {
         dto.oneStar = product.getOneStar();
 
         dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
-        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id",  String.valueOf(product.getId())).build();
+        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id", String.valueOf(product.getId())).build();
         dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
         dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getDocumentId())).build();
         dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();

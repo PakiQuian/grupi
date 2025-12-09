@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -127,10 +126,10 @@ public class ProductDaoJpaTest {
     @Rollback
     public void testGetAllFromCompany() {
         final List<Product> products = productDao.getAllFromCompany(1);
-        
+
         assertNotNull(products);
         assertEquals(3, products.size());
-        
+
         for (Product product : products) {
             assertEquals(1, product.getCompany().getId());
         }
@@ -140,9 +139,9 @@ public class ProductDaoJpaTest {
     @Rollback
     public void testGetAllFromRequest() {
         final List<Product> products = productDao.getAllFromRequest(3);
-        
+
         assertNotNull(products);
-        assertTrue(products.size() > 0);
+        assertFalse(products.isEmpty());
     }
 
     @Test
@@ -189,7 +188,7 @@ public class ProductDaoJpaTest {
         final Paginator<Product> paginator = productDao.filter(conditions, 0, "name", false);
 
         assertEquals(1, paginator.getTotalItems());
-        
+
         final Product product = paginator.getList().getFirst();
         assertEquals(1, product.getCategory().getId());
     }
@@ -202,7 +201,7 @@ public class ProductDaoJpaTest {
         final Paginator<Product> paginator = productDao.filter(conditions, 0, "name", false);
 
         assertEquals(3, paginator.getTotalItems());
-        
+
         for (Product product : paginator.getList()) {
             assertEquals(1, product.getCompany().getId());
         }

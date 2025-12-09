@@ -2,10 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -24,13 +22,11 @@ public class RequestServiceImpl implements RequestService {
 
     private final RequestDao requestDao;
 
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public RequestServiceImpl(final RequestDao requestDao, final DocumentService documentService, final EmailService emailService) {
+    public RequestServiceImpl(final RequestDao requestDao, final EmailService emailService) {
         this.requestDao = requestDao;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -85,15 +81,18 @@ public class RequestServiceImpl implements RequestService {
             case ACCEPTED: {
                 preloadPoolRequests(request.getPool());
                 emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case REJECTED: {
                 emailService.sendRequestRejectedEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case DELIVERED: {
                 emailService.sendRequestDeliveredEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
         }
 
         return oldStatus;

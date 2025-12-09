@@ -2,7 +2,8 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
-import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.interfaces.service.LocationService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
@@ -63,7 +64,7 @@ public class UserController {
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(users) {
 
-        }).header("X-Total-Count", paginator.getTotalItems())
+                }).header("X-Total-Count", paginator.getTotalItems())
                 .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
                 .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
 

@@ -17,10 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -142,7 +139,7 @@ public class CompanyServiceImplTest {
 
     @Test
     public void testGetAll() {
-        List<Company> companies = Arrays.asList(mockCompany);
+        List<Company> companies = Collections.singletonList(mockCompany);
         when(companyDao.getAll()).thenReturn(companies);
 
         List<Company> result = companyService.getAll();

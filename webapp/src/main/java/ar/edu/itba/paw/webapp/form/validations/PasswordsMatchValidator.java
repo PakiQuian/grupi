@@ -5,7 +5,7 @@ import ar.edu.itba.paw.webapp.form.UserRegisterForm;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
-public class RegisterPasswordsMatchValidator implements ConstraintValidator<PasswordsMatch, UserRegisterForm> {
+public class PasswordsMatchValidator implements ConstraintValidator<PasswordsMatch, UserRegisterForm> {
 
     @Override
     public boolean isValid(UserRegisterForm form, ConstraintValidatorContext context) {

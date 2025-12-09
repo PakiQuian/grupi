@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,26 +60,26 @@ public class CategoryServiceImplTest {
 
     @Test
     public void testGetAll() {
-        List<Category> categories = Arrays.asList(mockCategory);
+        List<Category> categories = Collections.singletonList(mockCategory);
         when(categoryDao.getAll()).thenReturn(categories);
 
         List<Category> result = categoryService.getAll();
 
         assertEquals(1, result.size());
-        assertEquals(mockCategory, result.get(0));
+        assertEquals(mockCategory, result.getFirst());
         verify(categoryDao, times(1)).getAll();
     }
 
     @Test
     public void testFilter() {
         QueryArguments conditions = new QueryArguments();
-        List<Category> categories = Arrays.asList(mockCategory);
+        List<Category> categories = Collections.singletonList(mockCategory);
         when(categoryDao.filter(conditions)).thenReturn(categories);
 
         List<Category> result = categoryService.filter(conditions);
 
         assertEquals(1, result.size());
-        assertEquals(mockCategory, result.get(0));
+        assertEquals(mockCategory, result.getFirst());
         verify(categoryDao, times(1)).filter(conditions);
     }
 

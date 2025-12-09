@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-import java.util.Date;
 import java.util.Optional;
 
 import static org.junit.Assert.*;
@@ -186,7 +185,7 @@ public class PoolDaoJpaTest {
         final Paginator<Pool> pools = poolDao.filter(conditions, 0, "id", false);
 
         assertEquals(3, pools.getTotalItems());
-        
+
         for (Pool pool : pools.getList()) {
             assertEquals(1, pool.getLocation().getId());
         }
@@ -201,7 +200,7 @@ public class PoolDaoJpaTest {
         final Paginator<Pool> pools = poolDao.filter(conditions, 0, "id", false);
 
         assertEquals(3, pools.getTotalItems());
-        
+
         for (Pool pool : pools.getList()) {
             assertEquals(1, pool.getProduct().getId());
         }

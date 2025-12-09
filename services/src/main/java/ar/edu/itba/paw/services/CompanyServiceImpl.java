@@ -2,9 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
@@ -24,13 +22,11 @@ public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
 
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final DocumentService documentService, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final EmailService emailService) {
         this.companyDao = companyDao;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 

@@ -53,11 +53,11 @@ public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMappe
         String title = resolveMessage("error.validation.title", locale);
 
         ProblemDetails problemDetails = new ProblemDetails(
-            "about:blank",
-            title,
-            400,
-            detail,
-            null
+                "about:blank",
+                title,
+                400,
+                detail,
+                null
         );
 
         return Response.status(400)

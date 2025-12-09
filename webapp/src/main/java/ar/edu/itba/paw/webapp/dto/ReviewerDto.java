@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.webapp.dto;
 
-import java.util.Objects;
-
 import ar.edu.itba.paw.models.db.User;
+
+import java.util.Objects;
 
 public class ReviewerDto {
 

@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
 import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
 import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
-import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
 
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.Min;

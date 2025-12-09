@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Report;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
@@ -129,7 +132,7 @@ public class ReportDaoJpaTest {
         final Paginator<Report> reports = reportDao.filter(conditions, 0, "id", false);
 
         assertEquals(2, reports.getTotalItems());
-        
+
         for (Report report : reports.getList()) {
             assertEquals(1, report.getCompany().getId());
         }
@@ -144,7 +147,7 @@ public class ReportDaoJpaTest {
         final Paginator<Report> reports = reportDao.filter(conditions, 0, "id", false);
 
         assertEquals(1, reports.getTotalItems());
-        
+
         final Report report = reports.getList().getFirst();
         assertEquals(3, report.getUser().getId());
     }
@@ -158,7 +161,7 @@ public class ReportDaoJpaTest {
         final Paginator<Report> reports = reportDao.filter(conditions, 0, "id", false);
 
         assertEquals(1, reports.getTotalItems());
-        
+
         final Report report = reports.getList().getFirst();
         assertTrue(report.getDescription().toLowerCase().contains("description1"));
     }
@@ -173,7 +176,7 @@ public class ReportDaoJpaTest {
 
         assertEquals(2, reportsAsc.getTotalItems());
         assertEquals(2, reportsDesc.getTotalItems());
-        
+
         // Verify order is different
         assertNotEquals(reportsAsc.getList().getFirst().getId(), reportsDesc.getList().getFirst().getId());
     }
@@ -182,7 +185,7 @@ public class ReportDaoJpaTest {
     @Rollback
     public void testUserReportedFlag() {
         final Optional<Report> userReport = reportDao.findById(1);
-        
+
         assertTrue(userReport.isPresent());
         assertTrue(userReport.get().isUserReported());
     }
@@ -196,7 +199,7 @@ public class ReportDaoJpaTest {
         final Paginator<Report> reports = reportDao.filter(conditions, 0, "id", false);
 
         assertEquals(2, reports.getTotalItems());
-        
+
         // All reports should be for company 1
         for (Report report : reports.getList()) {
             assertEquals(1, report.getCompany().getId());

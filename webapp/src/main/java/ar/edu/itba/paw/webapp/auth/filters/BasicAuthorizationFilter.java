@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.auth.filters;
 
-import ar.edu.itba.paw.interfaces.exception.UserNotVerifiedException;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
@@ -143,8 +142,8 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
 
     static class TokenPair {
 
-        public String token;
-        public Instant expirationTime;
+        public final String token;
+        public final Instant expirationTime;
 
         public TokenPair(String token, Instant expirationTime) {
             this.token = token;

@@ -150,8 +150,8 @@ public class LocationDaoJpaTest {
         final List<Location> locations = locationDao.getAll();
 
         assertNotNull(locations);
-        assertTrue(locations.size() > 0);
-        
+        assertFalse(locations.isEmpty());
+
         // Verify all locations are present
         for (Location location : locations) {
             assertNotNull(location.getName());

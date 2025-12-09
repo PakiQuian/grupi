@@ -98,7 +98,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
 
                 .antMatchers(HttpMethod.GET, "/api/requests").authenticated()
-                .antMatchers(HttpMethod.POST,"/api/requests").hasRole("CLIENT")
+                .antMatchers(HttpMethod.POST, "/api/requests").hasRole("CLIENT")
                 .antMatchers(HttpMethod.GET, "/api/requests/{request_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/requests/{request_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #request_id) and @accessValidator.canDeleteRequest(principal, #request_id)")

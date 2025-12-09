@@ -71,17 +71,20 @@ public class PoolServiceImpl implements PoolService {
             case DELIVERING: {
                 preloadPoolRequests(pool);
                 emailService.sendPoolStartsDeliveringEmail(pool, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case FINISHED: {
                 preloadPoolRequests(pool);
                 emailService.sendPoolFinishedEmail(pool, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case CANCELLED: {
                 preloadPoolRequests(pool);
                 emailService.sendPoolCancelledEmail(pool, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
         }
     }
 
@@ -109,18 +112,18 @@ public class PoolServiceImpl implements PoolService {
         return poolDao.filter(conditions, Math.max(page, 0), pageSize, orderBy, desc);
     }
 
-        private void preloadPoolRequests(final Pool pool) {
-            if (pool == null)
-                return;
-            final Set<Request> requests = pool.getRequests();
-            if (requests == null)
-                return;
-            requests.forEach(r -> {
-                r.getId();
-                if (r.getUser() != null) {
-                    r.getUser().getEmail();
-                }
-            });
-        }
+    private void preloadPoolRequests(final Pool pool) {
+        if (pool == null)
+            return;
+        final Set<Request> requests = pool.getRequests();
+        if (requests == null)
+            return;
+        requests.forEach(r -> {
+            r.getId();
+            if (r.getUser() != null) {
+                r.getUser().getEmail();
+            }
+        });
+    }
 
 }

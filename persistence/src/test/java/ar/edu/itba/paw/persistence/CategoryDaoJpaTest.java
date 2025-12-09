@@ -113,7 +113,7 @@ public class CategoryDaoJpaTest {
         final List<Category> categories = categoryDao.filter(conditions);
 
         assertEquals(1, categories.size());
-        
+
         final Category category = categories.getFirst();
         assertEquals("icon2", category.getIconName());
     }

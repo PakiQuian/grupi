@@ -3,8 +3,12 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.interfaces.service.LocationService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
@@ -23,7 +27,6 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import javax.ws.rs.core.Request;
 import java.util.List;
 
 @Path("/api/pools")

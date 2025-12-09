@@ -28,6 +28,7 @@ public class Review {
     @Column(name = "created_at", nullable = false)
     private Date createdAt;
 
+    /* default */
     protected Review() {
     }
 

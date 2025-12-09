@@ -26,7 +26,8 @@ public class Location {
     @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 0)")
     private int poolsCount;
 
-     protected Location() {
+    /* default */
+    protected Location() {
     }
 
     public Location(final String name) {

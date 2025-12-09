@@ -98,13 +98,13 @@ public class ReviewDaoJpaTest {
     @Rollback
     public void testDelete() {
         final int initialCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews");
-        
+
         reviewDao.delete(1);
         em.flush();
 
         final int finalCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews");
         assertEquals(initialCount - 1, finalCount);
-        
+
         final Optional<Review> deletedReview = reviewDao.findById(1);
         assertFalse(deletedReview.isPresent());
     }
@@ -173,7 +173,7 @@ public class ReviewDaoJpaTest {
         final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
 
         assertEquals(1, reviews.getTotalItems());
-        
+
         final Review review = reviews.getList().getFirst();
         assertEquals(3, review.getReviewer().getId());
     }
@@ -187,7 +187,7 @@ public class ReviewDaoJpaTest {
         final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
 
         assertEquals(1, reviews.getTotalItems());
-        
+
         final Review review = reviews.getList().getFirst();
         assertEquals(5.0, review.getRating(), 0.01);
     }
@@ -201,7 +201,7 @@ public class ReviewDaoJpaTest {
         final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
 
         assertEquals(1, reviews.getTotalItems());
-        
+
         final Review review = reviews.getList().getFirst();
         assertTrue(review.getDescription().toLowerCase().contains("description1"));
     }
@@ -215,7 +215,7 @@ public class ReviewDaoJpaTest {
         final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
 
         assertEquals(2, reviews.getTotalItems());
-        
+
         // Both reviews should be for product 3
         for (Review review : reviews.getList()) {
             assertEquals(3, review.getProduct().getId());
