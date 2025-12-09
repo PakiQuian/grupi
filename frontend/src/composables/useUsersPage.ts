@@ -3,6 +3,7 @@ import { useNotifications } from '@/composables/useNotifications';
 import type { User, EnrichedUser } from '@/models';
 import { useCompaniesStore } from '@/stores/companies';
 import { userService } from '@/services';
+import type { PaginationLinks } from '@/models/Http';
 
 interface UsersPageFilters {
   search: string;
@@ -33,6 +34,7 @@ export function useUsersPage() {
     totalPages: 1,
     totalItems: 0,
     pageSize: 12,
+    links: undefined as PaginationLinks | undefined,
   });
 
   watch(
@@ -109,6 +111,7 @@ export function useUsersPage() {
       const totalCount = response.totalCount;
       pagination.value.totalItems = totalCount;
       pagination.value.totalPages = Math.ceil(totalCount / pagination.value.pageSize) || 1;
+      pagination.value.links = response.links;
     } catch (error) {
       console.error(error);
       showError('Failed to load users');
@@ -163,6 +166,17 @@ export function useUsersPage() {
     return 'admin.not_validated';
   });
 
+  const handleLinkNavigation = (url: string) => {
+    const urlObj = new URL(url);
+    const pageParam = urlObj.searchParams.get('page');
+    if (pageParam !== null) {
+      const page = parseInt(pageParam, 10);
+      if (!isNaN(page)) {
+        handlePageChange(page + 1);
+      }
+    }
+  };
+
   const initialize = async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const searchParam = urlParams.get('search');
@@ -191,6 +205,7 @@ export function useUsersPage() {
 
     handleSearch,
     handlePageChange,
+    handleLinkNavigation,
     setValidatedFilter,
     clearFilters,
     blockUser,

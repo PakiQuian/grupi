@@ -1,5 +1,6 @@
 import type { CachedListResponse } from '@/models/Http';
 import api from './api';
+import { parseLinkHeader } from '@/utils/pagination';
 import type { Company } from '@/models';
 
 export interface CompanyListParams {
@@ -48,12 +49,15 @@ export class CompanyService {
     }
 
     const etag = response.headers['etag'] || null;
+    const linkHeader = response.headers['link'] || '';
+    const links = parseLinkHeader(linkHeader);
 
     return {
       data: response.data,
       notModified: false,
       etag: etag,
       totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+      links: links,
     };
   }
 

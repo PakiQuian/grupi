@@ -1,7 +1,6 @@
 <template>
   <div class="my-products-page">
     <v-container fluid>
-
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
@@ -44,7 +43,6 @@
 
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">
-
           <div class="d-flex justify-end mb-4">
             <v-menu>
               <template #activator="{ props }">
@@ -81,7 +79,6 @@
           </div>
 
           <v-row v-else>
-
             <template v-if="isLoading">
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6">
                 <v-skeleton-loader type="card" />
@@ -95,9 +92,7 @@
             </template>
           </v-row>
 
-          <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
-            <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
-          </div>
+          <PaginationLinks v-if="links" :links="links" :current-page="currentPage" :total-pages="totalPages" @navigate="handleLinkNavigation" class="mt-6" />
         </v-col>
       </v-row>
     </v-container>
@@ -164,6 +159,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ProductCard from '@/components/ProductCard.vue';
+import PaginationLinks from '@/components/PaginationLinks.vue';
 import { useMyProductsPage } from '@/composables/useMyProductsPage';
 import { productService } from '@/services';
 import { useNotifications } from '@/composables/useNotifications';
@@ -185,7 +181,6 @@ const { locale } = useI18n();
 const searchForm = ref();
 
 const {
-
   products,
   sortOptions,
 
@@ -193,6 +188,11 @@ const {
   isSearching,
   filters,
   pagination,
+
+  currentPage,
+  totalPages,
+  totalItems,
+  links,
 
   hasActiveFilters,
   currentSort,
@@ -202,6 +202,7 @@ const {
   applyFilters,
   clearFilters,
   handlePageChange,
+  handleLinkNavigation,
   setSortOrder,
   initialize,
   loadProducts,
@@ -290,9 +291,6 @@ watch(deleteDialog, (isOpen) => {
     productToDeleteId.value = null;
   }
 });
-
-const currentPage = computed(() => pagination.currentPage);
-const totalPages = computed(() => pagination.totalPages);
 
 onMounted(() => {
   initialize();

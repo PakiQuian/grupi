@@ -1,6 +1,7 @@
 import api from './api';
 import type { Product } from '@/models';
 import type { CachedListResponse } from '@/models/Http';
+import { parseLinkHeader } from '@/utils/pagination';
 
 export interface ProductListParams {
   page?: number;
@@ -55,12 +56,15 @@ export class ProductService {
     }
 
     const etag = response.headers['etag'] || null;
+    const linkHeader = response.headers['link'] || '';
+    const links = parseLinkHeader(linkHeader);
 
     return {
       data: response.data,
       notModified: false,
       etag: etag,
       totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+      links: links,
     };
   }
 

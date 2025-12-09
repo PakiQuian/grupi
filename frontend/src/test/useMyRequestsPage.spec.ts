@@ -192,16 +192,16 @@ describe('useMyRequestsPage', () => {
     page.setRequestStatus(RequestStatus.PENDING);
     page.setProductId(10);
     page.setCompanyId(1);
-    page.filters.search = 'agua';
-    page.pagination.currentPage = 2;
+    page.filters.value.search = 'agua';
+    page.pagination.value.currentPage = 2;
 
     page.clearFilters();
     expect(page.poolStatus.value).toBeNull();
     expect(page.requestStatus.value).toBeNull();
     expect(page.productId.value).toBeNull();
     expect(page.companyId.value).toBeNull();
-    expect(page.filters.search).toBe('');
-    expect(page.pagination.currentPage).toBe(1);
+    expect(page.filters.value.search).toBe('');
+    expect(page.pagination.value.currentPage).toBe(1);
   });
 
   it('shows error when no company id', async () => {

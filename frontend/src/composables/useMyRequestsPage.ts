@@ -241,6 +241,7 @@ export function useMyRequestsPage() {
       const pageSize = 12;
       baseSearch.value.pagination.totalItems = response.totalCount;
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
+      baseSearch.value.pagination.links = response.links;
     } catch (error) {
       showError('Failed to load requests');
       console.error(error);
@@ -345,6 +346,22 @@ export function useMyRequestsPage() {
     baseSearch.value.clearFilters();
   };
 
+  const handleLinkNavigation = (url: string) => {
+    const urlObj = new URL(url);
+    const pageParam = urlObj.searchParams.get('page');
+    if (pageParam !== null) {
+      const page = parseInt(pageParam, 10);
+      if (!isNaN(page)) {
+        baseSearch.value.handlePageChange(page + 1);
+      }
+    }
+  };
+
+  const currentPage = computed(() => baseSearch.value?.pagination.currentPage || 1);
+  const totalPages = computed(() => baseSearch.value?.pagination.totalPages || 1);
+  const totalItems = computed(() => baseSearch.value?.pagination.totalItems || 0);
+  const links = computed(() => baseSearch.value?.pagination.links || undefined);
+
   return {
     enrichedRequests,
 
@@ -354,10 +371,27 @@ export function useMyRequestsPage() {
     productOptions,
     companyOptions,
 
-    ...baseSearch.value,
+    filters: computed(() => baseSearch.value?.filters || initialFilters),
+    pagination: computed(
+      () =>
+        baseSearch.value?.pagination || {
+          currentPage: 1,
+          totalPages: 1,
+          totalItems: 0,
+        }
+    ),
+    isSearching: computed(() => baseSearch.value?.isSearching || false),
+
+    currentPage,
+    totalPages,
+    totalItems,
+    links,
+
     hasActiveFilters,
     clearFilters,
     handleSearch,
+    handlePageChange: (page: number) => baseSearch.value.handlePageChange(page),
+    handleLinkNavigation,
 
     isLoading,
     isLoadingProducts,
@@ -378,5 +412,6 @@ export function useMyRequestsPage() {
     initialize,
 
     applyFilters: resetCacheAndApply,
+    loadRequests,
   };
 }

@@ -1,5 +1,6 @@
 import type { CachedListResponse } from '@/models/Http';
 import api from './api';
+import { parseLinkHeader } from '@/utils/pagination';
 import type { Request } from '@/models';
 
 export interface RequestListParams {
@@ -39,11 +40,14 @@ export class RequestService {
       };
     }
     const etag = response.headers['etag'] || null;
+    const linkHeader = response.headers['link'] || '';
+    const links = parseLinkHeader(linkHeader);
     return {
       data: response.data,
       notModified: false,
       etag: etag,
       totalCount: parseInt(response.headers['x-total-count'] || '0', 10),
+      links: links,
     };
   }
 

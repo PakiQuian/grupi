@@ -14,6 +14,7 @@ declare module 'vue' {
     CategoryList: typeof import('./components/CategoryList.vue')['default']
     MyPoolCard: typeof import('./components/MyPoolCard.vue')['default']
     NotificationContainer: typeof import('./components/NotificationContainer.vue')['default']
+    PaginationLinks: typeof import('./components/PaginationLinks.vue')['default']
     PoolCard: typeof import('./components/PoolCard.vue')['default']
     ProductCard: typeof import('./components/ProductCard.vue')['default']
     ReportsDialog: typeof import('./components/ReportsDialog.vue')['default']

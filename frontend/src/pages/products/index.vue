@@ -151,9 +151,7 @@
             </template>
           </v-row>
 
-          <div v-if="totalPages > 1" class="d-flex justify-center mt-6">
-            <v-pagination v-model="currentPage" :length="totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
-          </div>
+          <PaginationLinks v-if="pagination.links" :links="pagination.links" :current-page="currentPage" :total-pages="totalPages" @navigate="handleLinkNavigation" class="mt-6" />
         </v-col>
       </v-row>
     </v-container>
@@ -163,6 +161,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 import ProductCard from '@/components/ProductCard.vue';
+import PaginationLinks from '@/components/PaginationLinks.vue';
 import { useProductsPage } from '@/composables/useProductsPage';
 import { useI18n } from 'vue-i18n';
 
@@ -220,6 +219,17 @@ const priceMaxRules = [
 const totalProducts = computed(() => pagination.totalItems);
 const currentPage = computed(() => pagination.currentPage);
 const totalPages = computed(() => pagination.totalPages);
+
+const handleLinkNavigation = (url: string) => {
+  const urlObj = new URL(url);
+  const pageParam = urlObj.searchParams.get('page');
+  if (pageParam !== null) {
+    const page = parseInt(pageParam, 10);
+    if (!isNaN(page)) {
+      handlePageChange(page + 1);
+    }
+  }
+};
 
 onMounted(() => {
   initialize();

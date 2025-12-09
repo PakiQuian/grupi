@@ -180,6 +180,7 @@ export function usePoolsPage() {
       const pageSize = 12;
       baseSearch.value.pagination.totalItems = response.totalCount;
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
+      baseSearch.value.pagination.links = response.links;
     } catch (error) {
       showError('Failed to load pools');
       console.error(error);
@@ -244,7 +245,6 @@ export function usePoolsPage() {
   };
 
   const hasActiveFilters = computed(() => {
-
     const filters = baseSearch.value.filters;
     const initial = initialFilters;
     return (
@@ -269,6 +269,7 @@ export function usePoolsPage() {
     sortOptions,
 
     ...baseSearch.value,
+    pagination: baseSearch.value.pagination,
     hasActiveFilters,
     handleSearch,
 

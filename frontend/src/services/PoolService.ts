@@ -1,6 +1,7 @@
 import type { CachedListResponse } from '@/models/Http';
 import api from './api';
 import type { Pool } from '@/models';
+import { parseLinkHeader } from '@/utils/pagination';
 
 export interface PoolListParams {
   product_id?: number;
@@ -44,11 +45,15 @@ export class PoolService {
     }
     const etag = response.headers['etag'] || null;
     const total = parseInt(response.headers['x-total-count'] || '0', 10);
+    const linkHeader = response.headers['link'] || '';
+    const links = parseLinkHeader(linkHeader);
+
     return {
       data: response.data,
       notModified: false,
       etag: etag,
       totalCount: total,
+      links: links,
     };
   }
 
@@ -99,7 +104,7 @@ export class PoolService {
     await api.patch(
       `/pools/${id}`,
       {
-        status: "AVAILABLE"
+        status: 'AVAILABLE',
       },
       {
         headers: {
@@ -113,7 +118,7 @@ export class PoolService {
     await api.patch(
       `/pools/${id}`,
       {
-        status: "PAUSED"
+        status: 'PAUSED',
       },
       {
         headers: {
@@ -127,7 +132,7 @@ export class PoolService {
     await api.patch(
       `/pools/${id}`,
       {
-        status: "CANCELLED"
+        status: 'CANCELLED',
       },
       {
         headers: {
@@ -141,7 +146,7 @@ export class PoolService {
     await api.patch(
       `/pools/${id}`,
       {
-        status: "DELIVERING"
+        status: 'DELIVERING',
       },
       {
         headers: {
@@ -155,7 +160,7 @@ export class PoolService {
     await api.patch(
       `/pools/${id}`,
       {
-        status: "FINISHED"
+        status: 'FINISHED',
       },
       {
         headers: {

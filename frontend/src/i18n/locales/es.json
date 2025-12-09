@@ -579,6 +579,13 @@
   "sort_requests_low_high": "Solicitudes (menor a mayor)",
   "sort_status_asc": "Estado (Asc)",
   "sort_status_desc": "Estado (Desc)",
+  "pagination": {
+    "first": "Primera",
+    "last": "Última",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "current_page": "Página {current} de {total}"
+  },
   "status": "Estado",
   "step": "Paso",
   "step_enter_token": "Ingresar Codigo de Validacion",

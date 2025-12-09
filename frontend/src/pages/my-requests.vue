@@ -1,7 +1,6 @@
 <template>
   <div class="my-requests-page">
     <v-container fluid>
-
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
@@ -9,7 +8,6 @@
 
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
-
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
@@ -43,7 +41,6 @@
 
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center flex-wrap ga-3">
-
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-domain" :loading="isLoadingCompanies">
@@ -80,7 +77,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item v-for="option in poolStatusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': poolStatus === option.value }" @click="setPoolStatus(option.value)">
+              <v-list-item v-for="option in poolStatusOptions" :key="option.value ?? 'all'" :class="{ 'bg-primary-lighten-4': poolStatus === option.value }" @click="setPoolStatus(option.value)">
                 <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
@@ -94,7 +91,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item v-for="option in requestStatusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': requestStatus === option.value }" @click="setRequestStatus(option.value)">
+              <v-list-item v-for="option in requestStatusOptions" :key="option.value ?? 'all'" :class="{ 'bg-primary-lighten-4': requestStatus === option.value }" @click="setRequestStatus(option.value)">
                 <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
@@ -138,7 +135,6 @@
 
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="8">
-
           <template v-if="isLoading">
             <v-row>
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -174,9 +170,9 @@
         </v-col>
       </v-row>
 
-      <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
+      <v-row v-if="pagination.links" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center">
-          <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
+          <PaginationLinks :links="pagination.links" :current-page="pagination.currentPage" :total-pages="pagination.totalPages" @navigate="handleLinkNavigation" />
         </v-col>
       </v-row>
     </v-container>
@@ -186,6 +182,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
+import PaginationLinks from '@/components/PaginationLinks.vue';
 import { useMyRequestsPage } from '@/composables/useMyRequestsPage';
 import { UserRole } from '@/models/UserRole';
 
@@ -201,7 +198,6 @@ const myRequestsPage = useMyRequestsPage();
 const searchForm = ref();
 
 const {
-
   enrichedRequests,
   sortOptions,
   poolStatusOptions,
@@ -213,6 +209,16 @@ const {
   isSearching,
   filters,
   pagination,
+
+  currentPage,
+  totalPages,
+  totalItems,
+  links,
+
+  hasActiveFilters,
+  currentSort,
+  currentSortText,
+
   poolStatus,
   requestStatus,
   productId,
@@ -220,13 +226,10 @@ const {
   isLoadingProducts,
   isLoadingCompanies,
 
-  hasActiveFilters,
-  currentSort,
-  currentSortText,
-
   handleSearch,
   clearFilters,
   handlePageChange,
+  handleLinkNavigation,
   setPoolStatus,
   setRequestStatus,
   setProductId,

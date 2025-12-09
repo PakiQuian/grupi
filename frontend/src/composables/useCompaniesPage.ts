@@ -3,6 +3,7 @@ import { useNotifications } from '@/composables/useNotifications';
 import type { Company, EnrichedCompany } from '@/models';
 import { companyService } from '@/services';
 import { useUsersStore } from '@/stores/users';
+import type { PaginationLinks } from '@/models/Http';
 
 interface CompaniesPageFilters {
   search: string;
@@ -33,6 +34,7 @@ export function useCompaniesPage() {
     totalPages: 1,
     totalItems: 0,
     pageSize: 12,
+    links: undefined as PaginationLinks | undefined,
   });
 
   watch(
@@ -105,6 +107,7 @@ export function useCompaniesPage() {
       const totalCount = response.totalCount;
       pagination.value.totalItems = totalCount;
       pagination.value.totalPages = Math.ceil(totalCount / pagination.value.pageSize) || 1;
+      pagination.value.links = response.links;
     } catch (error) {
       console.error('Error loading companies', error);
       showError('Failed to load companies');
@@ -158,6 +161,17 @@ export function useCompaniesPage() {
     return 'admin.companies.not_validated';
   });
 
+  const handleLinkNavigation = (url: string) => {
+    const urlObj = new URL(url);
+    const pageParam = urlObj.searchParams.get('page');
+    if (pageParam !== null) {
+      const page = parseInt(pageParam, 10);
+      if (!isNaN(page)) {
+        handlePageChange(page + 1);
+      }
+    }
+  };
+
   const initialize = async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const searchParam = urlParams.get('search');
@@ -186,6 +200,7 @@ export function useCompaniesPage() {
 
     handleSearch,
     handlePageChange,
+    handleLinkNavigation,
     setValidatedFilter,
     clearFilters,
     validateCompany,

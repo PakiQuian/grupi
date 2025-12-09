@@ -104,7 +104,7 @@ describe('useMyProductsPage', () => {
     expect(page.products.value).toHaveLength(1);
     expect(page.products.value[0].company).toEqual(expect.objectContaining({ id: 1 }));
     expect(page.products.value[0].category).toEqual(expect.objectContaining({ id: 2 }));
-    expect(page.pagination.totalPages).toBe(2);
+    expect(page.pagination.value.totalPages).toBe(2);
     expect(page.isLoading.value).toBe(false);
   });
 
@@ -160,12 +160,12 @@ describe('useMyProductsPage', () => {
     routerPush.mockClear();
     productListMock.mockClear();
 
-    page.filters.search = 'agua';
-    page.pagination.currentPage = 3;
+    page.filters.value.search = 'agua';
+    page.pagination.value.currentPage = 3;
     page.handleSearch();
 
     expect(routerPush).toHaveBeenCalledWith({ query: { search: 'agua' } });
-    expect(page.pagination.currentPage).toBe(1);
+    expect(page.pagination.value.currentPage).toBe(1);
 
     await flushWatchers();
 
@@ -185,15 +185,15 @@ describe('useMyProductsPage', () => {
     await flushWatchers();
     routerPush.mockClear();
 
-    page.filters.search = 'agua';
-    page.filters.priceMax = 5000;
-    page.pagination.currentPage = 2;
+    page.filters.value.search = 'agua';
+    page.filters.value.priceMax = 5000;
+    page.pagination.value.currentPage = 2;
 
     page.clearFilters();
     expect(routerPush).toHaveBeenCalledWith({ query: {} });
-    expect(page.filters.search).toBe('');
-    expect(page.filters.priceMax).toBeNull();
-    expect(page.pagination.currentPage).toBe(1);
+    expect(page.filters.value.search).toBe('');
+    expect(page.filters.value.priceMax).toBeNull();
+    expect(page.pagination.value.currentPage).toBe(1);
   });
 
   it('short-circuits when response is not modified and leaves data intact', async () => {

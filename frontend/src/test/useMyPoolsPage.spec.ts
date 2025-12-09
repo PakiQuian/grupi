@@ -178,14 +178,14 @@ describe('useMyPoolsPage', () => {
 
     page.setStatus(PoolStatus.AVAILABLE);
     page.setProductId(10);
-    page.filters.search = 'agua';
-    page.pagination.currentPage = 2;
+    page.filters.value.search = 'agua';
+    page.pagination.value.currentPage = 2;
 
     page.clearFilters();
     expect(page.status.value).toBeNull();
     expect(page.productId.value).toBeNull();
-    expect(page.filters.search).toBe('');
-    expect(page.pagination.currentPage).toBe(1);
+    expect(page.filters.value.search).toBe('');
+    expect(page.pagination.value.currentPage).toBe(1);
   });
 
   it('shows error when no company id is present', async () => {

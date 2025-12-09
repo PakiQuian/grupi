@@ -1,7 +1,6 @@
 <template>
   <div class="my-pools-page">
     <v-container fluid>
-
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8">
           <v-row align="center">
@@ -9,7 +8,6 @@
 
             <v-col cols="12" md="6">
               <div class="search-container d-flex align-center ga-3">
-
                 <v-form @submit.prevent="handleSearch" ref="searchForm" class="flex-grow-1">
                   <v-text-field
                     v-model="filters.search"
@@ -54,7 +52,6 @@
 
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center ga-3">
-
           <v-menu>
             <template #activator="{ props: menuProps }">
               <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-chart-box-outline">
@@ -63,7 +60,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item v-for="option in statusOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': status === option.value }" @click="setStatus(option.value)">
+              <v-list-item v-for="option in statusOptions" :key="option.value ?? 'all'" :class="{ 'bg-primary-lighten-4': status === option.value }" @click="setStatus(option.value)">
                 <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
               </v-list-item>
             </v-list>
@@ -104,7 +101,7 @@
 
       <v-row v-if="!isLoading" justify="center" class="mb-2">
         <v-col cols="12" md="10" lg="8">
-          <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedPools.length }} {{ $t('of') }} {{ pagination.totalItems }} {{ $t('pools') }}</p>
+          <p class="text-body-2 text-medium-emphasis">{{ $t('showing') }} {{ enrichedPools.length }} {{ $t('of') }} {{ totalItems }} {{ $t('pools') }}</p>
         </v-col>
       </v-row>
 
@@ -119,7 +116,6 @@
 
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="8">
-
           <template v-if="isLoading">
             <v-row>
               <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
@@ -138,9 +134,9 @@
         </v-col>
       </v-row>
 
-      <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
+      <v-row v-if="links" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center">
-          <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
+          <PaginationLinks :links="links" :current-page="currentPage" :total-pages="totalPages" @navigate="handleLinkNavigation" />
         </v-col>
       </v-row>
     </v-container>
@@ -150,6 +146,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import MyPoolCard from '@/components/MyPoolCard.vue';
+import PaginationLinks from '@/components/PaginationLinks.vue';
 import { useMyPoolsPage } from '@/composables/useMyPoolsPage';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
@@ -169,7 +166,6 @@ const router = useRouter();
 const searchForm = ref();
 
 const {
-
   enrichedPools,
   sortOptions,
   statusOptions,
@@ -183,6 +179,11 @@ const {
   productId,
   isLoadingProducts,
 
+  currentPage,
+  totalPages,
+  totalItems,
+  links,
+
   hasActiveFilters,
   currentSort,
   currentSortText,
@@ -190,6 +191,7 @@ const {
   handleSearch,
   clearFilters,
   handlePageChange,
+  handleLinkNavigation,
   setStatus,
   setProductId,
   setSortOrder,

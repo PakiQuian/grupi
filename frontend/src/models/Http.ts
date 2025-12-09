@@ -1,3 +1,10 @@
+export interface PaginationLinks {
+  first?: string;
+  last?: string;
+  next?: string;
+  prev?: string;
+}
+
 export interface CachedResponse<T> {
   data: T;
   notModified: boolean;
@@ -6,4 +13,5 @@ export interface CachedResponse<T> {
 
 export interface CachedListResponse<T> extends CachedResponse<T> {
   totalCount: number;
+  links?: PaginationLinks;
 }

@@ -579,6 +579,13 @@
   "sort_requests_low_high": "Requests (Low to High)",
   "sort_status_asc": "Status (Asc)",
   "sort_status_desc": "Status (Desc)",
+  "pagination": {
+    "first": "First",
+    "last": "Last",
+    "next": "Next",
+    "previous": "Previous",
+    "current_page": "Page {current} of {total}"
+  },
   "status": "Status",
   "step": "Step",
   "step_enter_token": "Enter Validation Token",

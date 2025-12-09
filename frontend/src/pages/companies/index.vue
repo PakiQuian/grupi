@@ -1,7 +1,6 @@
 <template>
   <div class="companies-admin-page">
     <v-container fluid>
-
       <v-row justify="center" class="mb-6">
         <v-col cols="12" md="10" lg="10">
           <h1 class="text-h4 font-weight-bold text-primary">{{ $t('admin.companies.title') }}</h1>
@@ -11,7 +10,6 @@
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="10">
           <v-row align="center">
-
             <v-col cols="12" md="3">
               <v-select
                 v-model="filters.validated"
@@ -85,7 +83,6 @@
 
       <v-row v-else justify="center">
         <v-col cols="12" md="10" lg="10">
-
           <v-card v-if="isLoading" class="elevation-4 rounded-xl">
             <v-card-text>
               <v-skeleton-loader type="table" />
@@ -111,7 +108,6 @@
                   </thead>
                   <tbody>
                     <tr v-for="(enrichedCompany, index) in enrichedCompanies" :key="enrichedCompany.company.id">
-
                       <td>{{ (pagination.currentPage - 1) * pagination.pageSize + index + 1 }}</td>
 
                       <td>{{ enrichedCompany.company.name }}</td>
@@ -179,9 +175,9 @@
         </v-col>
       </v-row>
 
-      <v-row v-if="pagination.totalPages > 1" justify="center" class="mt-6">
+      <v-row v-if="pagination.links" justify="center" class="mt-6">
         <v-col cols="12" md="10" lg="10" class="d-flex justify-center">
-          <v-pagination v-model="pagination.currentPage" :length="pagination.totalPages" :total-visible="7" color="primary" @update:model-value="handlePageChange" />
+          <PaginationLinks :links="pagination.links" :current-page="pagination.currentPage" :total-pages="pagination.totalPages" @navigate="handleLinkNavigation" />
         </v-col>
       </v-row>
     </v-container>
@@ -193,6 +189,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { useCompaniesPage } from '@/composables/useCompaniesPage';
+import PaginationLinks from '@/components/PaginationLinks.vue';
 import ValidateCompanyDialog from '@/components/ValidateCompanyDialog.vue';
 import type { EnrichedCompany } from '@/models';
 import { UserRole } from '@/models/UserRole';
@@ -208,7 +205,8 @@ const companiesPage = useCompaniesPage();
 
 const searchForm = ref();
 
-const { enrichedCompanies, isLoading, isSearching, filters, pagination, hasActiveFilters, currentValidatedText, handleSearch, handlePageChange, setValidatedFilter, clearFilters, validateCompany, initialize } = companiesPage;
+const { enrichedCompanies, isLoading, isSearching, filters, pagination, hasActiveFilters, currentValidatedText, handleSearch, handlePageChange, handleLinkNavigation, setValidatedFilter, clearFilters, validateCompany, initialize } =
+  companiesPage;
 
 const validatedOptions = [
   { value: null, text: 'admin.companies.all_status' },

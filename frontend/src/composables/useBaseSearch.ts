@@ -1,5 +1,6 @@
 import { ref, reactive, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import type { PaginationLinks } from '@/models/Http';
 
 export interface BaseFilters {
   search: string;
@@ -16,6 +17,7 @@ export interface PaginationState {
   currentPage: number;
   totalPages: number;
   totalItems: number;
+  links?: PaginationLinks;
 }
 
 export interface BaseSearchOptions<T extends BaseFilters> {
