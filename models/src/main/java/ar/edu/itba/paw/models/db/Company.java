@@ -33,13 +33,15 @@ public class Company {
     @Column(name = "document_id")
     private Integer documentId;
 
-    @ManyToOne(optional = false)
+    @OneToOne(optional = false)
+    @JoinColumn(name = "owner_id")
     private User owner;
 
     @OneToMany(mappedBy = "company")
     private Set<Product> products;
 
-    /* default */ protected Company() {
+    /* default */
+    protected Company() {
     }
 
     public Company(
@@ -127,6 +129,10 @@ public class Company {
 
     public Integer getDocumentId() {
         return documentId;
+    }
+
+    public void setDocumentId(Integer documentId) {
+        this.documentId = documentId;
     }
 
     public User getOwner() {

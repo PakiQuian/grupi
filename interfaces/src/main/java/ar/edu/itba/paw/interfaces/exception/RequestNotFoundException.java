@@ -1,5 +1,11 @@
 package ar.edu.itba.paw.interfaces.exception;
 
-public class RequestNotFoundException extends RuntimeException {
-}
+import ar.edu.itba.paw.interfaces.exception.base.ResourceNotFoundException;
 
+public class RequestNotFoundException extends ResourceNotFoundException {
+
+    public RequestNotFoundException() {
+        super("exceptions.request.notFound");
+    }
+
+}

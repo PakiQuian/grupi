@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public interface DocumentService {
 
-    Document create(final String name, final String fileType, final byte[] bytes);
+    Document create(final String name, final String fileType, final byte[] bytes, final boolean isPublic);
 
     void delete(int id);
 

@@ -20,17 +20,23 @@ public class Document {
     @Column(nullable = false)
     private byte[] bytes;
 
-    /* default */ protected Document() {
+    @Column(nullable = false, name = "is_public")
+    private boolean isPublic;
+
+    /* default */
+    protected Document() {
     }
 
     public Document(
             final String name,
             final String fileType,
-            final byte[] bytes
+            final byte[] bytes,
+            final boolean isPublic
     ) {
         this.name = name;
         this.fileType = fileType;
         this.bytes = bytes;
+        this.isPublic = isPublic;
     }
 
     public int getId() {
@@ -47,6 +53,10 @@ public class Document {
 
     public byte[] getBytes() {
         return bytes;
+    }
+
+    public boolean isPublic() {
+        return isPublic;
     }
 
 }

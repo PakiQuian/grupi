@@ -15,6 +15,7 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ReportDaoJpa implements ReportDao {
@@ -43,6 +44,11 @@ public class ReportDaoJpa implements ReportDao {
         long countResult = paginatorQuery.getResultList().size();
 
         return getReportPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
+    }
+
+    @Override
+    public Optional<Report> findById(final int id) {
+        return Optional.ofNullable(entityManager.find(Report.class, id));
     }
 
     private Paginator<Report> getReportPaginator(final int page, final Query paginatorQuery, final int countResult, final String orderBy, final boolean desc) {

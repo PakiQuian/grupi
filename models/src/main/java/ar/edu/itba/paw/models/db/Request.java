@@ -36,7 +36,8 @@ public class Request {
     @Formula("(SELECT (quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE pool_id = p.id)")
     private Double total;
 
-    /* default */ protected Request() {
+    /* default */
+    protected Request() {
     }
 
     public Request(final int quantity, final Status status, final User user, final Pool pool) {

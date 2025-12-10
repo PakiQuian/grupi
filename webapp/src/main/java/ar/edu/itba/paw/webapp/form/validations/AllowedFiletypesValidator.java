@@ -1,12 +1,13 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
-import org.springframework.web.multipart.MultipartFile;
+import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
+import javax.ws.rs.core.MediaType;
 import java.util.Arrays;
 
-public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFiletypes, MultipartFile> {
+public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFiletypes, FormDataBodyPart> {
 
     private boolean optional;
     private String[] filetypes;
@@ -18,11 +19,16 @@ public class AllowedFiletypesValidator implements ConstraintValidator<AllowedFil
     }
 
     @Override
-    public boolean isValid(MultipartFile file, ConstraintValidatorContext constraintValidatorContext) {
-        if (optional && file.isEmpty())
-            return true;
-        return Arrays.stream(filetypes).anyMatch(filetype -> filetype.equals(file.getContentType()));
+    public boolean isValid(FormDataBodyPart formDataBodyPart, ConstraintValidatorContext constraintValidatorContext) {
+        if (formDataBodyPart == null)
+            return optional;
+
+        MediaType mediaType = formDataBodyPart.getMediaType();
+        if (mediaType == null)
+            return false;
+
+        String contentType = mediaType.toString();
+        return Arrays.stream(filetypes).anyMatch(contentType::startsWith);
     }
 
 }
-

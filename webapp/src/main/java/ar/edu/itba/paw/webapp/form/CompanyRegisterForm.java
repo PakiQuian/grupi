@@ -1,99 +1,90 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.AllowedFiletypes;
-import ar.edu.itba.paw.webapp.form.validations.AllowedSize;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.web.multipart.MultipartFile;
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
-import java.io.IOException;
 
-public class CompanyRegisterForm extends UserRegisterForm {
+public class CompanyRegisterForm {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CompanyRegisterForm.class);
-
+    @NotNull
     @Size(min = 1, max = 30)
-    private String companyName;
+    private String name;
 
+    @NotNull
     @Size(min = 1, max = 100)
-    private String companyAddress;
+    private String address;
 
+    @NotNull
     @Email
     @Size(min = 1, max = 30)
-    private String companyEmail;
+    private String email;
 
-    @Pattern(regexp = "\\d{10}")
+    @NotNull
     @Size(min = 1, max = 15)
-    private String companyPhone;
+    @Pattern(regexp = "\\+?\\d{1,15}")
+    private String phone;
 
-    @Pattern(regexp = "\\d{22}")
+    @NotNull
     @Size(min = 1, max = 22)
+    @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
     @NotNull
-    @AllowedSize
-    @AllowedFiletypes
-    private MultipartFile companyImage;
+    @DocumentIdExists
+    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
+    private Integer imageId;
 
-    public String getCompanyName() {
-        return companyName;
+    public String getName() {
+        return name;
     }
 
-    public void setCompanyName(final String companyName) {
-        this.companyName = companyName;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getCompanyAddress() {
-        return companyAddress;
+    public String getAddress() {
+        return address;
     }
 
-    public void setCompanyAddress(final String companyAddress) {
-        this.companyAddress = companyAddress;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
-    public String getCompanyEmail() {
-        return companyEmail;
+    public String getEmail() {
+        return email;
     }
 
-    public void setCompanyEmail(final String email) {
-        this.companyEmail = email;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
-    public String getCompanyPhone() {
-        return companyPhone;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setCompanyPhone(final String companyPhone) {
-        this.companyPhone = companyPhone;
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getCbu() {
         return cbu;
     }
 
-    public void setCbu(final String cbu) {
+    public void setCbu(String cbu) {
         this.cbu = cbu;
     }
 
-    public MultipartFile getCompanyImage() {
-        return companyImage;
+    public Integer getImageId() {
+        return imageId;
     }
 
-    public byte[] getCompanyImageBytes() {
-        try {
-            return companyImage.getBytes();
-        } catch (IOException e) {
-            LOGGER.error("Error getting company image bytes");
-            return null;
-        }
-    }
-
-    public void setCompanyImage(final MultipartFile image) {
-        this.companyImage = image;
+    public void setImageId(Integer imageId) {
+        this.imageId = imageId;
     }
 
 }
+

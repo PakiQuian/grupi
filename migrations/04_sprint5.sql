@@ -28,7 +28,6 @@ ALTER TABLE companies ADD CONSTRAINT company_document_id_fkey FOREIGN KEY (docum
 
 DROP TABLE images;
 
--- add document_id to request
 ALTER TABLE requests ADD COLUMN IF NOT EXISTS document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE;
 
 ALTER TABLE pools ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
@@ -36,5 +35,4 @@ ALTER TABLE pools ADD COLUMN IF NOT EXISTS down_payment INTEGER DEFAULT 0 NOT NU
 
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS cbu VARCHAR(22) DEFAULT '' NOT NULL;
 
--- Insert migration 4 applied on migrations table
 INSERT INTO migrations (id) VALUES (4);

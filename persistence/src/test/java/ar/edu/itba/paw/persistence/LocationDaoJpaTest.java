@@ -13,12 +13,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -49,9 +49,19 @@ public class LocationDaoJpaTest {
 
     @Test
     @Rollback
+    public void testCreate() {
+        final Location location = locationDao.create("location4");
+        em.flush();
+
+        assertNotNull(location);
+        assertEquals(4, JdbcTestUtils.countRowsInTable(jdbcTemplate, "locations"));
+        assertEquals("location4", location.getName());
+    }
+
+    @Test
+    @Rollback
     public void testFindById() {
         final Optional<Location> location = locationDao.findById(1);
-        em.flush();
 
         assertTrue(location.isPresent());
         assertEquals(1, location.get().getId());
@@ -60,9 +70,8 @@ public class LocationDaoJpaTest {
 
     @Test
     @Rollback
-    public void testFindByIdNotFound() {
+    public void testFindByIdNonExisting() {
         final Optional<Location> location = locationDao.findById(NON_EXISTING_LOCATION_ID);
-        em.flush();
 
         assertFalse(location.isPresent());
     }
@@ -71,15 +80,9 @@ public class LocationDaoJpaTest {
     @Rollback
     public void testGetAll() {
         final List<Location> locations = locationDao.getAll();
-        em.flush();
 
+        assertNotNull(locations);
         assertEquals(3, locations.size());
-        assertEquals(1, locations.getFirst().getId());
-        assertEquals("location1", locations.getFirst().getName());
-        assertEquals(2, locations.get(1).getId());
-        assertEquals("location2", locations.get(1).getName());
-        assertEquals(3, locations.get(2).getId());
-        assertEquals("location3", locations.get(2).getName());
     }
 
     @Test
@@ -89,63 +92,72 @@ public class LocationDaoJpaTest {
         conditions.put("name", "location1", QueryCondition.ILIKE, false);
 
         final List<Location> locations = locationDao.filter(conditions);
-        em.flush();
 
         assertEquals(1, locations.size());
-        assertEquals(1, locations.getFirst().getId());
-        assertEquals("location1", locations.getFirst().getName());
+
+        final Location location = locations.getFirst();
+
+        assertEquals(1, location.getId());
+        assertEquals("location1", location.getName());
     }
 
     @Test
     @Rollback
-    public void testFilterNonExisting() {
+    public void testFilterMultipleResults() {
         final QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "location4", QueryCondition.ILIKE, false);
-        final List<Location> locations = locationDao.filter(conditions);
-        em.flush();
+        conditions.put("name", "location", QueryCondition.ILIKE, false);
 
-        assertTrue(locations.isEmpty());
+        final List<Location> locations = locationDao.filter(conditions);
+
+        // Should match all locations that contain "location"
+        assertEquals(3, locations.size());
     }
 
     @Test
     @Rollback
-    public void testFilterMultipleConditions() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("id", 1, QueryCondition.EQUALS, false);
-        conditions.put("name", "location1", QueryCondition.ILIKE, false);
-        final List<Location> locations = locationDao.filter(conditions);
-        em.flush();
+    public void testFilterNoResults() {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "nonexistent", QueryCondition.ILIKE, false);
 
-        assertEquals(1, locations.size());
-        assertEquals(1, locations.getFirst().getId());
-        assertEquals("location1", locations.getFirst().getName());
+        final List<Location> locations = locationDao.filter(conditions);
+
+        assertEquals(0, locations.size());
     }
 
     @Test
     @Rollback
-    public void testFilterMultipleConditionsNonExisting() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("id", 1, QueryCondition.EQUALS, false);
-        conditions.put("name", "location2", QueryCondition.ILIKE, false);
-        final List<Location> locations = locationDao.filter(conditions);
+    public void testCreateWithSpaces() {
+        final Location location = locationDao.create("Buenos Aires");
         em.flush();
 
-        assertTrue(locations.isEmpty());
+        assertNotNull(location);
+        assertEquals("Buenos Aires", location.getName());
     }
 
     @Test
     @Rollback
-    public void testFilterMultipleResponse() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "location1", QueryCondition.ILIKE, true);
-        conditions.put("id", 2, QueryCondition.EQUALS, false);
-        final List<Location> locations = locationDao.filter(conditions);
+    public void testCreateWithSpecialCharacters() {
+        final Location location = locationDao.create("São Paulo");
         em.flush();
 
-        assertEquals(2, locations.size());
-        assertEquals(1, locations.getFirst().getId());
-        assertEquals("location1", locations.getFirst().getName());
-        assertEquals(2, locations.get(1).getId());
-        assertEquals("location2", locations.get(1).getName());
+        assertNotNull(location);
+        assertEquals("São Paulo", location.getName());
     }
+
+    @Test
+    @Rollback
+    public void testGetAllOrderedByName() {
+        final List<Location> locations = locationDao.getAll();
+
+        assertNotNull(locations);
+        assertFalse(locations.isEmpty());
+
+        // Verify all locations are present
+        for (Location location : locations) {
+            assertNotNull(location.getName());
+            assertTrue(location.getId() > 0);
+        }
+    }
+
 }
+

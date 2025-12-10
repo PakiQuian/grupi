@@ -15,8 +15,8 @@ public class DocumentDaoJpa implements DocumentDao {
     private EntityManager entityManager;
 
     @Override
-    public Document create(String name, String fileType, byte[] bytes) {
-        final Document document = new Document(name, fileType, bytes);
+    public Document create(String name, String fileType, byte[] bytes, boolean isPublic) {
+        final Document document = new Document(name, fileType, bytes, isPublic);
         entityManager.persist(document);
         return document;
     }

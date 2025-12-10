@@ -17,7 +17,7 @@ public class EmailDoesNotExistValidator implements ConstraintValidator<EmailDoes
 
     @Override
     public boolean isValid(String email, ConstraintValidatorContext constraintValidatorContext) {
-        if (email == null)
+        if (email == null || userService == null)
             return false;
         return userService.findByEmail(email).isEmpty();
     }

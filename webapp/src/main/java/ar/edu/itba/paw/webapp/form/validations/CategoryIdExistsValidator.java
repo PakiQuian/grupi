@@ -19,7 +19,6 @@ public class CategoryIdExistsValidator implements ConstraintValidator<CategoryId
     public boolean isValid(Integer categoryId, ConstraintValidatorContext context) {
         if (categoryId == null)
             return false;
-
         return categoryService.findById(categoryId).isPresent();
     }
 }

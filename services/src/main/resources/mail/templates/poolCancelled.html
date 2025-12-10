@@ -5,7 +5,7 @@
 </head>
 <body style="background-color: #f4f4f4; font-family: sans-serif; -webkit-font-smoothing: antialiased; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; -ms-text-size-adjust: 100%; -webkit-text-size-adjust: 100%">
 <div style="text-align: center">
-  <a th:href="@{{basePath}(basePath=${basePath})}">
+  <a th:href="${frontendBasePath}">
     <img style="max-width: 300px;" th:src="@{{baseLogoPath}(baseLogoPath=${baseLogoPath})}" alt="logo"/>
   </a>
   <div>
@@ -18,12 +18,14 @@
     <p th:text="#{email.pool.cancelled.info (${companyName})}"/>
 
     <br>
-    <a th:href="@{{basePath}/pools/{poolId}(basePath=${basePath}, poolId=${poolId})}" th:text="#{email.pool_details}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
+    <a th:href="@{{frontendBasePath}/pools/{poolId}(frontendBasePath=${frontendBasePath}, poolId=${poolId})}" th:text="#{email.pool_details}" style="background-color: #565ac6; border: none; color: white; padding: 10px; text-align: center; border-radius: 20px; text-decoration: none"/>
 
     <br><br>
     <p th:text="#{email.footer}"/>
 
     <br><br>
+
+    <p aria-hidden="true" style="max-height:0; overflow:hidden; font-size:0; line-height:0; color:transparent; margin:0;" th:text="${hiddenMarker}"></p>
   </div>
 </div>
 </body>

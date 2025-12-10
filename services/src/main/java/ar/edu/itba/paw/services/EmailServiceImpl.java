@@ -16,15 +16,15 @@ import org.thymeleaf.spring4.SpringTemplateEngine;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class EmailServiceImpl implements EmailService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EmailServiceImpl.class);
+
     private static final int MULTIPART_MODE = MimeMessageHelper.MULTIPART_MODE_RELATED;
     private static final String ENCODING = StandardCharsets.UTF_8.name();
     private static final String FROM = "groupbysharing@gmail.com";
@@ -39,19 +39,24 @@ public class EmailServiceImpl implements EmailService {
     @Qualifier("baseLogoPath")
     private final String baseLogoPath;
 
+    @Qualifier("frontendBasePath")
+    private final String frontendBasePath;
+
     @Autowired
     public EmailServiceImpl(
             final JavaMailSender javaMailSender,
             final SpringTemplateEngine templateEngine,
             final MessageSource messageSource,
             final String basePath,
-            final String baseLogoPath
+            final String baseLogoPath,
+            final String frontendBasePath
     ) {
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
         this.messageSource = messageSource;
         this.basePath = basePath;
         this.baseLogoPath = baseLogoPath;
+        this.frontendBasePath = frontendBasePath;
     }
 
     @Async
@@ -59,18 +64,24 @@ public class EmailServiceImpl implements EmailService {
     public void sendUserRegisterEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
-        mailVariables.put("token", to.getToken());
-        final String subject = messageSource.getMessage("email.register.subject", null, locale);
-        sendEmail(to.getEmail(), subject, "userRegister.html", mailVariables, locale);
+        mailVariables.put("token", to.getValidationToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getValidationToken()));
+        final Locale effectiveLocale = resolveLocale(to, locale);
+        final String subject = messageSource.getMessage("email.register.subject", null, effectiveLocale);
+        sendEmail(to.getEmail(), subject, "userRegister.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendUserPasswordResetEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
-        mailVariables.put("token", to.getToken());
-        final String subject = messageSource.getMessage("email.password.reset.subject", null, locale);
-        sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, locale);
+        mailVariables.put("token", to.getPasswordToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getPasswordToken()));
+        mailVariables.put("email", to.getEmail());
+        mailVariables.put("resetPasswordLink", buildResetPasswordLink(to));
+        final Locale effectiveLocale = resolveLocale(to, locale);
+        final String subject = messageSource.getMessage("email.password.reset.subject", null, effectiveLocale);
+        sendEmail(to.getEmail(), subject, "userPasswordReset.html", mailVariables, effectiveLocale);
     }
 
     @Async
@@ -80,8 +91,9 @@ public class EmailServiceImpl implements EmailService {
         mailVariables.put("companyId", to.getId());
         mailVariables.put("companyName", to.getName());
 
-        final String subject = messageSource.getMessage("email.register.company.subject", null, locale);
-        sendEmail(to.getOwner().getEmail(), subject, "companyRegister.html", mailVariables, locale);
+        final Locale ownerLocale = resolveLocale(to.getOwner(), locale);
+        final String subject = messageSource.getMessage("email.register.company.subject", null, ownerLocale);
+        sendEmail(to.getOwner().getEmail(), subject, "companyRegister.html", mailVariables, ownerLocale);
 
         final String adminSubject = messageSource.getMessage("email.register.company.admin.subject", null, locale);
         sendEmail(FROM, adminSubject, "companyRegisterAdmin.html", mailVariables, locale);
@@ -92,90 +104,85 @@ public class EmailServiceImpl implements EmailService {
     public void sendValidationTokenEmail(final User to, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("username", to.getFirstName());
-        mailVariables.put("token", to.getToken());
-        final String subject = messageSource.getMessage("email.validation.token.subject", null, locale);
-        sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, locale);
+        mailVariables.put("token", to.getValidationToken());
+        mailVariables.put("tokenDisplay", extractTokenCode(to.getValidationToken()));
+        final Locale effectiveLocale = resolveLocale(to, locale);
+        final String subject = messageSource.getMessage("email.validation.token.subject", null, effectiveLocale);
+        sendEmail(to.getEmail(), subject, "validationToken.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendRequestMadeEmail(final Request request, final Locale locale) {
-        final Map<String, Object> mailVariables = getRequestMailVariables(request, locale);
-        final String subject = messageSource.getMessage("email.request.made.subject", null, locale);
-        sendEmail(request.getUser().getEmail(), subject, "requestMade.html", mailVariables, locale);
+        final Locale effectiveLocale = resolveLocale(request.getUser(), locale);
+        final Map<String, Object> mailVariables = getRequestMailVariables(request, effectiveLocale);
+        final String subject = messageSource.getMessage("email.request.made.subject", null, effectiveLocale);
+        sendEmail(request.getUser().getEmail(), subject, "requestMade.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendRequestDeletedEmail(final Request request, final Locale locale) {
-        final Map<String, Object> mailVariables = getRequestMailVariables(request, locale);
-        final String subject = messageSource.getMessage("email.request.deleted.subject", null, locale);
-        sendEmail(request.getUser().getEmail(), subject, "requestDeleted.html", mailVariables, locale);
+        final Locale effectiveLocale = resolveLocale(request.getUser(), locale);
+        final Map<String, Object> mailVariables = getRequestMailVariables(request, effectiveLocale);
+        final String subject = messageSource.getMessage("email.request.deleted.subject", null, effectiveLocale);
+        sendEmail(request.getUser().getEmail(), subject, "requestDeleted.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendRequestAcceptedEmail(final Request request, final Locale locale) {
-        final Map<String, Object> mailVariables = getRequestMailVariables(request, locale);
-        final String subject = messageSource.getMessage("email.request.accepted.subject", null, locale);
-        sendEmail(request.getUser().getEmail(), subject, "requestAccepted.html", mailVariables, locale);
+        final Locale effectiveLocale = resolveLocale(request.getUser(), locale);
+        final Map<String, Object> mailVariables = getRequestMailVariables(request, effectiveLocale);
+        final String subject = messageSource.getMessage("email.request.accepted.subject", null, effectiveLocale);
+        sendEmail(request.getUser().getEmail(), subject, "requestAccepted.html", mailVariables, effectiveLocale);
 
         if (request.getPool().getAcceptedRequestsSum() < request.getPool().getMinQuantity() &&
                 request.getPool().getAcceptedRequestsSum() + request.getQuantity() >= request.getPool().getMinQuantity()) {
-            sendPoolFullEmail(request.getPool(), locale);
+            sendPoolFullEmail(request.getPool(), effectiveLocale);
         }
     }
 
     @Async
     @Override
     public void sendRequestRejectedEmail(final Request request, final Locale locale) {
-        final Map<String, Object> mailVariables = getRequestMailVariables(request, locale);
-        final String subject = messageSource.getMessage("email.request.rejected.subject", null, locale);
-        sendEmail(request.getUser().getEmail(), subject, "requestRejected.html", mailVariables, locale);
+        final Locale effectiveLocale = resolveLocale(request.getUser(), locale);
+        final Map<String, Object> mailVariables = getRequestMailVariables(request, effectiveLocale);
+        final String subject = messageSource.getMessage("email.request.rejected.subject", null, effectiveLocale);
+        sendEmail(request.getUser().getEmail(), subject, "requestRejected.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendRequestDeliveredEmail(final Request request, final Locale locale) {
-        final Map<String, Object> mailVariables = getRequestMailVariables(request, locale);
-        final String subject = messageSource.getMessage("email.request.delivered.subject", null, locale);
-        sendEmail(request.getUser().getEmail(), subject, "requestDelivered.html", mailVariables, locale);
+        final Locale effectiveLocale = resolveLocale(request.getUser(), locale);
+        final Map<String, Object> mailVariables = getRequestMailVariables(request, effectiveLocale);
+        final String subject = messageSource.getMessage("email.request.delivered.subject", null, effectiveLocale);
+        sendEmail(request.getUser().getEmail(), subject, "requestDelivered.html", mailVariables, effectiveLocale);
     }
 
     @Async
     @Override
     public void sendPoolFullEmail(final Pool pool, final Locale locale) {
-        final Map<String, Object> mailVariables = getPoolMailVariables(pool, locale);
-        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
-        final String subject = messageSource.getMessage("email.pool.full.subject", null, locale);
-        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolFull.html", mailVariables, locale);
+        sendPoolEmailToParticipants(pool, locale, "email.pool.full.subject", "poolFull.html");
     }
 
     @Async
     @Override
     public void sendPoolStartsDeliveringEmail(final Pool pool, final Locale locale) {
-        final Map<String, Object> mailVariables = getPoolMailVariables(pool, locale);
-        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
-        final String subject = messageSource.getMessage("email.pool.delivering.subject", null, locale);
-        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolStartsDelivering.html", mailVariables, locale);
+        sendPoolEmailToParticipants(pool, locale, "email.pool.delivering.subject", "poolStartsDelivering.html");
     }
 
     @Async
     @Override
     public void sendPoolFinishedEmail(final Pool pool, final Locale locale) {
-        final Map<String, Object> mailVariables = getPoolMailVariables(pool, locale);
-        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
-        final String subject = messageSource.getMessage("email.pool.finished.subject", null, locale);
-        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolFinished.html", mailVariables, locale);
+        sendPoolEmailToParticipants(pool, locale, "email.pool.finished.subject", "poolFinished.html");
     }
 
     @Async
     @Override
     public void sendPoolCancelledEmail(final Pool pool, final Locale locale) {
-        final Map<String, Object> mailVariables = getPoolMailVariables(pool, locale);
-        final String[] bcc = pool.getRequests().stream().map(request -> request.getUser().getEmail()).toArray(String[]::new);
-        final String subject = messageSource.getMessage("email.pool.cancelled.subject", null, locale);
-        sendEmail(pool.getProduct().getCompany().getOwner().getEmail(), bcc, subject, "poolCancelled.html", mailVariables, locale);
+        sendPoolEmailToParticipants(pool, locale, "email.pool.cancelled.subject", "poolCancelled.html");
     }
 
     @Async
@@ -183,17 +190,18 @@ public class EmailServiceImpl implements EmailService {
     public void sendProductDeletedEmail(final Product product, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("productName", product.getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + product.getCategory().getName(), null, locale));
+        final Locale ownerLocale = resolveLocale(product.getCompany().getOwner(), locale);
+        mailVariables.put("productCategory", resolveCategoryName(product.getCategory(), ownerLocale));
         mailVariables.put("productPrice", product.getPrice());
-        final String subject = messageSource.getMessage("email.product.deleted.subject", null, locale);
-        sendEmail(product.getCompany().getOwner().getEmail(), subject, "productDeleted.html", mailVariables, locale);
+        final String subject = messageSource.getMessage("email.product.deleted.subject", null, ownerLocale);
+        sendEmail(product.getCompany().getOwner().getEmail(), subject, "productDeleted.html", mailVariables, ownerLocale);
     }
 
     private Map<String, Object> getRequestMailVariables(final Request request, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("poolId", request.getPool().getId());
         mailVariables.put("productName", request.getPool().getProduct().getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + request.getPool().getProduct().getCategory().getName(), null, locale));
+        mailVariables.put("productCategory", resolveCategoryName(request.getPool().getProduct().getCategory(), locale));
         mailVariables.put("poolLocation", request.getPool().getLocation().getName());
         mailVariables.put("quantity", request.getQuantity());
         mailVariables.put("unitPrice", request.getPool().getProduct().getPrice());
@@ -207,10 +215,59 @@ public class EmailServiceImpl implements EmailService {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("poolId", pool.getId());
         mailVariables.put("productName", pool.getProduct().getName());
-        mailVariables.put("productCategory", messageSource.getMessage("category." + pool.getProduct().getCategory().getName(), null, locale));
+        mailVariables.put("productCategory", resolveCategoryName(pool.getProduct().getCategory(), locale));
         mailVariables.put("poolLocation", pool.getLocation().getName());
         mailVariables.put("companyName", pool.getProduct().getCompany().getName());
         return mailVariables;
+    }
+
+    private String resolveCategoryName(final Category category, final Locale locale) {
+        if (category == null)
+            return "";
+
+        return messageSource.getMessage(
+                "category." + category.getName(),
+                null,
+                category.getName(),
+                locale
+        );
+    }
+
+    private Locale resolveLocale(final String preferredLanguage, final Locale requestLocale) {
+        if (preferredLanguage != null && !preferredLanguage.isBlank()) {
+            if ("es".equalsIgnoreCase(preferredLanguage))
+                return new Locale("es");
+            if ("en".equalsIgnoreCase(preferredLanguage))
+                return Locale.ENGLISH;
+        }
+        if (requestLocale != null) {
+            final String reqLang = requestLocale.getLanguage();
+            if ("es".equalsIgnoreCase(reqLang))
+                return new Locale("es");
+            if ("en".equalsIgnoreCase(reqLang))
+                return Locale.ENGLISH;
+        }
+        return Locale.ENGLISH;
+    }
+
+    private Locale resolveLocale(final User user, final Locale requestLocale) {
+        final String lang = user != null ? user.getPreferredLanguage() : null;
+        return resolveLocale(lang, requestLocale);
+    }
+
+    private void sendPoolEmailToParticipants(final Pool pool, final Locale requestLocale, final String subjectKey, final String template) {
+        final Set<User> recipients = new HashSet<>();
+        if (pool.getProduct() != null && pool.getProduct().getCompany() != null && pool.getProduct().getCompany().getOwner() != null)
+            recipients.add(pool.getProduct().getCompany().getOwner());
+
+        pool.getRequests().forEach(request -> recipients.add(request.getUser()));
+
+        for (final User user : recipients) {
+            final Locale effectiveLocale = resolveLocale(user, requestLocale);
+            final Map<String, Object> mailVariables = getPoolMailVariables(pool, effectiveLocale);
+            final String subject = messageSource.getMessage(subjectKey, null, effectiveLocale);
+            sendEmail(user.getEmail(), subject, template, mailVariables, effectiveLocale);
+        }
     }
 
     private void sendEmail(final String to, final String subject, final String template, final Map<String, Object> variables, final Locale locale) {
@@ -226,9 +283,9 @@ public class EmailServiceImpl implements EmailService {
             mimeMessageHelper.setTo(to);
             mimeMessageHelper.setFrom(FROM);
             mimeMessageHelper.setSubject(subject);
-            if (bcc != null) {
+            if (bcc != null)
                 mimeMessageHelper.setBcc(bcc);
-            }
+
             mimeMessageHelper.setText(getHtmlBody(template, variables, locale), true);
 
             javaMailSender.send(mimeMessage);
@@ -240,14 +297,52 @@ public class EmailServiceImpl implements EmailService {
     private String getHtmlBody(final String template, Map<String, Object> variables, final Locale locale) {
         final Context thymeleafContext = new Context(locale);
 
-        if (variables == null) {
+        if (variables == null)
             variables = Map.of();
-        }
 
         variables.put("basePath", basePath);
         variables.put("baseLogoPath", baseLogoPath);
+        variables.put("frontendBasePath", resolveFrontendUrl(""));
+        variables.put("frontendValidateUrl", resolveFrontendUrl("/validate-account"));
+        variables.put("frontendResetPasswordUrl", resolveFrontendUrl("/reset-password"));
+        variables.put("hiddenMarker", UUID.randomUUID().toString());
         thymeleafContext.setVariables(variables);
         return templateEngine.process(template, thymeleafContext);
+    }
+
+    private String extractTokenCode(final String token) {
+        if (token == null)
+            return "";
+
+        final int separatorIndex = token.indexOf(':');
+        if (separatorIndex == -1)
+            return token;
+
+        return token.substring(0, separatorIndex);
+    }
+
+    private String resolveFrontendUrl(final String path) {
+        final String base = (frontendBasePath != null && !frontendBasePath.isBlank()) ? frontendBasePath : basePath;
+        if (path == null || path.isBlank())
+            return base;
+
+        final boolean baseEndsWithSlash = base.endsWith("/");
+        final boolean pathStartsWithSlash = path.startsWith("/");
+
+        if (baseEndsWithSlash && pathStartsWithSlash)
+            return base + path.substring(1);
+        else if (!baseEndsWithSlash && !pathStartsWithSlash)
+            return base + "/" + path;
+
+        return base + path;
+    }
+
+    private String buildResetPasswordLink(final User user) {
+        final String base = resolveFrontendUrl("/reset-password");
+        final String email = user.getEmail();
+        final String encodedEmail = email != null ? URLEncoder.encode(email, StandardCharsets.UTF_8) : "";
+        final String separator = base.contains("?") ? "&" : "?";
+        return base + separator + "email=" + encodedEmail;
     }
 
 }

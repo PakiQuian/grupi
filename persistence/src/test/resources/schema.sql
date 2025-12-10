@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS documents (
     id SERIAL PRIMARY KEY,
     bytes BLOB NOT NULL,
     filetype VARCHAR(100) NOT NULL,
-    name VARCHAR(256) NOT NULL
+    name VARCHAR(256) NOT NULL,
+    is_public BOOLEAN DEFAULT TRUE NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS locations (
@@ -23,11 +24,14 @@ CREATE TABLE IF NOT EXISTS users (
     first_name VARCHAR(30) DEFAULT '' NOT NULL,
     last_name VARCHAR(30) DEFAULT '' NOT NULL,
     location_id INTEGER REFERENCES locations(id) ON DELETE SET NULL,
-    token VARCHAR(70) UNIQUE,
+    validation_token VARCHAR(70) UNIQUE,
+    password_token VARCHAR(70) UNIQUE,
+    is_company BOOLEAN DEFAULT FALSE NOT NULL,
     validated BOOLEAN DEFAULT TRUE NOT NULL,
     admin BOOLEAN DEFAULT FALSE NOT NULL,
     block_level INTEGER DEFAULT 0 NOT NULL,
-    blocked_until TIMESTAMP WITHOUT TIME ZONE
+    blocked_until TIMESTAMP WITHOUT TIME ZONE,
+    preferred_language VARCHAR(5) DEFAULT 'en' NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS companies (
@@ -88,8 +92,8 @@ CREATE TABLE IF NOT EXISTS reviews (
     id SERIAL PRIMARY KEY,
     description VARCHAR(256) NOT NULL,
     rating DOUBLE PRECISION NOT NULL,
-    product_id INTEGER NOT NULL REFERENCES products(id),
-    reviewer_id INTEGER NOT NULL REFERENCES users(id),
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    reviewer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP NOT NULL
 );
 

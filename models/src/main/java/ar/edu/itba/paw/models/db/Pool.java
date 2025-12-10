@@ -38,7 +38,7 @@ public class Pool {
     @ManyToOne(optional = false)
     private Location location;
 
-    @OneToMany(mappedBy = "pool", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "pool", fetch = FetchType.LAZY)
     private Set<Request> requests;
 
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
@@ -68,7 +68,8 @@ public class Pool {
     @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
     private int deliveredRequestsSum;
 
-    /* default */ protected Pool() {
+    /* default */
+    protected Pool() {
     }
 
     public Pool(
@@ -100,7 +101,7 @@ public class Pool {
             final Date createdAt
     ) {
         this(minQuantity, status, downPayment, price, product, location, createdAt);
-        this.id=id;
+        this.id = id;
     }
 
     public int getId() {

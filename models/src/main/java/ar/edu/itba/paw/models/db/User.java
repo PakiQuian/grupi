@@ -4,6 +4,7 @@ import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -30,8 +31,14 @@ public class User {
     @ManyToOne(optional = false)
     private Location location;
 
-    @Column(unique = true, length = 70)
-    private String token;
+    @Column(unique = true, length = 70, name = "validation_token")
+    private String validationToken;
+
+    @Column(unique = true, length = 70, name = "password_token")
+    private String passwordToken;
+
+    @Column(nullable = false, name = "is_company")
+    private boolean isCompany;
 
     @Column(nullable = false)
     private boolean validated;
@@ -45,17 +52,23 @@ public class User {
     @Column(name = "blocked_until")
     private Date blockedUntil;
 
-    @OneToMany(mappedBy = "owner", fetch = FetchType.EAGER)
-    private Set<Company> companies;
+    @Column(name = "preferred_language", nullable = false, length = 5)
+    private String preferredLanguage = "en";
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
+    private Company company;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Request> requests;
 
-    @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Report> reports;
 
     @Formula("(CONCAT(first_name, ' ', last_name))")
     private String fullName;
+
+    @Formula("(EXISTS (SELECT 1 FROM reports re WHERE re.user_id = id))")
+    private boolean hasReports;
 
     /* default */
     protected User() {
@@ -67,8 +80,10 @@ public class User {
             final String firstName,
             final String lastName,
             final Location location,
+            final boolean isCompany,
             final boolean validated,
-            final String token,
+            final String validationToken,
+            final String passwordToken,
             final boolean admin,
             final int blockLevel,
             final Date blockedUntil
@@ -78,11 +93,14 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.location = location;
+        this.isCompany = isCompany;
         this.validated = validated;
-        this.token = token;
+        this.validationToken = validationToken;
+        this.passwordToken = passwordToken;
         this.admin = admin;
         this.blockLevel = blockLevel;
         this.blockedUntil = blockedUntil;
+        this.preferredLanguage = "en";
     }
 
     public User(
@@ -92,13 +110,15 @@ public class User {
             final String firstName,
             final String lastName,
             final Location location,
+            final boolean isCompany,
             final boolean validated,
-            final String token,
+            final String validationToken,
+            final String passwordToken,
             final boolean admin,
             final int blockLevel,
             final Date blockedUntil
     ) {
-        this(email, password, firstName, lastName, location, validated, token, admin, blockLevel, blockedUntil);
+        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
         this.id = id;
     }
 
@@ -150,12 +170,28 @@ public class User {
         this.location = location;
     }
 
-    public String getToken() {
-        return token;
+    public String getValidationToken() {
+        return validationToken;
     }
 
-    public void setToken(String token) {
-        this.token = token;
+    public void setValidationToken(String token) {
+        this.validationToken = token;
+    }
+
+    public String getPasswordToken() {
+        return passwordToken;
+    }
+
+    public void setPasswordToken(String passwordToken) {
+        this.passwordToken = passwordToken;
+    }
+
+    public boolean getIsCompany() {
+        return isCompany;
+    }
+
+    public void setIsCompany(boolean isCompany) {
+        this.isCompany = isCompany;
     }
 
     public boolean isValidated() {
@@ -187,7 +223,7 @@ public class User {
     }
 
     public Company getCompany() {
-        return companies.stream().findFirst().orElse(null);
+        return company;
     }
 
     public Set<Request> getRequests() {
@@ -212,4 +248,22 @@ public class User {
     public boolean getIsBlocked() {
         return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
     }
+
+    public boolean hasReports() {
+        return hasReports;
+    }
+
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, email, firstName, lastName, location, validated, admin, blockLevel, blockedUntil);
+    }
+
 }

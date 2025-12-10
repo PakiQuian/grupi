@@ -1,24 +1,37 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.exception.ReportNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotAssociatedWithCompanyException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ReportService;
 import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
-import ar.edu.itba.paw.models.message.Message;
+import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import ar.edu.itba.paw.models.querybuilder.QueryCondition;
-import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.ReportDto;
 import ar.edu.itba.paw.webapp.form.ReportForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.*;
+import javax.ws.rs.core.*;
+import java.util.List;
 
-@Controller
+@Path("/api/users/{user_id:\\d+}/reports")
+@Component
 public class ReportController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ReportController.class);
+
+    @Context
+    private UriInfo uriInfo;
 
     private final ReportService reportService;
     private final UserService userService;
@@ -29,50 +42,62 @@ public class ReportController {
         this.userService = userService;
     }
 
-    @RequestMapping(path = "/report/{id}", method = RequestMethod.GET)
-    public ModelAndView reportUser(@PathVariable("id") final int id, @ModelAttribute("report_form") final ReportForm form) {
-        return new ModelAndView("reports/create");
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listReports(
+            @PathParam("user_id") final int userId,
+            @QueryParam("page") @DefaultValue("0") final int page
+    ) {
+        QueryArguments conditions = new QueryArguments();
+        conditions.put("user_id", userId, QueryCondition.EQUALS, false);
+
+        Paginator<Report> paginator = reportService.filter(conditions, page, null, false);
+        List<ReportDto> reports = paginator.getList().stream().map(ReportDto.mapper(uriInfo, userId)).toList();
+        UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reports) {
+                })
+                .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
+                .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
+                .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
+
+        if (paginator.getPage() > 0)
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() - 1).build(), "prev");
+        if (paginator.getPage() < paginator.getLastPage())
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
+
+        return r.build();
     }
 
-    @RequestMapping(path = "/report/{id}", method = RequestMethod.POST)
-    public ModelAndView reportUser(
-            @PathVariable("id") final int id,
-            @Valid @ModelAttribute("report_form") final ReportForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes
+    @GET
+    @Path("/{report_id:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_REPORT_JSON)
+    public Response getReport(
+            @PathParam("user_id") final int userId,
+            @PathParam("report_id") final int reportId,
+            @Context final Request request
     ) {
-        if (errors.hasErrors()) {
-            return reportUser(id, form);
-        }
-
-        User current_user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        if (current_user.getCompany() == null) {
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.error("message.user_report_failed")});
-        } else {
-            reportService.create(form.getDescription(), current_user.getCompany(), id);
-            redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("message.user_reported")});
-        }
-
-        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
+        final Report report = reportService.findById(reportId).orElseThrow(ReportNotFoundException::new);
+        return Response.ok(ReportDto.fromReport(uriInfo, userId, report)).build();
     }
 
-    @RequestMapping(path = "/see_reports/{id}", method = RequestMethod.GET)
-    public ModelAndView seeReports(
-            @PathVariable("id") final int id,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final Integer page,
-            @RequestParam(value = "orderBy", required = false, defaultValue = "createdAt") final String orderBy,
-            @RequestParam(value = "desc", required = false, defaultValue = "true") final boolean desc
-    ) {
-        final ModelAndView mav = new ModelAndView("admin/user_reports");
-
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("user_id", id, QueryCondition.EQUALS, false);
-
-        mav.addObject("reports", reportService.filter(conditions, page, orderBy, desc));
-        mav.addObject("user", userService.findById(id).orElseThrow(UserNotFoundException::new));
-
-        return mav;
+    @POST
+    @Consumes(CustomMediaType.APPLICATION_REPORT_JSON)
+    public Response createReport(@PathParam("user_id") final int userId, @Valid @NotNull final ReportForm form) {
+        final User currentUser = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
+        if (currentUser.getCompany() == null) {
+            throw new UserNotAssociatedWithCompanyException();
+        }
+        final Report report = reportService.create(form.getDescription(), currentUser.getCompany(), userId);
+        LOGGER.info("Report created: {}", report.getId());
+        return Response.created(
+                uriInfo.getBaseUriBuilder()
+                        .path("api/users")
+                        .path(String.valueOf(userId))
+                        .path("reports")
+                        .path(String.valueOf(report.getId()))
+                        .build()
+        ).build();
     }
 
 }
+

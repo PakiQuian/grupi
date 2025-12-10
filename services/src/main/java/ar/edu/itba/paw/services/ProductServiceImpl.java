@@ -2,7 +2,6 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
@@ -16,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -23,14 +23,12 @@ public class ProductServiceImpl implements ProductService {
     private final ProductDao productDao;
 
     private final PoolService poolService;
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
+    public ProductServiceImpl(final ProductDao productDao, final PoolService poolService, final EmailService emailService) {
         this.productDao = productDao;
         this.poolService = poolService;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -40,30 +38,18 @@ public class ProductServiceImpl implements ProductService {
             final String name,
             final String description,
             final double price,
-            final String imageName,
-            final String imageFileType,
-            final byte[] imageBytes,
+            final Document image,
             final Company company,
             final Category category
     ) {
-        final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        return productDao.create(name, description, price, document.getId(), company, category);
+        return productDao.create(name, description, price, image.getId(), company, category);
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final Category category) {
+    public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        productDao.edit(id, name, description, price, product.getDocumentId(), category);
-    }
-
-    @Transactional
-    @Override
-    public void uploadImage(final int id, final String imageName, final String imageFileType, final byte[] imageBytes) {
-        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        documentService.delete(product.getDocumentId());
-        final Document document = documentService.create(imageName, imageFileType, imageBytes);
-        productDao.edit(id, product.getName(), product.getDescription(), product.getPrice(), document.getId(), product.getCategory());
+        productDao.edit(id, name, description, price, image != null ? image.getId() : product.getDocumentId(), category);
     }
 
     @Transactional
@@ -83,20 +69,18 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Product> getAllFromCompany(final int companyId) {
-        return productDao.getAllFromCompany(companyId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Product> getAllFromRequest(final Integer userId) {
-        return productDao.getAllFromRequest(userId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
     public Paginator<Product> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
         return productDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean canDelete(final int id) {
+        final Optional<Product> product = productDao.findById(id);
+        if (product.isEmpty())
+            return false;
+        final Set<Pool> pools = product.get().getPools();
+        return pools.stream().allMatch(pool -> List.of(Pool.Status.CANCELLED, Pool.Status.FINISHED).contains(pool.getStatus()));
     }
 
 }

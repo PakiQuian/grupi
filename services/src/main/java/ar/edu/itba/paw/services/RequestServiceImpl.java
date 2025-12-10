@@ -2,10 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -17,19 +15,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class RequestServiceImpl implements RequestService {
 
     private final RequestDao requestDao;
 
-    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public RequestServiceImpl(final RequestDao requestDao, final DocumentService documentService, final EmailService emailService) {
+    public RequestServiceImpl(final RequestDao requestDao, final EmailService emailService) {
         this.requestDao = requestDao;
-        this.documentService = documentService;
         this.emailService = emailService;
     }
 
@@ -51,19 +48,17 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public Request uploadDownPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+    public Request uploadDownPaymentReceipt(final int id, final int documentId) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
-        requestDao.edit(id, request.getQuantity(), document.getId(), request.getFinalPaymentDocumentId());
+        requestDao.edit(id, request.getQuantity(), documentId, request.getFinalPaymentDocumentId());
         return request;
     }
 
     @Transactional
     @Override
-    public Request uploadFinalPaymentReceipt(final int id, final String receiptName, final String receiptFileType, final byte[] receiptBytes) {
+    public Request uploadFinalPaymentReceipt(final int id, final int documentId) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        final Document document = documentService.create(receiptName, receiptFileType, receiptBytes);
-        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), document.getId());
+        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), documentId);
         return request;
     }
 
@@ -84,16 +79,20 @@ public class RequestServiceImpl implements RequestService {
 
         switch (status) {
             case ACCEPTED: {
+                preloadPoolRequests(request.getPool());
                 emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case REJECTED: {
                 emailService.sendRequestRejectedEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
 
             case DELIVERED: {
                 emailService.sendRequestDeliveredEmail(request, LocaleContextHolder.getLocale());
-            } break;
+            }
+            break;
         }
 
         return oldStatus;
@@ -115,6 +114,20 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
         return requestDao.filter(conditions, page, orderBy, desc);
+    }
+
+    private void preloadPoolRequests(final Pool pool) {
+        if (pool == null)
+            return;
+        final Set<Request> requests = pool.getRequests();
+        if (requests == null)
+            return;
+        requests.forEach(r -> {
+            r.getId();
+            if (r.getUser() != null) {
+                r.getUser().getEmail();
+            }
+        });
     }
 
 }

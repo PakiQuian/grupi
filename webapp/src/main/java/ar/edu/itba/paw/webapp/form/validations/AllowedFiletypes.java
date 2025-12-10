@@ -10,9 +10,9 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface AllowedFiletypes {
 
-    String message() default "File must be an image (jpeg, jpg, png)";
+    String message() default "File type is not allowed";
 
-    String[] filetypes() default {"image/jpeg", "image/jpg", "image/png"};
+    String[] filetypes() default {"image/jpeg", "image/jpg", "image/png", "application/pdf"};
 
     boolean optional() default false;
 

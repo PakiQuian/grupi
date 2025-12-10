@@ -1,63 +1,61 @@
 package ar.edu.itba.paw.webapp.config;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import ar.edu.itba.paw.webapp.auth.filters.BasicAuthorizationFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BearerAuthorizationFilter;
+import ar.edu.itba.paw.webapp.errors.ProblemDetails;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.session.SessionRegistryImpl;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.access.expression.DefaultHttpSecurityExpressionHandler;
-import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
-import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.TimeUnit;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Arrays;
 
 @EnableWebSecurity
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @Configuration
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
-
-    private final UserDetailsService userDetailsService;
-    private final ApplicationContext applicationContext;
+    @Autowired
+    private UserDetailsService userDetails;
 
     @Autowired
-    public SecurityConfig(final UserDetailsService userDetailsService, final ApplicationContext applicationContext) {
-        this.userDetailsService = userDetailsService;
-        this.applicationContext = applicationContext;
+    private BasicAuthorizationFilter basicAuthorizationFilter;
+
+    @Autowired
+    private BearerAuthorizationFilter bearerAuthorizationFilter;
+
+    @Qualifier("corsBasePath")
+    private final String corsBasePath;
+
+    @Autowired
+    public SecurityConfig(final String corsBasePath) {
+        this.corsBasePath = corsBasePath;
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    @Bean
-    public AuthenticationSuccessHandler successHandler() {
-        SimpleUrlAuthenticationSuccessHandler handler = new SimpleUrlAuthenticationSuccessHandler();
-        handler.setUseReferer(true);
-        return handler;
-    }
-
-    @Bean
-    public SessionRegistry sessionRegistry() {
-        return new SessionRegistryImpl();
     }
 
     @Bean
@@ -68,105 +66,141 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder());
+        auth.userDetailsService(userDetails).passwordEncoder(passwordEncoder());
     }
 
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http.sessionManagement()
-                .maximumSessions(-1)
-                .sessionRegistry(sessionRegistry())
-            .and()
-                .invalidSessionUrl("/login")
-            .and().authorizeHttpRequests()
-                // Authentication
-                .requestMatchers("/login", "/register/**", "/recover_password/**").anonymous()
+        http
+                .sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and().authorizeRequests()
 
-                // Admin access
-                .requestMatchers("/admin/users/{id}/block").access(getAuthManager("hasRole('ADMIN') and @accessValidator.canBlockUser(#id)"))
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .antMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                .antMatchers(HttpMethod.HEAD, "/api/users").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/users").permitAll()
+                .antMatchers(HttpMethod.PATCH, "/api/users").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").permitAll()
+                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").permitAll()
 
-                // Managing products
-                .requestMatchers("/products/create").hasRole("COMPANY_PRODUCT_CREATE")
-                .requestMatchers("/products/{id}/edit").access(getAuthManager("hasRole('COMPANY_PRODUCT_EDIT') and @accessValidator.isProductOwner(principal, #id)"))
-                .requestMatchers("/products/{id}/delete").access(getAuthManager("hasRole('COMPANY_PRODUCT_DELETE') and @accessValidator.isProductOwner(principal, #id) and @accessValidator.canDeleteProduct(#id)"))
+                .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/companies/{company_id:\\d+}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/companies").hasRole("COMPANY_PENDING")
+                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").authenticated()
 
-                // Managing pools
-                .requestMatchers("/products/{id}/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.canCreatePool(principal) and @accessValidator.isProductOwner(principal, #id)"))
-                .requestMatchers("/pools/create").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.canCreatePool(principal)"))
-                .requestMatchers("/pools/{id}/edit").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canEditPool(#id)"))
-                .requestMatchers("/pools/{id}/copy").access(getAuthManager("hasRole('COMPANY_POOL_CREATE') and @accessValidator.isPoolOwner(principal, #id)"))
+                .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
+                .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 
-                // Pool status logic
-                .requestMatchers("/pools/{id}/await").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canAwaitPool(#id)"))
-                .requestMatchers("/pools/{id}/pause").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canPausePool(#id)"))
-                .requestMatchers("/pools/{id}/cancel").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canCancelPool(#id)"))
-                .requestMatchers("/pools/{id}/deliver").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canDeliverPool(#id)"))
-                .requestMatchers("/pools/{id}/finish").access(getAuthManager("hasRole('COMPANY_POOL_EDIT') and @accessValidator.isPoolOwner(principal, #id) and @accessValidator.canFinishPool(#id)"))
+                .antMatchers(HttpMethod.POST, "/api/pools").access("hasRole('COMPANY_VERIFIED') and @accessValidator.canCreatePool(principal)")
+                .antMatchers(HttpMethod.PATCH, "/api/pools/{pool_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isPoolOwner(principal, #pool_id)")
+                .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
 
-                // Managing requests
-                .requestMatchers("/pools/{id}").access(getAuthManager("@accessValidator.canCreateRequest(authentication, #id, request)"))
-                .requestMatchers("/requests/{id}/edit").access(getAuthManager("hasRole('USER_REQUEST_EDIT') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canEditRequest(#id)"))
-                .requestMatchers("/requests/{id}/delete").access(getAuthManager("hasRole('USER_REQUEST_DELETE') and @accessValidator.isRequestOwner(principal, #id) and @accessValidator.canDeleteRequest(principal, #id)"))
+                .antMatchers(HttpMethod.GET, "/api/requests").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/requests").hasRole("CLIENT")
+                .antMatchers(HttpMethod.GET, "/api/requests/{request_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.DELETE, "/api/requests/{request_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #request_id) and @accessValidator.canDeleteRequest(principal, #request_id)")
 
-                // Request status logic
-                .requestMatchers("/requests/{id}/await").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canAwaitRequest(#id)"))
-                .requestMatchers("/requests/{id}/accept").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canAcceptRequest(#id)"))
-                .requestMatchers("/requests/{id}/reject").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canRejectRequest(#id)"))
-                .requestMatchers("/requests/{id}/deliver").access(getAuthManager("hasRole('COMPANY_REQUEST_EDIT') and @accessValidator.isRequestPoolOwner(principal, #id) and @accessValidator.canDeliverRequest(#id)"))
+                .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('CLIENT') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
+                .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
 
-                // Managing reviews
-                .requestMatchers("/products/{id}/reviews/create").access(getAuthManager("hasRole('USER_REVIEW_CREATE') and @accessValidator.hasInteractedWithProduct(principal, #id) and @accessValidator.hasNotReviewedProduct(principal, #id)"))
-                .requestMatchers("/reviews/{id}/edit").access(getAuthManager("hasRole('USER_REVIEW_EDIT') and @accessValidator.isReviewOwner(principal, #id)"))
-                .requestMatchers("/reviews/{id}/delete").access(getAuthManager("hasRole('USER_REVIEW_DELETE') and @accessValidator.isReviewOwner(principal, #id)"))
+                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports").hasRole("ADMIN")
+                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports/{report_id:\\d+}").hasRole("ADMIN")
+                .antMatchers(HttpMethod.POST, "/api/users/{user_id:\\d+}/reports").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isUserInCompanyProductPool(principal, #user_id)")
 
-                // Checking for images
-                .requestMatchers("/images/{id}").access(getAuthManager("@accessValidator.isNotReceipt(authentication, #id)"))
+                .antMatchers(HttpMethod.POST, "/api/documents").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') || @accessValidator.isNotReceipt(authentication, #document_id)")
 
-                // Item owner views
-                .requestMatchers("/my_products").hasRole("COMPANY_PRODUCT_VIEW")
-                .requestMatchers("/my_pools").hasRole("COMPANY_POOL_VIEW")
-                .requestMatchers("/my_requests").hasRole("USER_REQUEST_VIEW")
+                .antMatchers("/**").permitAll()
 
-                // Public access
-                .requestMatchers("/", "/validate", "/companies/{id}", "/products", "/products/{id}", "/pools", "/css/**", "/js/**", "/media/**").permitAll()
-
-                // Authentication required
-                .requestMatchers("/**").authenticated()
-            .and().formLogin()
-                .loginPage("/login")
-                .usernameParameter("email")
-                .passwordParameter("password")
-                .defaultSuccessUrl("/", false)
-            .and().rememberMe()
-                .rememberMeParameter("rememberme")
-                .userDetailsService(userDetailsService)
-                .key(getSecretKey())
-                .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-            .and().logout()
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login")
-            .and().csrf().disable();
+                .and().exceptionHandling()
+                .authenticationEntryPoint(authenticationEntryPoint())
+                .accessDeniedHandler(accessDeniedHandler())
+                .and().headers().cacheControl().disable()
+                .and()
+                .addFilterBefore(basicAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(bearerAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+                .cors().and().csrf().disable();
     }
 
-    private String getSecretKey() throws IOException {
-        InputStream in = null;
-        try {
-            in = SecurityConfig.class.getResourceAsStream("/openssl/secret.key");
-        } catch (Exception e) {
-            LOGGER.error("Error while reading secret key", e);
-        }
-        if (in == null)
-            throw new IOException("Secret key not found");
-        return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return (request, response, exception) -> {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/problem+json");
+
+            ProblemDetails problemDetails = new ProblemDetails(
+                    "about:blank",
+                    "Unauthorized",
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication is required to access this resource.",
+                    request.getRequestURI()
+            );
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
+                    problemDetails.getType(),
+                    problemDetails.getStatus(),
+                    problemDetails.getDetail(),
+                    problemDetails.getInstance()
+            );
+
+            response.getWriter().write(json);
+        };
     }
 
-    private WebExpressionAuthorizationManager getAuthManager(final String expression) {
-        final DefaultHttpSecurityExpressionHandler expressionHandler = new DefaultHttpSecurityExpressionHandler();
-        expressionHandler.setApplicationContext(applicationContext);
-        final WebExpressionAuthorizationManager authorizationManager = new WebExpressionAuthorizationManager(expression);
-        authorizationManager.setExpressionHandler(expressionHandler);
-        return authorizationManager;
+    @Bean
+    public AccessDeniedHandler accessDeniedHandler() {
+        return (request, response, exception) -> {
+            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setContentType("application/problem+json");
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
+                    "about:blank",
+                    "Forbidden",
+                    HttpStatus.FORBIDDEN.value(),
+                    "You do not have permission to access this resource.",
+                    request.getRequestURI()
+            );
+
+            response.getWriter().write(json);
+        };
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.addAllowedOrigin(corsBasePath);
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+
+        configuration.addAllowedMethod("*");
+        configuration.addAllowedHeader("*");
+
+        configuration.setExposedHeaders(Arrays.asList(
+                "Authorization",
+                "X-Grupi-Access-Token",
+                "X-Grupi-Refresh-Token",
+                "X-Grupi-User-Id",
+                "X-Grupi-Account-Validated",
+
+                "X-Total-Count",
+                "Link",
+                "ETag",
+                "Location",
+                "Content-Disposition",
+                "WWW-Authenticate"
+        ));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
 }

@@ -1,5 +1,11 @@
 package ar.edu.itba.paw.interfaces.exception;
 
-public class ReviewNotFoundException extends RuntimeException {
-}
+import ar.edu.itba.paw.interfaces.exception.base.ResourceNotFoundException;
 
+public class ReviewNotFoundException extends ResourceNotFoundException {
+
+    public ReviewNotFoundException() {
+        super("exceptions.review.notFound");
+    }
+
+}

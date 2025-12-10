@@ -14,29 +14,27 @@ import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.multipart.commons.CommonsMultipartResolver;
-import org.springframework.web.servlet.ViewResolver;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import org.springframework.web.servlet.view.InternalResourceViewResolver;
-import org.springframework.web.servlet.view.JstlView;
 
 import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
-@EnableWebMvc
+@EnableAsync
 @EnableTransactionManagement
 @ComponentScan({
         "ar.edu.itba.paw.webapp.controller",
+        "ar.edu.itba.paw.webapp.mapper",
         "ar.edu.itba.paw.services",
-        "ar.edu.itba.paw.persistence"
+        "ar.edu.itba.paw.persistence",
+        "ar.edu.itba.paw.webapp.filters"
 })
-//@PropertySource("classpath:/config/development.properties")
+// @PropertySource("classpath:/config/development.properties")
 @PropertySource("classpath:/config/production.properties")
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -46,6 +44,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Autowired
     public WebConfig(final Environment environment) {
         this.environment = environment;
+    }
+
+    @Bean(name = "corsBasePath")
+    public String corsBasePath() {
+        return environment.getProperty("cors_base_url");
     }
 
     @Bean(name = "basePath")
@@ -58,13 +61,9 @@ public class WebConfig implements WebMvcConfigurer {
         return environment.getProperty("base_logo_url");
     }
 
-    @Bean
-    public ViewResolver viewResolver() {
-        final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
-        viewResolver.setViewClass(JstlView.class);
-        viewResolver.setPrefix("/WEB-INF/jsp/");
-        viewResolver.setSuffix(".jsp");
-        return viewResolver;
+    @Bean(name = "frontendBasePath")
+    public String frontendBasePath() {
+        return environment.getProperty("frontend_base_url");
     }
 
     @Bean
@@ -74,18 +73,13 @@ public class WebConfig implements WebMvcConfigurer {
         return multipartResolver;
     }
 
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/css/**").addResourceLocations("/css/");
-        registry.addResourceHandler("/media/**").addResourceLocations("/media/");
-    }
-
     @Bean
     public MessageSource messageSource() {
         final ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         messageSource.setBasename("classpath:i18n/messages");
         messageSource.setDefaultEncoding(StandardCharsets.UTF_8.displayName());
         messageSource.setCacheSeconds(5);
+        messageSource.setFallbackToSystemLocale(false);
         return messageSource;
     }
 

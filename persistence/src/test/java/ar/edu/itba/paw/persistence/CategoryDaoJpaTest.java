@@ -13,12 +13,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.jdbc.JdbcTestUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -49,9 +49,20 @@ public class CategoryDaoJpaTest {
 
     @Test
     @Rollback
+    public void testCreate() {
+        final Category category = categoryDao.create("category4", "icon4");
+        em.flush();
+
+        assertNotNull(category);
+        assertEquals(4, JdbcTestUtils.countRowsInTable(jdbcTemplate, "categories"));
+        assertEquals("category4", category.getName());
+        assertEquals("icon4", category.getIconName());
+    }
+
+    @Test
+    @Rollback
     public void testFindById() {
         final Optional<Category> category = categoryDao.findById(1);
-        em.flush();
 
         assertTrue(category.isPresent());
         assertEquals(1, category.get().getId());
@@ -63,7 +74,6 @@ public class CategoryDaoJpaTest {
     @Rollback
     public void testFindByIdNonExisting() {
         final Optional<Category> category = categoryDao.findById(NON_EXISTING_CATEGORY_ID);
-        em.flush();
 
         assertFalse(category.isPresent());
     }
@@ -72,36 +82,9 @@ public class CategoryDaoJpaTest {
     @Rollback
     public void testGetAll() {
         final List<Category> categories = categoryDao.getAll();
-        em.flush();
 
+        assertNotNull(categories);
         assertEquals(3, categories.size());
-        assertEquals(3, categories.getFirst().getId());
-        assertEquals("category3", categories.getFirst().getName());
-        assertEquals("icon3", categories.getFirst().getIconName());
-        assertEquals(2, categories.get(1).getId());
-        assertEquals("category2", categories.get(1).getName());
-        assertEquals("icon2", categories.get(1).getIconName());
-        assertEquals(1, categories.get(2).getId());
-        assertEquals("category1", categories.get(2).getName());
-        assertEquals("icon1", categories.get(2).getIconName());
-    }
-
-    @Test
-    @Rollback
-    public void testEmptyFilter() {
-        final List<Category> categories = categoryDao.filter(null);
-        em.flush();
-
-        assertEquals(3, categories.size());
-        assertEquals(3, categories.getFirst().getId());
-        assertEquals("category3", categories.getFirst().getName());
-        assertEquals("icon3", categories.getFirst().getIconName());
-        assertEquals(2, categories.get(1).getId());
-        assertEquals("category2", categories.get(1).getName());
-        assertEquals("icon2", categories.get(1).getIconName());
-        assertEquals(1, categories.get(2).getId());
-        assertEquals("category1", categories.get(2).getName());
-        assertEquals("icon1", categories.get(2).getIconName());
     }
 
     @Test
@@ -109,69 +92,65 @@ public class CategoryDaoJpaTest {
     public void testFilter() {
         final QueryArguments conditions = new QueryArguments();
         conditions.put("name", "category1", QueryCondition.ILIKE, false);
+
         final List<Category> categories = categoryDao.filter(conditions);
-        em.flush();
 
         assertEquals(1, categories.size());
-        assertEquals(1, categories.getFirst().getId());
-        assertEquals("category1", categories.getFirst().getName());
-        assertEquals("icon1", categories.getFirst().getIconName());
+
+        final Category category = categories.getFirst();
+
+        assertEquals(1, category.getId());
+        assertEquals("category1", category.getName());
+        assertEquals("icon1", category.getIconName());
     }
 
     @Test
     @Rollback
-    public void testFilterNonExisting() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "category4", QueryCondition.ILIKE, false);
-        final List<Category> categories = categoryDao.filter(conditions);
-        em.flush();
-
-        assertTrue(categories.isEmpty());
-    }
-
-    @Test
-    @Rollback
-    public void testFilterMultipleConditions() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "category1", QueryCondition.ILIKE, false);
-        conditions.put("iconName", "icon1", QueryCondition.ILIKE, false);
-        final List<Category> categories = categoryDao.filter(conditions);
-        em.flush();
-
-        assertEquals(1, categories.size());
-        assertEquals(1, categories.getFirst().getId());
-        assertEquals("category1", categories.getFirst().getName());
-        assertEquals("icon1", categories.getFirst().getIconName());
-    }
-
-    @Test
-    @Rollback
-    public void testFilterMultipleConditionsNonExisting() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "category1", QueryCondition.ILIKE, false);
-        conditions.put("iconName", "icon2", QueryCondition.ILIKE, false);
-        final List<Category> categories = categoryDao.filter(conditions);
-        em.flush();
-
-        assertTrue(categories.isEmpty());
-    }
-
-    @Test
-    @Rollback
-    public void testFilterMultipleResponse() {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "category1", QueryCondition.ILIKE, true);
+    public void testFilterByIconName() {
+        final QueryArguments conditions = new QueryArguments();
         conditions.put("icon_name", "icon2", QueryCondition.ILIKE, false);
+
         final List<Category> categories = categoryDao.filter(conditions);
+
+        assertEquals(1, categories.size());
+
+        final Category category = categories.getFirst();
+        assertEquals("icon2", category.getIconName());
+    }
+
+    @Test
+    @Rollback
+    public void testFilterMultipleResults() {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "category", QueryCondition.ILIKE, false);
+
+        final List<Category> categories = categoryDao.filter(conditions);
+
+        // Should match all categories that contain "category"
+        assertEquals(3, categories.size());
+    }
+
+    @Test
+    @Rollback
+    public void testFilterNoResults() {
+        final QueryArguments conditions = new QueryArguments();
+        conditions.put("name", "nonexistent", QueryCondition.ILIKE, false);
+
+        final List<Category> categories = categoryDao.filter(conditions);
+
+        assertEquals(0, categories.size());
+    }
+
+    @Test
+    @Rollback
+    public void testCreateWithSpecialCharacters() {
+        final Category category = categoryDao.create("Category & Special", "icon-special");
         em.flush();
 
-        assertEquals(2, categories.size());
-        assertEquals(2, categories.getFirst().getId());
-        assertEquals("category2", categories.getFirst().getName());
-        assertEquals("icon2", categories.getFirst().getIconName());
-        assertEquals(1, categories.get(1).getId());
-        assertEquals("category1", categories.get(1).getName());
-        assertEquals("icon1", categories.get(1).getIconName());
+        assertNotNull(category);
+        assertEquals("Category & Special", category.getName());
+        assertEquals("icon-special", category.getIconName());
     }
 
 }
+

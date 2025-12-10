@@ -35,10 +35,10 @@ public class Product {
     @ManyToOne(optional = false)
     private Category category;
 
-    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     private Set<Pool> pools;
 
-    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     private Set<Review> reviews;
 
     @Formula("(SELECT COALESCE(AVG(re.rating), 0) FROM reviews re WHERE re.product_id = id)")

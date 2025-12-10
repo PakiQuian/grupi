@@ -1,55 +1,76 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
+import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
+
 import javax.validation.constraints.Email;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 public class CompanyEditForm {
 
+    @NotNull
     @Size(min = 1, max = 100)
-    private String companyAddress;
+    private String address;
 
+    @NotNull
     @Email
     @Size(min = 1, max = 30)
-    private String companyEmail;
+    private String email;
 
-    @Pattern(regexp = "\\d{10}")
+    @NotNull
     @Size(min = 1, max = 15)
-    private String companyPhone;
+    @Pattern(regexp = "\\+?\\d{1,15}")
+    private String phone;
 
-    @Pattern(regexp = "\\d{22}")
+    @NotNull
     @Size(min = 1, max = 22)
+    @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
-    public String getCompanyAddress() {
-        return companyAddress;
+    @DocumentIdExists
+    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
+    private Integer imageId;
+
+    public String getAddress() {
+        return address;
     }
 
-    public void setCompanyAddress(final String companyAddress) {
-        this.companyAddress = companyAddress;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
-    public String getCompanyEmail() {
-        return companyEmail;
+    public String getEmail() {
+        return email;
     }
 
-    public void setCompanyEmail(final String email) {
-        this.companyEmail = email;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
-    public String getCompanyPhone() {
-        return companyPhone;
+    public String getPhone() {
+        return phone;
     }
 
-    public void setCompanyPhone(final String companyPhone) {
-        this.companyPhone = companyPhone;
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getCbu() {
         return cbu;
     }
 
-    public void setCbu(final String cbu) {
+    public void setCbu(String cbu) {
         this.cbu = cbu;
     }
+
+    public Integer getImageId() {
+        return imageId;
+    }
+
+    public void setImageId(Integer imageId) {
+        this.imageId = imageId;
+    }
+
 }

@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-
 import java.util.Optional;
 
 import static org.junit.Assert.*;
@@ -55,17 +54,33 @@ public class UserDaoJpaTest {
     @Test
     @Rollback
     public void testCreate() {
-        final User user = userDao.create("email7", "password7", "user1", "user1", location, true, "token_unico", false, 0, null);
+        final User user = userDao.create("email7@test.com", "password7", "user7", "user7", location, false, true, "token_unique", null, false, 0, null, "en");
         em.flush();
 
         assertNotNull(user);
         assertEquals(7, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+        assertEquals("email7@test.com", user.getEmail());
+        assertEquals("user7", user.getFirstName());
+        assertEquals("user7", user.getLastName());
+        assertFalse(user.getIsCompany());
+        assertEquals("en", user.getPreferredLanguage());
+    }
+
+    @Test
+    @Rollback
+    public void testCreateCompanyUser() {
+        final User user = userDao.create("company@test.com", "password", "Company", "Owner", location, true, true, null, null, false, 0, null, "en");
+        em.flush();
+
+        assertNotNull(user);
+        assertTrue(user.getIsCompany());
+        assertTrue(user.isValidated());
     }
 
     @Test
     @Rollback
     public void testEdit() {
-        userDao.edit(1, "user1", "user1", location, 0, null);
+        userDao.edit(1, "newFirstName", "newLastName", location, 0, null);
         em.flush();
 
         final Optional<User> user = userDao.findById(1);
@@ -74,9 +89,8 @@ public class UserDaoJpaTest {
         assertEquals(1, user.get().getId());
         assertEquals("email1", user.get().getEmail());
         assertEquals("password1", user.get().getPassword());
-        assertEquals("user1", user.get().getFirstName());
-        assertEquals("user1", user.get().getLastName());
-        assertEquals("a", user.get().getToken());
+        assertEquals("newFirstName", user.get().getFirstName());
+        assertEquals("newLastName", user.get().getLastName());
     }
 
     @Test
@@ -90,33 +104,60 @@ public class UserDaoJpaTest {
         assertTrue(user.isPresent());
         assertEquals(1, user.get().getId());
         assertEquals("new_password", user.get().getPassword());
+        assertNull(user.get().getPasswordToken());
     }
 
     @Test
     @Rollback
-    public void testUpdateToken() {
-        userDao.updateToken(1, "new_token");
+    public void testUpdatePasswordToken() {
+        userDao.updatePasswordToken(1, "new_password_token");
         em.flush();
 
         final Optional<User> user = userDao.findById(1);
 
         assertTrue(user.isPresent());
         assertEquals(1, user.get().getId());
-        assertEquals("new_token", user.get().getToken());
+        assertEquals("new_password_token", user.get().getPasswordToken());
+    }
+
+    @Test
+    @Rollback
+    public void testUpdateValidationToken() {
+        userDao.updateValidationToken(1, "new_validation_token");
+        em.flush();
+
+        final Optional<User> user = userDao.findById(1);
+
+        assertTrue(user.isPresent());
+        assertEquals(1, user.get().getId());
+        assertEquals("new_validation_token", user.get().getValidationToken());
+    }
+
+    @Test
+    @Rollback
+    public void testUpdatePreferredLanguage() {
+        userDao.updatePreferredLanguage(1, "es");
+        em.flush();
+
+        final Optional<User> user = userDao.findById(1);
+
+        assertTrue(user.isPresent());
+        assertEquals(1, user.get().getId());
+        assertEquals("es", user.get().getPreferredLanguage());
     }
 
     @Test
     @Rollback
     public void testValidateAccount() {
-        userDao.validateAccount(1);
+        userDao.validateAccount(5);
         em.flush();
 
-        final Optional<User> user = userDao.findById(1);
+        final Optional<User> user = userDao.findById(5);
 
         assertTrue(user.isPresent());
-        assertEquals(1, user.get().getId());
+        assertEquals(5, user.get().getId());
         assertTrue(user.get().isValidated());
-        assertNull(user.get().getToken());
+        assertNull(user.get().getValidationToken());
     }
 
     @Test
@@ -130,7 +171,7 @@ public class UserDaoJpaTest {
         assertEquals("password1", user.get().getPassword());
         assertEquals("user1", user.get().getFirstName());
         assertEquals("user1", user.get().getLastName());
-        assertEquals("a", user.get().getToken());
+        assertEquals("a", user.get().getValidationToken());
     }
 
     @Test
@@ -152,7 +193,7 @@ public class UserDaoJpaTest {
         assertEquals("password1", user.get().getPassword());
         assertEquals("user1", user.get().getFirstName());
         assertEquals("user1", user.get().getLastName());
-        assertEquals("a", user.get().getToken());
+        assertEquals("a", user.get().getValidationToken());
     }
 
     @Test
@@ -174,7 +215,7 @@ public class UserDaoJpaTest {
         assertEquals("password1", user.get().getPassword());
         assertEquals("user1", user.get().getFirstName());
         assertEquals("user1", user.get().getLastName());
-        assertEquals("a", user.get().getToken());
+        assertEquals("a", user.get().getValidationToken());
     }
 
     @Test
@@ -203,7 +244,34 @@ public class UserDaoJpaTest {
         assertEquals("password1", user.getPassword());
         assertEquals("user1", user.getFirstName());
         assertEquals("user1", user.getLastName());
-        assertEquals("a", user.getToken());
+        assertEquals("a", user.getValidationToken());
+    }
+
+    @Test
+    @Rollback
+    public void testFilterMultipleResults() {
+        final QueryArguments conditions = new QueryArguments();
+
+        final Paginator<User> users = userDao.filter(conditions, 0);
+
+        // Should return all non-admin users (5 users)
+        assertTrue(users.getTotalItems() >= 5);
+        assertTrue(users.getList().size() >= 5);
+    }
+
+    @Test
+    @Rollback
+    public void testBlockLevelAndBlockedUntil() {
+        final Location testLocation = new Location(1, "location1");
+        final User blockedUser = userDao.create("blocked@test.com", "password", "Blocked", "User", testLocation, false, true, null, null, false, 2, null, "en");
+        em.flush();
+
+        final Optional<User> user = userDao.findByEmail("blocked@test.com");
+
+        assertTrue(user.isPresent());
+        assertEquals(2, user.get().getBlockLevel());
+        assertNull(user.get().getBlockedUntil());
     }
 
 }
+

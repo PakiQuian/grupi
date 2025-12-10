@@ -1,74 +1,73 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.models.message.Message;
-import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.service.LocationService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.paginator.Paginator;
+import ar.edu.itba.paw.models.querybuilder.QueryArguments;
+import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.dto.PoolDto;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
-import ar.edu.itba.paw.webapp.form.RequestForm;
+import ar.edu.itba.paw.webapp.form.PoolStatusForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import javax.ws.rs.*;
+import javax.ws.rs.core.*;
 import java.util.List;
-import java.util.Optional;
 
-@Controller
+@Path("/api/pools")
+@Component
 public class PoolController {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PoolController.class);
+
+    @Context
+    private UriInfo uriInfo;
+
     private final PoolService poolService;
-    private final RequestService requestService;
     private final ProductService productService;
-    private final UserService userService;
-    private final CompanyService companyService;
     private final LocationService locationService;
-    private final CategoryService categoryService;
 
     @Autowired
     public PoolController(
             final PoolService poolService,
-            final RequestService requestService,
             final ProductService productService,
-            final UserService userService,
-            final CompanyService companyService,
-            final LocationService locationService,
-            final CategoryService categoryService
+            final LocationService locationService
     ) {
         this.poolService = poolService;
-        this.requestService = requestService;
         this.productService = productService;
-        this.userService = userService;
-        this.companyService = companyService;
         this.locationService = locationService;
-        this.categoryService = categoryService;
     }
 
-    @RequestMapping(path = "/pools", method = RequestMethod.GET)
-    public ModelAndView listPools(
-            @RequestParam(value = "product_id", required = false) final Integer productId,
-            @RequestParam(value = "search", required = false) final String search,
-            @RequestParam(value = "company_id", required = false) final Integer companyId,
-            @RequestParam(value = "price_min", required = false) final Double priceMin,
-            @RequestParam(value = "price_max", required = false) final Double priceMax,
-            @RequestParam(value = "location_id", required = false) final Integer locationId,
-            @RequestParam(value = "category_id", required = false) final Integer categoryId,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
-            @RequestParam(value = "order_by", required = false, defaultValue = "p.productsRequestedCount") final String orderBy,
-            @RequestParam(value = "desc", required = false, defaultValue = "true") final Boolean desc
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response listPools(
+            @QueryParam("product_id") final Integer productId,
+            @QueryParam("search") final String search,
+            @QueryParam("status") final String statusStr,
+            @QueryParam("company_id") final Integer companyId,
+            @QueryParam("price_min") final Double priceMin,
+            @QueryParam("price_max") final Double priceMax,
+            @QueryParam("location_id") final Integer locationId,
+            @QueryParam("category_id") final Integer categoryId,
+            @QueryParam("page") @DefaultValue("0") final int page,
+            @QueryParam("order_by") @DefaultValue("p.productsRequestedCount") final String orderBy,
+            @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
-        final ModelAndView mav = new ModelAndView("pools/list");
-
         QueryArguments poolsConditions = new QueryArguments();
         poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.name", search, QueryCondition.ILIKE, false);
@@ -77,197 +76,83 @@ public class PoolController {
         poolsConditions.put("p.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
         poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
         poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
-        poolsConditions.put("p.status", Pool.Status.AVAILABLE.ordinal(), QueryCondition.EQUALS, false);
+        if (statusStr != null && !statusStr.isEmpty()) {
+            try {
+                Pool.Status statusEnum = Pool.Status.valueOf(statusStr);
+                int statusInt = statusEnum.ordinal();
 
-        QueryArguments categoriesConditions = new QueryArguments();
-        categoriesConditions.put("poolsCount", 0, QueryCondition.GREATER, false);
+                poolsConditions.put("p.status", statusInt, QueryCondition.EQUALS, false);
 
-        QueryArguments locationsConditions = new QueryArguments();
-        locationsConditions.put("poolsCount", 0, QueryCondition.GREATER, false);
-
-        mav.addObject("pools", poolService.filter(poolsConditions, page, orderBy, desc));
-        mav.addObject("categories", categoryService.filter(categoriesConditions));
-        mav.addObject("locations", locationService.filter(locationsConditions));
-        mav.addObject("companies", companyService.getAll());
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/pools/{id}", method = RequestMethod.GET)
-    public ModelAndView detailPool(
-            @PathVariable("id") final int id,
-            @ModelAttribute("request_form") final RequestForm form,
-            @RequestParam(value = "page", required = false, defaultValue = "0") final int page,
-            @RequestParam(value = "focus", required = false) final String focus
-    ) {
-        final ModelAndView mav = new ModelAndView("pools/detail");
-
-        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        mav.addObject("pool", pool);
-
-        mav.addObject("pool_status", Pool.Status.values());
-        mav.addObject("request_status", Request.Status.values());
-
-        final Optional<User> user = userService.getCurrentUser();
-
-        if (user.isPresent()) {
-            QueryArguments conditions = new QueryArguments();
-            conditions.put("r.pool_id", id, QueryCondition.EQUALS, false);
-            conditions.put("r.status", Request.Status.REJECTED.ordinal(), QueryCondition.EQUALS, false);
-
-            final int acceptedPage = ((pool.getStatus() == Pool.Status.DELIVERING && focus == null) || "accepted".equals(focus)) ? page : 0;
-            final int pendingPage = ((List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus()) && focus == null) || "pending".equals(focus)) ? page : 0;
-            final int deliveredPage = ((pool.getStatus() == Pool.Status.FINISHED && focus == null) || "delivered".equals(focus)) ? page : 0;
-            final int rejectedPage = ((pool.getStatus() == Pool.Status.CANCELLED && focus == null) || "rejected".equals(focus)) ? page : 0;
-
-            mav.addObject("rejectedRequests", requestService.filter(conditions, Math.max(rejectedPage, 0), "r.id", false));
-
-            Paginator<Request> acceptedRequests = new Paginator<>();
-            Paginator<Request> pendingRequests = new Paginator<>();
-            Paginator<Request> deliveredRequests = new Paginator<>();
-
-            switch (pool.getStatus()) {
-                case AVAILABLE, PAUSED -> {
-                    conditions.replace("r.status", Request.Status.PENDING.ordinal(), QueryCondition.EQUALS, false);
-                    pendingRequests = requestService.filter(conditions, Math.max(pendingPage, 0), "r.id", false);
-                    conditions.replace("r.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
-                    acceptedRequests = requestService.filter(conditions, Math.max(acceptedPage, 0), "r.id", false);
-                }
-                case DELIVERING -> {
-                    conditions.replace("r.status", Request.Status.ACCEPTED.ordinal(), QueryCondition.EQUALS, false);
-                    acceptedRequests = requestService.filter(conditions, Math.max(acceptedPage, 0), "r.id", false);
-                    conditions.replace("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
-                    deliveredRequests = requestService.filter(conditions, Math.max(deliveredPage, 0), "r.id", false);
-                }
-                case FINISHED -> {
-                    conditions.replace("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
-                    deliveredRequests = requestService.filter(conditions, Math.max(deliveredPage, 0), "r.id", false);
-                }
-            }
-
-            mav.addObject("acceptedRequests", acceptedRequests);
-            mav.addObject("pendingRequests", pendingRequests);
-            mav.addObject("deliveredRequests", deliveredRequests);
-
-            if (user.get().getCompany() == null) {
-                final Request request = requestService.findByUserAndPool(user.get().getId(), id).orElse(null);
-                mav.addObject("request", request);
+            } catch (IllegalArgumentException e) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid status value provided")
+                        .build();
             }
         }
+        Paginator<Pool> paginator = poolService.filter(poolsConditions, page, orderBy, desc);
+        List<PoolDto> pools = paginator.getList().stream().map(PoolDto.mapper(uriInfo)).toList();
+        UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(pools) {
+                })
+                .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
+                .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
+                .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
 
-        return mav;
+        if (paginator.getPage() > 0)
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() - 1).build(), "prev");
+        if (paginator.getPage() < paginator.getLastPage())
+            r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
+
+        return r.build();
     }
 
-    @RequestMapping(path = "/pools/{id}", method = RequestMethod.POST)
-    public ModelAndView createRequestForPool(
-            @PathVariable("id") final int id,
-            @Valid @ModelAttribute("request_form") final RequestForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes
-    ) {
-        if (errors.hasErrors()) {
-            return detailPool(id, form, 0, null);
-        }
-
-        final Pool pool = poolService.findById(id).orElseThrow(PoolNotFoundException::new);
-        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        requestService.create(form.getQuantity(), user, pool);
-
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("request_created")});
-        return new ModelAndView("redirect:/pools/" + id);
+    @GET
+    @Path("/{pool_id:\\d+}")
+    @Produces(CustomMediaType.APPLICATION_POOL_JSON)
+    public Response getPool(@PathParam("pool_id") final int poolId, @Context final Request request) {
+        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
+        return Response.ok(PoolDto.fromPool(uriInfo, pool)).build();
     }
 
-    @RequestMapping(path = "/pools/create", method = RequestMethod.GET)
-    public ModelAndView createPoolForm(@ModelAttribute("pool_form") final PoolForm form) {
-        final ModelAndView mav = new ModelAndView("pools/create");
-        final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-
-        mav.addObject("products", productService.getAllFromCompany(user.getCompany().getId()));
-        mav.addObject("locations", locationService.getAll());
-
-        return mav;
-    }
-
-    @RequestMapping(path = "/pools/create", method = RequestMethod.POST)
-    public ModelAndView createPool(
-            @Valid @ModelAttribute("pool_form") final PoolForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes
-    ) {
-        if (errors.hasErrors()) {
-            return createPoolForm(form);
-        }
-
+    @POST
+    @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
+    @PreAuthorize("@accessValidator.isProductOwner(principal, #form.productId)")
+    public Response createPool(@Valid @NotNull final PoolForm form) {
         final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
         final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
-
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_created")});
-        return new ModelAndView("redirect:/pools/" + pool.getId());
+        LOGGER.info("Pool created: {}", pool.getId());
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build()).build();
     }
 
-    @RequestMapping(path = "/pools/{id}/edit", method = RequestMethod.GET)
-    public ModelAndView editPoolForm(
-            @PathVariable("id") final int id,
-            @ModelAttribute("pool_form") final EditPoolForm form
-    ) {
-        final ModelAndView mav = new ModelAndView("pools/edit");
-        mav.addObject("pool", poolService.findById(id).orElseThrow(PoolNotFoundException::new));
-        return mav;
+    @PATCH
+    @Path("/{pool_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_POOL_UPDATE_JSON)
+    @PreAuthorize("@accessValidator.canEditPool(#poolId)")
+    public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final EditPoolForm form) {
+        poolService.edit(poolId, form.getMinQuantity());
+        LOGGER.info("Pool updated: {}", poolId);
+        return Response.noContent().build();
     }
 
-    @RequestMapping(path = "/pools/{id}/edit", method = RequestMethod.POST)
-    public ModelAndView editPool(
-            @PathVariable("id") final int id,
-            @Valid @ModelAttribute("pool_form") final EditPoolForm form,
-            final BindingResult errors,
-            RedirectAttributes redirectAttributes
-    ) {
-        if (errors.hasErrors()) {
-            return editPoolForm(id, form);
-        }
-
-        poolService.edit(id, form.getMinQuantity());
-
-        redirectAttributes.addFlashAttribute("messages", new Message[]{Message.success("pool_updated")});
-        final String next = form.getNextURL() == null ? "my_pools" : form.getNextURL();
-        return new ModelAndView("redirect:/" + next);
+    @POST
+    @Path("/{pool_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_POOL_COPY_JSON)
+    public Response copyPool(@PathParam("pool_id") final int poolId) {
+        final Pool copyPool = poolService.copy(poolId);
+        LOGGER.info("Pool copied: {} -> {}", poolId, copyPool.getId());
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(copyPool.getId())).build()).build();
     }
 
-    @RequestMapping(path = "/pools/{id}/copy", method = RequestMethod.GET)
-    public ModelAndView copyPool(@PathVariable("id") final int id) {
-        final Pool copyPool = poolService.copy(id);
-        return new ModelAndView("redirect:/pools/" + copyPool.getId());
-    }
-
-    @RequestMapping(path = "/pools/{id}/await", method = RequestMethod.POST)
-    public ModelAndView awaitPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.AVAILABLE);
-        return new ModelAndView("redirect:/pools/" + id);
-    }
-
-    @RequestMapping(path = "/pools/{id}/pause", method = RequestMethod.POST)
-    public ModelAndView pausePool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.PAUSED);
-        return new ModelAndView("redirect:/pools/" + id);
-    }
-
-    @RequestMapping(path = "/pools/{id}/cancel", method = RequestMethod.POST)
-    public ModelAndView cancelPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.CANCELLED);
-        return new ModelAndView("redirect:/pools/" + id);
-    }
-
-    @RequestMapping(path = "/pools/{id}/deliver", method = RequestMethod.POST)
-    public ModelAndView deliverPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.DELIVERING);
-        return new ModelAndView("redirect:/pools/" + id);
-    }
-
-    @RequestMapping(path = "/pools/{id}/finish", method = RequestMethod.POST)
-    public ModelAndView finishPool(@PathVariable("id") final int id) {
-        poolService.setStatus(id, Pool.Status.FINISHED);
-        return new ModelAndView("redirect:/pools/" + id);
+    @PATCH
+    @Path("/{pool_id:\\d+}")
+    @Consumes(CustomMediaType.APPLICATION_POOL_STATUS_JSON)
+    @PreAuthorize("@accessValidator.canChangePoolStatus(#poolId, #form.status)")
+    public Response updatePoolStatus(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolStatusForm form) {
+        final Pool.Status newStatus = Pool.Status.valueOf(form.getStatus());
+        poolService.setStatus(poolId, newStatus);
+        LOGGER.info("Pool status changed to {}: {}", newStatus, poolId);
+        return Response.noContent().build();
     }
 
 }

@@ -21,8 +21,8 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Transactional
     @Override
-    public Document create(final String name, final String fileType, final byte[] bytes) {
-        return documentDao.create(name, fileType, bytes);
+    public Document create(final String name, final String fileType, final byte[] bytes, final boolean isPublic) {
+        return documentDao.create(name, fileType, bytes, isPublic);
     }
 
     @Transactional

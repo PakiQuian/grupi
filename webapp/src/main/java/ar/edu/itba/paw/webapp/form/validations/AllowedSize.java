@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form.validations;
 
 import javax.validation.Constraint;
+import javax.validation.Payload;
 import java.lang.annotation.*;
 
 @Documented
@@ -9,10 +10,12 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface AllowedSize {
 
-    String message() default "File size must be less than 10MB";
+    String message() default "Document size exceeds the allowed limit";
+
+    long maxSizeInBytes() default 10 * 1024 * 1024; // 10MB default
 
     Class<?>[] groups() default {};
 
-    Class<?>[] payload() default {};
+    Class<? extends Payload>[] payload() default {};
 
 }

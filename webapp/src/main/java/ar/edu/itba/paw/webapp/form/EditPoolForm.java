@@ -1,32 +1,20 @@
 package ar.edu.itba.paw.webapp.form;
 
-import org.springframework.lang.Nullable;
-
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 
 public class EditPoolForm {
 
+    @NotNull
     @Min(value = 1)
-    private int minQuantity;
+    private Integer minQuantity;
 
-    @Nullable
-    private String nextURL;
-
-    public int getMinQuantity() {
+    public Integer getMinQuantity() {
         return minQuantity;
     }
 
-    public void setMinQuantity(final int minQuantity) {
+    public void setMinQuantity(Integer minQuantity) {
         this.minQuantity = minQuantity;
-    }
-
-    @Nullable
-    public String getNextURL() {
-        return nextURL;
-    }
-
-    public void setNextURL(final String nextURL) {
-        this.nextURL = nextURL;
     }
 
 }

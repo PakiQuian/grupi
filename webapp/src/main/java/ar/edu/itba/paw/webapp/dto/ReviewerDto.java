@@ -1,0 +1,40 @@
+package ar.edu.itba.paw.webapp.dto;
+
+import ar.edu.itba.paw.models.db.User;
+
+import java.util.Objects;
+
+public class ReviewerDto {
+
+    private String firstName;
+    private String lastName;
+
+    public static ReviewerDto fromUser(User user) {
+        final ReviewerDto dto = new ReviewerDto();
+        dto.firstName = user.getFirstName();
+        dto.lastName = user.getLastName();
+        return dto;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(firstName, lastName);
+    }
+
+}

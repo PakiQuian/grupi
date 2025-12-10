@@ -21,6 +21,9 @@
     <javax.servlet.jstl>1.2</javax.servlet.jstl>
     <org.postgresql.version>42.7.2</org.postgresql.version>
 
+    <!-- Jersey -->
+    <org.glassfish.jersey.version>2.43</org.glassfish.jersey.version>
+
     <!-- Unit testing -->
     <junit.version>4.13.2</junit.version>
     <org.mockito.core.version>2.25.1</org.mockito.core.version>
@@ -40,6 +43,7 @@
 
     <!-- Security -->
     <org.springframework.security.version>5.8.12</org.springframework.security.version>
+    <io.jsonwebtoken.version>0.11.5</io.jsonwebtoken.version>
 
     <!-- Logging -->
     <org.slf4j.version>1.7.5</org.slf4j.version>
@@ -108,6 +112,51 @@
         <groupId>org.postgresql</groupId>
         <artifactId>postgresql</artifactId>
         <version>${org.postgresql.version}</version>
+      </dependency>
+
+      <!-- Jersey -->
+      <dependency>
+        <groupId>org.glassfish.jersey.containers</groupId>
+        <artifactId>jersey-container-servlet-core</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-spring5</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.core</groupId>
+        <artifactId>jersey-server</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-multipart</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.ext</groupId>
+        <artifactId>jersey-bean-validation</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+
+      <!-- Jersey JSON -->
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-moxy</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.glassfish.jersey.media</groupId>
+        <artifactId>jersey-media-jaxb</artifactId>
+        <version>${org.glassfish.jersey.version}</version>
       </dependency>
 
       <!-- Unit testing -->
@@ -188,6 +237,23 @@
         <artifactId>spring-security-config</artifactId>
         <version>${org.springframework.security.version}</version>
       </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+        <scope>runtime</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>${io.jsonwebtoken.version}</version>
+        <scope>runtime</scope>
+      </dependency>
 
       <!-- Logging -->
       <dependency>
@@ -248,6 +314,7 @@
     <module>services</module>
     <module>persistence</module>
     <module>interfaces</module>
+    <module>frontend</module>
     <module>models</module>
   </modules>
 
@@ -255,12 +322,33 @@
     <pluginManagement>
       <plugins>
         <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-war-plugin</artifactId>
-          <version>${org.apache.maven.plugins.war.version}</version>
-          <configuration>
-            <packagingExcludes>**/logback-test.xml</packagingExcludes>
-          </configuration>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.1.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.0.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.8.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>2.22.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>2.5.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>2.8.2</version>
+        </plugin>
+        <plugin>
+          <groupId>com.github.eirslett</groupId>
+          <artifactId>frontend-maven-plugin</artifactId>
+          <version>1.14.0</version>
         </plugin>
       </plugins>
     </pluginManagement>
