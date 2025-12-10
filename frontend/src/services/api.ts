@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/auth';
 import i18n from '@/i18n';
+import router from '@/router';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -79,17 +80,17 @@ api.interceptors.response.use(
     }
 
     if (error.response?.status === 403) {
-      window.location.href = '/unauthorized';
+      router.push('/unauthorized');
       return Promise.reject(error);
     }
 
     if (error.response?.status === 500) {
-      window.location.href = '/internal-server-error';
+      router.push('/internal-server-error');
       return Promise.reject(error);
     }
 
     if (error.response?.status === 404) {
-      window.location.href = '/not-found';
+      router.push('/not-found');
       return Promise.reject(error);
     }
 
