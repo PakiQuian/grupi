@@ -182,7 +182,7 @@ export function usePoolsPage() {
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
       baseSearch.value.pagination.links = response.links;
     } catch (error) {
-      showError('Failed to load pools');
+      showError('errors.load_pools');
       console.error(error);
       isLoading.value = false;
     }

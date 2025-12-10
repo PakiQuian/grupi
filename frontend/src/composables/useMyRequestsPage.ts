@@ -172,7 +172,7 @@ export function useMyRequestsPage() {
     try {
       const userId = authStore.getUserId;
       if (!userId) {
-        showError('User not found');
+        showError('errors.user_not_found');
         isLoading.value = false;
         return;
       }
@@ -215,7 +215,7 @@ export function useMyRequestsPage() {
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
       baseSearch.value.pagination.links = response.links;
     } catch (error) {
-      showError('Failed to load requests');
+      showError('errors.load_requests');
       console.error(error);
       isLoading.value = false;
     }
@@ -248,7 +248,7 @@ export function useMyRequestsPage() {
 
       productOptions.value = [{ value: 0, text: 'all' }, ...allProducts.data.map((p) => ({ value: p.id, text: p.name }))];
     } catch (error) {
-      showError('Failed to load products');
+      showError('errors.load_products');
       console.error(error);
     } finally {
       isLoadingProducts.value = false;
@@ -264,7 +264,7 @@ export function useMyRequestsPage() {
       const companies = companiesStore.items;
       companyOptions.value = [{ value: 0, text: 'all' }, ...companies.map((c: any) => ({ value: c.id, text: c.name }))];
     } catch (error) {
-      showError('Failed to load companies');
+      showError('errors.load_companies');
       console.error(error);
     } finally {
       isLoadingCompanies.value = false;

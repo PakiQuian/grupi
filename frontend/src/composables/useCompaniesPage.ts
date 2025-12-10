@@ -104,7 +104,7 @@ export function useCompaniesPage() {
       pagination.value.links = response.links;
     } catch (error) {
       console.error('Error loading companies', error);
-      showError('Failed to load companies');
+      showError('errors.load_companies');
     }
   };
 
@@ -168,7 +168,7 @@ export function useCompaniesPage() {
       companiesEtag.value = null;
       await loadCompanies();
     } catch (error) {
-      showError('Failed to validate company');
+      showError('errors.validate_company');
       console.error(error);
     }
   };

@@ -118,7 +118,7 @@ export function useMyProductsPage() {
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
       baseSearch.value.pagination.links = response.links;
     } catch (error) {
-      showError('Failed to load your products');
+      showError('errors.load_your_products');
       console.error(error);
       isLoading.value = false;
     }

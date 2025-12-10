@@ -108,8 +108,7 @@ export function useUsersPage() {
       pagination.value.links = response.links;
     } catch (error) {
       console.error(error);
-      showError('Failed to load users');
-    } finally {
+      showError('errors.load_users');
     }
   };
 
@@ -173,7 +172,7 @@ export function useUsersPage() {
       usersEtag.value = null;
       await loadUsers();
     } catch (error) {
-      showError('Failed to block user');
+      showError('errors.block_user');
       console.error(error);
     }
   };

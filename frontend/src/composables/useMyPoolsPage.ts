@@ -178,7 +178,7 @@ export function useMyPoolsPage() {
     try {
       const companyId = authStore.getCompanyId;
       if (!companyId) {
-        showError('Company not found');
+        showError('errors.company_not_found');
         isLoading.value = false;
         return;
       }
@@ -208,7 +208,7 @@ export function useMyPoolsPage() {
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
       baseSearch.value.pagination.links = response.links;
     } catch (error) {
-      showError('Failed to load pools');
+      showError('errors.load_pools');
       console.error(error);
       isLoading.value = false;
     }
@@ -235,7 +235,7 @@ export function useMyPoolsPage() {
     try {
       const companyId = authStore.getCompanyId;
       if (!companyId) {
-        showError('Company not found');
+        showError('errors.company_not_found');
         isLoadingProducts.value = false;
         return;
       }
@@ -246,7 +246,7 @@ export function useMyPoolsPage() {
 
       productOptions.value = [{ value: 0, text: 'all' }, ...companyProducts.data.map((p) => ({ value: p.id, text: p.name }))];
     } catch (error) {
-      showError('Failed to load products');
+      showError('errors.load_products');
       console.error(error);
     } finally {
       isLoadingProducts.value = false;
