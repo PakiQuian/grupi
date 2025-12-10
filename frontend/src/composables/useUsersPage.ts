@@ -1,4 +1,5 @@
 import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useNotifications } from '@/composables/useNotifications';
 import type { User, EnrichedUser } from '@/models';
 import { useCompaniesStore } from '@/stores/companies';
@@ -18,6 +19,8 @@ const initialFilters: UsersPageFilters = {
 };
 
 export function useUsersPage() {
+  const route = useRoute();
+  const router = useRouter();
   const { showError, showSuccess } = useNotifications();
 
   const companiesStore = useCompaniesStore();
@@ -36,15 +39,6 @@ export function useUsersPage() {
     pageSize: 12,
     links: undefined as PaginationLinks | undefined,
   });
-
-  watch(
-    () => filters.value.validated,
-    () => {
-      usersEtag.value = null;
-      pagination.value.currentPage = 1;
-      loadUsers();
-    },
-  );
 
   watch(
     rawUsers,
@@ -114,34 +108,61 @@ export function useUsersPage() {
       pagination.value.links = response.links;
     } catch (error) {
       console.error(error);
-      showError('Failed to load users');
-    } finally {
+      showError('errors.load_users');
     }
   };
 
-  const handleSearch = async () => {
+  const updateURL = () => {
+    const query: Record<string, string> = {};
+
+    if (filters.value.search) {
+      query.search = filters.value.search;
+    }
+
+    if (filters.value.validated !== null) {
+      query.validated = filters.value.validated;
+    }
+
+    if (pagination.value.currentPage > 1) {
+      query.page = pagination.value.currentPage.toString();
+    }
+
+    router.push({ query });
+  };
+
+  const initializeFromURL = () => {
+    const query = route.query;
+
+    filters.value.search = (query.search as string) || '';
+    filters.value.validated = (query.validated as string) || null;
+    pagination.value.currentPage = query.page ? parseInt(query.page as string) : 1;
+  };
+
+  const handleSearch = () => {
     isSearching.value = true;
     usersEtag.value = null;
     pagination.value.currentPage = 1;
-    await loadUsers();
-    isSearching.value = false;
+    updateURL();
   };
 
   const handlePageChange = (newPage: number) => {
     pagination.value.currentPage = newPage;
     usersEtag.value = null;
-    loadUsers();
+    updateURL();
   };
 
   const setValidatedFilter = (value: string | null) => {
     filters.value.validated = value;
+    pagination.value.currentPage = 1;
+    usersEtag.value = null;
+    updateURL();
   };
 
   const clearFilters = () => {
     filters.value = { ...initialFilters };
     pagination.value.currentPage = 1;
     usersEtag.value = null;
-    loadUsers();
+    updateURL();
   };
 
   const blockUser = async (userId: number) => {
@@ -151,7 +172,7 @@ export function useUsersPage() {
       usersEtag.value = null;
       await loadUsers();
     } catch (error) {
-      showError('Failed to block user');
+      showError('errors.block_user');
       console.error(error);
     }
   };
@@ -177,22 +198,19 @@ export function useUsersPage() {
     }
   };
 
-  const initialize = async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const searchParam = urlParams.get('search');
-    const validatedParam = urlParams.get('validated');
-
-    if (searchParam) {
-      filters.value.search = searchParam;
-    }
-
-    if (validatedParam) {
-      filters.value.validated = validatedParam;
-    }
-
-    isLoading.value = true;
-    await loadUsers();
+  const initialize = () => {
+    initializeFromURL();
+    loadUsers();
   };
+
+  watch(
+    () => route.query,
+    async () => {
+      initializeFromURL();
+      await loadUsers();
+      isSearching.value = false;
+    },
+  );
 
   return {
     enrichedUsers,
