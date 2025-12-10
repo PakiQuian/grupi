@@ -34,8 +34,8 @@ import java.util.Properties;
         "ar.edu.itba.paw.persistence",
         "ar.edu.itba.paw.webapp.filters"
 })
-@PropertySource("classpath:/config/development.properties")
-//@PropertySource("classpath:/config/production.properties")
+// @PropertySource("classpath:/config/development.properties")
+@PropertySource("classpath:/config/production.properties")
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
