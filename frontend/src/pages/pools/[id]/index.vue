@@ -1232,17 +1232,17 @@ const handleJoinPool = async () => {
 
 const fileRules = [
   (v: File | File[] | null) => {
-    if (!v) return 'pool_detail.file_required';
+    if (!v) return t('pool_detail.file_required');
 
     const file = Array.isArray(v) ? v[0] : v;
-    if (!file || !(file instanceof File)) return 'pool_detail.file_required';
+    if (!file || !(file instanceof File)) return t('pool_detail.file_required');
     const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
-      return 'pool_detail.invalid_file_type';
+      return t('pool_detail.invalid_file_type');
     }
     const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
-      return 'pool_detail.file_too_large';
+      return t('pool_detail.file_too_large');
     }
     return true;
   },
