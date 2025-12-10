@@ -43,7 +43,7 @@ export function useLandingPage() {
     try {
       await categoriesStore.fetchAll();
     } catch (error) {
-      showError('Failed to load categories');
+      showError('errors.load_categories');
     } finally {
       isLoadingCategories.value = false;
     }
@@ -117,7 +117,7 @@ export function useLandingPage() {
         isLoadingHotPools.value = false;
       }
     } catch (error) {
-      showError('Failed to load hot pools');
+      showError('errors.load_hot_pools');
       isLoadingHotPools.value = false;
     }
   };
@@ -143,7 +143,7 @@ export function useLandingPage() {
         isLoadingNearPools.value = false;
       }
     } catch (error) {
-      showError('Failed to load pools near you');
+      showError('errors.load_pools_near_you');
       isLoadingNearPools.value = false;
     }
   };

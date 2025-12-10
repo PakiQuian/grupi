@@ -1,4 +1,5 @@
 import { ref, computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useNotifications } from '@/composables/useNotifications';
 import type { Company, EnrichedCompany } from '@/models';
 import { companyService } from '@/services';
@@ -18,6 +19,8 @@ const initialFilters: CompaniesPageFilters = {
 };
 
 export function useCompaniesPage() {
+  const route = useRoute();
+  const router = useRouter();
   const { showError, showSuccess } = useNotifications();
 
   const userStore = useUsersStore();
@@ -36,15 +39,6 @@ export function useCompaniesPage() {
     pageSize: 12,
     links: undefined as PaginationLinks | undefined,
   });
-
-  watch(
-    () => filters.value.validated,
-    () => {
-      companiesEtag.value = null;
-      pagination.value.currentPage = 1;
-      loadCompanies();
-    },
-  );
 
   watch(
     rawCompanies,
@@ -110,33 +104,61 @@ export function useCompaniesPage() {
       pagination.value.links = response.links;
     } catch (error) {
       console.error('Error loading companies', error);
-      showError('Failed to load companies');
+      showError('errors.load_companies');
     }
   };
 
-  const handleSearch = async () => {
+  const updateURL = () => {
+    const query: Record<string, string> = {};
+
+    if (filters.value.search) {
+      query.search = filters.value.search;
+    }
+
+    if (filters.value.validated !== null) {
+      query.validated = filters.value.validated;
+    }
+
+    if (pagination.value.currentPage > 1) {
+      query.page = pagination.value.currentPage.toString();
+    }
+
+    router.push({ query });
+  };
+
+  const initializeFromURL = () => {
+    const query = route.query;
+
+    filters.value.search = (query.search as string) || '';
+    filters.value.validated = (query.validated as string) || null;
+    pagination.value.currentPage = query.page ? parseInt(query.page as string) : 1;
+  };
+
+  const handleSearch = () => {
     isSearching.value = true;
     companiesEtag.value = null;
     pagination.value.currentPage = 1;
-    await loadCompanies();
-    isSearching.value = false;
+    updateURL();
   };
 
   const handlePageChange = (newPage: number) => {
     pagination.value.currentPage = newPage;
     companiesEtag.value = null;
-    loadCompanies();
+    updateURL();
   };
 
   const setValidatedFilter = (value: string | null) => {
     filters.value.validated = value;
+    pagination.value.currentPage = 1;
+    companiesEtag.value = null;
+    updateURL();
   };
 
   const clearFilters = () => {
     filters.value = { ...initialFilters };
     pagination.value.currentPage = 1;
     companiesEtag.value = null;
-    loadCompanies();
+    updateURL();
   };
 
   const validateCompany = async (companyId: number) => {
@@ -146,7 +168,7 @@ export function useCompaniesPage() {
       companiesEtag.value = null;
       await loadCompanies();
     } catch (error) {
-      showError('Failed to validate company');
+      showError('errors.validate_company');
       console.error(error);
     }
   };
@@ -172,22 +194,19 @@ export function useCompaniesPage() {
     }
   };
 
-  const initialize = async () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const searchParam = urlParams.get('search');
-    const validatedParam = urlParams.get('validated');
-
-    if (searchParam) {
-      filters.value.search = searchParam;
-    }
-
-    if (validatedParam) {
-      filters.value.validated = validatedParam;
-    }
-
-    isLoading.value = true;
-    await loadCompanies();
+  const initialize = () => {
+    initializeFromURL();
+    loadCompanies();
   };
+
+  watch(
+    () => route.query,
+    async () => {
+      initializeFromURL();
+      await loadCompanies();
+      isSearching.value = false;
+    },
+  );
 
   return {
     enrichedCompanies,

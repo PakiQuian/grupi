@@ -123,34 +123,6 @@ export function useMyRequestsPage() {
   const isLoadingProducts = ref(false);
   const isLoadingCompanies = ref(false);
 
-  watch(poolStatus, () => {
-    if (baseSearch.value) {
-      requestsEtag.value = null;
-      loadRequests();
-    }
-  });
-
-  watch(requestStatus, () => {
-    if (baseSearch.value) {
-      requestsEtag.value = null;
-      loadRequests();
-    }
-  });
-
-  watch(productId, () => {
-    if (baseSearch.value) {
-      requestsEtag.value = null;
-      loadRequests();
-    }
-  });
-
-  watch(companyId, () => {
-    if (baseSearch.value) {
-      requestsEtag.value = null;
-      loadRequests();
-    }
-  });
-
   watch(
     rawRequests,
     async (newRequests) => {
@@ -200,7 +172,7 @@ export function useMyRequestsPage() {
     try {
       const userId = authStore.getUserId;
       if (!userId) {
-        showError('User not found');
+        showError('errors.user_not_found');
         isLoading.value = false;
         return;
       }
@@ -243,13 +215,26 @@ export function useMyRequestsPage() {
       baseSearch.value.pagination.totalPages = Math.ceil(response.totalCount / pageSize) || 1;
       baseSearch.value.pagination.links = response.links;
     } catch (error) {
-      showError('Failed to load requests');
+      showError('errors.load_requests');
       console.error(error);
       isLoading.value = false;
     }
   };
 
-  baseSearch.value = useBaseSearch(initialFilters, loadRequests);
+  baseSearch.value = useBaseSearch(initialFilters, loadRequests, {
+    customURLBuilder: (filters, initialFilters, query) => {
+      if (poolStatus.value !== null) query.poolStatus = poolStatus.value.toString();
+      if (requestStatus.value !== null) query.requestStatus = requestStatus.value.toString();
+      if (productId.value !== null) query.productId = productId.value.toString();
+      if (companyId.value !== null) query.companyId = companyId.value.toString();
+    },
+    customURLParser: (filters, query) => {
+      poolStatus.value = query.poolStatus ? (query.poolStatus as PoolStatus) : null;
+      requestStatus.value = query.requestStatus ? (query.requestStatus as RequestStatus) : null;
+      productId.value = query.productId ? parseInt(query.productId as string) : null;
+      companyId.value = query.companyId ? parseInt(query.companyId as string) : null;
+    },
+  });
 
   const resetCacheAndApply = () => {
     requestsEtag.value = null;
@@ -263,7 +248,7 @@ export function useMyRequestsPage() {
 
       productOptions.value = [{ value: 0, text: 'all' }, ...allProducts.data.map((p) => ({ value: p.id, text: p.name }))];
     } catch (error) {
-      showError('Failed to load products');
+      showError('errors.load_products');
       console.error(error);
     } finally {
       isLoadingProducts.value = false;
@@ -279,7 +264,7 @@ export function useMyRequestsPage() {
       const companies = companiesStore.items;
       companyOptions.value = [{ value: 0, text: 'all' }, ...companies.map((c: any) => ({ value: c.id, text: c.name }))];
     } catch (error) {
-      showError('Failed to load companies');
+      showError('errors.load_companies');
       console.error(error);
     } finally {
       isLoadingCompanies.value = false;
@@ -288,22 +273,30 @@ export function useMyRequestsPage() {
 
   const setProductId = (newProductId: number | null) => {
     productId.value = newProductId === 0 ? null : newProductId;
-    resetCacheAndApply();
+    requestsEtag.value = null;
+    baseSearch.value.pagination.currentPage = 1;
+    baseSearch.value.updateURL();
   };
 
   const setCompanyId = (newCompanyId: number | null) => {
     companyId.value = newCompanyId === 0 ? null : newCompanyId;
-    resetCacheAndApply();
+    requestsEtag.value = null;
+    baseSearch.value.pagination.currentPage = 1;
+    baseSearch.value.updateURL();
   };
 
   const setPoolStatus = (newStatus: PoolStatus | null) => {
     poolStatus.value = newStatus;
-    resetCacheAndApply();
+    requestsEtag.value = null;
+    baseSearch.value.pagination.currentPage = 1;
+    baseSearch.value.updateURL();
   };
 
   const setRequestStatus = (newStatus: RequestStatus | null) => {
     requestStatus.value = newStatus;
-    resetCacheAndApply();
+    requestsEtag.value = null;
+    baseSearch.value.pagination.currentPage = 1;
+    baseSearch.value.updateURL();
   };
 
   const setSortOrder = (orderBy: string, desc: boolean) => {
@@ -339,6 +332,7 @@ export function useMyRequestsPage() {
   });
 
   const clearFilters = () => {
+    requestsEtag.value = null;
     poolStatus.value = null;
     requestStatus.value = null;
     productId.value = null;

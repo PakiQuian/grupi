@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { useMyPoolsPage } from '@/composables/useMyPoolsPage';
 import { PoolStatus } from '@/models';
 
@@ -11,7 +11,7 @@ vi.mock('@/composables/useNotifications', () => ({
   }),
 }));
 
-let routeState = { query: {} as Record<string, any> };
+let routeState = reactive({ query: {} as Record<string, any> });
 let routerPush = vi.fn(async (location: any) => {
   routeState.query = location?.query ?? {};
   return location;
@@ -25,7 +25,12 @@ vi.mock('vue-router', () => ({
   }),
 }));
 
-const authStore: { getCompanyId: number | null } = { getCompanyId: 42 };
+let authStoreCompanyId: number | null = 42;
+const authStore = {
+  get getCompanyId() {
+    return authStoreCompanyId;
+  },
+};
 
 vi.mock('@/stores/auth', () => ({
   useAuthStore: () => authStore,
@@ -104,7 +109,7 @@ const flush = async () => {
 
 describe('useMyPoolsPage', () => {
   beforeEach(() => {
-    routeState = { query: {} };
+    routeState.query = {};
     routerPush = vi.fn(async (location: any) => {
       routeState.query = location?.query ?? {};
       return location;
@@ -119,7 +124,7 @@ describe('useMyPoolsPage', () => {
     categoriesFetch.mockReset();
     poolListMock.mockReset();
     productServiceList.mockReset();
-    authStore.getCompanyId = 42;
+    authStoreCompanyId = 42;
 
     productsFetch.mockResolvedValue({ id: 10, name: 'Agua', company: '/companies/1', category: '/categories/2' });
     locationsFetch.mockResolvedValue({ id: 3, name: 'BA' });
@@ -163,6 +168,7 @@ describe('useMyPoolsPage', () => {
 
     page.setStatus(PoolStatus.DELIVERING);
     await flush();
+    await flush();
     expect(poolListMock).toHaveBeenCalledWith(
       expect.objectContaining({
         status: PoolStatus.DELIVERING,
@@ -189,7 +195,8 @@ describe('useMyPoolsPage', () => {
   });
 
   it('shows error when no company id is present', async () => {
-    authStore.getCompanyId = null;
+    authStoreCompanyId = null;
+    poolListMock.mockClear();
     const page = useMyPoolsPage();
     await page.initialize();
     await flush();

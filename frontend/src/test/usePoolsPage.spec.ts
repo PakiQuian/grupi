@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { usePoolsPage } from '@/composables/usePoolsPage';
 import { PoolStatus } from '@/models';
 
-let routeState = { query: {} as Record<string, any> };
+let routeState = reactive({ query: {} as Record<string, any> });
 let routerPush = vi.fn(async (location: any) => {
   routeState.query = location?.query ?? {};
   return location;
@@ -83,7 +83,7 @@ const flush = async () => {
 
 describe('usePoolsPage', () => {
   beforeEach(() => {
-    routeState = { query: {} };
+    routeState.query = {};
     routerPush = vi.fn(async (location: any) => {
       routeState.query = location?.query ?? {};
       return location;

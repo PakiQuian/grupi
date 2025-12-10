@@ -227,19 +227,12 @@ const handleUpdate = async () => {
     };
 
     await poolService.update(poolId.value, updateData);
-
     showSuccess('pool_updated_success');
-
     router.push(`/pools/${poolId.value}`);
   } catch (err) {
     console.error('Pool update failed:', err);
-
-    // Handle validation errors from backend
     const { validationErrors } = handleApiError(err);
-
-    // Map validation errors to form fields
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Merge validation errors with existing field errors
       fieldErrors.value = {
         ...fieldErrors.value,
         ...validationErrors,
