@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { useUsersPage } from '@/composables/useUsersPage';
 
 const showError = vi.fn();
@@ -9,6 +9,20 @@ vi.mock('@/composables/useNotifications', () => ({
   useNotifications: () => ({
     showError,
     showSuccess,
+  }),
+}));
+
+let routeState = reactive({ query: {} as Record<string, any> });
+let routerPush = vi.fn(async (location: any) => {
+  routeState.query = location?.query ?? {};
+  return location;
+});
+
+vi.mock('vue-router', () => ({
+  useRoute: () => routeState,
+  useRouter: () => ({
+    push: (arg: any) => routerPush(arg),
+    replace: (arg: any) => routerPush(arg),
   }),
 }));
 
@@ -42,6 +56,11 @@ const flush = async () => {
 
 describe('useUsersPage', () => {
   beforeEach(() => {
+    routeState.query = {};
+    routerPush = vi.fn(async (location: any) => {
+      routeState.query = location?.query ?? {};
+      return location;
+    });
     showError.mockClear();
     showSuccess.mockClear();
     companiesFetch.mockReset();
@@ -89,6 +108,8 @@ describe('useUsersPage', () => {
 
     page.filters.value.search = 'john';
     await page.handleSearch();
+    await flush();
+    await flush();
 
     expect(page.isSearching.value).toBe(false);
     expect(userListMock).toHaveBeenCalledWith({ page: 0, search: 'john' }, null);
