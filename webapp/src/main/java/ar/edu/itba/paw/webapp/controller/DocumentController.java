@@ -46,7 +46,7 @@ public class DocumentController {
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @Produces(CustomMediaType.APPLICATION_DOCUMENT_PICTURE_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED')")
+    @PreAuthorize("hasRole('COMPANY_PENDING') or hasRole('COMPANY_UNVERIFIED') or hasRole('COMPANY_VERIFIED')")
     public Response uploadPicture(@Valid @BeanParam final DocumentForm form) {
         return uploadDocument(form, true);
     }
