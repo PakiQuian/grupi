@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.config;
+package ar.edu.itba.paw.webapp.servlet;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
