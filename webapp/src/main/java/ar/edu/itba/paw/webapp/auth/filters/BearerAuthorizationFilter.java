@@ -78,9 +78,6 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities())
         );
-
-        String refreshToken = jwtService.regenerateRefreshToken(userDetails, accessClaims);
-        response.setHeader("X-Grupi-Refresh-Token", refreshToken);
     }
 
 }

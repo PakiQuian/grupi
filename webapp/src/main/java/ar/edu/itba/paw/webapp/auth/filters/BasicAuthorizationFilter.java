@@ -150,10 +150,6 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             this.expirationTime = expirationTime;
         }
 
-        @Override
-        public String toString() {
-            return String.format("{%s, %s}", token, expirationTime.toString());
-        }
     }
 
 }
