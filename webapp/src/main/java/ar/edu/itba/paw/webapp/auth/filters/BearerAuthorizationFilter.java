@@ -6,9 +6,11 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -24,11 +26,17 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailService;
+    private final AuthenticationEntryPoint authenticationEntryPoint;
 
     @Autowired
-    public BearerAuthorizationFilter(final JwtService jwtService, final UserDetailsService userDetailService) {
+    public BearerAuthorizationFilter(
+            final JwtService jwtService,
+            final UserDetailsService userDetailService,
+            final AuthenticationEntryPoint authenticationEntryPoint
+    ) {
         this.jwtService = jwtService;
         this.userDetailService = userDetailService;
+        this.authenticationEntryPoint = authenticationEntryPoint;
     }
 
     @Override
@@ -42,6 +50,10 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
             try {
                 String token = authHeader.substring(7);
                 validateAndSetAuthentication(token, response);
+            } catch (JwtException e) {
+                SecurityContextHolder.clearContext();
+                authenticationEntryPoint.commence(request, response, new BadCredentialsException("Invalid authentication token", e));
+                return;
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
             }

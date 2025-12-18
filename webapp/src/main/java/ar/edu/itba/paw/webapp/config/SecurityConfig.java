@@ -133,20 +133,17 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/problem+json");
 
-            ProblemDetails problemDetails = new ProblemDetails(
+            String detail = exception != null && exception.getMessage() != null
+                    ? exception.getMessage()
+                    : "Authentication is required to access this resource.";
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
                     "about:blank",
                     "Unauthorized",
                     HttpServletResponse.SC_UNAUTHORIZED,
-                    "Authentication is required to access this resource.",
+                    detail,
                     request.getRequestURI()
-            );
-
-            String json = String.format(
-                    "{ \"type\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
-                    problemDetails.getType(),
-                    problemDetails.getStatus(),
-                    problemDetails.getDetail(),
-                    problemDetails.getInstance()
             );
 
             response.getWriter().write(json);
@@ -156,14 +153,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Bean
     public AccessDeniedHandler accessDeniedHandler() {
         return (request, response, exception) -> {
-            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/problem+json");
 
             String json = String.format(
                     "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
                     "about:blank",
                     "Forbidden",
-                    HttpStatus.FORBIDDEN.value(),
+                    HttpServletResponse.SC_FORBIDDEN,
                     "You do not have permission to access this resource.",
                     request.getRequestURI()
             );
