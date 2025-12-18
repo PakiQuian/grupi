@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
@@ -22,6 +21,6 @@ public interface RequestDao {
 
     Optional<Request> findByUserAndPool(final int userId, final int poolId);
 
-    Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc);
+    Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc);
 
 }

@@ -4,8 +4,6 @@ import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -50,7 +48,7 @@ public class CompanyDaoJpa implements CompanyDao {
     }
 
     @Override
-    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
+    public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
         String query = "SELECT id FROM companies " +
                 QueryBuilder.buildWhereQuery(conditions, false) +
                 " ORDER BY name, email";

@@ -10,7 +10,6 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -96,20 +95,8 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> getAll(final int page) {
-        return poolDao.getAll(page);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
-        return poolDao.filter(conditions, Math.max(page, 0), orderBy, desc);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final Boolean desc) {
-        return poolDao.filter(conditions, Math.max(page, 0), pageSize, orderBy, desc);
+    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final Boolean desc) {
+        return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
     }
 
     private void preloadPoolRequests(final Pool pool) {

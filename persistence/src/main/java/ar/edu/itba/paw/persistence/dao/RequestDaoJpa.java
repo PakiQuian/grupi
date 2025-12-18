@@ -5,8 +5,6 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -63,7 +61,7 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
         String query = "SELECT r.id FROM (" +
                 "    SELECT id, status, quantity, down_payment_document_id, final_payment_document_id, user_id, pool_id, (" +
                 "        SELECT (r.quantity * pr.price) FROM pools p" +

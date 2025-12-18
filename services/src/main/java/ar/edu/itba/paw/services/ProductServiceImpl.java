@@ -7,7 +7,6 @@ import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -69,8 +68,8 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Product> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc) {
-        return productDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    public Paginator<Product> filter(String search, Integer categoryId, Integer companyId, Double priceMin, Double priceMax, final int page, final String orderBy, final Boolean desc) {
+        return productDao.filter(search, categoryId, companyId, priceMin, priceMax, Math.max(page, 0), orderBy, desc);
     }
 
     @Transactional(readOnly = true)

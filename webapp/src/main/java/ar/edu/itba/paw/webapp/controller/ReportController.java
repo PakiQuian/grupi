@@ -8,8 +8,6 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReportDto;
 import ar.edu.itba.paw.webapp.form.ReportForm;
@@ -48,10 +46,7 @@ public class ReportController {
             @PathParam("user_id") final int userId,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("user_id", userId, QueryCondition.EQUALS, false);
-
-        Paginator<Report> paginator = reportService.filter(conditions, page, null, false);
+        Paginator<Report> paginator = reportService.filter(userId, page);
         List<ReportDto> reports = paginator.getList().stream().map(ReportDto.mapper(uriInfo, userId)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reports) {

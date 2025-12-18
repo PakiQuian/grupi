@@ -7,8 +7,6 @@ import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.ProductCreateForm;
@@ -54,15 +52,8 @@ public class ProductController {
             @QueryParam("order_by") @DefaultValue("price") final String orderBy,
             @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
-        QueryArguments productsConditions = new QueryArguments();
-        productsConditions.put("name", search, QueryCondition.ILIKE, false);
-        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
-        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        productsConditions.put("price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
-        productsConditions.put("price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
-        productsConditions.put("active", true, QueryCondition.EQUALS, false);
 
-        Paginator<Product> paginator = productService.filter(productsConditions, page, orderBy, desc);
+        Paginator<Product> paginator = productService.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
         List<ProductDto> products = paginator.getList().stream().map(ProductDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(products) {

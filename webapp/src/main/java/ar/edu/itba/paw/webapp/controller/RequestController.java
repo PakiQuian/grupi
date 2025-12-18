@@ -10,8 +10,6 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.EditRequestForm;
@@ -61,42 +59,11 @@ public class RequestController {
             @QueryParam("pool_id") final Integer poolId,
             @QueryParam("user_id") final Integer userId,
             @QueryParam("page") @DefaultValue("0") final int page,
-            @QueryParam("order_by") @DefaultValue("r.id") final String orderBy,
+            @QueryParam("order_by") @DefaultValue("id") final String orderBy,
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("product.name", search, QueryCondition.ILIKE, false);
-        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("pool.product_id", productId, QueryCondition.EQUALS, false);
-        conditions.put("r.pool_id", poolId, QueryCondition.EQUALS, false);
-        conditions.put("r.user_id", userId, QueryCondition.EQUALS, false);
-        if (poolStatusStr != null && !poolStatusStr.isEmpty()) {
-            try {
-                Pool.Status statusEnum = Pool.Status.valueOf(poolStatusStr);
-                int statusInt = statusEnum.ordinal();
-                conditions.put("pool.status", statusInt, QueryCondition.EQUALS, false);
 
-            } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid status value provided")
-                        .build();
-            }
-        }
-        if (requestStatusStr != null && !requestStatusStr.isEmpty()) {
-            try {
-                Request.Status statusEnum = Request.Status.valueOf(requestStatusStr);
-                int statusInt = statusEnum.ordinal();
-
-                conditions.put("r.status", statusInt, QueryCondition.EQUALS, false);
-
-            } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid status value provided")
-                        .build();
-            }
-        }
-
-        Paginator<Request> paginator = requestService.filter(conditions, page, orderBy, desc);
+        Paginator<Request> paginator = requestService.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(requests) {

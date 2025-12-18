@@ -5,8 +5,6 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -53,16 +51,11 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, Paginator.DEFAULT_PAGE_SIZE, paginatorQuery, (int) countResult, "id", true);
+        return getPoolPaginator(page, paginatorQuery, (int) countResult, "id", true);
     }
 
     @Override
-    public Paginator<Pool> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        return filter(conditions, page, Paginator.DEFAULT_PAGE_SIZE, orderBy, desc);
-    }
-
-    @Override
-    public Paginator<Pool> filter(QueryArguments conditions, int page, int pageSize, String orderBy, boolean desc) {
+    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
         String query = "SELECT p.id FROM (" +
                 "    SELECT id, min_quantity, status, created_at, down_payment, price, product_id, location_id," +
                 "    (SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = p.id AND (r.status = 0 OR r.status = 1 OR r.status = 3)) AS productsRequestedCount FROM pools p" +
@@ -77,12 +70,12 @@ public class PoolDaoJpa implements PoolDao {
 
         long countResult = paginatorQuery.getResultList().size();
 
-        return getPoolPaginator(page, pageSize, paginatorQuery, (int) countResult, orderBy, desc);
+        return getPoolPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
     }
 
-    private Paginator<Pool> getPoolPaginator(int page, int pageSize, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
-        paginatorQuery.setFirstResult(page * pageSize);
-        paginatorQuery.setMaxResults(pageSize);
+    private Paginator<Pool> getPoolPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
+        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();

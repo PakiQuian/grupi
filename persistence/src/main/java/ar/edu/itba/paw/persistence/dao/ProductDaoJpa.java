@@ -5,8 +5,6 @@ import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -71,7 +69,7 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
+    public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, String orderBy, boolean desc) {
         String query = "SELECT id FROM (" +
                 "   SELECT id, name, description, price, company_id, document_id, category_id, active," +
                 "   (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) FROM products p" +

@@ -10,8 +10,6 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
 import ar.edu.itba.paw.webapp.form.CompanyEditForm;
@@ -59,13 +57,8 @@ public class CompanyController {
             @QueryParam("validated") final Boolean validated,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
-        conditions.put("name", search, QueryCondition.ILIKE, true);
-        conditions.put("email", search, QueryCondition.ILIKE, false);
-        conditions.put("validated", validated, QueryCondition.EQUALS, false);
 
-        Paginator<Company> paginator = companyService.filter(conditions, page);
+        Paginator<Company> paginator = companyService.filter(search, ownerId, validated, page);
         List<CompanyDto> companies = paginator.getList().stream().map(CompanyDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(companies) {

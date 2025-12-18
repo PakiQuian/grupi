@@ -3,7 +3,6 @@ package ar.edu.itba.paw.interfaces.dao;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +17,6 @@ public interface CompanyDao {
 
     List<Company> getAll();
 
-    Paginator<Company> filter(final QueryArguments conditions, final int page);
+    Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page);
 
 }

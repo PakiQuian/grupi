@@ -70,18 +70,5 @@ public class CategoryServiceImplTest {
         verify(categoryDao, times(1)).getAll();
     }
 
-    @Test
-    public void testFilter() {
-        QueryArguments conditions = new QueryArguments();
-        List<Category> categories = Collections.singletonList(mockCategory);
-        when(categoryDao.filter(conditions)).thenReturn(categories);
-
-        List<Category> result = categoryService.filter(conditions);
-
-        assertEquals(1, result.size());
-        assertEquals(mockCategory, result.getFirst());
-        verify(categoryDao, times(1)).filter(conditions);
-    }
-
 }
 

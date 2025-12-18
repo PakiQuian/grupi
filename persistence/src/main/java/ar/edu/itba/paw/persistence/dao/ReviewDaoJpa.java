@@ -5,8 +5,6 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -57,7 +55,7 @@ public class ReviewDaoJpa implements ReviewDao {
     }
 
     @Override
-    public Paginator<Review> filter(QueryArguments conditions, int page) {
+    public Paginator<Review> filter(final int productId, final Integer userId, final int page) {
         String query = "SELECT re.id FROM reviews re " + QueryBuilder.buildWhereQuery(conditions, false) + " ORDER BY created_at DESC, id DESC";
         Query paginatorQuery = entityManager.createNativeQuery(query);
         QueryBuilder.setParameters(paginatorQuery, conditions);

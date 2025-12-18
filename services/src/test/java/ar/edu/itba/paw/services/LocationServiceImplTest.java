@@ -69,18 +69,5 @@ public class LocationServiceImplTest {
         verify(locationDao, times(1)).getAll();
     }
 
-    @Test
-    public void testFilter() {
-        QueryArguments conditions = new QueryArguments();
-        List<Location> locations = Collections.singletonList(mockLocation);
-        when(locationDao.filter(conditions)).thenReturn(locations);
-
-        List<Location> result = locationService.filter(conditions);
-
-        assertEquals(1, result.size());
-        assertEquals(mockLocation, result.getFirst());
-        verify(locationDao, times(1)).filter(conditions);
-    }
-
 }
 

@@ -200,16 +200,6 @@ public class PoolServiceImplTest {
         assertEquals(mockPool, result.get());
     }
 
-    @Test
-    public void testGetAll() {
-        Paginator<Pool> mockPaginator = new Paginator<>(new ArrayList<>(), 0, 10, 0);
-        when(poolDao.getAll(0)).thenReturn(mockPaginator);
-
-        Paginator<Pool> result = poolService.getAll(0);
-
-        assertNotNull(result);
-        verify(poolDao, times(1)).getAll(0);
-    }
 
     @Test
     public void testFilter() {

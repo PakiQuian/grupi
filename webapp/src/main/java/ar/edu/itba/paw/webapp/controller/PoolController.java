@@ -10,8 +10,6 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
 import ar.edu.itba.paw.webapp.form.EditPoolForm;
@@ -65,31 +63,10 @@ public class PoolController {
             @QueryParam("location_id") final Integer locationId,
             @QueryParam("category_id") final Integer categoryId,
             @QueryParam("page") @DefaultValue("0") final int page,
-            @QueryParam("order_by") @DefaultValue("p.productsRequestedCount") final String orderBy,
+            @QueryParam("order_by") @DefaultValue("products_requested_count") final String orderBy,
             @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
-        QueryArguments poolsConditions = new QueryArguments();
-        poolsConditions.put("p.product_id", productId, QueryCondition.EQUALS, false);
-        poolsConditions.put("product.name", search, QueryCondition.ILIKE, false);
-        poolsConditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        poolsConditions.put("p.price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
-        poolsConditions.put("p.price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
-        poolsConditions.put("p.location_id", locationId, QueryCondition.EQUALS, false);
-        poolsConditions.put("product.category_id", categoryId, QueryCondition.EQUALS, false);
-        if (statusStr != null && !statusStr.isEmpty()) {
-            try {
-                Pool.Status statusEnum = Pool.Status.valueOf(statusStr);
-                int statusInt = statusEnum.ordinal();
-
-                poolsConditions.put("p.status", statusInt, QueryCondition.EQUALS, false);
-
-            } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid status value provided")
-                        .build();
-            }
-        }
-        Paginator<Pool> paginator = poolService.filter(poolsConditions, page, orderBy, desc);
+        Paginator<Pool> paginator = poolService.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc);
         List<PoolDto> pools = paginator.getList().stream().map(PoolDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(pools) {

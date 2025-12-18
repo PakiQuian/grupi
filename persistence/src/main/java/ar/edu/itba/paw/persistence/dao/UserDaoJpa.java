@@ -5,17 +5,17 @@ import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Repository
 public class UserDaoJpa implements UserDao {
@@ -93,33 +93,65 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public Paginator<User> filter(final QueryArguments conditions, final int page) {
-        String query = "SELECT id FROM (" +
-                "    SELECT id, email, first_name, last_name, location_id, validation_token, password_token, validated, admin, block_level, blocked_until, " +
-                "    CONCAT(first_name, ' ', last_name) AS full_name FROM users" +
-                ") users WHERE admin = false " +
-                QueryBuilder.buildWhereQuery(conditions, true) +
-                " ORDER BY full_name, email";
-        Query paginatorQuery = entityManager.createNativeQuery(query);
-        QueryBuilder.setParameters(paginatorQuery, conditions);
+    public Paginator<User> filter(final String search, final Boolean validated, final int page) {
+        String sql = "SELECT id FROM users ";
+        String countSql = "SELECT count(*) FROM users ";
 
-        long countResults = paginatorQuery.getResultList().size();
+        StringBuilder extra = new StringBuilder(" WHERE admin = false ");
 
-        return getUserPaginator(page, paginatorQuery, (int) countResults);
+        if (validated != null) {
+            extra.append("AND validated = :validated ");
+        }
+
+        if (search != null && !search.trim().isEmpty()) {
+            extra.append("AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
+        }
+
+        Query countQuery = entityManager.createNativeQuery(countSql + extra);
+
+        String orderBy = " ORDER BY first_name, last_name, email";
+        Query query = entityManager.createNativeQuery(sql + extra + orderBy);
+
+        if (validated != null) {
+            countQuery.setParameter("validated", validated);
+            query.setParameter("validated", validated);
+        }
+
+        if (search != null && !search.trim().isEmpty()) {
+            String searchParam = "%" + sanitize(search) + "%";
+            countQuery.setParameter("search", searchParam);
+            query.setParameter("search", searchParam);
+        }
+
+        long countResults = ((Number) countQuery.getSingleResult()).longValue();
+
+        query.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        query.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        List<User> userList = getUsersList(query);
+
+        return new Paginator<>(userList, page, Paginator.DEFAULT_PAGE_SIZE, (int) countResults);
     }
 
-    private Paginator<User> getUserPaginator(final int page, final Query paginatorQuery, final int countResult) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
-
+    private List<User> getUsersList(Query paginatorQuery) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from User r where id in :ids_list order by fullName, email";
+        if (paginatedIdsList.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String orderedQuery = "FROM User WHERE id IN :ids_list ORDER BY firstName, lastName, email";
+
         TypedQuery<User> query = entityManager.createQuery(orderedQuery, User.class);
         query.setParameter("ids_list", paginatedIdsList);
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return query.getResultList();
+    }
+
+    private String sanitize(String str) {
+        return str.replaceAll("%", "\\%")
+                .replaceAll("_", "\\_");
     }
 
 }

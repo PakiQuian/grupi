@@ -5,7 +5,6 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
@@ -19,7 +18,7 @@ public interface ProductService {
 
     Optional<Product> findById(final int id);
 
-    Paginator<Product> filter(final QueryArguments conditions, final int page, String orderBy, Boolean desc);
+    Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, String orderBy, Boolean desc);
 
     boolean canDelete(final int id);
 

@@ -89,7 +89,7 @@ public class ReportServiceImplTest {
         Paginator<Report> mockPaginator = new Paginator<>(new ArrayList<>(), 0, 10, 0);
         when(reportDao.filter(conditions, 0, "id", false)).thenReturn(mockPaginator);
 
-        Paginator<Report> result = reportService.filter(conditions, 0, "id", false);
+        Paginator<Report> result = reportService.filter(conditions, 0);
 
         assertNotNull(result);
         verify(reportDao, times(1)).filter(conditions, 0, "id", false);

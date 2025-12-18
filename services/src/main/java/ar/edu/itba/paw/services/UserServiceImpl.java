@@ -7,7 +7,6 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -165,8 +164,8 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<User> filter(final QueryArguments conditions, final int page) {
-        return userDao.filter(conditions, page);
+    public Paginator<User> filter(final String search, final Boolean validated, final int page) {
+        return userDao.filter(search, validated, page);
     }
 
     private String generateToken(int hours) {

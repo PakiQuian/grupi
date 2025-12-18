@@ -7,8 +7,6 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
@@ -54,12 +52,7 @@ public class UserController {
             @QueryParam("validated") final Boolean validated,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("validated", validated, QueryCondition.EQUALS, false);
-        conditions.put("full_name", search, QueryCondition.ILIKE, true);
-        conditions.put("email", search, QueryCondition.ILIKE, false);
-
-        Paginator<User> paginator = userService.filter(conditions, page);
+        Paginator<User> paginator = userService.filter(search, validated, page);
         List<UserDto> users = paginator.getList().stream().map(UserDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(users) {

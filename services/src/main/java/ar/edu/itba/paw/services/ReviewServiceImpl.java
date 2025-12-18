@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,8 +60,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Review> filter(QueryArguments conditions, int page) {
-        return reviewDao.filter(conditions, page);
+    public Paginator<Review> filter(final int productId, final Integer userId, int page) {
+        return reviewDao.filter(productId, userId, page);
     }
 
 }

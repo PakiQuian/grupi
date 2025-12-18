@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -74,8 +73,8 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
-        return companyDao.filter(conditions, page);
+    public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
+        return companyDao.filter(search, ownerId, validated, page);
     }
 
 }
