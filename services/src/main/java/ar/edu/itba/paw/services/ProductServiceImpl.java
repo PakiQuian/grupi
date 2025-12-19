@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
@@ -44,6 +45,9 @@ public class ProductServiceImpl implements ProductService {
     public Product create(final String name, final String description, final double price, final String imageUri, final Company company, final String categoryUri) {
         final int imageId = extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
+        if (!image.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
         final int categoryId = extractIdFromUri(categoryUri);
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
         return productDao.create(name, description, price, image, company, category);
@@ -53,7 +57,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        productDao.edit(id, name, description, price, image != null ? image : product.getImage(), category);
+        final Document finalImage = image != null ? image : product.getImage();
+        if (finalImage != null && !finalImage.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
+        productDao.edit(id, name, description, price, finalImage, category);
     }
 
     @Transactional
@@ -68,6 +76,9 @@ public class ProductServiceImpl implements ProductService {
         if (imageUri != null) {
             final int documentId = extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (!finalImage.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
         }
 
         Category finalCategory = product.getCategory();

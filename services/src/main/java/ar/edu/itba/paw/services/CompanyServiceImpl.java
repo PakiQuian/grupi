@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
@@ -36,6 +37,9 @@ public class CompanyServiceImpl implements CompanyService {
     public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
         final int imageId = extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
+        if (!image.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
         final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
@@ -45,7 +49,11 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, image != null ? image : company.getImage());
+        final Document finalImage = image != null ? image : company.getImage();
+        if (finalImage != null && !finalImage.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
+        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, finalImage);
     }
 
     @Transactional
@@ -61,6 +69,9 @@ public class CompanyServiceImpl implements CompanyService {
         if (imageUri != null) {
             final int documentId = extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (!finalImage.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
         }
 
         companyDao.edit(id, finalAddress, finalEmail, finalPhone, company.isValidated(), finalCbu, finalImage);

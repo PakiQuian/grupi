@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
@@ -59,6 +60,9 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void uploadDownPaymentReceipt(final int id, final Document downPayment) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
+        if (downPayment != null && downPayment.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
         requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
     }
 
@@ -66,6 +70,9 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void uploadFinalPaymentReceipt(final int id, final Document finalPayment) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
+        if (finalPayment != null && finalPayment.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
         requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
     }
 
@@ -122,12 +129,18 @@ public class RequestServiceImpl implements RequestService {
         if (downPaymentUri != null) {
             final int documentId = extractIdFromUri(downPaymentUri);
             final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (downPayment.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
             requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
         }
 
         if (finalPaymentUri != null) {
             final int documentId = extractIdFromUri(finalPaymentUri);
             final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (finalPayment.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
             requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
         }
     }
