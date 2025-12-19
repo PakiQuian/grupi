@@ -292,8 +292,8 @@ const loadCompany = async () => {
     form.value.phone = company.value.phone;
     form.value.cbu = company.value.cbu;
 
-    if (company.value.image) {
-      currentImageUrl.value = company.value.image;
+    if (company.value.imageUri) {
+      currentImageUrl.value = company.value.imageUri;
     }
   } catch (error) {
     console.error('Failed to load company:', error);

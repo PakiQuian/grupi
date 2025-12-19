@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence.dao;
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.stereotype.Repository;
@@ -11,6 +12,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import javax.print.Doc;
 import java.util.*;
 
 @Repository
@@ -20,26 +22,19 @@ public class ProductDaoJpa implements ProductDao {
     private EntityManager entityManager;
 
     @Override
-    public Product create(
-            String name,
-            String description,
-            double price,
-            int documentId,
-            Company company,
-            Category category
-    ) {
-        final Product product = new Product(name, description, price, documentId, company, category);
+    public Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category) {
+        final Product product = new Product(name, description, price, image, company, category);
         entityManager.persist(product);
         return product;
     }
 
     @Override
-    public void edit(int id, String name, String description, double price, int documentId, Category category) {
+    public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
         Product product = entityManager.find(Product.class, id);
         product.setName(name);
         product.setDescription(description);
         product.setPrice(price);
-        product.setDocumentId(documentId);
+        product.setImage(image);
         product.setCategory(category);
     }
 
@@ -55,16 +50,7 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public Paginator<Product> filter(
-            final String search,
-            final Integer categoryId,
-            final Integer companyId,
-            final Double priceMin,
-            final Double priceMax,
-            final int page,
-            final String order,
-            final boolean desc
-    ) {
+    public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT id FROM products ";
         String countQuerySql = "SELECT count(*) FROM products ";
 
@@ -73,22 +59,22 @@ public class ProductDaoJpa implements ProductDao {
                     + "WHERE re.product_id = id) rating FROM products p) products ";
         }
 
-        final StringBuilder where = new StringBuilder();
+        final StringBuilder where = new StringBuilder("WHERE active = true ");
 
         if (search != null)
-            where.append(where.isEmpty() ? "WHERE" : "AND").append(" lower(name) LIKE lower(:search) ");
+            where.append("AND lower(name) LIKE lower(:search) ");
 
         if (categoryId != null)
-            where.append(where.isEmpty() ? "WHERE" : "AND").append(" category_id = :category_id ");
+            where.append("AND category_id = :category_id ");
 
         if (companyId != null)
-            where.append(where.isEmpty() ? "WHERE" : "AND").append(" company_id = :company_id ");
+            where.append("AND company_id = :company_id ");
 
         if (priceMin != null)
-            where.append(where.isEmpty() ? "WHERE" : "AND").append(" price >= :price_min ");
+            where.append("AND price >= :price_min ");
 
         if (priceMax != null)
-            where.append(where.isEmpty() ? "WHERE" : "AND").append(" price <= :price_max ");
+            where.append("AND price <= :price_max ");
 
         String orderBy, field;
         if (order != null && (field = getOrderByField(order)) != null) {

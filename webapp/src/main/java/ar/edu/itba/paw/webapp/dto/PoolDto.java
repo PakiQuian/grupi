@@ -26,10 +26,10 @@ public class PoolDto {
     private int deliveredRequestsCount;
     private int deliveredRequestsSum;
 
-    private URI self;
-    private URI product;
-    private URI location;
-    private URI requests;
+    private URI selfUri;
+    private URI productUri;
+    private URI locationUri;
+    private URI requestsUri;
 
     public static Function<Pool, PoolDto> mapper(UriInfo uriInfo) {
         return p -> fromPool(uriInfo, p);
@@ -54,10 +54,10 @@ public class PoolDto {
         dto.deliveredRequestsCount = pool.getDeliveredRequestsCount();
         dto.deliveredRequestsSum = pool.getDeliveredRequestsSum();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build();
-        dto.product = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(pool.getProduct().getId())).build();
-        dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(pool.getLocation().getId())).build();
-        dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("pool_id", String.valueOf(pool.getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build();
+        dto.productUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(pool.getProduct().getId())).build();
+        dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(pool.getLocation().getId())).build();
+        dto.requestsUri = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("pool_id", String.valueOf(pool.getId())).build();
 
         return dto;
     }
@@ -182,41 +182,41 @@ public class PoolDto {
         this.deliveredRequestsSum = deliveredRequestsSum;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getProduct() {
-        return product;
+    public URI getProductUri() {
+        return productUri;
     }
 
-    public void setProduct(URI product) {
-        this.product = product;
+    public void setProductUri(URI productUri) {
+        this.productUri = productUri;
     }
 
-    public URI getLocation() {
-        return location;
+    public URI getLocationUri() {
+        return locationUri;
     }
 
-    public void setLocation(URI location) {
-        this.location = location;
+    public void setLocationUri(URI locationUri) {
+        this.locationUri = locationUri;
     }
 
-    public URI getRequests() {
-        return requests;
+    public URI getRequestsUri() {
+        return requestsUri;
     }
 
-    public void setRequests(URI requests) {
-        this.requests = requests;
+    public void setRequestsUri(URI requestsUri) {
+        this.requestsUri = requestsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, acceptedOrDeliveredRequestsSum, productsRequestedCount, pendingRequestsCount, pendingRequestsSum, acceptedRequestsCount, acceptedRequestsSum, rejectedRequestsCount, deliveredRequestsCount, deliveredRequestsSum, self, product, location, requests);
+        return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, acceptedOrDeliveredRequestsSum, productsRequestedCount, pendingRequestsCount, pendingRequestsSum, acceptedRequestsCount, acceptedRequestsSum, rejectedRequestsCount, deliveredRequestsCount, deliveredRequestsSum, selfUri, productUri, locationUri, requestsUri);
     }
 
 }

@@ -26,13 +26,16 @@ public class Product {
     @Column(nullable = false)
     private boolean active;
 
-    @Column(nullable = false, name = "document_id")
-    private int documentId;
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "document_id", referencedColumnName = "id")
+    private Document image;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", referencedColumnName = "id")
     private Company company;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", referencedColumnName = "id")
     private Category category;
 
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
@@ -63,33 +66,18 @@ public class Product {
     protected Product() {
     }
 
-    public Product(
-            final String name,
-            final String description,
-            final double price,
-            final int documentId,
-            final Company company,
-            final Category category
-    ) {
+    public Product(final String name, final String description, final double price, final Document image, final Company company, final Category category) {
         this.name = name;
         this.description = description;
         this.price = price;
-        this.documentId = documentId;
+        this.image = image;
         this.company = company;
         this.category = category;
         this.active = true;
     }
 
-    public Product(
-            final int id,
-            final String name,
-            final String description,
-            final double price,
-            final int documentId,
-            final Company company,
-            final Category category
-    ) {
-        this(name, description, price, documentId, company, category);
+    public Product(final int id, final String name, final String description, final double price, final Document image, final Company company, final Category category) {
+        this(name, description, price, image, company, category);
         this.id = id;
     }
 
@@ -129,12 +117,12 @@ public class Product {
         this.active = active;
     }
 
-    public int getDocumentId() {
-        return documentId;
+    public Document getImage() {
+        return image;
     }
 
-    public void setDocumentId(int imageId) {
-        this.documentId = imageId;
+    public void setImage(Document image) {
+        this.image = image;
     }
 
     public Company getCompany() {

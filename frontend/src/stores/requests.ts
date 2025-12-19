@@ -37,8 +37,8 @@ export const useRequestsStore = defineStore('requests', () => {
 
     if (Array.isArray(response.data)) {
       for (const company of response.data) {
-        if (company.self) {
-          cache.seed(company.self, company, null);
+        if (company.selfUri) {
+          cache.seed(company.selfUri, company, null);
         }
       }
     }

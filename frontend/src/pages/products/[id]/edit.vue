@@ -202,7 +202,7 @@ definePage({
     try {
       const productData = await productService.getById(productId);
 
-      const companyData = await companiesStore.fetch(productData.company);
+      const companyData = await companiesStore.fetch(productData.companyUri);
 
       const currentCompanyId = authStore.currentCompany?.id;
 
@@ -293,8 +293,8 @@ const loadProduct = async () => {
     isLoading.value = true;
     const fetched = await productService.getById(id);
 
-    const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
-    const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
+    const company = fetched.companyUri ? await companiesStore.fetch(fetched.companyUri) : undefined;
+    const category = fetched.categoryUri ? await categoriesStore.fetch(fetched.categoryUri) : undefined;
 
     currentProduct.value = {
       ...fetched,
@@ -306,7 +306,7 @@ const loadProduct = async () => {
     form.value.description = currentProduct.value.description;
     form.value.price = currentProduct.value.price;
     if (category) form.value.categoryId = category.id;
-    if (fetched.image) currentImageUrl.value = fetched.image;
+    if (fetched.imageUri) currentImageUrl.value = fetched.imageUri;
   } finally {
     isLoading.value = false;
   }

@@ -309,8 +309,8 @@ if (normalizedProductId !== null) {
 }
 
 const productImage = computed(() => {
-  if (product.value?.image) {
-    return product.value.image;
+  if (product.value?.imageUri) {
+    return product.value.imageUri;
   }
   return '';
 });
@@ -450,8 +450,8 @@ const loadProduct = async () => {
     isLoading.value = true;
     const fetched = await productService.getById(id);
 
-    const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
-    const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
+    const company = fetched.companyUri ? await companiesStore.fetch(fetched.companyUri) : undefined;
+    const category = fetched.categoryUri ? await categoriesStore.fetch(fetched.categoryUri) : undefined;
 
     product.value = {
       ...fetched,
@@ -561,10 +561,10 @@ const getStatusName = (status: any): string => {
 
 const enrichPool = async (pool: Pool, productOverride?: Product): Promise<EnrichedPool | null> => {
   try {
-    const poolProduct = productOverride ?? (await productsStore.fetch(pool.product));
-    const location = await locationsStore.fetch(pool.location);
-    const company = poolProduct ? await companiesStore.fetch(poolProduct.company) : null;
-    const category = poolProduct ? await categoriesStore.fetch(poolProduct.category) : null;
+    const poolProduct = productOverride ?? (await productsStore.fetch(pool.productUri));
+    const location = await locationsStore.fetch(pool.locationUri);
+    const company = poolProduct ? await companiesStore.fetch(poolProduct.companyUri) : null;
+    const category = poolProduct ? await categoriesStore.fetch(poolProduct.categoryUri) : null;
     if (!poolProduct || !location || !company || !category) return null;
     return {
       pool,
@@ -591,9 +591,9 @@ const loadActivePools = async (productId: number, productData: Product) => {
 
 const loadOtherPools = async (category?: Category, productId?: number) => {
   try {
-    const catId = idFromUri(category?.self) ?? category?.id;
+    const catId = idFromUri(category?.selfUri) ?? category?.id;
     const response = await poolService.list({ category_id: catId || undefined });
-    const pools = response.data.filter((p) => idFromUri(p.product) !== productId);
+    const pools = response.data.filter((p) => idFromUri(p.productUri) !== productId);
     const enriched = await Promise.all(pools.map((p) => enrichPool(p)));
     otherPools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
@@ -603,8 +603,8 @@ const loadOtherPools = async (category?: Category, productId?: number) => {
 
 const loadSimilarProducts = async (category?: Category, company?: Company, currentId?: number) => {
   try {
-    const catId = category?.id ?? idFromUri(category?.self);
-    const companyId = company?.id ?? idFromUri(company?.self);
+    const catId = category?.id ?? idFromUri(category?.selfUri);
+    const companyId = company?.id ?? idFromUri(company?.selfUri);
     const params: Record<string, any> = {};
     if (catId) params.category_id = catId;
     else if (companyId) params.company_id = companyId;
@@ -613,8 +613,8 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
 
     const enriched = await Promise.all(
       items.map(async (p) => {
-        const comp = p.company ? await companiesStore.fetch(p.company) : undefined;
-        const cat = p.category ? await categoriesStore.fetch(p.category) : undefined;
+        const comp = p.companyUri ? await companiesStore.fetch(p.companyUri) : undefined;
+        const cat = p.categoryUri ? await categoriesStore.fetch(p.categoryUri) : undefined;
         return { product: { ...p, companyData: comp, categoryData: cat }, company: comp, category: cat };
       }),
     );

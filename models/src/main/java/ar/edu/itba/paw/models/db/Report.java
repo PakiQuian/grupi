@@ -21,28 +21,29 @@ public class Report {
     @Column(nullable = false, name = "user_reported")
     private boolean userReported;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id", referencedColumnName = "id")
     private Company company;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
     /* default */
     protected Report() {
     }
 
-    public Report(
-            final String description,
-            final Date createdAt,
-            final boolean userReported,
-            final Company company,
-            final User user
-    ) {
+    public Report(final String description, final Date createdAt, final boolean userReported, final Company company, final User user) {
         this.description = description;
         this.createdAt = createdAt;
         this.userReported = userReported;
         this.company = company;
         this.user = user;
+    }
+
+    public Report(final int id, final String description, final Date createdAt, final boolean userReported, final Company company, final User user) {
+        this(description, createdAt, userReported, company, user);
+        this.id = id;
     }
 
     public int getId() {

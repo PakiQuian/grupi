@@ -124,8 +124,8 @@ definePage({
     try {
       const poolData = await poolService.getById(poolId);
 
-      const productData = await productsStore.fetch(poolData.product);
-      const companyData = await companiesStore.fetch(productData.company);
+      const productData = await productsStore.fetch(poolData.productUri);
+      const companyData = await companiesStore.fetch(productData.companyUri);
 
       const currentCompanyId = authStore.currentCompany?.id;
 
@@ -168,13 +168,13 @@ const isFormValid = computed(() => {
 
 const productName = computed(() => {
   if (!currentPool.value) return '';
-  const product = productsStore.getEntry(currentPool.value.product);
+  const product = productsStore.getEntry(currentPool.value.productUri);
   return product?.name || t('loading');
 });
 
 const locationName = computed(() => {
   if (!currentPool.value) return '';
-  const location = locationsStore.getEntry(currentPool.value.location);
+  const location = locationsStore.getEntry(currentPool.value.locationUri);
   return location?.name || t('loading');
 });
 
@@ -199,7 +199,7 @@ const loadPool = async () => {
 
     form.value.minQuantity = pool.minQuantity;
 
-    await Promise.all([productsStore.fetch(pool.product), locationsStore.fetch(pool.location)]);
+    await Promise.all([productsStore.fetch(pool.productUri), locationsStore.fetch(pool.locationUri)]);
   } catch (error) {
     console.error('Failed to load pool:', error);
     handleApiError(error);

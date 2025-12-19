@@ -28,10 +28,10 @@ export interface Pool {
   deliveredRequestsCount: number;
   deliveredRequestsSum: number;
 
-  self: string;
-  product: string;
-  location: string;
-  requests: string;
+  selfUri: string;
+  productUri: string;
+  locationUri: string;
+  requestsUri: string;
 }
 
 export interface EnrichedPool {

@@ -130,10 +130,10 @@ export function useMyPoolsPage() {
       try {
         const resolvedData: EnrichedPool[] = await Promise.all(
           newPools.map(async (pool: Pool) => {
-            const product = await productsStore.fetch(pool.product);
-            const location = await locationsStore.fetch(pool.location);
-            const company = product ? await companiesStore.fetch(product.company) : null;
-            const category = product ? await categoriesStore.fetch(product.category) : null;
+            const product = await productsStore.fetch(pool.productUri);
+            const location = await locationsStore.fetch(pool.locationUri);
+            const company = product ? await companiesStore.fetch(product.companyUri) : null;
+            const category = product ? await categoriesStore.fetch(product.categoryUri) : null;
 
             if (!product || !location || !company || !category) {
               throw new Error('Failed to fetch required data for EnrichedPool');

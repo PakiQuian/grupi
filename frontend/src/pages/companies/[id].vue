@@ -182,7 +182,7 @@ definePage({
 });
 
 const companyImage = computed(() => {
-  return company.value?.image || null;
+  return company.value?.imageUri || null;
 });
 
 const loadCompany = async () => {
@@ -222,8 +222,8 @@ const loadProducts = async (companyId: number) => {
 
     const enriched = await Promise.all(
       popularProducts.map(async (p) => {
-        const comp = p.company ? await companiesStore.fetch(p.company) : undefined;
-        const cat = p.category ? await categoriesStore.fetch(p.category) : undefined;
+        const comp = p.companyUri ? await companiesStore.fetch(p.companyUri) : undefined;
+        const cat = p.categoryUri ? await categoriesStore.fetch(p.categoryUri) : undefined;
         return {
           product: p,
           company: comp,

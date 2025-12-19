@@ -15,8 +15,8 @@ public class CategoryDto {
     private int productsCount;
     private int poolsCount;
 
-    private URI self;
-    private URI products;
+    private URI selfUri;
+    private URI productsUri;
 
     public static Function<Category, CategoryDto> mapper(UriInfo uriInfo) {
         return c -> fromCategory(uriInfo, c);
@@ -31,8 +31,8 @@ public class CategoryDto {
         dto.productsCount = category.getProductsCount();
         dto.poolsCount = category.getPoolsCount();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(category.getId())).build();
-        dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("category_id", String.valueOf(category.getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(category.getId())).build();
+        dto.productsUri = uriInfo.getBaseUriBuilder().path("api/products").queryParam("category_id", String.valueOf(category.getId())).build();
 
         return dto;
     }
@@ -77,25 +77,25 @@ public class CategoryDto {
         this.poolsCount = poolsCount;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getProducts() {
-        return products;
+    public URI getProductsUri() {
+        return productsUri;
     }
 
-    public void setProducts(URI products) {
-        this.products = products;
+    public void setProductsUri(URI productsUri) {
+        this.productsUri = productsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, iconName, productsCount, poolsCount, self, products);
+        return Objects.hash(id, name, iconName, productsCount, poolsCount, selfUri, productsUri);
     }
 
 }

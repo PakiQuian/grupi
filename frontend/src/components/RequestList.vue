@@ -23,20 +23,20 @@
           <tr v-for="(request, index) in requests" :key="request.id">
             <td class="align-middle">{{ index + 1 }}</td>
             <td class="align-middle">
-              <div v-if="getUser(request.user)" class="text-body-2">
-                {{ getUser(request.user)?.email }}
+              <div v-if="getUser(request.userUri)" class="text-body-2">
+                {{ getUser(request.userUri)?.email }}
               </div>
               <span v-else class="text-caption text-medium-emphasis">-</span>
             </td>
             <td class="align-middle">
-              <div v-if="getUser(request.user)" class="text-body-2">
-                {{ $t(getUserDisplayName(request.user)) }}
+              <div v-if="getUser(request.userUri)" class="text-body-2">
+                {{ $t(getUserDisplayName(request.userUri)) }}
               </div>
               <span v-else class="text-caption text-medium-emphasis">-</span>
             </td>
             <td class="align-middle">
-              <div v-if="getUser(request.user)">
-                <block-status :user="getUser(request.user)!" />
+              <div v-if="getUser(request.userUri)">
+                <block-status :user="getUser(request.userUri)!" />
               </div>
               <span v-else class="text-caption text-medium-emphasis">-</span>
             </td>
@@ -49,13 +49,13 @@
               </td>
               <td class="align-middle">
                 <v-btn
-                  v-if="request.downPaymentDocumentId"
+                  v-if="request.downPaymentUri"
                   variant="text"
                   size="small"
                   color="primary"
-                  @click="viewDocument(request.downPaymentDocumentId)"
-                  :loading="viewingDocumentId === request.downPaymentDocumentId"
-                  :disabled="viewingDocumentId !== null"
+                  @click="viewDocument(request.downPaymentUri)"
+                  :loading="viewingDocumentUri === request.downPaymentUri"
+                  :disabled="viewingDocumentUri !== null"
                 >
                   {{ $t('pool_detail.show') }}
                 </v-btn>
@@ -69,13 +69,13 @@
               </td>
               <td class="align-middle">
                 <v-btn
-                  v-if="request.finalPaymentDocumentId"
+                  v-if="request.finalPaymentUri"
                   variant="text"
                   size="small"
                   color="primary"
-                  @click="viewDocument(request.finalPaymentDocumentId)"
-                  :loading="viewingDocumentId === request.finalPaymentDocumentId"
-                  :disabled="viewingDocumentId !== null"
+                  @click="viewDocument(request.finalPaymentUri)"
+                  :loading="viewingDocumentUri === request.finalPaymentUri"
+                  :disabled="viewingDocumentUri !== null"
                 >
                   {{ $t('pool_detail.show') }}
                 </v-btn>
@@ -136,7 +136,7 @@
                   </v-tooltip>
 
                   <template v-else-if="poolStatus === PoolStatus.DELIVERING">
-                    <v-tooltip v-if="request.finalPaymentDocumentId" location="top">
+                    <v-tooltip v-if="request.finalPaymentUri" location="top">
                       <template #activator="{ props }">
                         <v-btn v-bind="props" icon="mdi-truck-delivery" size="small" color="success" @click="handleDeliver(request.id)" :loading="actionLoading === request.id" />
                       </template>
@@ -174,7 +174,7 @@
 
                 <v-tooltip location="top">
                   <template #activator="{ props }">
-                    <v-btn v-bind="props" icon="mdi-flag" size="small" color="error" variant="flat" @click="openReportDialog(request.user)" />
+                    <v-btn v-bind="props" icon="mdi-flag" size="small" color="error" variant="flat" @click="openReportDialog(request.userUri)" />
                   </template>
                   <span>{{ $t('pool_detail.report_user') }}</span>
                 </v-tooltip>
@@ -378,7 +378,7 @@ const showUndeliverDialog = ref(false);
 const rejectingRequestId = ref<number | null>(null);
 const unacceptingRequestId = ref<number | null>(null);
 const undeliveringRequestId = ref<number | null>(null);
-const viewingDocumentId = ref<number | null>(null);
+const viewingDocumentUri = ref<string | null>(null);
 
 const showReportDialog = ref(false);
 const reportDescription = ref('');
@@ -393,8 +393,8 @@ const showFinalPaymentColumn = computed(() => {
 const fetchUsers = async (requests: Request[]) => {
   const userUris = new Set<string>();
   requests.forEach((request) => {
-    if (request.user) {
-      userUris.add(request.user);
+    if (request.userUri) {
+      userUris.add(request.userUri);
     }
   });
 
@@ -437,37 +437,37 @@ const getUserDisplayName = (userUri: string): string => {
 };
 
 const canAcceptRequest = (request: Request): boolean => {
-  const user = getUser(request.user);
+  const user = getUser(request.userUri);
   if (!user) return false;
 
   if (user.isBlocked) return false;
 
   if (props.poolDownPayment === 0) return true;
-  return request.downPaymentDocumentId != null;
+  return request.downPaymentUri != null;
 };
 
 const getAcceptDisabledReason = (request: Request): string => {
-  const user = getUser(request.user);
+  const user = getUser(request.userUri);
   if (user?.isBlocked) {
     return 'pool_detail.user_blocked';
   }
-  if (props.poolDownPayment > 0 && !request.downPaymentDocumentId) {
+  if (props.poolDownPayment > 0 && !request.downPaymentUri) {
     return 'pool_detail.needs_down_payment';
   }
   return '';
 };
 
-const viewDocument = async (documentId: number) => {
+const viewDocument = async (documentUri: string) => {
   try {
-    viewingDocumentId.value = documentId;
-    const blob = await documentService.getById(documentId);
+    viewingDocumentUri.value = documentUri;
+    const blob = await documentService.getByUri(documentUri);
     const blobUrl = URL.createObjectURL(blob);
     const newWindow = window.open(blobUrl, '_blank');
     if (!newWindow) URL.revokeObjectURL(blobUrl);
   } catch (error) {
     handleApiError(error);
   } finally {
-    viewingDocumentId.value = null;
+    viewingDocumentUri.value = null;
   }
 };
 

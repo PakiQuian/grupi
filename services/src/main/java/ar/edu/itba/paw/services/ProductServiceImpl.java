@@ -33,22 +33,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public Product create(
-            final String name,
-            final String description,
-            final double price,
-            final Document image,
-            final Company company,
-            final Category category
-    ) {
-        return productDao.create(name, description, price, image.getId(), company, category);
+    public Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category) {
+        return productDao.create(name, description, price, image, company, category);
     }
 
     @Transactional
     @Override
     public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        productDao.edit(id, name, description, price, image != null ? image.getId() : product.getDocumentId(), category);
+        productDao.edit(id, name, description, price, image != null ? image : product.getImage(), category);
     }
 
     @Transactional

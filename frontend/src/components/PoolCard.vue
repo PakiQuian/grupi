@@ -56,7 +56,7 @@
         </v-col>
 
         <v-col v-if="showProductDetails" cols="4" class="d-flex align-center">
-          <v-img :src="enrichedPool.product.image || ''" :alt="enrichedPool.product.name || 'Product'" height="150" class="rounded" cover>
+          <v-img :src="enrichedPool.product.imageUri || ''" :alt="enrichedPool.product.name || 'Product'" height="150" class="rounded" cover>
             <template v-slot:placeholder>
               <div class="d-flex align-center justify-center fill-height">
                 <v-progress-circular indeterminate color="grey"></v-progress-circular>
@@ -113,8 +113,8 @@ interface UserRequest {
   id: number;
   quantity: number;
   status: string;
-  downPaymentDocumentId?: string;
-  finalPaymentDocumentId?: string;
+  downPaymentUri?: string;
+  finalPaymentUri?: string;
 }
 
 interface Props {
@@ -232,7 +232,7 @@ const getStatusText = (status: any): string => {
 
 const getRequestStatusClass = (requestStatus: string, poolStatus: any): string => {
   if (requestStatus === 'PENDING') {
-    if (!props.userRequest?.downPaymentDocumentId && props.enrichedPool.pool.downPayment !== 0) {
+    if (!props.userRequest?.downPaymentUri && props.enrichedPool.pool.downPayment !== 0) {
       return 'text-medium-emphasis';
     }
     return 'text-medium-emphasis';
@@ -243,7 +243,7 @@ const getRequestStatusClass = (requestStatus: string, poolStatus: any): string =
       return 'text-info';
     }
     if (poolStatus?.name === 'DELIVERING') {
-      if (!props.userRequest?.finalPaymentDocumentId) {
+      if (!props.userRequest?.finalPaymentUri) {
         return 'text-info';
       }
       return 'text-info';
@@ -265,7 +265,7 @@ const getRequestStatusText = (userRequest: UserRequest, enrichedPool: EnrichedPo
   const status = userRequest.status;
 
   if (status === RequestStatus.PENDING) {
-    if (enrichedPool.pool.downPayment && !userRequest.downPaymentDocumentId) {
+    if (enrichedPool.pool.downPayment && !userRequest.downPaymentUri) {
       return 'pool_detail.status_pending_down_payment';
     }
     return 'pool_detail.status_pending';
@@ -273,7 +273,7 @@ const getRequestStatusText = (userRequest: UserRequest, enrichedPool: EnrichedPo
 
   if (status === RequestStatus.ACCEPTED) {
     if (enrichedPool.pool.status === PoolStatus.DELIVERING) {
-      if (!userRequest.finalPaymentDocumentId) {
+      if (!userRequest.finalPaymentUri) {
         return 'pool_detail.status_pending_final_payment';
       }
       return 'pool_detail.status_not_delivered';

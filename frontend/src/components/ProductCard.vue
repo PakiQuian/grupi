@@ -47,7 +47,7 @@
         </v-col>
 
         <v-col cols="4" class="text-center">
-          <v-img :src="product.image" :alt="product.name" height="120" class="rounded" cover />
+          <v-img :src="product.imageUri" :alt="product.name" height="120" class="rounded" cover />
         </v-col>
       </v-row>
     </v-card-text>

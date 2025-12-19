@@ -13,7 +13,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -31,44 +30,30 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional
     @Override
-    public Company create(
-            final String name,
-            final String address,
-            final String email,
-            final String phone,
-            final String cbu,
-            final Document document,
-            final User owner
-    ) {
-        final Company company = companyDao.create(name, address, email, phone, false, cbu, document.getId(), owner);
+    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final Document image, final User owner) {
+        final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document document) {
+    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, document != null ? document.getId() : company.getDocumentId());
+        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, image != null ? image : company.getImage());
     }
 
     @Transactional
     @Override
     public void validate(final int id) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getDocumentId());
+        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getImage());
     }
 
     @Transactional(readOnly = true)
     @Override
     public Optional<Company> findById(final int id) {
         return companyDao.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Company> getAll() {
-        return companyDao.getAll();
     }
 
     @Transactional(readOnly = true)

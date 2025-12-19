@@ -198,7 +198,7 @@ const loadCompanyProducts = async () => {
 
     companyProducts.value = response.data.map((product: Product) => ({
       ...product,
-      imageUrl: product.image,
+      imageUrl: product.imageUri,
     }));
   } catch (error) {
     console.error('Failed to load company products:', error);

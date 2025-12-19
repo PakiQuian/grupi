@@ -157,10 +157,11 @@ public class AccessValidator {
 
     public boolean canEditRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
         return request.isPresent() &&
                 List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
                 request.get().getStatus() == Request.Status.PENDING &&
-                request.get().getDownPaymentDocumentId() == null;
+                request.get().getDownPayment() == null;
     }
 
     public boolean canDeleteRequest(final AuthUser authUser, final String id) {
@@ -178,10 +179,11 @@ public class AccessValidator {
 
     public boolean canAcceptRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
         return request.isPresent() &&
                 List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(request.get().getPool().getStatus()) &&
                 List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.get().getStatus()) &&
-                (request.get().getPool().getDownPayment() == 0 || request.get().getDownPaymentDocumentId() != null);
+                (request.get().getPool().getDownPayment() == 0 || request.get().getDownPayment() != null);
     }
 
     public boolean canRejectRequest(final String id) {
@@ -192,9 +194,10 @@ public class AccessValidator {
 
     public boolean canDeliverRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
+        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
         return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING &&
                 request.get().getStatus() == Request.Status.ACCEPTED &&
-                request.get().getFinalPaymentDocumentId() != null;
+                request.get().getFinalPayment() != null;
     }
 
     public boolean canChangeRequestStatus(final String id, final String statusStr) {

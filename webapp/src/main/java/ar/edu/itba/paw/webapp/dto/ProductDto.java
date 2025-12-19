@@ -20,12 +20,12 @@ public class ProductDto {
     private int twoStars;
     private int oneStar;
 
-    private URI self;
-    private URI pools;
-    private URI reviews;
-    private URI image;
-    private URI company;
-    private URI category;
+    private URI selfUri;
+    private URI imageUri;
+    private URI companyUri;
+    private URI categoryUri;
+    private URI poolsUri;
+    private URI reviewsUri;
 
     public static Function<Product, ProductDto> mapper(UriInfo uriInfo) {
         return p -> fromProduct(uriInfo, p);
@@ -45,12 +45,12 @@ public class ProductDto {
         dto.twoStars = product.getTwoStars();
         dto.oneStar = product.getOneStar();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
-        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id", String.valueOf(product.getId())).build();
-        dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
-        dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getDocumentId())).build();
-        dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();
-        dto.category = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(product.getCategory().getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
+        dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
+        dto.companyUri = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();
+        dto.categoryUri = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(product.getCategory().getId())).build();
+        dto.poolsUri = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id", String.valueOf(product.getId())).build();
+        dto.reviewsUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
 
         return dto;
     }
@@ -135,57 +135,57 @@ public class ProductDto {
         this.oneStar = oneStar;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getPools() {
-        return pools;
+    public URI getImageUri() {
+        return imageUri;
     }
 
-    public void setPools(URI pools) {
-        this.pools = pools;
+    public void setImageUri(URI imageUri) {
+        this.imageUri = imageUri;
     }
 
-    public URI getReviews() {
-        return reviews;
+    public URI getCompanyUri() {
+        return companyUri;
     }
 
-    public void setReviews(URI reviews) {
-        this.reviews = reviews;
+    public void setCompanyUri(URI companyUri) {
+        this.companyUri = companyUri;
     }
 
-    public URI getCompany() {
-        return company;
+    public URI getCategoryUri() {
+        return categoryUri;
     }
 
-    public void setCompany(URI company) {
-        this.company = company;
+    public void setCategoryUri(URI categoryUri) {
+        this.categoryUri = categoryUri;
     }
 
-    public URI getCategory() {
-        return category;
+    public URI getPoolsUri() {
+        return poolsUri;
     }
 
-    public void setCategory(URI category) {
-        this.category = category;
+    public void setPoolsUri(URI poolsUri) {
+        this.poolsUri = poolsUri;
     }
 
-    public URI getImage() {
-        return image;
+    public URI getReviewsUri() {
+        return reviewsUri;
     }
 
-    public void setImage(URI image) {
-        this.image = image;
+    public void setReviewsUri(URI reviewsUri) {
+        this.reviewsUri = reviewsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, fiveStars, fourStars, threeStars, twoStars, oneStar, self, pools, reviews, image, company, category);
+        return Objects.hash(id, name, description, price, rating, fiveStars, fourStars, threeStars, twoStars, oneStar, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

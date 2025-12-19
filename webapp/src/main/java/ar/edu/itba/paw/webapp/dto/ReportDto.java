@@ -15,9 +15,9 @@ public class ReportDto {
     private Date createdAt;
     private boolean userReported;
 
-    private URI self;
-    private URI user;
-    private URI company;
+    private URI selfUri;
+    private URI userUri;
+    private URI companyUri;
 
     public static Function<Report, ReportDto> mapper(UriInfo uriInfo, int userId) {
         return r -> fromReport(uriInfo, userId, r);
@@ -31,9 +31,9 @@ public class ReportDto {
         dto.createdAt = report.getCreatedAt();
         dto.userReported = report.isUserReported();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").path(String.valueOf(report.getId())).build();
-        dto.user = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(report.getUser().getId())).build();
-        dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(report.getCompany().getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(userId)).path("reports").path(String.valueOf(report.getId())).build();
+        dto.userUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(report.getUser().getId())).build();
+        dto.companyUri = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(report.getCompany().getId())).build();
 
         return dto;
     }
@@ -70,33 +70,33 @@ public class ReportDto {
         this.userReported = userReported;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getUser() {
-        return user;
+    public URI getUserUri() {
+        return userUri;
     }
 
-    public void setUser(URI user) {
-        this.user = user;
+    public void setUserUri(URI userUri) {
+        this.userUri = userUri;
     }
 
-    public URI getCompany() {
-        return company;
+    public URI getCompanyUri() {
+        return companyUri;
     }
 
-    public void setCompany(URI company) {
-        this.company = company;
+    public void setCompanyUri(URI companyUri) {
+        this.companyUri = companyUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, description, createdAt, userReported, self, user, company);
+        return Objects.hash(id, description, createdAt, userReported, selfUri, userUri, companyUri);
     }
 
 }

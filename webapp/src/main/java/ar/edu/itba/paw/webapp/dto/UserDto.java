@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.dto;
 
+import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
@@ -12,23 +13,22 @@ public class UserDto {
 
     private int id;
     private String email;
-    private String password;
     private String firstName;
     private String lastName;
+    private boolean isCompany;
     private boolean validated;
     private boolean admin;
     private int blockLevel;
     private Date blockedUntil;
-    private boolean isBlocked;
-    private boolean hasReports;
-    private boolean isCompany;
     private String preferredLanguage;
+    private boolean hasReports;
+    private boolean isBlocked;
 
-    private URI self;
-    private URI location;
-    private URI company;
-    private URI requests;
-    private URI reports;
+    private URI selfUri;
+    private URI locationUri;
+    private URI companyUri;
+    private URI requestsUri;
+    private URI reportsUri;
 
     public static Function<User, UserDto> mapper(UriInfo uriInfo) {
         return u -> fromUser(uriInfo, u);
@@ -41,24 +41,24 @@ public class UserDto {
         dto.email = user.getEmail();
         dto.firstName = user.getFirstName();
         dto.lastName = user.getLastName();
-        dto.admin = user.isAdmin();
+        dto.isCompany = user.getIsCompany();
         dto.validated = user.isValidated();
+        dto.admin = user.isAdmin();
         dto.blockLevel = user.getBlockLevel();
         dto.blockedUntil = user.getBlockedUntil();
-        dto.isBlocked = user.getIsBlocked();
-        dto.hasReports = user.hasReports();
-        dto.isCompany = user.getIsCompany();
         dto.preferredLanguage = user.getPreferredLanguage();
+        dto.hasReports = user.hasReports();
+        dto.isBlocked = user.getIsBlocked();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
-        dto.location = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
-        if (user.getCompany() != null) {
-            dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(user.getCompany().getId())).build();
-        } else {
-            dto.company = null;
-        }
-        dto.requests = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id", String.valueOf(user.getId())).build();
-        dto.reports = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).path("reports").build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
+        dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
+
+        Company company = user.getCompany();
+        if (company != null)
+            dto.companyUri = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
+
+        dto.requestsUri = uriInfo.getBaseUriBuilder().path("api/requests").queryParam("user_id", String.valueOf(user.getId())).build();
+        dto.reportsUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).path("reports").build();
 
         return dto;
     }
@@ -79,14 +79,6 @@ public class UserDto {
         this.email = email;
     }
 
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public String getFirstName() {
         return firstName;
     }
@@ -103,12 +95,12 @@ public class UserDto {
         this.lastName = lastName;
     }
 
-    public boolean isAdmin() {
-        return admin;
+    public boolean isCompany() {
+        return isCompany;
     }
 
-    public void setAdmin(boolean admin) {
-        this.admin = admin;
+    public void setIsCompany(boolean isCompany) {
+        this.isCompany = isCompany;
     }
 
     public boolean isValidated() {
@@ -117,6 +109,14 @@ public class UserDto {
 
     public void setValidated(boolean validated) {
         this.validated = validated;
+    }
+
+    public boolean isAdmin() {
+        return admin;
+    }
+
+    public void setAdmin(boolean admin) {
+        this.admin = admin;
     }
 
     public int getBlockLevel() {
@@ -135,22 +135,6 @@ public class UserDto {
         this.blockedUntil = blockedUntil;
     }
 
-    public boolean isHasReports() {
-        return hasReports;
-    }
-
-    public void setHasReports(boolean hasReports) {
-        this.hasReports = hasReports;
-    }
-
-    public boolean getIsCompany() {
-        return isCompany;
-    }
-
-    public void setIsCompany(boolean isCompany) {
-        this.isCompany = isCompany;
-    }
-
     public String getPreferredLanguage() {
         return preferredLanguage;
     }
@@ -159,49 +143,65 @@ public class UserDto {
         this.preferredLanguage = preferredLanguage;
     }
 
-    public URI getSelf() {
-        return self;
+    public boolean hasReports() {
+        return hasReports;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setHasReports(boolean hasReports) {
+        this.hasReports = hasReports;
     }
 
-    public URI getLocation() {
-        return location;
+    public boolean isBlocked() {
+        return isBlocked;
     }
 
-    public void setLocation(URI location) {
-        this.location = location;
+    public void setIsBlocked(boolean isBlocked) {
+        this.isBlocked = isBlocked;
     }
 
-    public URI getCompany() {
-        return company;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setCompany(URI company) {
-        this.company = company;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getRequests() {
-        return requests;
+    public URI getLocationUri() {
+        return locationUri;
     }
 
-    public void setRequests(URI requests) {
-        this.requests = requests;
+    public void setLocationUri(URI locationUri) {
+        this.locationUri = locationUri;
     }
 
-    public URI getReports() {
-        return reports;
+    public URI getCompanyUri() {
+        return companyUri;
     }
 
-    public void setReports(URI reports) {
-        this.reports = reports;
+    public void setCompanyUri(URI companyUri) {
+        this.companyUri = companyUri;
+    }
+
+    public URI getRequestsUri() {
+        return requestsUri;
+    }
+
+    public void setRequestsUri(URI requestsUri) {
+        this.requestsUri = requestsUri;
+    }
+
+    public URI getReportsUri() {
+        return reportsUri;
+    }
+
+    public void setReportsUri(URI reportsUri) {
+        this.reportsUri = reportsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, email, password, firstName, lastName, validated, admin, blockLevel, blockedUntil, isBlocked, hasReports, isCompany, preferredLanguage, self, location, company, requests, reports);
+        return Objects.hash(id, email, firstName, lastName, isCompany, validated, admin, blockLevel, blockedUntil, preferredLanguage, hasReports, isBlocked, selfUri, locationUri, companyUri, requestsUri, reportsUri);
     }
 
 }

@@ -27,55 +27,37 @@ public class Company {
     @Column(nullable = false)
     private boolean validated;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 22)
     private String cbu;
 
-    @Column(name = "document_id")
-    private Integer documentId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "document_id", referencedColumnName = "id")
+    private Document image;
 
-    @OneToOne(optional = false)
-    @JoinColumn(name = "owner_id")
+    @OneToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", referencedColumnName = "id")
     private User owner;
 
-    @OneToMany(mappedBy = "company")
+    @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
     private Set<Product> products;
 
     /* default */
     protected Company() {
     }
 
-    public Company(
-            final String name,
-            final String address,
-            final String email,
-            final String phone,
-            final boolean validated,
-            final String cbu,
-            final Integer documentId,
-            final User owner
-    ) {
+    public Company(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image, final User owner) {
         this.name = name;
         this.address = address;
         this.email = email;
         this.phone = phone;
         this.validated = validated;
         this.cbu = cbu;
-        this.documentId = documentId;
+        this.image = image;
         this.owner = owner;
     }
 
-    public Company(
-            final int id,
-            final String name,
-            final String address,
-            final String email,
-            final String phone,
-            final boolean validated,
-            final String cbu,
-            final Integer documentId,
-            final User owner
-    ) {
-        this(name, address, email, phone, validated, cbu, documentId, owner);
+    public Company(final int id, final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image, final User owner) {
+        this(name, address, email, phone, validated, cbu, image, owner);
         this.id = id;
     }
 
@@ -127,12 +109,12 @@ public class Company {
         this.cbu = cbu;
     }
 
-    public Integer getDocumentId() {
-        return documentId;
+    public Document getImage() {
+        return image;
     }
 
-    public void setDocumentId(Integer documentId) {
-        this.documentId = documentId;
+    public void setImage(Document image) {
+        this.image = image;
     }
 
     public User getOwner() {

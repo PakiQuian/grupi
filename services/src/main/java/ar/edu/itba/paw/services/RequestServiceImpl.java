@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -41,24 +42,22 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Request edit(final int id, final int quantity) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestDao.edit(id, quantity, request.getDownPaymentDocumentId(), request.getFinalPaymentDocumentId());
+        requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
         return request;
     }
 
     @Transactional
     @Override
-    public Request uploadDownPaymentReceipt(final int id, final int documentId) {
+    public void uploadDownPaymentReceipt(final int id, final Document downPayment) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestDao.edit(id, request.getQuantity(), documentId, request.getFinalPaymentDocumentId());
-        return request;
+        requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
     }
 
     @Transactional
     @Override
-    public Request uploadFinalPaymentReceipt(final int id, final int documentId) {
+    public void uploadFinalPaymentReceipt(final int id, final Document finalPayment) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestDao.edit(id, request.getQuantity(), request.getDownPaymentDocumentId(), documentId);
-        return request;
+        requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
     }
 
     @Transactional
@@ -101,12 +100,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Optional<Request> findById(final int id) {
         return requestDao.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Optional<Request> findByUserAndPool(final int userId, final int poolId) {
-        return requestDao.findByUserAndPool(userId, poolId);
     }
 
     @Override

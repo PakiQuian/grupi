@@ -50,10 +50,10 @@ export function useLandingPage() {
   };
 
   const enrichPool = async (pool: Pool): Promise<EnrichedPool | null> => {
-    const product = await productsStore.fetch(pool.product);
-    const location = await locationsStore.fetch(pool.location);
-    const company = product ? await companiesStore.fetch(product.company) : null;
-    const category = product ? await categoriesStore.fetch(product.category) : null;
+    const product = await productsStore.fetch(pool.productUri);
+    const location = await locationsStore.fetch(pool.locationUri);
+    const company = product ? await companiesStore.fetch(product.companyUri) : null;
+    const category = product ? await categoriesStore.fetch(product.categoryUri) : null;
     if (!product || !location || !company || !category) return null;
     return { pool, product, location, company, category };
   };

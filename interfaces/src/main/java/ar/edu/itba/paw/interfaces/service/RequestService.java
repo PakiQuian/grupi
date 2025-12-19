@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.interfaces.service;
 
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -13,17 +14,15 @@ public interface RequestService {
 
     Request edit(final int id, final int quantity);
 
-    Request uploadDownPaymentReceipt(final int id, final int documentId);
+    void uploadDownPaymentReceipt(final int id, final Document downPayment);
 
-    Request uploadFinalPaymentReceipt(final int id, final int documentId);
+    void uploadFinalPaymentReceipt(final int id, final Document finalPayment);
 
     void delete(final int id);
 
     Request.Status setStatus(final int id, final Request.Status status);
 
     Optional<Request> findById(final int id);
-
-    Optional<Request> findByUserAndPool(final int userId, final int poolId);
 
     Optional<Request> findByPayment(final int paymentId);
 

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import javax.print.Doc;
 
 @Entity
 @Table(name = "requests")
@@ -21,16 +22,20 @@ public class Request {
     @Column(nullable = false)
     private int quantity;
 
-    @Column(name = "down_payment_document_id")
-    private Integer downPaymentDocumentId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "down_payment_document_id", referencedColumnName = "id")
+    private Document downPayment;
 
-    @Column(name = "final_payment_document_id")
-    private Integer finalPaymentDocumentId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_payment_document_id", referencedColumnName = "id")
+    private Document finalPayment;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "pool_id", referencedColumnName = "id")
     private Pool pool;
 
     @Formula("(SELECT (quantity * pr.price) FROM pools p JOIN products pr ON p.product_id = pr.id WHERE pool_id = p.id)")
@@ -72,20 +77,20 @@ public class Request {
         this.status = status;
     }
 
-    public Integer getDownPaymentDocumentId() {
-        return downPaymentDocumentId;
+    public Document getDownPayment() {
+        return downPayment;
     }
 
-    public void setDownPaymentDocumentId(Integer documentId) {
-        this.downPaymentDocumentId = documentId;
+    public void setDownPayment(Document downPayment) {
+        this.downPayment = downPayment;
     }
 
-    public Integer getFinalPaymentDocumentId() {
-        return finalPaymentDocumentId;
+    public Document getFinalPayment() {
+        return finalPayment;
     }
 
-    public void setFinalPaymentDocumentId(Integer documentId) {
-        this.finalPaymentDocumentId = documentId;
+    public void setFinalPayment(Document finalPayment) {
+        this.finalPayment = finalPayment;
     }
 
     public Pool getPool() {

@@ -89,7 +89,7 @@ public class UserController {
     @Produces(CustomMediaType.APPLICATION_USER_REVIEWER_JSON)
     public Response getReviewer(@PathParam("user_id") final int userId) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
-        return Response.ok(ReviewerDto.fromUser(user)).build();
+        return Response.ok(ReviewerDto.fromReviewer(uriInfo, user)).build();
     }
 
     @POST

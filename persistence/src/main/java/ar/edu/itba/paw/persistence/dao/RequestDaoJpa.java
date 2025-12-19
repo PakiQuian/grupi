@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -22,18 +23,18 @@ public class RequestDaoJpa implements RequestDao {
     private EntityManager entityManager;
 
     @Override
-    public Request create(int quantity, User user, Pool pool) {
+    public Request create(final int quantity, final User user, final Pool pool) {
         final Request request = new Request(quantity, Request.Status.PENDING, user, pool);
         entityManager.persist(request);
         return request;
     }
 
     @Override
-    public void edit(int id, int quantity, Integer downPaymentDocumentId, Integer finalPaymentDocumentId) {
+    public void edit(final int id, final int quantity, final Document downPayment, final Document finalPayment) {
         Request request = entityManager.find(Request.class, id);
         request.setQuantity(quantity);
-        request.setDownPaymentDocumentId(downPaymentDocumentId);
-        request.setFinalPaymentDocumentId(finalPaymentDocumentId);
+        request.setDownPayment(downPayment);
+        request.setFinalPayment(finalPayment);
     }
 
     @Override

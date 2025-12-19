@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
@@ -17,10 +18,10 @@ public class CompanyDto {
     private boolean validated;
     private String cbu;
 
-    private URI self;
-    private URI products;
-    private URI owner;
-    private URI image;
+    private URI selfUri;
+    private URI imageUri;
+    private URI ownerUri;
+    private URI productsUri;
 
     public static Function<Company, CompanyDto> mapper(UriInfo uriInfo) {
         return c -> fromCompany(uriInfo, c);
@@ -37,10 +38,14 @@ public class CompanyDto {
         dto.validated = company.isValidated();
         dto.cbu = company.getCbu();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
-        dto.products = uriInfo.getBaseUriBuilder().path("api/products").queryParam("company_id", String.valueOf(company.getId())).build();
-        dto.owner = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();
-        dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(company.getDocumentId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build();
+
+        Document image = company.getImage();
+        if (image != null)
+            dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(image.getId())).build();
+
+        dto.ownerUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(company.getOwner().getId())).build();
+        dto.productsUri = uriInfo.getBaseUriBuilder().path("api/products").queryParam("company_id", String.valueOf(company.getId())).build();
 
         return dto;
     }
@@ -101,41 +106,41 @@ public class CompanyDto {
         this.cbu = cbu;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getProducts() {
-        return products;
+    public URI getImageUri() {
+        return imageUri;
     }
 
-    public void setProducts(URI products) {
-        this.products = products;
+    public void setImageUri(URI imageUri) {
+        this.imageUri = imageUri;
     }
 
-    public URI getOwner() {
-        return owner;
+    public URI getOwnerUri() {
+        return ownerUri;
     }
 
-    public void setOwner(URI owner) {
-        this.owner = owner;
+    public void setOwnerUri(URI ownerUri) {
+        this.ownerUri = ownerUri;
     }
 
-    public URI getImage() {
-        return image;
+    public URI getProductsUri() {
+        return productsUri;
     }
 
-    public void setImage(URI image) {
-        this.image = image;
+    public void setProductsUri(URI productsUri) {
+        this.productsUri = productsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, address, email, phone, validated, cbu, self, products, owner, image);
+        return Objects.hash(id, name, address, email, phone, validated, cbu, selfUri, imageUri, ownerUri, productsUri);
     }
 
 }

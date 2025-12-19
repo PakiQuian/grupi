@@ -13,16 +13,15 @@ export enum RequestStatus {
 
 export interface Request {
   id: number;
-
   status: RequestStatus;
   quantity: number;
-  downPaymentDocumentId?: number;
-  finalPaymentDocumentId?: number;
   total: number;
 
-  self: string;
-  user: string;
-  pool: string;
+  selfUri: string;
+  downPaymentUri?: string;
+  finalPaymentUri?: string;
+  userUri: string;
+  poolUri: string;
 }
 
 export interface EnrichedRequest {

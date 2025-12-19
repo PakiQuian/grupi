@@ -169,9 +169,9 @@ watch(
         newReports.map(async (report: Report) => {
           let company: Company | null = null;
 
-          if (report.company) {
+          if (report.companyUri) {
             try {
-              company = await companiesStore.fetch(report.company);
+              company = await companiesStore.fetch(report.companyUri);
             } catch (e) {
               console.error(`Failed to fetch company for report ${report.id}`, e);
             }
@@ -219,7 +219,7 @@ watch(
   () => props.modelValue,
   (newValue) => {
     dialog.value = newValue;
-    if (newValue && props.enrichedUser?.user.reports) {
+    if (newValue && props.enrichedUser?.user.reportsUri) {
       loadReports();
     }
   },
@@ -235,11 +235,11 @@ watch(dialog, (newValue) => {
 });
 
 const loadReports = async () => {
-  if (!props.enrichedUser?.user.reports) return;
+  if (!props.enrichedUser?.user.reportsUri) return;
 
   isLoading.value = true;
   try {
-    const response = await api.get(props.enrichedUser.user.reports);
+    const response = await api.get(props.enrichedUser.user.reportsUri);
     rawReports.value = response.data;
   } catch (error) {
     console.error('Failed to load reports', error);

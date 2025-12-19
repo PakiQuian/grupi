@@ -160,8 +160,8 @@
                     id: enrichedRequest.request.id,
                     quantity: enrichedRequest.request.quantity,
                     status: enrichedRequest.request.status,
-                    downPaymentDocumentId: enrichedRequest.request.downPaymentDocumentId?.toString(),
-                    finalPaymentDocumentId: enrichedRequest.request.finalPaymentDocumentId?.toString(),
+                    downPaymentUri: enrichedRequest.request.downPaymentUri,
+                    finalPaymentUri: enrichedRequest.request.finalPaymentUri,
                   }"
                 />
               </v-col>

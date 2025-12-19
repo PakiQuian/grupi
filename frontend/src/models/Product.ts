@@ -3,25 +3,22 @@ import type { Category } from './Category';
 
 export interface Product {
   id: number;
-
   name: string;
   description: string;
   price: number;
-
   rating: number;
-  oneStar: number;
-  twoStars: number;
-  threeStars: number;
-  fourStars: number;
   fiveStars: number;
+  fourStars: number;
+  threeStars: number;
+  twoStars: number;
+  oneStar: number;
 
-  self: string;
-  reviews: string;
-  pools: string;
-
-  category: string;
-  company: string;
-  image: string;
+  selfUri: string;
+  imageUri: string;
+  companyUri: string;
+  categoryUri: string;
+  poolsUri: string;
+  reviewsUri: string;
 }
 
 export interface EnrichedProduct extends Product {

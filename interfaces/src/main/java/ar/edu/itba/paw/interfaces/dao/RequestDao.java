@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.interfaces.dao;
 
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
@@ -11,7 +12,7 @@ public interface RequestDao {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity, final Integer downPaymentDocumentId, final Integer finalPaymentDocumentId);
+    void edit(final int id, final int quantity, final Document downPayment, final Document finalPayment);
 
     void delete(final int id);
 

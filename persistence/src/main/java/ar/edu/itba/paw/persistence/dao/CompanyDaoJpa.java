@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.stereotype.Repository;
@@ -21,48 +22,26 @@ public class CompanyDaoJpa implements CompanyDao {
     private EntityManager entityManager;
 
     @Override
-    public Company create(
-            final String name,
-            final String address,
-            final String email,
-            final String phone,
-            final boolean validated,
-            final String cbu,
-            final int documentId,
-            final User owner
-    ) {
-        final Company company = new Company(name, address, email, phone, validated, cbu, documentId, owner);
+    public Company create(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image, final User owner) {
+        final Company company = new Company(name, address, email, phone, validated, cbu, image, owner);
         entityManager.persist(company);
         return company;
     }
 
     @Override
-    public void edit(
-            final int id,
-            final String address,
-            final String email,
-            final String phone,
-            final boolean validated,
-            final String cbu,
-            int documentId
-    ) {
+    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image) {
         Company company = entityManager.find(Company.class, id);
         company.setAddress(address);
         company.setEmail(email);
         company.setPhone(phone);
         company.setValidated(validated);
         company.setCbu(cbu);
-        company.setDocumentId(documentId);
+        company.setImage(image);
     }
 
     @Override
     public Optional<Company> findById(int id) {
         return Optional.ofNullable(entityManager.find(Company.class, id));
-    }
-
-    @Override
-    public List<Company> getAll() {
-        return entityManager.createQuery("from Company", Company.class).getResultList();
     }
 
     @Override
