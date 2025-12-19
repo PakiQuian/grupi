@@ -104,7 +104,7 @@ export function useLandingPage() {
       const response = await poolService.list(
         {
           page: 0,
-          order_by: 'p.productsRequestedCount',
+          order_by: 'requested_count',
           desc: true,
           status: PoolStatus.AVAILABLE,
         },
@@ -128,7 +128,7 @@ export function useLandingPage() {
       const preferredLocation = authStore.preferredLocation;
       const params: any = {
         page: 0,
-        order_by: 'p.productsRequestedCount',
+        order_by: 'requested_count',
         desc: true,
         status: PoolStatus.AVAILABLE,
       };

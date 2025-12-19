@@ -12,8 +12,8 @@ public interface ReportDao {
 
     Report create(final String description, final Date createdAt, final boolean userReported, final Company company, final User user);
 
-    Paginator<Report> filter(final int userId, final int page);
-
     Optional<Report> findById(final int id);
+
+    Paginator<Report> filter(final int userId, final int page);
 
 }

@@ -143,9 +143,4 @@ public class Company {
         return products;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return (this == o) || (o instanceof Company c && id == c.id);
-    }
-
 }

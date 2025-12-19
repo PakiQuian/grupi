@@ -25,6 +25,8 @@ public interface RequestService {
 
     Optional<Request> findByUserAndPool(final int userId, final int poolId);
 
+    Optional<Request> findByPayment(final int paymentId);
+
     Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc);
 
 }

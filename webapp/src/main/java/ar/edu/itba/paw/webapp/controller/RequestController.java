@@ -63,11 +63,21 @@ public class RequestController {
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
 
-        Paginator<Request> paginator = requestService.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
+        Paginator<Request> paginator = requestService.filter(
+                search,
+                companyId,
+                productId,
+                poolStatusStr,
+                requestStatusStr,
+                poolId,
+                userId,
+                page,
+                orderBy,
+                desc
+        );
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
-        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(requests) {
-                })
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(requests) {})
                 .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
                 .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
                 .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
@@ -83,7 +93,10 @@ public class RequestController {
     @GET
     @Path("/{request_id:\\d+}")
     @Produces(CustomMediaType.APPLICATION_REQUEST_JSON)
-    public Response getRequest(@PathParam("request_id") final int requestId, @Context final javax.ws.rs.core.Request request) {
+    public Response getRequest(
+            @PathParam("request_id") final int requestId,
+            @Context final javax.ws.rs.core.Request request
+    ) {
         final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         return Response.ok(RequestDto.fromRequest(uriInfo, requestEntity)).build();
     }
@@ -96,14 +109,19 @@ public class RequestController {
         final Pool pool = poolService.findById(form.getPoolId()).orElseThrow(PoolNotFoundException::new);
         final Request request = requestService.create(form.getQuantity(), user, pool);
         LOGGER.info("Request created: {}", request.getId());
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build()).build();
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId()))
+                .build()).build();
     }
 
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
-    public Response editRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final EditRequestForm form) {
+    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator"
+            + ".canEditRequest(#requestId)")
+    public Response editRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final EditRequestForm form
+    ) {
         requestService.edit(requestId, form.getQuantity());
         LOGGER.info("Request edited: {}", requestId);
         return Response.noContent().build();
@@ -113,7 +131,10 @@ public class RequestController {
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
     @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
+    public Response uploadDownPaymentRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final PaymentReceiptForm form
+    ) {
         requestService.uploadDownPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Down payment uploaded for request: {}", requestId);
         return Response.noContent().build();
@@ -123,7 +144,10 @@ public class RequestController {
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
     @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadFinalPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
+    public Response uploadFinalPaymentRequest(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final PaymentReceiptForm form
+    ) {
         requestService.uploadFinalPaymentReceipt(requestId, form.getDocumentId());
         LOGGER.info("Final payment uploaded for request: {}", requestId);
         return Response.noContent().build();
@@ -141,8 +165,12 @@ public class RequestController {
     @PATCH
     @Path("/{request_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REQUEST_STATUS_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canChangeRequestStatus(#requestId, #form.status)")
-    public Response updateRequestStatus(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestStatusForm form) {
+    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and "
+            + "@accessValidator.canChangeRequestStatus(#requestId, #form.status)")
+    public Response updateRequestStatus(
+            @PathParam("request_id") final int requestId,
+            @Valid @NotNull final RequestStatusForm form
+    ) {
         final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
         requestService.setStatus(requestId, newStatus);
         LOGGER.info("Request status changed to {}: {}", newStatus, requestId);

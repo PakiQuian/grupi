@@ -17,8 +17,8 @@ const initialFilters: BaseFilters = {
   categoryId: null,
   priceMin: null,
   priceMax: null,
-  orderBy: 'p.status',
-  desc: false,
+  orderBy: 'requested_count',
+  desc: true,
   status: null,
 };
 
@@ -29,73 +29,59 @@ interface ProductOption {
 
 const sortOptions = [
   {
-    value: 'product.name-asc',
-    orderBy: 'product.name',
+    value: 'product_name-asc',
+    orderBy: 'product_name',
     desc: false,
     text: 'sort_name_az',
     icon: 'mdi-sort-alphabetical-ascending',
   },
   {
-    value: 'product.name-desc',
-    orderBy: 'product.name',
+    value: 'product_name-desc',
+    orderBy: 'product_name',
     desc: true,
     text: 'sort_name_za',
     icon: 'mdi-sort-alphabetical-descending',
   },
   {
-    value: 'p.price-asc',
-    orderBy: 'p.price',
+    value: 'price-asc',
+    orderBy: 'price',
     desc: false,
     text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
-    value: 'p.price-desc',
-    orderBy: 'p.price',
+    value: 'price-desc',
+    orderBy: 'price',
     desc: true,
     text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
-    value: 'product.rating-asc',
-    orderBy: 'product.rating',
+    value: 'product_rating-asc',
+    orderBy: 'product_rating',
     desc: false,
     text: 'sort_rating_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'product.rating-desc',
-    orderBy: 'product.rating',
+    value: 'product_rating-desc',
+    orderBy: 'product_rating',
     desc: true,
     text: 'sort_rating_high_low',
     icon: 'mdi-sort-descending',
   },
   {
-    value: 'p.productsRequestedCount-asc',
-    orderBy: 'p.productsRequestedCount',
+    value: 'requested_count-asc',
+    orderBy: 'requested_count',
     desc: false,
     text: 'sort_requests_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'p.productsRequestedCount-desc',
-    orderBy: 'p.productsRequestedCount',
+    value: 'requested_count-desc',
+    orderBy: 'requested_count',
     desc: true,
     text: 'sort_requests_high_low',
-    icon: 'mdi-sort-descending',
-  },
-  {
-    value: 'p.status-asc',
-    orderBy: 'p.status',
-    desc: false,
-    text: 'sort_status_asc',
-    icon: 'mdi-sort-ascending',
-  },
-  {
-    value: 'p.status-desc',
-    orderBy: 'p.status',
-    desc: true,
-    text: 'sort_status_desc',
     icon: 'mdi-sort-descending',
   },
 ];
@@ -280,7 +266,7 @@ export function useMyPoolsPage() {
 
   const currentSortText = computed(() => {
     const option = sortOptions.find((opt) => opt.value === currentSort.value);
-    return option ? option.text : 'sort_status_asc';
+    return option ? option.text : 'sort_requests_high_low';
   });
 
   const initialize = async () => {

@@ -2,8 +2,6 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -41,18 +39,21 @@ public class AccessValidator {
 
     public boolean isCompanyOwner(final AuthUser authUser, final String id) {
         final Optional<User> user = userService.findById(Integer.parseInt(id));
-        return user.isPresent() && user.get().getCompany() != null && user.get().getCompany().getOwner().getId() == authUser.getUserId();
+        return user.isPresent() && user.get().getCompany() != null
+                && user.get().getCompany().getOwner().getId() == authUser.getUserId();
     }
 
     public boolean canBlockUser(final String id) {
         final Optional<User> user = userService.findById(Integer.parseInt(id));
-        return user.isPresent() && user.get().getCompany() == null && !user.get().isAdmin() && user.get().getBlockLevel() >= 0 && user.get().getBlockLevel() <= 4;
+        return user.isPresent() && user.get().getCompany() == null && !user.get().isAdmin()
+                && user.get().getBlockLevel() >= 0 && user.get().getBlockLevel() <= 4;
     }
 
     public boolean isProductOwner(final AuthUser authUser, final String id) {
         final Optional<Product> product = productService.findById(Integer.parseInt(id));
         final Optional<User> user = userService.findById(authUser.getUserId());
-        return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
+        return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany()
+                .getId();
     }
 
     public boolean canDeleteProduct(final String id) {
@@ -110,7 +111,8 @@ public class AccessValidator {
 
     public boolean canCancelPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus()) &&
+        return pool.isPresent() && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus())
+                &&
                 pool.get().getAcceptedRequestsCount() == 0 && pool.get().getDeliveredRequestsCount() == 0;
     }
 
@@ -123,7 +125,8 @@ public class AccessValidator {
 
     public boolean canFinishPool(final String id) {
         final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING
+                && pool.get().getAcceptedRequestsCount() == 0;
     }
 
     public boolean canChangePoolStatus(final String id, final String statusStr) {
@@ -169,7 +172,8 @@ public class AccessValidator {
 
     public boolean canAwaitRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE && request.get().getStatus() == Request.Status.ACCEPTED;
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE
+                && request.get().getStatus() == Request.Status.ACCEPTED;
     }
 
     public boolean canAcceptRequest(final String id) {
@@ -182,7 +186,8 @@ public class AccessValidator {
 
     public boolean canRejectRequest(final String id) {
         final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE && request.get().getStatus() == Request.Status.PENDING;
+        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE
+                && request.get().getStatus() == Request.Status.PENDING;
     }
 
     public boolean canDeliverRequest(final String id) {
@@ -213,12 +218,19 @@ public class AccessValidator {
     }
 
     public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("pool.product_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-        conditions.put("pool.status", Pool.Status.FINISHED.ordinal(), QueryCondition.EQUALS, false);
-        conditions.put("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
-        conditions.put("r.user_id", authUser.getUserId(), QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        // TODO: cambiar a un findFinishedByProductAndUser
+        final Optional<Request> request = requestService.filter(
+                null,
+                null,
+                Integer.parseInt(id),
+                Pool.Status.FINISHED.name(),
+                Request.Status.DELIVERED.name(),
+                null,
+                authUser.getUserId(),
+                0,
+                null,
+                false
+        ).getList().stream().findFirst();
         return request.isPresent();
     }
 
@@ -228,10 +240,7 @@ public class AccessValidator {
     }
 
     public boolean isNotReceipt(final Authentication auth, final String id) {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("r.down_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, true);
-        conditions.put("r.final_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        final Optional<Request> request = requestService.findByPayment(Integer.parseInt(id));
         if (request.isEmpty())
             return true;
         if (!(auth.getPrincipal() instanceof AuthUser u))
@@ -247,10 +256,18 @@ public class AccessValidator {
             return false;
 
         final int companyId = currentUser.get().getCompany().getId();
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("r.user_id", Integer.parseInt(userId), QueryCondition.EQUALS, false);
-        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        final Optional<Request> request = requestService.filter(
+                null,
+                companyId,
+                null,
+                null,
+                null,
+                null,
+                Integer.parseInt(userId),
+                0,
+                null,
+                false
+        ).getList().stream().findFirst();
         return request.isPresent();
     }
 

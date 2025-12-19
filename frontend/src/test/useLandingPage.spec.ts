@@ -125,7 +125,7 @@ describe('useLandingPage', () => {
     expect(poolListMock).toHaveBeenCalledWith(
       expect.objectContaining({
         page: 0,
-        order_by: 'p.productsRequestedCount',
+        order_by: 'requested_count',
         desc: true,
         status: PoolStatus.AVAILABLE,
       }),

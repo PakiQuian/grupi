@@ -4,7 +4,6 @@ import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -53,9 +52,9 @@ public class User {
     private Date blockedUntil;
 
     @Column(name = "preferred_language", nullable = false, length = 5)
-    private String preferredLanguage = "en";
+    private String preferredLanguage;
 
-    @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "owner")
     private Company company;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
@@ -63,9 +62,6 @@ public class User {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Report> reports;
-
-    @Formula("(CONCAT(first_name, ' ', last_name))")
-    private String fullName;
 
     @Formula("(EXISTS (SELECT 1 FROM reports re WHERE re.user_id = id))")
     private boolean hasReports;
@@ -86,7 +82,8 @@ public class User {
             final String passwordToken,
             final boolean admin,
             final int blockLevel,
-            final Date blockedUntil
+            final Date blockedUntil,
+            final String preferredLanguage
     ) {
         this.email = email;
         this.password = password;
@@ -100,7 +97,7 @@ public class User {
         this.admin = admin;
         this.blockLevel = blockLevel;
         this.blockedUntil = blockedUntil;
-        this.preferredLanguage = "en";
+        this.preferredLanguage = preferredLanguage;
     }
 
     public User(
@@ -116,18 +113,16 @@ public class User {
             final String passwordToken,
             final boolean admin,
             final int blockLevel,
-            final Date blockedUntil
+            final Date blockedUntil,
+            final String preferredLanguage
     ) {
-        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
+        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken,
+             admin, blockLevel, blockedUntil, preferredLanguage);
         this.id = id;
     }
 
     public int getId() {
         return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getEmail() {
@@ -190,10 +185,6 @@ public class User {
         return isCompany;
     }
 
-    public void setIsCompany(boolean isCompany) {
-        this.isCompany = isCompany;
-    }
-
     public boolean isValidated() {
         return validated;
     }
@@ -234,23 +225,8 @@ public class User {
         return reports;
     }
 
-    public String getFullName() {
-        return fullName.trim();
-    }
-
-    public String getDisplayName() {
-        if (firstName.trim().isEmpty()) {
-            return email;
-        }
-        return fullName;
-    }
-
     public boolean getIsBlocked() {
         return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
-    }
-
-    public boolean hasReports() {
-        return hasReports;
     }
 
     public String getPreferredLanguage() {
@@ -261,9 +237,8 @@ public class User {
         this.preferredLanguage = preferredLanguage;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, email, firstName, lastName, location, validated, admin, blockLevel, blockedUntil);
+    public boolean hasReports() {
+        return hasReports;
     }
 
 }

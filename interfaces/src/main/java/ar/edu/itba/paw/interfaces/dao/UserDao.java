@@ -27,8 +27,6 @@ public interface UserDao {
 
     Optional<User> findByEmail(final String email);
 
-    Optional<User> findByToken(final String token);
-
     Paginator<User> filter(final String search, final Boolean validated, final int page);
 
 }

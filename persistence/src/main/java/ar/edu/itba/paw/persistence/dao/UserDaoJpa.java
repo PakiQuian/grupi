@@ -15,7 +15,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 @Repository
 public class UserDaoJpa implements UserDao {
@@ -24,9 +23,36 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean isCompany, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
-        final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
-        user.setPreferredLanguage(preferredLanguage != null ? preferredLanguage : "en");
+    public User create(
+            final String email,
+            final String password,
+            final String firstName,
+            final String lastName,
+            final Location location,
+            final boolean isCompany,
+            final boolean validated,
+            final String validationToken,
+            final String passwordToken,
+            final boolean admin,
+            final int blockLevel,
+            final Date blockedUntil,
+            final String preferredLanguage
+    ) {
+        final User user = new User(
+                email,
+                password,
+                firstName,
+                lastName,
+                location,
+                isCompany,
+                validated,
+                validationToken,
+                passwordToken,
+                admin,
+                blockLevel,
+                blockedUntil,
+                preferredLanguage
+        );
         entityManager.persist(user);
         return user;
     }
@@ -86,63 +112,54 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public Optional<User> findByToken(final String token) {
-        TypedQuery<User> query = entityManager.createQuery("from User where validationToken = :token", User.class);
-        query.setParameter("token", token);
-        return query.getResultList().stream().findFirst();
-    }
-
-    @Override
     public Paginator<User> filter(final String search, final Boolean validated, final int page) {
-        String sql = "SELECT id FROM users ";
-        String countSql = "SELECT count(*) FROM users ";
+        final String idsQuerySql = "SELECT id FROM users ";
+        final String countQuerySql = "SELECT count(*) FROM users ";
 
-        StringBuilder extra = new StringBuilder(" WHERE admin = false ");
-
-        if (validated != null) {
-            extra.append("AND validated = :validated ");
-        }
+        final StringBuilder where = new StringBuilder("WHERE admin = false ");
 
         if (search != null && !search.trim().isEmpty()) {
-            extra.append("AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
+            where.append(
+                    "AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower"
+                            + "(:search)) ");
         }
 
-        Query countQuery = entityManager.createNativeQuery(countSql + extra);
+        if (validated != null)
+            where.append("AND validated = :validated ");
 
-        String orderBy = " ORDER BY first_name, last_name, email";
-        Query query = entityManager.createNativeQuery(sql + extra + orderBy);
-
-        if (validated != null) {
-            countQuery.setParameter("validated", validated);
-            query.setParameter("validated", validated);
-        }
+        final String orderBy = "ORDER BY first_name, last_name, email, id DESC";
+        final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);
+        final Query countQuery = entityManager.createNativeQuery(countQuerySql + where);
 
         if (search != null && !search.trim().isEmpty()) {
             String searchParam = "%" + sanitize(search) + "%";
             countQuery.setParameter("search", searchParam);
-            query.setParameter("search", searchParam);
+            paginatorQuery.setParameter("search", searchParam);
         }
 
-        long countResults = ((Number) countQuery.getSingleResult()).longValue();
+        if (validated != null) {
+            countQuery.setParameter("validated", validated);
+            paginatorQuery.setParameter("validated", validated);
+        }
 
-        query.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-        query.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+        final long count = ((Number) countQuery.getSingleResult()).longValue();
+        final int pageNorm = Math.max(0, page);
 
-        List<User> userList = getUsersList(query);
+        paginatorQuery.setFirstResult(pageNorm * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
-        return new Paginator<>(userList, page, Paginator.DEFAULT_PAGE_SIZE, (int) countResults);
+        final List<User> userList = getUsersList(paginatorQuery, orderBy);
+        return new Paginator<>(userList, pageNorm, Paginator.DEFAULT_PAGE_SIZE, (int) count);
     }
 
-    private List<User> getUsersList(Query paginatorQuery) {
+    private List<User> getUsersList(Query paginatorQuery, String orderBy) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        if (paginatedIdsList.isEmpty()) {
+        if (paginatedIdsList.isEmpty())
             return Collections.emptyList();
-        }
 
-        String orderedQuery = "FROM User WHERE id IN :ids_list ORDER BY firstName, lastName, email";
-
+        String orderedQuery = "from User where id in :ids_list " + orderBy;
         TypedQuery<User> query = entityManager.createQuery(orderedQuery, User.class);
         query.setParameter("ids_list", paginatedIdsList);
 
@@ -150,8 +167,7 @@ public class UserDaoJpa implements UserDao {
     }
 
     private String sanitize(String str) {
-        return str.replaceAll("%", "\\%")
-                .replaceAll("_", "\\_");
+        return str.replace("%", "\\%").replace("_", "\\_");
     }
 
 }

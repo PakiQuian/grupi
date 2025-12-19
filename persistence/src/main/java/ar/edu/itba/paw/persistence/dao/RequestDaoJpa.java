@@ -11,6 +11,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,45 +55,164 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public Optional<Request> findByUserAndPool(int userId, int poolId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where user.id = :user_id and pool.id = :pool_id", Request.class);
+        TypedQuery<Request> query = entityManager.createQuery(
+                "from Request where user.id = :user_id and pool.id = :pool_id",
+                Request.class
+        );
         query.setParameter("user_id", userId);
         query.setParameter("pool_id", poolId);
         return query.getResultList().stream().findFirst();
     }
 
     @Override
-    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
-        String query = "SELECT r.id FROM (" +
-                "    SELECT id, status, quantity, down_payment_document_id, final_payment_document_id, user_id, pool_id, (" +
-                "        SELECT (r.quantity * pr.price) FROM pools p" +
-                "        JOIN products pr ON p.product_id = pr.id WHERE r.pool_id = p.id" +
-                "    ) AS total FROM requests r" +
-                ") r JOIN pools pool ON r.pool_id = pool.id " +
-                "JOIN products product ON pool.product_id = product.id " +
-                QueryBuilder.buildWhereQuery(conditions, false) +
-                QueryBuilder.buildOrderByQuery(orderBy, desc);
-        Query paginatorQuery = entityManager.createNativeQuery(query);
-        QueryBuilder.setParameters(paginatorQuery, conditions);
-
-        long countResult = paginatorQuery.getResultList().size();
-
-        return getRequestPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
+    public Optional<Request> findByPayment(int paymentId) {
+        // TODO: implementar
+        return Optional.empty();
     }
 
-    private Paginator<Request> getRequestPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
-        if (page >= 0) {
-            paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
-            paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+    @Override
+    public Paginator<Request> filter(
+            final String search,
+            final Integer companyId,
+            final Integer productId,
+            final String poolStatusStr,
+            final String requestStatusStr,
+            final Integer poolId,
+            final Integer userId,
+            final int page,
+            final String order,
+            final boolean desc
+    ) {
+        String idsQuerySql = "SELECT request.id FROM requests request ";
+        String countQuerySql = "SELECT count(*) FROM requests request ";
+
+        final StringBuilder where = new StringBuilder();
+
+        if (search != null || companyId != null || productId != null || poolStatusStr != null
+                || List.of("price", "pool_status").contains(order)) {
+            String join = "JOIN pools pool ON request.pool_id = pool.id ";
+            if (search != null || companyId != null)
+                join += "JOIN products product ON pool.product_id = product.id ";
+            idsQuerySql += join;
+            countQuerySql += join;
         }
 
+        if (search != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" lower(product.name) LIKE lower(:search) ");
+
+        if (companyId != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" product.company_id = :company_id ");
+
+        if (productId != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.product_id = :product_id ");
+
+        Integer poolStatus = null;
+        if (poolStatusStr != null) {
+            try {
+                poolStatus = Pool.Status.valueOf(poolStatusStr).ordinal();
+                where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :pool_status ");
+            } catch (Exception e) {
+                // simplemente no filtrar por status de pool
+            }
+        }
+
+        Integer requestStatus = null;
+        if (requestStatusStr != null) {
+            try {
+                requestStatus = Request.Status.valueOf(requestStatusStr).ordinal();
+                where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.status = :request_status ");
+            } catch (Exception e) {
+                // simplemente no filtrar por status de request
+            }
+        }
+
+        if (poolId != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.pool_id = :pool_id ");
+
+        if (userId != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.user_id = :user_id ");
+
+        String orderBy, field;
+        if (order != null && (field = getOrderByField(order)) != null) {
+            orderBy = "ORDER BY " + field + (desc ? " DESC " : " ASC ") + ", id DESC";
+        } else {
+            orderBy = "ORDER BY id DESC";
+        }
+
+        final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);
+        final Query countQuery = entityManager.createNativeQuery(countQuerySql + where);
+
+        if (search != null) {
+            String searchParam = "%" + sanitize(search) + "%";
+            countQuery.setParameter("search", searchParam);
+            paginatorQuery.setParameter("search", searchParam);
+        }
+
+        if (companyId != null) {
+            countQuery.setParameter("company_id", companyId);
+            paginatorQuery.setParameter("company_id", companyId);
+        }
+
+        if (productId != null) {
+            countQuery.setParameter("product_id", productId);
+            paginatorQuery.setParameter("product_id", productId);
+        }
+
+        if (poolStatus != null) {
+            countQuery.setParameter("pool_status", poolStatus);
+            paginatorQuery.setParameter("pool_status", poolStatus);
+        }
+
+        if (requestStatus != null) {
+            countQuery.setParameter("request_status", requestStatus);
+            paginatorQuery.setParameter("request_status", requestStatus);
+        }
+
+        if (poolId != null) {
+            countQuery.setParameter("pool_id", poolId);
+            paginatorQuery.setParameter("pool_id", poolId);
+        }
+
+        if (userId != null) {
+            countQuery.setParameter("user_id", userId);
+            paginatorQuery.setParameter("user_id", userId);
+        }
+
+        final long count = ((Number) countQuery.getSingleResult()).longValue();
+        final int pageNorm = Math.max(0, page);
+
+        paginatorQuery.setFirstResult(pageNorm * Paginator.DEFAULT_PAGE_SIZE);
+        paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
+
+        final List<Request> requestList = getRequestList(paginatorQuery, orderBy);
+        return new Paginator<>(requestList, pageNorm, Paginator.DEFAULT_PAGE_SIZE, (int) count);
+    }
+
+    private List<Request> getRequestList(Query paginatorQuery, String orderBy) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from Request r where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
+        if (paginatedIdsList.isEmpty())
+            return Collections.emptyList();
+
+        String orderedQuery = "FROM Request request WHERE request.id IN :ids_list " + orderBy;
         TypedQuery<Request> query = entityManager.createQuery(orderedQuery, Request.class);
         query.setParameter("ids_list", paginatedIdsList);
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return query.getResultList();
+    }
+
+    private String sanitize(String str) {
+        return str.replace("%", "\\%").replace("_", "\\_");
+    }
+
+    private String getOrderByField(final String order) {
+        return switch (order) {
+            case "price" -> "pool.price";
+            case "pool_status" -> "pool.status";
+            case "request_status" -> "request.status";
+            default -> null;
+        };
     }
 
 }
