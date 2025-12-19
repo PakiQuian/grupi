@@ -76,18 +76,26 @@ export class PoolService {
   }
 
   async copy(id: number): Promise<number> {
+    const pool = await this.getById(id);
+
     const response = await api.post(
-      `/pools/${id}`,
-      {},
+      '/pools',
+      {
+        minQuantity: pool.minQuantity,
+        downPayment: pool.downPayment,
+        productUri: pool.productUri,
+        locationUri: pool.locationUri,
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.copy.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.v1+json',
         },
       },
     );
+
     const location = response.headers['location'];
     if (!location) {
-      throw new Error('Missing Location header on copy response');
+      throw new Error('Missing Location header on pool creation response');
     }
     const newId = parseInt(location.split('/').filter(Boolean).pop() || '', 10);
     if (Number.isNaN(newId)) {

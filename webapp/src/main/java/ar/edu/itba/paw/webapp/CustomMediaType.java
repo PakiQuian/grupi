@@ -22,7 +22,6 @@ public abstract class CustomMediaType {
 
     // POOLS
     public static final String APPLICATION_POOL_JSON = "application/vnd.grupi.pool.v1+json";
-    public static final String APPLICATION_POOL_COPY_JSON = "application/vnd.grupi.pool.copy.v1+json";
 
     // REQUESTS
     public static final String APPLICATION_REQUEST_JSON = "application/vnd.grupi.request.v1+json";

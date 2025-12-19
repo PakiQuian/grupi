@@ -11,8 +11,6 @@ public interface PoolService {
 
     Pool create(final int minQuantity, final int downPayment, final String productUri, final String locationUri);
 
-    Pool copy(final int id);
-
     void edit(final int id, final int minQuantity);
 
     void patchPool(final int id, final Integer minQuantity, final Pool.Status status);

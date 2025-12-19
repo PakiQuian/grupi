@@ -130,14 +130,4 @@ public class PoolController {
         return Response.noContent().build();
     }
 
-    @POST
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_COPY_JSON)
-    public Response copyPool(@PathParam("pool_id") final int poolId) {
-        final Pool copyPool = poolService.copy(poolId);
-        LOGGER.info("Pool copied: {} -> {}", poolId, copyPool.getId());
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(copyPool.getId()))
-                .build()).build();
-    }
-
 }

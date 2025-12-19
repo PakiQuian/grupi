@@ -53,13 +53,6 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public Pool copy(final int id) {
-        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
-        return poolDao.create(pool.getMinQuantity(), pool.getDownPayment(), pool.getPrice(), pool.getProduct(), pool.getLocation());
-    }
-
-    @Transactional
-    @Override
     public void edit(final int id, final int minQuantity) {
         poolDao.edit(id, minQuantity);
     }
