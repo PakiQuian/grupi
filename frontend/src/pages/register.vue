@@ -144,17 +144,17 @@
                 </v-row>
 
                 <v-select
-                  v-model="form.locationId"
+                  v-model="form.locationUri"
                   :label="$t('preferred_location')"
                   :items="locations"
                   item-title="name"
-                  item-value="id"
+                  item-value="selfUri"
                   variant="outlined"
                   density="comfortable"
                   prepend-inner-icon="mdi-map-marker"
                   color="primary"
                   :rules="[rules.required]"
-                  :error-messages="fieldErrors.locationId"
+                  :error-messages="fieldErrors.locationUri"
                   class="mb-6"
                   required
                 />
@@ -219,7 +219,7 @@ const form = ref({
   email: '',
   password: '',
   passwordConfirmation: '',
-  locationId: null as number | null,
+  locationUri: null as string | null,
   preferredLanguage: null as 'en' | 'es' | null,
 });
 
@@ -229,7 +229,7 @@ const fieldErrors = ref({
   email: '',
   password: '',
   passwordConfirmation: '',
-  locationId: '',
+  locationUri: '',
 });
 
 const locations = computed(() => locationsStore.items);
@@ -243,7 +243,7 @@ const isFormValid = computed(() => {
     form.value.email &&
     form.value.password &&
     form.value.passwordConfirmation &&
-    form.value.locationId &&
+    form.value.locationUri &&
     form.value.email.includes('@') &&
     form.value.password === form.value.passwordConfirmation
   );
@@ -272,7 +272,7 @@ const handleRegister = async () => {
       email: '',
       password: '',
       passwordConfirmation: '',
-      locationId: '',
+      locationUri: '',
     };
 
     const registerData = {
@@ -281,7 +281,7 @@ const handleRegister = async () => {
       passwordConfirmation: form.value.passwordConfirmation,
       firstName: form.value.firstName,
       lastName: form.value.lastName,
-      locationId: form.value.locationId!,
+      locationUri: form.value.locationUri!,
       isCompany: form.value.isCompany,
       preferredLanguage: (localStorage.getItem('locale') as 'en' | 'es') || undefined,
     };

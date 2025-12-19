@@ -1,8 +1,12 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
@@ -21,18 +25,23 @@ import java.util.Set;
 public class RequestServiceImpl implements RequestService {
 
     private final RequestDao requestDao;
-
+    private final PoolService poolService;
+    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public RequestServiceImpl(final RequestDao requestDao, final EmailService emailService) {
+    public RequestServiceImpl(final RequestDao requestDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
         this.requestDao = requestDao;
+        this.poolService = poolService;
+        this.documentService = documentService;
         this.emailService = emailService;
     }
 
     @Transactional
     @Override
-    public Request create(final int quantity, final User user, final Pool pool) {
+    public Request create(final int quantity, final User user, final String poolUri) {
+        final int poolId = extractIdFromUri(poolUri);
+        final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Request request = requestDao.create(quantity, user, pool);
         emailService.sendRequestMadeEmail(request, LocaleContextHolder.getLocale());
         return request;
@@ -96,6 +105,33 @@ public class RequestServiceImpl implements RequestService {
         return oldStatus;
     }
 
+    @Transactional
+    @Override
+    public void patchRequest(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri) {
+        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
+
+        if (quantity != null) {
+            requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
+        }
+
+        if (status != null) {
+            final Request.Status newStatus = Request.Status.valueOf(status);
+            setStatus(id, newStatus);
+        }
+
+        if (downPaymentUri != null) {
+            final int documentId = extractIdFromUri(downPaymentUri);
+            final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
+        }
+
+        if (finalPaymentUri != null) {
+            final int documentId = extractIdFromUri(finalPaymentUri);
+            final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
+        }
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<Request> findById(final int id) {
@@ -109,30 +145,8 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Request> filter(
-            final String search,
-            final Integer companyId,
-            final Integer productId,
-            final String poolStatusStr,
-            final String requestStatusStr,
-            final Integer poolId,
-            final Integer userId,
-            int page,
-            String orderBy,
-            boolean desc
-    ) {
-        return requestDao.filter(
-                search,
-                companyId,
-                productId,
-                poolStatusStr,
-                requestStatusStr,
-                poolId,
-                userId,
-                page,
-                orderBy,
-                desc
-        );
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
+        return requestDao.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
     }
 
     private void preloadPoolRequests(final Pool pool) {
@@ -147,6 +161,19 @@ public class RequestServiceImpl implements RequestService {
                 r.getUser().getEmail();
             }
         });
+    }
+
+    private int extractIdFromUri(final String uri) {
+        if (uri == null || uri.isEmpty()) {
+            throw new IllegalArgumentException("URI cannot be null or empty");
+        }
+        String[] parts = uri.split("/");
+        String lastPart = parts[parts.length - 1];
+        try {
+            return Integer.parseInt(lastPart);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+        }
     }
 
 }

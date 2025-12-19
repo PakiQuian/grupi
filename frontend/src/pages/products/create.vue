@@ -67,18 +67,18 @@
                   </v-col>
                   <v-col cols="12" sm="6">
                     <v-select
-                      v-model="form.categoryId"
+                      v-model="form.categoryUri"
                       :label="$t('product_category')"
                       :items="categories"
                       item-title="name"
-                      item-value="id"
+                      item-value="selfUri"
                       variant="outlined"
                       density="comfortable"
                       prepend-inner-icon="mdi-shape"
                       color="primary"
                       class="mb-2"
                       :rules="[rules.required]"
-                      :error-messages="fieldErrors.categoryId"
+                      :error-messages="fieldErrors.categoryUri"
                       required
                     />
                   </v-col>
@@ -175,14 +175,14 @@ const form = ref({
   name: '',
   description: '',
   price: null as number | null,
-  categoryId: null as number | null,
+  categoryUri: null as string | null,
 });
 
 const fieldErrors = ref({
   name: '',
   description: '',
   price: '',
-  categoryId: '',
+  categoryUri: '',
   imageId: '',
 });
 
@@ -190,7 +190,7 @@ const categories = computed(() => categoriesStore.items);
 
 const isFormValid = computed(() => {
   const hasImage = imageFile.value !== null && imageFile.value !== undefined;
-  return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 1 && form.value.categoryId && hasImage;
+  return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 1 && form.value.categoryUri && hasImage;
 });
 
 const rules = {
@@ -273,7 +273,7 @@ const handleCreate = async () => {
       name: '',
       description: '',
       price: '',
-      categoryId: '',
+      categoryUri: '',
       imageId: '',
     };
 
@@ -290,8 +290,8 @@ const handleCreate = async () => {
       name: form.value.name,
       description: form.value.description,
       price: form.value.price!,
-      categoryId: form.value.categoryId!,
-      imageId: document.id,
+      categoryUri: form.value.categoryUri!,
+      imageUri: document.selfUri,
     };
 
     await productService.create(createData);

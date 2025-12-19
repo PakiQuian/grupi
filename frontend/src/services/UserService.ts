@@ -13,7 +13,7 @@ export interface RegisterData {
   email: string;
   password: string;
   confirmPassword: string;
-  locationId?: number;
+  locationUri?: string;
   preferredLanguage?: 'en' | 'es';
 }
 
@@ -35,7 +35,7 @@ export interface CreateUserData {
   passwordConfirmation: string;
   firstName: string;
   lastName: string;
-  locationId: number;
+  locationUri: string;
   isCompany: boolean;
   preferredLanguage?: 'en' | 'es';
 }
@@ -43,7 +43,7 @@ export interface CreateUserData {
 export interface EditUserData {
   firstName: string;
   lastName: string;
-  locationId: number;
+  locationUri: string;
 }
 
 export interface RecoverPasswordEmailData {
@@ -177,11 +177,7 @@ export class UserService {
   }
 
   async update(id: number, data: EditUserData): Promise<void> {
-    await api.patch(`/users/${id}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.user.update.v1+json',
-      },
-    });
+    await api.patch(`/users/${id}`, data);
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
@@ -216,11 +212,7 @@ export class UserService {
   }
 
   async changePassword(userId: number, data: { oldPassword: string; newPassword: string }): Promise<void> {
-    await api.patch(`/users/${userId}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.user.change.password.v1+json',
-      },
-    });
+    await api.patch(`/users/${userId}`, data);
   }
 
   async getUserPools(userId?: number): Promise<User[]> {
@@ -230,15 +222,7 @@ export class UserService {
   }
 
   async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
-    await api.patch(
-      `/users/${userId}`,
-      { language },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.user.language.v1+json',
-        },
-      },
-    );
+    await api.patch(`/users/${userId}`, { preferredLanguage: language });
   }
 
   async blockUser(userId: number): Promise<void> {

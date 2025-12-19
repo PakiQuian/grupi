@@ -19,6 +19,8 @@ public class OldPasswordCorrectValidator implements ConstraintValidator<OldPassw
 
     @Override
     public boolean isValid(String password, ConstraintValidatorContext context) {
+        if (password == null || password.isEmpty())
+            return true;
         final Optional<User> user = userService.getCurrentUser();
         return user.isPresent() && userService.checkPassword(user.get().getId(), password);
     }

@@ -8,11 +8,9 @@ import java.util.Optional;
 
 public interface UserService {
 
-    User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final String preferredLanguage);
+    User create(final String email, final String password, final String firstName, final String lastName, final String locationUri, final boolean isCompany, final String preferredLanguage);
 
     void edit(final int id, final String firstName, final String lastName, final Location location);
-
-    boolean changePassword(final int id, final String oldPassword, final String newPassword);
 
     void updatePassword(final String email, final String password);
 
@@ -29,6 +27,8 @@ public interface UserService {
     void sendRecoverPasswordToken(final String email);
 
     void updatePreferredLanguage(final int id, final String language);
+
+    void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String oldPassword, final String newPassword, final String language);
 
     Optional<User> getCurrentUser();
 

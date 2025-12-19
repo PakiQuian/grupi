@@ -1,16 +1,14 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
-import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.form.UserPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,15 +32,12 @@ public class UserController {
     private UriInfo uriInfo;
 
     private final UserService userService;
-    private final LocationService locationService;
 
     @Autowired
     public UserController(
-            final UserService userService,
-            final LocationService locationService
+            final UserService userService
     ) {
         this.userService = userService;
-        this.locationService = locationService;
     }
 
     @GET
@@ -95,45 +90,29 @@ public class UserController {
     @POST
     @Consumes(CustomMediaType.APPLICATION_USER_JSON)
     public Response createUser(@Valid @NotNull final UserRegisterForm form) {
-        final Location location = locationService.findById(form.getLocationId()).orElseThrow(LocationNotFoundException::new);
         String requestedLang = form.getPreferredLanguage();
         if (requestedLang == null || !(requestedLang.equals("es") || requestedLang.equals("en")))
             requestedLang = LocaleContextHolder.getLocale().getLanguage();
         if (!(requestedLang.equals("es") || requestedLang.equals("en")))
             requestedLang = "en";
-        final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), location, form.getIsCompany(), requestedLang);
+        final User user = userService.create(form.getEmail(), form.getPassword(), form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getIsCompany(), requestedLang);
         LOGGER.info("User created: {}", user.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_UPDATE_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isUserSelf(principal, #userId)")
-    public Response updateUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserEditForm userForm) {
-        final Location location = locationService.findById(userForm.getLocationId()).orElseThrow(LocationNotFoundException::new);
-        userService.edit(userId, userForm.getFirstName(), userForm.getLastName(), location);
-        LOGGER.info("User updated: {}", userId);
-        return Response.noContent().build();
-    }
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PreAuthorize("isAuthenticated()")
+    public Response patchUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserPatchForm form) {
+        final ar.edu.itba.paw.webapp.auth.AuthUser currentUser = (ar.edu.itba.paw.webapp.auth.AuthUser) org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_CHANGE_PASSWORD_JSON)
-    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
-    public Response changePassword(@PathParam("user_id") final int userId, @Valid @NotNull final ChangePasswordForm form) {
-        userService.changePassword(userId, form.getOldPassword(), form.getNewPassword());
-        LOGGER.info("User password changed: {}", userId);
-        return Response.noContent().build();
-    }
+        if (currentUser.getUserId() != userId && !currentUser.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+            throw new org.springframework.security.access.AccessDeniedException("Only user can modify their own profile");
+        }
 
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_LANGUAGE_JSON)
-    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
-    public Response changeLanguage(@PathParam("user_id") final int userId, @Valid @NotNull final UserLanguageForm form) {
-        userService.updatePreferredLanguage(userId, form.getLanguage());
-        LOGGER.info("User language changed: {} -> {}", userId, form.getLanguage());
+        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getOldPassword(), form.getNewPassword(), form.getPreferredLanguage());
+        LOGGER.info("User patched: {}", userId);
         return Response.noContent().build();
     }
 

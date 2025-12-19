@@ -1,26 +1,23 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.PoolIdExists;
-
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
 public class RequestForm {
 
     @NotNull
-    @PoolIdExists
-    private Integer poolId;
+    private String poolUri;
 
     @NotNull
     @Min(value = 1)
     private Integer quantity;
 
-    public Integer getPoolId() {
-        return poolId;
+    public String getPoolUri() {
+        return poolUri;
     }
 
-    public void setPoolId(final Integer poolId) {
-        this.poolId = poolId;
+    public void setPoolUri(final String poolUri) {
+        this.poolUri = poolUri;
     }
 
     public Integer getQuantity() {

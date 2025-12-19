@@ -14,7 +14,7 @@ public class ValidPoolStatusValidator implements ConstraintValidator<ValidPoolSt
     @Override
     public boolean isValid(String status, ConstraintValidatorContext constraintValidatorContext) {
         if (status == null || status.isEmpty()) {
-            return false;
+            return true;
         }
 
         try {

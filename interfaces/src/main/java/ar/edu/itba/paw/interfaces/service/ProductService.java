@@ -10,9 +10,11 @@ import java.util.Optional;
 
 public interface ProductService {
 
-    Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category);
+    Product create(final String name, final String description, final double price, final String imageUri, final Company company, final String categoryUri);
 
     void edit(final int id, final String name, final String description, final double price, final Document document, final Category category);
+
+    void patchProduct(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri);
 
     void delete(final int id);
 

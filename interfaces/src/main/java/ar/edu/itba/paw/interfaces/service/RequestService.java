@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface RequestService {
 
-    Request create(final int quantity, final User user, final Pool pool);
+    Request create(final int quantity, final User user, final String poolUri);
 
     Request edit(final int id, final int quantity);
 
@@ -21,6 +21,8 @@ public interface RequestService {
     void delete(final int id);
 
     Request.Status setStatus(final int id, final Request.Status status);
+
+    void patchRequest(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri);
 
     Optional<Request> findById(final int id);
 

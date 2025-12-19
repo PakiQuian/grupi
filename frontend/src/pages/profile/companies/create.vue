@@ -315,7 +315,7 @@ const handleCreate = async () => {
 
     const companyData: CreateCompanyData = {
       ...form.value,
-      imageId: document.id,
+      imageUri: document.selfUri,
     };
 
     await companyService.create(companyData);

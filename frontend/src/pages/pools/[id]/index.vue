@@ -1139,7 +1139,7 @@ const handleUploadDownPayment = async () => {
 
     const document = await documentService.uploadReceipt(file);
 
-    await requestService.uploadDownPayment(userRequest.value.id, document.id);
+    await requestService.uploadDownPayment(userRequest.value.id, document.selfUri);
 
     showSuccess('pool_detail.down_payment_uploaded');
     closeUploadDownPaymentDialog();
@@ -1176,7 +1176,7 @@ const handleUploadFinalPayment = async () => {
 
     const document = await documentService.uploadReceipt(file);
 
-    await requestService.uploadFinalPayment(userRequest.value.id, document.id);
+    await requestService.uploadFinalPayment(userRequest.value.id, document.selfUri);
 
     showSuccess('pool_detail.final_payment_uploaded');
     closeUploadFinalPaymentDialog();
@@ -1219,7 +1219,7 @@ const handleJoinPool = async () => {
 
   try {
     isSubmitting.value = true;
-    await requestService.create(pool.value.id, joinQuantity.value);
+    await requestService.create(pool.value.selfUri, joinQuantity.value);
     showSuccess('pool_detail.join_success');
     closeJoinDialog();
     await loadPoolAndRequests();

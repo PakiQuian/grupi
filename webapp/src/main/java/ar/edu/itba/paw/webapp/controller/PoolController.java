@@ -1,20 +1,16 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
-import ar.edu.itba.paw.webapp.form.EditPoolForm;
 import ar.edu.itba.paw.webapp.form.PoolForm;
-import ar.edu.itba.paw.webapp.form.PoolStatusForm;
+import ar.edu.itba.paw.webapp.form.PoolPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,18 +33,15 @@ public class PoolController {
     private UriInfo uriInfo;
 
     private final PoolService poolService;
-    private final ProductService productService;
-    private final LocationService locationService;
+    private final AccessValidator accessValidator;
 
     @Autowired
     public PoolController(
             final PoolService poolService,
-            final ProductService productService,
-            final LocationService locationService
+            final AccessValidator accessValidator
     ) {
         this.poolService = poolService;
-        this.productService = productService;
-        this.locationService = locationService;
+        this.accessValidator = accessValidator;
     }
 
     @GET
@@ -104,12 +97,8 @@ public class PoolController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
-    @PreAuthorize("@accessValidator.isProductOwner(principal, #form.productId)")
     public Response createPool(@Valid @NotNull final PoolForm form) {
-        final Product product = productService.findById(form.getProductId()).orElseThrow(ProductNotFoundException::new);
-        final Location location = locationService.findById(form.getLocationId())
-                .orElseThrow(LocationNotFoundException::new);
-        final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), product, location);
+        final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductUri(), form.getLocationUri());
         LOGGER.info("Pool created: {}", pool.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId()))
                 .build()).build();
@@ -117,11 +106,27 @@ public class PoolController {
 
     @PATCH
     @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_UPDATE_JSON)
-    @PreAuthorize("@accessValidator.canEditPool(#poolId)")
-    public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final EditPoolForm form) {
-        poolService.edit(poolId, form.getMinQuantity());
-        LOGGER.info("Pool updated: {}", poolId);
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PreAuthorize("isAuthenticated()")
+    public Response patchPool(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolPatchForm form) {
+        final ar.edu.itba.paw.webapp.auth.AuthUser currentUser = (ar.edu.itba.paw.webapp.auth.AuthUser) org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        Pool.Status status = null;
+        if (form.getStatus() != null) {
+            status = Pool.Status.valueOf(form.getStatus());
+            if (!accessValidator.canChangePoolStatus(String.valueOf(poolId), form.getStatus())) {
+                throw new IllegalStateException("Invalid status transition");
+            }
+        }
+
+        if (form.getMinQuantity() != null) {
+            if (!accessValidator.canEditPool(String.valueOf(poolId))) {
+                throw new IllegalStateException("Pool cannot be edited in current state");
+            }
+        }
+
+        poolService.patchPool(poolId, form.getMinQuantity(), status);
+        LOGGER.info("Pool patched: {}", poolId);
         return Response.noContent().build();
     }
 
@@ -133,20 +138,6 @@ public class PoolController {
         LOGGER.info("Pool copied: {} -> {}", poolId, copyPool.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(copyPool.getId()))
                 .build()).build();
-    }
-
-    @PATCH
-    @Path("/{pool_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_POOL_STATUS_JSON)
-    @PreAuthorize("@accessValidator.canChangePoolStatus(#poolId, #form.status)")
-    public Response updatePoolStatus(
-            @PathParam("pool_id") final int poolId,
-            @Valid @NotNull final PoolStatusForm form
-    ) {
-        final Pool.Status newStatus = Pool.Status.valueOf(form.getStatus());
-        poolService.setStatus(poolId, newStatus);
-        LOGGER.info("Pool status changed to {}: {}", newStatus, poolId);
-        return Response.noContent().build();
     }
 
 }

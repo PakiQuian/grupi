@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
@@ -26,20 +28,23 @@ import java.util.Random;
 public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
-
+    private final LocationService locationService;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final EmailService emailService) {
+    public UserServiceImpl(final UserDao userDao, final LocationService locationService, final EmailService emailService) {
         this.userDao = userDao;
+        this.locationService = locationService;
         this.emailService = emailService;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     @Transactional
     @Override
-    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final String preferredLanguage) {
+    public User create(final String email, final String password, final String firstName, final String lastName, final String locationUri, final boolean isCompany, final String preferredLanguage) {
+        final int locationId = extractIdFromUri(locationUri);
+        final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
         final String lang = ("es".equals(preferredLanguage) || "en".equals(preferredLanguage)) ? preferredLanguage : "en";
         final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null, lang);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
@@ -51,19 +56,6 @@ public class UserServiceImpl implements UserService {
     public void edit(final int id, final String firstName, final String lastName, final Location location) {
         User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
         userDao.edit(id, firstName, lastName, location, user.getBlockLevel(), user.getBlockedUntil());
-    }
-
-    @Transactional
-    @Override
-    public boolean changePassword(int id, String oldPassword, String newPassword) {
-        final Optional<User> user = userDao.findById(id);
-
-        if (user.isPresent() && passwordEncoder.matches(oldPassword, user.get().getPassword())) {
-            userDao.updatePassword(user.get().getEmail(), passwordEncoder.encode(newPassword));
-            return true;
-        }
-
-        return false;
     }
 
     @Transactional
@@ -141,6 +133,37 @@ public class UserServiceImpl implements UserService {
         userDao.updatePreferredLanguage(id, language);
     }
 
+    @Transactional
+    @Override
+    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String oldPassword, final String newPassword, final String language) {
+        final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
+
+        if (firstName != null || lastName != null || locationUri != null) {
+            final String finalFirstName = firstName != null ? firstName : user.getFirstName();
+            final String finalLastName = lastName != null ? lastName : user.getLastName();
+            Location finalLocation = user.getLocation();
+            if (locationUri != null) {
+                final int locationId = extractIdFromUri(locationUri);
+                finalLocation = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
+            }
+            userDao.edit(id, finalFirstName, finalLastName, finalLocation, user.getBlockLevel(), user.getBlockedUntil());
+        }
+
+        if (newPassword != null) {
+            if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPassword())) {
+                throw new IllegalArgumentException("Invalid old password");
+            }
+            userDao.updatePassword(user.getEmail(), passwordEncoder.encode(newPassword));
+        }
+
+        if (language != null) {
+            if (!language.equals("es") && !language.equals("en")) {
+                throw new IllegalArgumentException("Invalid language");
+            }
+            userDao.updatePreferredLanguage(id, language);
+        }
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<User> getCurrentUser() {
@@ -179,6 +202,19 @@ public class UserServiceImpl implements UserService {
 
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return otp + ":" + expirationTime;
+    }
+
+    private int extractIdFromUri(final String uri) {
+        if (uri == null || uri.isEmpty()) {
+            throw new IllegalArgumentException("URI cannot be null or empty");
+        }
+        String[] parts = uri.split("/");
+        String lastPart = parts[parts.length - 1];
+        try {
+            return Integer.parseInt(lastPart);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+        }
     }
 
 }

@@ -548,6 +548,7 @@
   "recover_password_title": "Recover Your Password",
   "recovery_email_sent_toast": "Password recovery email sent successfully!",
   "recovery_token": "Recovery Token",
+  "refresh_requests": "Refresh Requests",
   "register": "Register",
   "register_success": "Registration successful! Please check your email to validate your account.",
   "register_success_company": "Registration successful! After validating your account, you can complete your company profile.",

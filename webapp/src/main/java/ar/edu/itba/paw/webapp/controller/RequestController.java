@@ -1,11 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
-import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Document;
@@ -14,11 +10,10 @@ import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
-import ar.edu.itba.paw.webapp.form.EditRequestForm;
-import ar.edu.itba.paw.webapp.form.PaymentReceiptForm;
 import ar.edu.itba.paw.webapp.form.RequestForm;
-import ar.edu.itba.paw.webapp.form.RequestStatusForm;
+import ar.edu.itba.paw.webapp.form.RequestPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,8 +32,7 @@ public class RequestController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestController.class);
     private final UserService userService;
-    private final PoolService poolService;
-    private final DocumentService documentService;
+    private final AccessValidator accessValidator;
 
     @Context
     private UriInfo uriInfo;
@@ -46,11 +40,10 @@ public class RequestController {
     private final RequestService requestService;
 
     @Autowired
-    public RequestController(final RequestService requestService, UserService userService, PoolService poolService, DocumentService documentService) {
+    public RequestController(final RequestService requestService, UserService userService, AccessValidator accessValidator) {
         this.requestService = requestService;
         this.userService = userService;
-        this.poolService = poolService;
-        this.documentService = documentService;
+        this.accessValidator = accessValidator;
     }
 
     @GET
@@ -95,44 +88,53 @@ public class RequestController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
-    @PreAuthorize("@accessValidator.canCreateRequest(#form.poolId)")
     public Response createRequest(@Valid @NotNull final RequestForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        final Pool pool = poolService.findById(form.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        final Request request = requestService.create(form.getQuantity(), user, pool);
+        final Request request = requestService.create(form.getQuantity(), user, form.getPoolUri());
         LOGGER.info("Request created: {}", request.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
-    public Response editRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final EditRequestForm form) {
-        requestService.edit(requestId, form.getQuantity());
-        LOGGER.info("Request edited: {}", requestId);
-        return Response.noContent().build();
-    }
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PreAuthorize("isAuthenticated()")
+    public Response patchRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestPatchForm form) {
+        final ar.edu.itba.paw.webapp.auth.AuthUser currentUser = (ar.edu.itba.paw.webapp.auth.AuthUser) org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        final Request request = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
 
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
-        final Document downPayment = documentService.findById(form.getDocumentId()).orElseThrow(DocumentNotFoundException::new);
-        requestService.uploadDownPaymentReceipt(requestId, downPayment);
-        LOGGER.info("Down payment uploaded for request: {}", requestId);
-        return Response.noContent().build();
-    }
+        if (form.getDownPaymentUri() != null) {
+            if (!accessValidator.isRequestOwner(currentUser, String.valueOf(requestId))) {
+                throw new org.springframework.security.access.AccessDeniedException("Only request owner can upload down payment");
+            }
+        }
 
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadFinalPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
-        final Document finalPayment = documentService.findById(form.getDocumentId()).orElseThrow(DocumentNotFoundException::new);
-        requestService.uploadFinalPaymentReceipt(requestId, finalPayment);
-        LOGGER.info("Final payment uploaded for request: {}", requestId);
+        if (form.getFinalPaymentUri() != null) {
+            if (!accessValidator.isRequestOwner(currentUser, String.valueOf(requestId))) {
+                throw new org.springframework.security.access.AccessDeniedException("Only request owner can upload final payment");
+            }
+        }
+
+        if (form.getQuantity() != null) {
+            if (!accessValidator.isRequestOwner(currentUser, String.valueOf(requestId))) {
+                throw new org.springframework.security.access.AccessDeniedException("Only request owner can change quantity");
+            }
+            if (!accessValidator.canEditRequest(String.valueOf(requestId))) {
+                throw new IllegalStateException("Request cannot be edited in current state");
+            }
+        }
+
+        if (form.getStatus() != null) {
+            if (!accessValidator.isRequestPoolOwner(currentUser, String.valueOf(requestId))) {
+                throw new org.springframework.security.access.AccessDeniedException("Only pool owner can change request status");
+            }
+            if (!accessValidator.canChangeRequestStatus(String.valueOf(requestId), form.getStatus())) {
+                throw new IllegalStateException("Invalid status transition");
+            }
+        }
+
+        requestService.patchRequest(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
+        LOGGER.info("Request patched: {}", requestId);
         return Response.noContent().build();
     }
 
@@ -142,17 +144,6 @@ public class RequestController {
         requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         requestService.delete(requestId);
         LOGGER.info("Request deleted: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_STATUS_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canChangeRequestStatus(#requestId, #form.status)")
-    public Response updateRequestStatus(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestStatusForm form) {
-        final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
-        requestService.setStatus(requestId, newStatus);
-        LOGGER.info("Request status changed to {}: {}", newStatus, requestId);
         return Response.noContent().build();
     }
 

@@ -9,9 +9,11 @@ import java.util.Optional;
 
 public interface CompanyService {
 
-    Company create(final String name, final String address, final String email, final String phone, final String cbu, final Document image, final User owner);
+    Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner);
 
     void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image);
+
+    void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri);
 
     void validate(final int id);
 

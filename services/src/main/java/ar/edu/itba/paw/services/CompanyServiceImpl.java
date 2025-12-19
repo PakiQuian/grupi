@@ -2,7 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
@@ -19,18 +21,21 @@ import java.util.Optional;
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
-
+    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final DocumentService documentService, final EmailService emailService) {
         this.companyDao = companyDao;
+        this.documentService = documentService;
         this.emailService = emailService;
     }
 
     @Transactional
     @Override
-    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final Document image, final User owner) {
+    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
+        final int imageId = extractIdFromUri(imageUri);
+        final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
         final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
@@ -41,6 +46,24 @@ public class CompanyServiceImpl implements CompanyService {
     public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
         companyDao.edit(id, address, email, phone, company.isValidated(), cbu, image != null ? image : company.getImage());
+    }
+
+    @Transactional
+    @Override
+    public void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri) {
+        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
+        final String finalAddress = address != null ? address : company.getAddress();
+        final String finalEmail = email != null ? email : company.getEmail();
+        final String finalPhone = phone != null ? phone : company.getPhone();
+        final String finalCbu = cbu != null ? cbu : company.getCbu();
+
+        Document finalImage = company.getImage();
+        if (imageUri != null) {
+            final int documentId = extractIdFromUri(imageUri);
+            finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+        }
+
+        companyDao.edit(id, finalAddress, finalEmail, finalPhone, company.isValidated(), finalCbu, finalImage);
     }
 
     @Transactional
@@ -60,6 +83,19 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
         return companyDao.filter(search, ownerId, validated, page);
+    }
+
+    private int extractIdFromUri(final String uri) {
+        if (uri == null || uri.isEmpty()) {
+            throw new IllegalArgumentException("URI cannot be null or empty");
+        }
+        String[] parts = uri.split("/");
+        String lastPart = parts[parts.length - 1];
+        try {
+            return Integer.parseInt(lastPart);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+        }
     }
 
 }
