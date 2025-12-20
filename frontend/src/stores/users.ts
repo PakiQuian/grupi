@@ -23,7 +23,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function fetch(uri: string): Promise<User> {
-    return cache.get(uri);
+    return cache.get(uri, { Accept: 'application/vnd.grupi.user.v1+json' });
   }
 
   async function fetchAll(): Promise<void> {

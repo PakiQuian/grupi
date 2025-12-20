@@ -5,7 +5,7 @@
         {{ t('pool_detail.never_been_blocked') }}
       </div>
       <div v-else :class="user.blockLevel === 3 ? 'text-warning' : 'text-info'" class="text-body-2">
-        {{ t('pool_detail.times_blocked', { count: user.blockLevel }) }}
+        {{ t('pool_detail.times_blocked', { count: user.blockLevel.toString() }) }}
       </div>
     </div>
     <div v-else>
