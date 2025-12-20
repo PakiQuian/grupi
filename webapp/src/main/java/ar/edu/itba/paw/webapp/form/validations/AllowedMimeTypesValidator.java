@@ -9,7 +9,7 @@ import javax.validation.ConstraintValidatorContext;
 import java.util.Arrays;
 import java.util.Optional;
 
-public class AllowedMimeTypesValidator implements ConstraintValidator<AllowedMimeTypes, Integer> {
+public class AllowedMimeTypesValidator implements ConstraintValidator<AllowedMimeTypes, String> {
 
     @Autowired
     private DocumentService documentService;
@@ -22,9 +22,18 @@ public class AllowedMimeTypesValidator implements ConstraintValidator<AllowedMim
     }
 
     @Override
-    public boolean isValid(Integer documentId, ConstraintValidatorContext constraintValidatorContext) {
-        if (documentId == null || allowedTypes == null || allowedTypes.length == 0)
+    public boolean isValid(String imageUri, ConstraintValidatorContext constraintValidatorContext) {
+        if (imageUri == null || imageUri.isEmpty() || allowedTypes == null || allowedTypes.length == 0)
             return true;
+
+        int documentId;
+        try {
+            String[] parts = imageUri.split("/");
+            String lastPart = parts[parts.length - 1];
+            documentId = Integer.parseInt(lastPart);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            return false;
+        }
 
         Optional<Document> document = documentService.findById(documentId);
         if (document.isEmpty())
