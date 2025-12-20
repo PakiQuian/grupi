@@ -9,7 +9,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface OldPasswordCorrect {
 
-    String message() default "Old password is incorrect";
+    String message() default "{OldPasswordCorrect}";
 
     Class<?>[] groups() default {};
 

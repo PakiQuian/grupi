@@ -123,12 +123,12 @@ const rules = {
   required: (v: string) => !!v || t('field_required'),
 };
 
-const newPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 6) || t('password_min_length')];
+const newPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 8) || t('password_min_length')];
 
 const confirmPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => v === form.value.newPassword || t('passwords_must_match')];
 
 const isFormValid = computed(() => {
-  return form.value.oldPassword && form.value.newPassword && form.value.confirmPassword && form.value.newPassword.length >= 6 && form.value.newPassword === form.value.confirmPassword;
+  return form.value.oldPassword && form.value.newPassword && form.value.confirmPassword && form.value.newPassword.length >= 8 && form.value.newPassword === form.value.confirmPassword;
 });
 
 const handleSubmit = async () => {
@@ -164,9 +164,18 @@ const handleSubmit = async () => {
     console.error('Password change failed:', err);
     const { validationErrors } = handleApiError(err, { showToast: false });
     if (validationErrors && Object.keys(validationErrors).length > 0) {
+      // Translate validation error messages
+      const translatedErrors: Record<string, string> = {};
+      for (const [key, value] of Object.entries(validationErrors)) {
+        if (value === 'OldPasswordCorrect') {
+          translatedErrors[key] = t('old_password_incorrect');
+        } else {
+          translatedErrors[key] = value;
+        }
+      }
       fieldErrors.value = {
         ...fieldErrors.value,
-        ...validationErrors,
+        ...translatedErrors,
       };
       error.value = t('please_fix_errors');
     } else {

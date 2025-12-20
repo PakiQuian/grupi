@@ -286,6 +286,7 @@
   "password_updated_successfully": "¡Contraseña actualizada exitosamente! Ahora puedes iniciar sesión con tu nueva contraseña.",
   "passwords_do_not_match": "Las contraseñas no coinciden",
   "passwords_must_match": "Las contraseñas deben coincidir",
+  "old_password_incorrect": "La contraseña actual es incorrecta",
   "pending": "Pendiente",
   "pending_verification": "Pendiente de Verificación",
   "personal_information": "Informacion Personal",
