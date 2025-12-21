@@ -16,10 +16,12 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import java.util.Base64;
 import java.util.List;
 
 @Path("/api/users")
@@ -34,9 +36,7 @@ public class UserController {
     private final UserService userService;
 
     @Autowired
-    public UserController(
-            final UserService userService
-    ) {
+    public UserController(final UserService userService) {
         this.userService = userService;
     }
 
@@ -103,15 +103,9 @@ public class UserController {
     @PATCH
     @Path("/{user_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @PreAuthorize("isAuthenticated()")
-    public Response patchUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserPatchForm form) {
-        final ar.edu.itba.paw.webapp.auth.AuthUser currentUser = (ar.edu.itba.paw.webapp.auth.AuthUser) org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        if (currentUser.getUserId() != userId && !currentUser.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
-            throw new org.springframework.security.access.AccessDeniedException("Only user can modify their own profile");
-        }
-
-        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getOldPassword(), form.getNewPassword(), form.getPreferredLanguage());
+    @PreAuthorize("hasRole('ADMIN') or (isAuthenticated() and @accessValidator.isUserSelf(principal, #userId))")
+    public Response patchUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserPatchForm form, @Context final HttpServletRequest request) {
+        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage());
         LOGGER.info("User patched: {}", userId);
         return Response.noContent().build();
     }

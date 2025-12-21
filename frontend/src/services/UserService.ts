@@ -211,8 +211,14 @@ export class UserService {
     });
   }
 
-  async changePassword(userId: number, data: { oldPassword: string; newPassword: string }): Promise<void> {
-    await api.patch(`/users/${userId}`, data);
+  async changePassword(userId: number, email: string, oldPassword: string, newPassword: string): Promise<void> {
+    const encodedCredentials = btoa(`${email}:${oldPassword}`);
+    await api.patch(`/users/${userId}`, { password: newPassword }, {
+      headers: {
+        Authorization: `Basic ${encodedCredentials}`,
+      },
+      skipTokenRefresh: true,
+    } as any);
   }
 
   async getUserPools(userId?: number): Promise<User[]> {

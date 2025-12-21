@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.OldPasswordCorrect;
-
 import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
@@ -16,12 +14,8 @@ public class UserPatchForm {
 
     private String locationUri;
 
-    @Size(min = 1, max = 100)
-    @OldPasswordCorrect
-    private String oldPassword;
-
     @Size(min = 8, max = 100)
-    private String newPassword;
+    private String password;
 
     @Pattern(regexp = "en|es")
     private String preferredLanguage;
@@ -29,12 +23,7 @@ public class UserPatchForm {
     @AssertTrue(message = "{atLeastOneField}")
     public boolean isAtLeastOneFieldPresent() {
         return firstName != null || lastName != null || locationUri != null 
-            || newPassword != null || preferredLanguage != null;
-    }
-
-    @AssertTrue(message = "{oldPasswordRequired}")
-    public boolean isOldPasswordPresentIfNewPassword() {
-        return newPassword == null || oldPassword != null;
+            || password != null || preferredLanguage != null;
     }
 
     public String getFirstName() {
@@ -61,20 +50,12 @@ public class UserPatchForm {
         this.locationUri = locationUri;
     }
 
-    public String getOldPassword() {
-        return oldPassword;
+    public String getPassword() {
+        return password;
     }
 
-    public void setOldPassword(String oldPassword) {
-        this.oldPassword = oldPassword;
-    }
-
-    public String getNewPassword() {
-        return newPassword;
-    }
-
-    public void setNewPassword(String newPassword) {
-        this.newPassword = newPassword;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getPreferredLanguage() {

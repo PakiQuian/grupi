@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String oldPassword, final String newPassword, final String language) {
+    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language) {
         final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
 
         if (firstName != null || lastName != null || locationUri != null) {
@@ -149,12 +149,8 @@ public class UserServiceImpl implements UserService {
             userDao.edit(id, finalFirstName, finalLastName, finalLocation, user.getBlockLevel(), user.getBlockedUntil());
         }
 
-        if (newPassword != null) {
-            if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPassword())) {
-                throw new IllegalArgumentException("Invalid old password");
-            }
-            userDao.updatePassword(user.getEmail(), passwordEncoder.encode(newPassword));
-        }
+        if (password != null)
+            userDao.updatePassword(user.getEmail(), passwordEncoder.encode(password));
 
         if (language != null) {
             if (!language.equals("es") && !language.equals("en")) {

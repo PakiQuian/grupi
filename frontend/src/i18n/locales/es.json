@@ -204,6 +204,7 @@
   },
   "failed_send_recovery_email": "Error al enviar el correo de recuperación. Por favor, inténtalo de nuevo.",
   "failed_to_change_password": "No se pudo cambiar la contraseña. Por favor verifica tu contraseña actual e intenta nuevamente.",
+  "incorrect_current_password": "La contraseña actual es incorrecta. Por favor intenta nuevamente.",
   "failed_to_create_company": "No se pudo crear la empresa. Por favor intenta nuevamente.",
   "failed_to_reset_password": "Error al restablecer la contraseña. Por favor intenta nuevamente.",
   "failed_to_update_company": "No se pudo actualizar la empresa. Por favor intenta nuevamente.",

@@ -204,6 +204,7 @@
   },
   "failed_send_recovery_email": "Failed to send recovery email. Please try again.",
   "failed_to_change_password": "Failed to change password. Please check your current password and try again.",
+  "incorrect_current_password": "The current password is incorrect. Please try again.",
   "failed_to_create_company": "Failed to create company. Please try again.",
   "failed_to_reset_password": "Failed to reset password. Please try again.",
   "failed_to_update_company": "Failed to update company. Please try again.",
