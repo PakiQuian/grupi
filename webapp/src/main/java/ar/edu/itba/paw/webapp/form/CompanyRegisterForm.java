@@ -33,7 +33,6 @@ public class CompanyRegisterForm {
     private String cbu;
 
     @NotNull
-    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
     private String imageUri;
 
     public String getName() {
