@@ -74,7 +74,7 @@ describe('useProductReviews', () => {
     await reviews.loadReviews();
     await flush();
 
-    expect(reviewListMock).toHaveBeenCalledWith(10, undefined);
+    expect(reviewListMock).toHaveBeenCalledWith(10, { page: 0 }, null);
     expect(reviews.items.value).toHaveLength(2);
     expect(reviews.userReviewId.value).toBe(1);
     expect(reviews.form.rating).toBe(4);

@@ -96,9 +96,17 @@ const poolFixture = {
   location: '/locations/3',
   price: 100,
   minQuantity: 10,
-  pendingRequestsSum: 1,
-  acceptedRequestsSum: 2,
-  deliveredRequestsSum: 0,
+  requestsStats: {
+    pendingCount: 0,
+    pendingSum: 1,
+    acceptedCount: 0,
+    acceptedSum: 2,
+    rejectedCount: 0,
+    deliveredCount: 0,
+    deliveredSum: 0,
+    acceptedOrDeliveredSum: 2,
+    productsCount: 0,
+  },
   status: PoolStatus.AVAILABLE,
 };
 
