@@ -55,10 +55,7 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Optional<Review> findByUserAndProduct(final int userId, final int productId) {
-        TypedQuery<Review> query = entityManager.createQuery(
-                "from Review where reviewer.id = :user_id and product.id = :product_id",
-                Review.class
-        );
+        TypedQuery<Review> query = entityManager.createQuery("from Review where reviewer.id = :user_id and product.id = :product_id", Review.class);
         query.setParameter("user_id", userId);
         query.setParameter("product_id", productId);
         return query.getResultList().stream().findFirst();

@@ -56,7 +56,7 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public Optional<Request> findFinishedByProductAndUser(int productId, int userId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.status = Pool.Status.FINISHED and status = Request.Status.DELIVERED and pool.product.id = :product_id and user.id = :user_id", Request.class);
+        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.status = 4 and status = 3 and pool.product.id = :product_id and user.id = :user_id", Request.class);
         query.setParameter("product_id", productId);
         query.setParameter("user_id", userId);
         return query.getResultList().stream().findFirst();
