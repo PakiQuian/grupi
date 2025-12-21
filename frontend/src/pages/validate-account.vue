@@ -75,7 +75,8 @@
                     :placeholder="$t('validation_token_placeholder')"
                     variant="outlined"
                     :disabled="validationSuccess"
-                    :rules="[rules.required]"
+                    :rules="[rules.required, rules.tokenError]"
+                    :error-messages="tokenFieldError"
                     prepend-inner-icon="mdi-key-variant"
                     class="mb-4"
                     density="comfortable"
@@ -112,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { userService } from '@/services';
@@ -144,10 +145,18 @@ const tokenRequested = ref(false);
 const validating = ref(false);
 const validationSuccess = ref(false);
 const error = ref<string | null>(null);
+const tokenFieldError = ref<string>('');
 
 const rules = {
   required: (value: string) => !!value || t('field_required'),
+  tokenError: () => !tokenFieldError.value || tokenFieldError.value,
 };
+
+watch(validationToken, () => {
+  if (tokenFieldError.value) {
+    tokenFieldError.value = '';
+  }
+});
 
 const requestToken = async () => {
   if (!authStore.userId) {
@@ -178,12 +187,16 @@ const validateAccount = async () => {
 
   validating.value = true;
   error.value = null;
+  tokenFieldError.value = '';
 
   try {
-    const authData = await userService.authenticate({
-      email: authStore.email,
-      password: validationToken.value,
-    });
+    const authData = await userService.authenticate(
+      {
+        email: authStore.email,
+        password: validationToken.value,
+      },
+      true,
+    );
 
     authStore.setAuthData(authData);
     await authStore.fetchUserCompanyAndLocation(authData.userId, authData.role);
@@ -196,9 +209,14 @@ const validateAccount = async () => {
     showSuccess('validation_success');
 
     router.push('/profile');
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : 'validation_failed';
-    showError('validation_failed');
+  } catch (err: any) {
+    if (err.response?.status === 401) {
+      tokenFieldError.value = err.response?.data?.message || t('invalid_validation_token');
+      error.value = null;
+    } else {
+      error.value = err instanceof Error ? err.message : t('validation_failed');
+      showError('validation_failed');
+    }
   } finally {
     validating.value = false;
   }

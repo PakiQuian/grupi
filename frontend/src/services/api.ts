@@ -45,10 +45,9 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const authStore = useAuthStore();
 
-    // Solo se da cuando cambiamos la contraseña por si el request tiró 401 con Authorization Basic (contraseña vieja errónea)
-    const isPasswordChangeRequest = originalRequest.skipTokenRefresh === true;
+    const skip401Handler = (originalRequest as any).skip401Handler === true;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !isPasswordChangeRequest) {
+    if (error.response?.status === 401 && !originalRequest._retry && !skip401Handler) {
       originalRequest._retry = true;
 
       if (authStore.refreshToken) {

@@ -81,7 +81,7 @@ export class UserService {
     }
   }
 
-  async authenticate(credentials: LoginCredentials): Promise<{
+  async authenticate(credentials: LoginCredentials, skip401Handler = false): Promise<{
     accessToken: string;
     refreshToken: string;
     userId: number;
@@ -96,7 +96,8 @@ export class UserService {
         Authorization: `Basic ${encodedCredentials}`,
         Accept: 'application/vnd.grupi.user.v1+json',
       },
-    });
+      skip401Handler,
+    } as any);
 
     const accessToken = response.headers['x-grupi-access-token'];
     const refreshToken = response.headers['x-grupi-refresh-token'];
@@ -218,7 +219,7 @@ export class UserService {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
       },
-      skipTokenRefresh: true,
+      skip401Handler: true,
     } as any);
   }
 

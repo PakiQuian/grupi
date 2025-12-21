@@ -231,6 +231,7 @@
   "invalid_or_expired_token": "Invalid or expired recovery token. Please request a new password reset.",
   "invalid_phone_format": "Invalid phone format (e.g., +1234567890)",
   "invalid_recovery_token": "Invalid recovery token",
+  "invalid_validation_token": "Invalid validation token. Please verify the code and try again.",
   "join_error": "Failed to join the pool. Please try again.",
   "language": "Language",
   "language.english": "English",

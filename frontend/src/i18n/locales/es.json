@@ -231,6 +231,7 @@
   "invalid_or_expired_token": "Código de recuperación inválido o expirado. Por favor solicita un nuevo restablecimiento de contraseña.",
   "invalid_phone_format": "Formato de teléfono inválido (ej: +1234567890)",
   "invalid_recovery_token": "Código de recuperación inválido",
+  "invalid_validation_token": "Código de validación inválido. Por favor verifica el código e intenta nuevamente.",
   "join_error": "Error al unirse al pool. Por favor, intenta de nuevo.",
   "language": "Idioma",
   "language.english": "English",
