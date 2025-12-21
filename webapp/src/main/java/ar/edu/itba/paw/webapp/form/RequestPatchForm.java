@@ -17,11 +17,6 @@ public class RequestPatchForm {
 
     private String finalPaymentUri;
 
-    @AssertTrue(message = "{atLeastOneField}")
-    public boolean isAtLeastOneFieldPresent() {
-        return quantity != null || status != null || downPaymentUri != null || finalPaymentUri != null;
-    }
-
     public Integer getQuantity() {
         return quantity;
     }

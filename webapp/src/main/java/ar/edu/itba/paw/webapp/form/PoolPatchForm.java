@@ -13,11 +13,6 @@ public class PoolPatchForm {
     @ValidPoolStatus
     private String status;
 
-    @AssertTrue(message = "{atLeastOneField}")
-    public boolean isAtLeastOneFieldPresent() {
-        return minQuantity != null || status != null;
-    }
-
     public Integer getMinQuantity() {
         return minQuantity;
     }

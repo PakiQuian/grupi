@@ -26,12 +26,6 @@ public class CompanyPatchForm {
 
     private Boolean validated;
 
-    @AssertTrue(message = "{atLeastOneField}")
-    public boolean isAtLeastOneFieldPresent() {
-        return address != null || email != null || phone != null 
-            || cbu != null || imageUri != null || validated != null;
-    }
-
     public String getAddress() {
         return address;
     }

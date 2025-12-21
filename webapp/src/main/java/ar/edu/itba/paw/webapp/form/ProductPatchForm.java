@@ -22,12 +22,6 @@ public class ProductPatchForm {
 
     private String imageUri;
 
-    @AssertTrue(message = "{atLeastOneField}")
-    public boolean isAtLeastOneFieldPresent() {
-        return name != null || description != null || price != null 
-            || categoryUri != null || imageUri != null;
-    }
-
     public String getName() {
         return name;
     }

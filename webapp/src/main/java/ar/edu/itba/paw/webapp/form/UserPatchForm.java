@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.form;
 
-import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -21,12 +20,6 @@ public class UserPatchForm {
     private String preferredLanguage;
 
     private Integer blockLevel;
-
-    @AssertTrue(message = "{atLeastOneField}")
-    public boolean isAtLeastOneFieldPresent() {
-        return firstName != null || lastName != null || locationUri != null 
-            || password != null || preferredLanguage != null || blockLevel != null;
-    }
 
     public String getFirstName() {
         return firstName;
