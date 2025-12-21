@@ -199,6 +199,29 @@ public class UserServiceImpl implements UserService {
         return userDao.filter(search, validated, page);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public boolean isSameLocation(final int userId, final String locationUri) {
+        final Optional<User> user = userDao.findById(userId);
+        if (user.isEmpty())
+            return false;
+
+        final User u = user.get();
+        final Location location = u.getLocation();
+
+        if (location == null && (locationUri == null || locationUri.isEmpty()))
+            return true;
+        if (location == null || locationUri == null || locationUri.isEmpty())
+            return false;
+
+        try {
+            final int locationIdFromUri = extractIdFromUri(locationUri);
+            return location.getId() == locationIdFromUri;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     private String generateToken(int hours) {
         String numbers = "0123456789";
         Random random = new Random();

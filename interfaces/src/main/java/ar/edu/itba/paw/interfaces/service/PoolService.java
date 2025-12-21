@@ -17,4 +17,11 @@ public interface PoolService {
 
     Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final Boolean desc);
 
+    // Validation methods to avoid lazy loading issues
+    boolean isPoolOwner(final int poolId, final int userId);
+
+    boolean canCreateRequest(final int poolId);
+
+    boolean canChangePoolStatus(final int poolId, final Pool.Status newStatus);
+
 }

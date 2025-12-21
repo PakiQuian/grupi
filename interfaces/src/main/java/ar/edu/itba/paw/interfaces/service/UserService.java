@@ -38,4 +38,7 @@ public interface UserService {
 
     Paginator<User> filter(final String search, final Boolean validated, final int page);
 
+    // Validation methods to avoid lazy loading issues
+    boolean isSameLocation(final int userId, final String locationUri);
+
 }

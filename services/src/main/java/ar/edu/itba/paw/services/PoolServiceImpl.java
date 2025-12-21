@@ -5,10 +5,12 @@ import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -16,6 +18,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -27,14 +30,16 @@ public class PoolServiceImpl implements PoolService {
     private final LocationService locationService;
     private final RequestService requestService;
     private final EmailService emailService;
+    private final UserService userService;
 
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
+    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService, final UserService userService) {
         this.poolDao = poolDao;
         this.productService = productService;
         this.locationService = locationService;
         this.requestService = requestService;
         this.emailService = emailService;
+        this.userService = userService;
     }
 
     @Transactional
@@ -82,6 +87,67 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final Boolean desc) {
         return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean isPoolOwner(final int poolId, final int userId) {
+        final Optional<Pool> pool = poolDao.findById(poolId);
+        if (pool.isEmpty())
+            return false;
+
+        final Pool p = pool.get();
+        final Product product = p.getProduct();
+        return productService.isProductOwner(product.getId(), userId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean canCreateRequest(final int poolId) {
+        final Optional<Pool> pool = poolDao.findById(poolId);
+        return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean canChangePoolStatus(final int poolId, final Pool.Status newStatus) {
+        final Optional<Pool> pool = poolDao.findById(poolId);
+        if (pool.isEmpty())
+            return false;
+
+        final Pool p = pool.get();
+
+        return switch (newStatus) {
+            case AVAILABLE -> canAwaitPool(p);
+            case PAUSED -> canPausePool(p);
+            case CANCELLED -> canCancelPool(p);
+            case DELIVERING -> canDeliverPool(p);
+            case FINISHED -> canFinishPool(p);
+        };
+    }
+
+    private boolean canAwaitPool(final Pool pool) {
+        if (pool.getStatus() == Pool.Status.DELIVERING && pool.getDeliveredRequestsCount() == 0)
+            return true;
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus());
+    }
+
+    private boolean canPausePool(final Pool pool) {
+        return pool.getStatus() == Pool.Status.AVAILABLE;
+    }
+
+    private boolean canCancelPool(final Pool pool) {
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
+                && pool.getAcceptedRequestsCount() == 0 && pool.getDeliveredRequestsCount() == 0;
+    }
+
+    private boolean canDeliverPool(final Pool pool) {
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
+                && pool.getAcceptedRequestsSum() >= pool.getMinQuantity();
+    }
+
+    private boolean canFinishPool(final Pool pool) {
+        return pool.getStatus() == Pool.Status.DELIVERING && pool.getAcceptedRequestsCount() == 0;
     }
 
     private void setStatus(final int id, final Pool.Status status) {

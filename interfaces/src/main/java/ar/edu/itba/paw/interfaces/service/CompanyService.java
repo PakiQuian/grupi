@@ -16,4 +16,7 @@ public interface CompanyService {
 
     Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page);
 
+    // Validation methods to avoid lazy loading issues
+    boolean isSameImage(final int companyId, final String imageUri);
+
 }
