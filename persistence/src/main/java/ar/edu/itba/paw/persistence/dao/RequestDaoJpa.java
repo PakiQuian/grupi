@@ -55,34 +55,31 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public Optional<Request> findByUserAndPool(int userId, int poolId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where user.id = :user_id and pool.id = :pool_id", Request.class);
+    public Optional<Request> findFinishedByProductAndUser(int productId, int userId) {
+        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.status = Pool.Status.FINISHED and status = Request.Status.DELIVERED and pool.product.id = :product_id and user.id = :user_id", Request.class);
+        query.setParameter("product_id", productId);
         query.setParameter("user_id", userId);
-        query.setParameter("pool_id", poolId);
+        return query.getResultList().stream().findFirst();
+    }
+
+    @Override
+    public Optional<Request> findByCompanyAndUser(int companyId, int userId) {
+        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.product.company.id = :company_id and user.id = :user_id", Request.class);
+        query.setParameter("company_id", companyId);
+        query.setParameter("user_id", userId);
         return query.getResultList().stream().findFirst();
     }
 
     @Override
     public Optional<Request> findByPayment(int paymentId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where downPayment.id = :downPaymentId or finalPayment.id = :finalPaymentId", Request.class);
-        query.setParameter("downPaymentId", paymentId);
-        query.setParameter("finalPaymentId", paymentId);
+        TypedQuery<Request> query = entityManager.createQuery("from Request where downPayment.id = :down_payment_id or finalPayment.id = :final_payment_id", Request.class);
+        query.setParameter("down_payment_id", paymentId);
+        query.setParameter("final_payment_id", paymentId);
         return query.getResultList().stream().findFirst();
     }
 
     @Override
-    public Paginator<Request> filter(
-            final String search,
-            final Integer companyId,
-            final Integer productId,
-            final String poolStatusStr,
-            final String requestStatusStr,
-            final Integer poolId,
-            final Integer userId,
-            final int page,
-            final String order,
-            final boolean desc
-    ) {
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT request.id FROM requests request ";
         String countQuerySql = "SELECT count(*) FROM requests request ";
 

@@ -151,6 +151,18 @@ public class RequestServiceImpl implements RequestService {
         return requestDao.findById(id);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<Request> findFinishedByProductAndUser(final int productId, final int userId) {
+        return requestDao.findFinishedByProductAndUser(productId, userId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<Request> findByCompanyAndUser(final int companyId, final int userId) {
+        return requestDao.findByCompanyAndUser(companyId, userId);
+    }
+
     @Override
     public Optional<Request> findByPayment(final int paymentId) {
         return requestDao.findByPayment(paymentId);

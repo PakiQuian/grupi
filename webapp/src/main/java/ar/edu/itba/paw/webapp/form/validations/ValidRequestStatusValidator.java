@@ -13,10 +13,8 @@ public class ValidRequestStatusValidator implements ConstraintValidator<ValidReq
 
     @Override
     public boolean isValid(String status, ConstraintValidatorContext constraintValidatorContext) {
-        // Status is optional in the form (only validated if provided)
-        if (status == null || status.isEmpty()) {
+        if (status == null || status.isEmpty())
             return true;
-        }
 
         try {
             Request.Status.valueOf(status);
