@@ -76,21 +76,8 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
-    setUser(rawUser: any) {
-      let finalId = rawUser.id;
-
-      if (!finalId && rawUser.self) {
-        const parts = rawUser.self.split('/');
-        const idStr = parts[parts.length - 1] || parts[parts.length - 2];
-        finalId = parseInt(idStr);
-      }
-
-      const cleanUser: User = {
-        ...rawUser,
-        id: finalId,
-      };
-
-      this.currentUser = cleanUser;
+    setUser(user: User) {
+      this.currentUser = user;
       this.error = null;
     },
 
@@ -164,9 +151,6 @@ export const useAuthStore = defineStore('auth', {
         const companiesLink = user.companyUri;
         const locationLink = user.locationUri;
 
-        const hadCompanyBefore = this.currentCompany !== null;
-        const previousCompanyValidated = this.currentCompany?.validated ?? false;
-
         if (isCompanyUser) {
           if (companiesLink) {
             try {
@@ -174,19 +158,19 @@ export const useAuthStore = defineStore('auth', {
 
               if (response.data) {
                 const currentCompanyValidated = response.data.validated ?? false;
+                this.setCompany(response.data);
 
-                if (hadCompanyBefore && !previousCompanyValidated && currentCompanyValidated) {
-                  try {
-                    const { role: newRole } = await this.refreshTokens();
+                if (currentCompanyValidated && this.refreshToken) {
+                  const isOldCompanyRole = role === UserRole.COMPANY_UNVERIFIED || role === UserRole.COMPANY_PENDING;
 
-                    await this.fetchUserCompanyAndLocation(userId, newRole);
-                    return;
-                  } catch (refreshError) {
-                    console.error('Failed to refresh tokens after company validation:', refreshError);
+                  if (isOldCompanyRole) {
+                    try {
+                      await this.refreshTokens();
+                    } catch (refreshError) {
+                      console.error('Failed to refresh tokens after company validation:', refreshError);
+                    }
                   }
                 }
-
-                this.setCompany(response.data);
               } else {
                 console.warn('User has company role but API returned no company.');
                 this.clearCompany();
