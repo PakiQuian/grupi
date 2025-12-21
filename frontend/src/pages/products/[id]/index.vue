@@ -486,8 +486,19 @@ const goBack = () => {
 };
 
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   loadProduct();
 });
+
+watch(
+  () => route.params.id,
+  (newId, oldId) => {
+    if (newId !== oldId && newId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadProduct();
+    }
+  },
+);
 
 const currentUserId = computed(() => authStore.currentUser?.id ?? authStore.userId ?? null);
 
