@@ -181,9 +181,11 @@ export class UserService {
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
-    await api.patch('/users', data, {
+    const encodedCredentials = btoa(`${data.email}:recover-password`);
+    await api.patch('/users', {}, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
+        'X-Grupi-Intent': 'recover-password',
+        Authorization: `Basic ${encodedCredentials}`,
       },
     });
   }
@@ -241,7 +243,7 @@ export class UserService {
       {},
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.user.validation.v1+json',
+          'X-Grupi-Intent': 'resend-validation',
         },
       },
     );

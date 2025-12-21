@@ -60,6 +60,13 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Basic ")) {
+            final String intentHeader = request.getHeader("X-Grupi-Intent");
+            if ("recover-password".equalsIgnoreCase(intentHeader)) {
+                // El recover password ya lo manejó el UserIntentFilter
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             try {
                 handleBasicAuth(authHeader, request, response);
             } catch (BadCredentialsException e) {

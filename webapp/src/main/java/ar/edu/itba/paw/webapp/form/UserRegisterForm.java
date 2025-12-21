@@ -33,8 +33,10 @@ public class UserRegisterForm {
     @Size(min = 1, max = 30)
     private String lastName;
 
+    @NotNull
     private String locationUri;
 
+    @NotNull
     private Boolean isCompany;
 
     @Pattern(regexp = "en|es")

@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.filters.UserIntentFilter;
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.UserPatchForm;
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
+import javax.ws.rs.BadRequestException;
 import java.util.Base64;
 import java.util.List;
 
@@ -51,7 +53,6 @@ public class UserController {
         List<UserDto> users = paginator.getList().stream().map(UserDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(users) {
-
                 }).header("X-Total-Count", paginator.getTotalItems())
                 .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
                 .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
@@ -104,26 +105,26 @@ public class UserController {
     @Path("/{user_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
     @PreAuthorize("hasRole('ADMIN') or (isAuthenticated() and @accessValidator.isUserSelf(principal, #userId))")
-    public Response patchUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserPatchForm form, @Context final HttpServletRequest request) {
+    public Response patchUser(
+            @PathParam("user_id") final int userId,
+            @Valid final UserPatchForm form,
+            @Context final HttpServletRequest request
+    ) {
+        // Analizamos acá el user intent para aprovechar el chequeo de seguridad
+        final String intent = (String) request.getAttribute(UserIntentFilter.INTENT_ATTRIBUTE);
+        if (UserIntentFilter.INTENT_RESEND_VALIDATION.equals(intent)) {
+            userService.resendValidationEmail(userId);
+            LOGGER.info("Validation email resent for user: {}", userId);
+            return Response.noContent().build();
+        }
+
+        if (form == null)
+            throw new BadRequestException("Request body is required for user update");
+
         userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage(), form.getBlockLevel());
         LOGGER.info("User patched: {}", userId);
         return Response.noContent().build();
     }
 
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_VALIDATION_JSON)
-    @PreAuthorize("isAuthenticated() and @accessValidator.isUserSelf(principal, #userId)")
-    public Response resendValidationEmail(@PathParam("user_id") final int userId) {
-        userService.resendValidationEmail(userId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Consumes(CustomMediaType.APPLICATION_USER_RECOVER_PASSWORD_JSON)
-    public Response sendRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
-        userService.sendRecoverPasswordToken(form.getEmail());
-        return Response.noContent().build();
-    }
 
 }
