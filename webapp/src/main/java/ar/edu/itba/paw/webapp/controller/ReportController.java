@@ -63,25 +63,14 @@ public class ReportController {
         return r.build();
     }
 
-    @GET
-    @Path("/{report_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_REPORT_JSON)
-    public Response getReport(
-            @PathParam("user_id") final int userId,
-            @PathParam("report_id") final int reportId,
-            @Context final Request request
-    ) {
-        final Report report = reportService.findById(reportId).orElseThrow(ReportNotFoundException::new);
-        return Response.ok(ReportDto.fromReport(uriInfo, userId, report)).build();
-    }
-
     @POST
     @Consumes(CustomMediaType.APPLICATION_REPORT_JSON)
     public Response createReport(@PathParam("user_id") final int userId, @Valid @NotNull final ReportForm form) {
         final User currentUser = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        if (currentUser.getCompany() == null) {
+
+        if (currentUser.getCompany() == null)
             throw new UserNotAssociatedWithCompanyException();
-        }
+
         final Report report = reportService.create(form.getDescription(), currentUser.getCompany(), userId);
         LOGGER.info("Report created: {}", report.getId());
         return Response.created(

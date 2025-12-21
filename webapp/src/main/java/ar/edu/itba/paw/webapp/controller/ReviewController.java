@@ -64,18 +64,6 @@ public class ReviewController {
         return r.build();
     }
 
-    @GET
-    @Path("/{review_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response getReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId,
-            @Context final Request request
-    ) {
-        final Review review = reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
-        return Response.ok(ReviewDto.fromReview(uriInfo, productId, review)).build();
-    }
-
     @POST
     @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
     public Response createReview(@PathParam("product_id") final int productId, @Valid @NotNull final ReviewForm form) {
@@ -95,11 +83,7 @@ public class ReviewController {
     @PATCH
     @Path("/{review_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response editReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId,
-            @Valid @NotNull final ReviewForm form
-    ) {
+    public Response updateReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId, @Valid @NotNull final ReviewForm form) {
         reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
         reviewService.edit(reviewId, form.getDescription(), form.getRating());
         LOGGER.info("Review edited: {}", reviewId);
@@ -108,10 +92,7 @@ public class ReviewController {
 
     @DELETE
     @Path("/{review_id:\\d+}")
-    public Response deleteReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId
-    ) {
+    public Response deleteReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId) {
         reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
         reviewService.delete(reviewId);
         LOGGER.info("Review deleted: {}", reviewId);

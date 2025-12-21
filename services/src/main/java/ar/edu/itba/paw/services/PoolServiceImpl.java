@@ -4,11 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.EmailService;
-import ar.edu.itba.paw.interfaces.service.LocationService;
-import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
@@ -53,19 +49,18 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public void edit(final int id, final int minQuantity) {
-        poolDao.edit(id, minQuantity);
-    }
-
-    @Transactional
-    @Override
-    public void patchPool(final int id, final Integer minQuantity, final Pool.Status status) {
+    public void edit(final int id, final Integer minQuantity, final String statusStr) {
         if (minQuantity != null) {
             poolDao.edit(id, minQuantity);
         }
 
-        if (status != null) {
-            setStatus(id, status);
+        if (statusStr != null) {
+            try {
+                final Pool.Status status = Pool.Status.valueOf(statusStr);
+                setStatus(id, status);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Invalid Pool Status");
+            }
         }
     }
 
@@ -77,9 +72,19 @@ public class PoolServiceImpl implements PoolService {
         poolDao.setStatus(id, Pool.Status.CANCELLED);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     @Override
-    public void setStatus(final int id, final Pool.Status status) {
+    public Optional<Pool> findById(final int id) {
+        return poolDao.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final Boolean desc) {
+        return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
+    }
+
+    private void setStatus(final int id, final Pool.Status status) {
         final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
         poolDao.setStatus(id, status);
 
@@ -102,18 +107,6 @@ public class PoolServiceImpl implements PoolService {
             }
             break;
         }
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Optional<Pool> findById(final int id) {
-        return poolDao.findById(id);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final Boolean desc) {
-        return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
     }
 
     private void preloadPoolRequests(final Pool pool) {

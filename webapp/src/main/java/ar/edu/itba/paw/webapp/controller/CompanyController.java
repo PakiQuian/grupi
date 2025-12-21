@@ -5,7 +5,6 @@ import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
@@ -88,9 +87,9 @@ public class CompanyController {
     @PATCH
     @Path("/{company_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @PreAuthorize("isAuthenticated()")
-    public Response patchCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyPatchForm form) {
-        companyService.patchCompany(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), form.getValidated());
+    @PreAuthorize("@accessValidator.canUpdateCompany(principal, #companyId, #form)")
+    public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyPatchForm form) {
+        companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), form.getValidated());
         LOGGER.info("Company patched: {}", companyId);
         return Response.noContent().build();
     }

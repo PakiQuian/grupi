@@ -47,18 +47,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image) {
-        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        final Document finalImage = image != null ? image : company.getImage();
-        if (finalImage != null && !finalImage.isPublic()) {
-            throw new InvalidDocumentVisibilityException();
-        }
-        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, finalImage);
-    }
-
-    @Transactional
-    @Override
-    public void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated) {
+    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
         final String finalAddress = address != null ? address : company.getAddress();
         final String finalEmail = email != null ? email : company.getEmail();
@@ -80,13 +69,6 @@ public class CompanyServiceImpl implements CompanyService {
         }
 
         companyDao.edit(id, finalAddress, finalEmail, finalPhone, finalValidated, finalCbu, finalImage);
-    }
-
-    @Transactional
-    @Override
-    public void validate(final int id) {
-        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getImage());
     }
 
     @Transactional(readOnly = true)

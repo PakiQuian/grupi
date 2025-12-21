@@ -48,15 +48,6 @@ export class RequestService {
     };
   }
 
-  async getById(id: number): Promise<Request> {
-    const response = await api.get(`/requests/${id}`, {
-      headers: {
-        Accept: 'application/vnd.grupi.request.v1+json',
-      },
-    });
-    return response.data;
-  }
-
   async create(poolUri: string, quantity: number): Promise<void> {
     await api.post(
       '/requests',

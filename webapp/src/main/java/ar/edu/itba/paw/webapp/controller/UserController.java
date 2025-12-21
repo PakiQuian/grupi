@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
+import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.filters.UserIntentFilter;
@@ -23,7 +24,6 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import javax.ws.rs.BadRequestException;
-import java.util.Base64;
 import java.util.List;
 
 @Path("/api/users")
@@ -36,10 +36,12 @@ public class UserController {
     private UriInfo uriInfo;
 
     private final UserService userService;
+    private final AccessValidator accessValidator;
 
     @Autowired
-    public UserController(final UserService userService) {
+    public UserController(final UserService userService, final AccessValidator accessValidator) {
         this.userService = userService;
+        this.accessValidator = accessValidator;
     }
 
     @GET
@@ -104,8 +106,8 @@ public class UserController {
     @PATCH
     @Path("/{user_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @PreAuthorize("hasRole('ADMIN') or (isAuthenticated() and @accessValidator.isUserSelf(principal, #userId))")
-    public Response patchUser(
+    @PreAuthorize("@accessValidator.canUpdateUser(principal, #userId, #form)")
+    public Response updateUser(
             @PathParam("user_id") final int userId,
             @Valid final UserPatchForm form,
             @Context final HttpServletRequest request

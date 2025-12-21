@@ -2,12 +2,9 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
 import ar.edu.itba.paw.webapp.form.PoolForm;
 import ar.edu.itba.paw.webapp.form.PoolPatchForm;
@@ -33,15 +30,10 @@ public class PoolController {
     private UriInfo uriInfo;
 
     private final PoolService poolService;
-    private final AccessValidator accessValidator;
 
     @Autowired
-    public PoolController(
-            final PoolService poolService,
-            final AccessValidator accessValidator
-    ) {
+    public PoolController(final PoolService poolService) {
         this.poolService = poolService;
-        this.accessValidator = accessValidator;
     }
 
     @GET
@@ -59,22 +51,11 @@ public class PoolController {
             @QueryParam("order_by") @DefaultValue("products_requested_count") final String orderBy,
             @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
-        Paginator<Pool> paginator = poolService.filter(
-                productId,
-                search,
-                statusStr,
-                companyId,
-                priceMin,
-                priceMax,
-                locationId,
-                categoryId,
-                page,
-                orderBy,
-                desc
-        );
+        Paginator<Pool> paginator = poolService.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc);
         List<PoolDto> pools = paginator.getList().stream().map(PoolDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
-        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(pools) {})
+        Response.ResponseBuilder r = Response.ok(new GenericEntity<>(pools) {
+                })
                 .header("X-Total-Count", String.valueOf(paginator.getTotalItems()))
                 .link(uriBuilder.clone().replaceQueryParam("page", 0).build(), "first")
                 .link(uriBuilder.clone().replaceQueryParam("page", paginator.getLastPage()).build(), "last");
@@ -97,35 +78,19 @@ public class PoolController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
+    @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri)")
     public Response createPool(@Valid @NotNull final PoolForm form) {
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductUri(), form.getLocationUri());
         LOGGER.info("Pool created: {}", pool.getId());
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId()))
-                .build()).build();
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{pool_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @PreAuthorize("isAuthenticated()")
-    public Response patchPool(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolPatchForm form) {
-        final ar.edu.itba.paw.webapp.auth.AuthUser currentUser = (ar.edu.itba.paw.webapp.auth.AuthUser) org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-
-        Pool.Status status = null;
-        if (form.getStatus() != null) {
-            status = Pool.Status.valueOf(form.getStatus());
-            if (!accessValidator.canChangePoolStatus(String.valueOf(poolId), form.getStatus())) {
-                throw new IllegalStateException("Invalid status transition");
-            }
-        }
-
-        if (form.getMinQuantity() != null) {
-            if (!accessValidator.canEditPool(String.valueOf(poolId))) {
-                throw new IllegalStateException("Pool cannot be edited in current state");
-            }
-        }
-
-        poolService.patchPool(poolId, form.getMinQuantity(), status);
+    @PreAuthorize("@accessValidator.canUpdatePool(#poolId, #form)")
+    public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolPatchForm form) {
+        poolService.edit(poolId, form.getMinQuantity(), form.getStatus());
         LOGGER.info("Pool patched: {}", poolId);
         return Response.noContent().build();
     }

@@ -29,10 +29,7 @@ public class ProductController {
     private final UserService userService;
 
     @Autowired
-    public ProductController(
-            final ProductService productService,
-            final UserService userService
-    ) {
+    public ProductController(final ProductService productService, final UserService userService) {
         this.productService = productService;
         this.userService = userService;
     }
@@ -94,7 +91,7 @@ public class ProductController {
     @PATCH
     @Path("/{product_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
-    public Response patchProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
+    public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
         productService.patchProduct(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
         return Response.noContent().build();
     }
