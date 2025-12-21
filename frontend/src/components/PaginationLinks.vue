@@ -11,7 +11,7 @@
         <span v-if="showText" class="ml-2 d-none d-sm-inline">{{ $t('pagination.previous') }}</span>
       </v-btn>
 
-      <div class="pagination-info px-4">
+      <div v-if="showText" class="pagination-info px-4">
         <span class="text-body-1 font-weight-medium">
           {{ currentPageDisplay }}
         </span>
@@ -26,6 +26,11 @@
         <span v-if="showText" class="mr-2 d-none d-sm-inline">{{ $t('pagination.last') }}</span>
         <v-icon>mdi-page-last</v-icon>
       </v-btn>
+    </div>
+    <div v-if="!showText && currentPageDisplay" class="pagination-info-below">
+      <span class="text-body-1 font-weight-medium">
+        {{ currentPageDisplay }}
+      </span>
     </div>
   </div>
 </template>
@@ -57,10 +62,7 @@ const hasAnyLink = computed(() => {
 
 const currentPageDisplay = computed(() => {
   if (props.currentPage && props.totalPages) {
-    if (props.showText) {
-      return t('pagination.current_page', { current: props.currentPage, total: props.totalPages });
-    }
-    return `${props.currentPage} / ${props.totalPages}`;
+    return t('pagination.current_page', { current: props.currentPage, total: props.totalPages });
   }
   return '';
 });
@@ -90,6 +92,11 @@ const navigateToLink = (url?: string) => {
 .pagination-info {
   min-width: 100px;
   text-align: center;
+}
+
+.pagination-info-below {
+  text-align: center;
+  padding-top: 0.5rem;
 }
 
 @media (max-width: 600px) {

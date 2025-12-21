@@ -491,7 +491,7 @@ onMounted(() => {
 });
 
 watch(
-  () => route.params.id,
+  () => (route.params as { id?: string }).id,
   (newId, oldId) => {
     if (newId !== oldId && newId) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
