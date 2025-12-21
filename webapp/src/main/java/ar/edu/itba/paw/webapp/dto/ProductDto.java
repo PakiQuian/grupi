@@ -14,11 +14,7 @@ public class ProductDto {
     private String description;
     private double price;
     private double rating;
-    private int fiveStars;
-    private int fourStars;
-    private int threeStars;
-    private int twoStars;
-    private int oneStar;
+    private RatingsDto ratings;
 
     private URI selfUri;
     private URI imageUri;
@@ -39,11 +35,13 @@ public class ProductDto {
         dto.description = product.getDescription();
         dto.price = product.getPrice();
         dto.rating = product.getRating();
-        dto.fiveStars = product.getFiveStars();
-        dto.fourStars = product.getFourStars();
-        dto.threeStars = product.getThreeStars();
-        dto.twoStars = product.getTwoStars();
-        dto.oneStar = product.getOneStar();
+        dto.ratings = new RatingsDto(
+                product.getOneStar(),
+                product.getTwoStars(),
+                product.getThreeStars(),
+                product.getFourStars(),
+                product.getFiveStars()
+        );
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
@@ -95,44 +93,12 @@ public class ProductDto {
         this.rating = rating;
     }
 
-    public int getFiveStars() {
-        return fiveStars;
+    public RatingsDto getRatings() {
+        return ratings;
     }
 
-    public void setFiveStars(int fiveStars) {
-        this.fiveStars = fiveStars;
-    }
-
-    public int getFourStars() {
-        return fourStars;
-    }
-
-    public void setFourStars(int fourStars) {
-        this.fourStars = fourStars;
-    }
-
-    public int getThreeStars() {
-        return threeStars;
-    }
-
-    public void setThreeStars(int threeStars) {
-        this.threeStars = threeStars;
-    }
-
-    public int getTwoStars() {
-        return twoStars;
-    }
-
-    public void setTwoStars(int twoStars) {
-        this.twoStars = twoStars;
-    }
-
-    public int getOneStar() {
-        return oneStar;
-    }
-
-    public void setOneStar(int oneStar) {
-        this.oneStar = oneStar;
+    public void setRatings(RatingsDto ratings) {
+        this.ratings = ratings;
     }
 
     public URI getSelfUri() {
@@ -185,7 +151,7 @@ public class ProductDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, fiveStars, fourStars, threeStars, twoStars, oneStar, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
+        return Objects.hash(id, name, description, price, rating, ratings, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

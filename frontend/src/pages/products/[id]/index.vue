@@ -373,13 +373,13 @@ const reviewFormSubtitle = computed(() => (hasUserReview.value ? t('product_deta
 const reviewCount = computed(() => reviewItems.value.length);
 
 const aggregatedDistribution = computed(() => {
-  if (!product.value) {
+  if (!product.value || !product.value.ratings) {
     return {
       total: 0,
       counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<number, number>,
     };
   }
-  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value as any;
+  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value.ratings;
   return {
     total: oneStar + twoStars + threeStars + fourStars + fiveStars,
     counts: {

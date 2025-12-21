@@ -658,13 +658,13 @@ const createdDate = computed(() => {
 });
 
 const filledUnits = computed(() => {
-  if (!pool.value) return 0;
-  return (pool.value.acceptedRequestsSum || 0) + (pool.value.deliveredRequestsSum || 0);
+  if (!pool.value?.requestsStats) return 0;
+  return (pool.value.requestsStats.acceptedSum || 0) + (pool.value.requestsStats.deliveredSum || 0);
 });
 
 const pendingUnits = computed(() => {
-  if (!pool.value) return 0;
-  return pool.value.pendingRequestsSum || 0;
+  if (!pool.value?.requestsStats) return 0;
+  return pool.value.requestsStats.pendingSum || 0;
 });
 
 const totalUnits = computed(() => filledUnits.value + pendingUnits.value);
@@ -699,11 +699,11 @@ const canStartDelivery = computed(() => {
 });
 
 const canCancel = computed(() => {
-  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && (pool.value?.acceptedRequestsCount || 0) === 0 && (pool.value?.deliveredRequestsCount || 0) === 0;
+  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && (pool.value?.requestsStats?.acceptedCount || 0) === 0 && (pool.value?.requestsStats?.deliveredCount || 0) === 0;
 });
 
 const canFinish = computed(() => {
-  return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.acceptedRequestsCount || 0) === 0;
+  return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.requestsStats?.acceptedCount || 0) === 0;
 });
 
 const poolStatusBadge = computed(() => {
@@ -885,10 +885,10 @@ const loadPool = async () => {
     const fetched = await poolService.getById(id);
     pool.value = fetched;
 
-    pendingRequestsCount.value = fetched.pendingRequestsCount || 0;
-    acceptedRequestsCount.value = fetched.acceptedRequestsCount || 0;
-    deliveredRequestsCount.value = fetched.deliveredRequestsCount || 0;
-    rejectedRequestsCount.value = fetched.rejectedRequestsCount || 0;
+    pendingRequestsCount.value = fetched.requestsStats?.pendingCount || 0;
+    acceptedRequestsCount.value = fetched.requestsStats?.acceptedCount || 0;
+    deliveredRequestsCount.value = fetched.requestsStats?.deliveredCount || 0;
+    rejectedRequestsCount.value = fetched.requestsStats?.rejectedCount || 0;
 
     const fetchedProduct = fetched.productUri ? await productsStore.fetch(fetched.productUri) : null;
     product.value = fetchedProduct;

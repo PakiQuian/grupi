@@ -16,15 +16,7 @@ public class PoolDto {
     private Date createdAt;
     private int downPayment;
     private double price;
-    private int acceptedOrDeliveredRequestsSum;
-    private int productsRequestedCount;
-    private int pendingRequestsCount;
-    private int pendingRequestsSum;
-    private int acceptedRequestsCount;
-    private int acceptedRequestsSum;
-    private int rejectedRequestsCount;
-    private int deliveredRequestsCount;
-    private int deliveredRequestsSum;
+    private RequestsStatsDto requestsStats;
 
     private URI selfUri;
     private URI productUri;
@@ -44,15 +36,17 @@ public class PoolDto {
         dto.createdAt = pool.getCreatedAt();
         dto.downPayment = pool.getDownPayment();
         dto.price = pool.getPrice();
-        dto.acceptedOrDeliveredRequestsSum = pool.getAcceptedOrDeliveredRequestsSum();
-        dto.productsRequestedCount = pool.getProductsRequestedCount();
-        dto.pendingRequestsCount = pool.getPendingRequestsCount();
-        dto.pendingRequestsSum = pool.getPendingRequestsSum();
-        dto.acceptedRequestsCount = pool.getAcceptedRequestsCount();
-        dto.acceptedRequestsSum = pool.getAcceptedRequestsSum();
-        dto.rejectedRequestsCount = pool.getRejectedRequestsCount();
-        dto.deliveredRequestsCount = pool.getDeliveredRequestsCount();
-        dto.deliveredRequestsSum = pool.getDeliveredRequestsSum();
+        dto.requestsStats = new RequestsStatsDto(
+                pool.getPendingRequestsCount(),
+                pool.getPendingRequestsSum(),
+                pool.getAcceptedRequestsCount(),
+                pool.getAcceptedRequestsSum(),
+                pool.getRejectedRequestsCount(),
+                pool.getDeliveredRequestsCount(),
+                pool.getDeliveredRequestsSum(),
+                pool.getAcceptedOrDeliveredRequestsSum(),
+                pool.getProductsRequestedCount()
+        );
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build();
         dto.productUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(pool.getProduct().getId())).build();
@@ -110,76 +104,12 @@ public class PoolDto {
         this.price = price;
     }
 
-    public int getAcceptedOrDeliveredRequestsSum() {
-        return acceptedOrDeliveredRequestsSum;
+    public RequestsStatsDto getRequestsStats() {
+        return requestsStats;
     }
 
-    public void setAcceptedOrDeliveredRequestsSum(int acceptedOrDeliveredRequestsSum) {
-        this.acceptedOrDeliveredRequestsSum = acceptedOrDeliveredRequestsSum;
-    }
-
-    public int getProductsRequestedCount() {
-        return productsRequestedCount;
-    }
-
-    public void setProductsRequestedCount(int productsRequestedCount) {
-        this.productsRequestedCount = productsRequestedCount;
-    }
-
-    public int getPendingRequestsCount() {
-        return pendingRequestsCount;
-    }
-
-    public void setPendingRequestsCount(int pendingRequestsCount) {
-        this.pendingRequestsCount = pendingRequestsCount;
-    }
-
-    public int getPendingRequestsSum() {
-        return pendingRequestsSum;
-    }
-
-    public void setPendingRequestsSum(int pendingRequestsSum) {
-        this.pendingRequestsSum = pendingRequestsSum;
-    }
-
-    public int getAcceptedRequestsCount() {
-        return acceptedRequestsCount;
-    }
-
-    public void setAcceptedRequestsCount(int acceptedRequestsCount) {
-        this.acceptedRequestsCount = acceptedRequestsCount;
-    }
-
-    public int getAcceptedRequestsSum() {
-        return acceptedRequestsSum;
-    }
-
-    public void setAcceptedRequestsSum(int acceptedRequestsSum) {
-        this.acceptedRequestsSum = acceptedRequestsSum;
-    }
-
-    public int getRejectedRequestsCount() {
-        return rejectedRequestsCount;
-    }
-
-    public void setRejectedRequestsCount(int rejectedRequestsCount) {
-        this.rejectedRequestsCount = rejectedRequestsCount;
-    }
-
-    public int getDeliveredRequestsCount() {
-        return deliveredRequestsCount;
-    }
-
-    public void setDeliveredRequestsCount(int deliveredRequestsCount) {
-        this.deliveredRequestsCount = deliveredRequestsCount;
-    }
-
-    public int getDeliveredRequestsSum() {
-        return deliveredRequestsSum;
-    }
-
-    public void setDeliveredRequestsSum(int deliveredRequestsSum) {
-        this.deliveredRequestsSum = deliveredRequestsSum;
+    public void setRequestsStats(RequestsStatsDto requestsStats) {
+        this.requestsStats = requestsStats;
     }
 
     public URI getSelfUri() {
@@ -216,7 +146,7 @@ public class PoolDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, acceptedOrDeliveredRequestsSum, productsRequestedCount, pendingRequestsCount, pendingRequestsSum, acceptedRequestsCount, acceptedRequestsSum, rejectedRequestsCount, deliveredRequestsCount, deliveredRequestsSum, selfUri, productUri, locationUri, requestsUri);
+        return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, requestsStats, selfUri, productUri, locationUri, requestsUri);
     }
 
 }

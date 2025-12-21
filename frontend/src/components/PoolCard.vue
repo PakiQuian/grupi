@@ -93,7 +93,7 @@
         </v-progress-linear>
 
         <p class="text-center text-medium-emphasis ma-0 text-caption" :title="$t('pool_progress_legend')" style="user-select: none">
-          {{ enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} / {{ enrichedPool.pool.pendingRequestsSum + enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} /
+          {{ enrichedPool.pool.requestsStats.acceptedSum + enrichedPool.pool.requestsStats.deliveredSum }} / {{ enrichedPool.pool.requestsStats.pendingSum + enrichedPool.pool.requestsStats.acceptedSum + enrichedPool.pool.requestsStats.deliveredSum }} /
           {{ enrichedPool.pool.minQuantity }}
         </p>
       </div>
@@ -139,13 +139,15 @@ const locationText = computed(() => {
 });
 
 const acceptedPercentage = computed(() => {
-  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
-  return ((props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum) * 100) / total;
+  const stats = props.enrichedPool.pool.requestsStats;
+  const total = Math.max(stats.pendingSum + stats.acceptedSum + stats.deliveredSum, props.enrichedPool.pool.minQuantity);
+  return ((stats.acceptedSum + stats.deliveredSum) * 100) / total;
 });
 
 const pendingPercentage = computed(() => {
-  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
-  return (props.enrichedPool.pool.pendingRequestsSum * 100) / total;
+  const stats = props.enrichedPool.pool.requestsStats;
+  const total = Math.max(stats.pendingSum + stats.acceptedSum + stats.deliveredSum, props.enrichedPool.pool.minQuantity);
+  return (stats.pendingSum * 100) / total;
 });
 
 const hasAccepted = computed(() => acceptedPercentage.value > 0);
