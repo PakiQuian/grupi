@@ -28,7 +28,7 @@ public interface UserService {
 
     void updatePreferredLanguage(final int id, final String language);
 
-    void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language);
+    void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel);
 
     Optional<User> getCurrentUser();
 

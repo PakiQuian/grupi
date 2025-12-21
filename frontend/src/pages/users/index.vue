@@ -257,7 +257,8 @@ const openBlockDialog = (enrichedUser: EnrichedUser) => {
 };
 
 const handleBlockUser = async (userId: number) => {
-  await blockUser(userId);
+  const currentBlockLevel = selectedUser.value?.user.blockLevel ?? 0;
+  await blockUser(userId, currentBlockLevel);
   blockDialogOpen.value = false;
   selectedUser.value = null;
 };

@@ -105,7 +105,7 @@ public class UserController {
     @Consumes(MediaType.APPLICATION_JSON)
     @PreAuthorize("hasRole('ADMIN') or (isAuthenticated() and @accessValidator.isUserSelf(principal, #userId))")
     public Response patchUser(@PathParam("user_id") final int userId, @Valid @NotNull final UserPatchForm form, @Context final HttpServletRequest request) {
-        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage());
+        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage(), form.getBlockLevel());
         LOGGER.info("User patched: {}", userId);
         return Response.noContent().build();
     }
@@ -123,23 +123,6 @@ public class UserController {
     @Consumes(CustomMediaType.APPLICATION_USER_RECOVER_PASSWORD_JSON)
     public Response sendRecoverPasswordToken(@Valid @NotNull final RecoverPasswordEmailForm form) {
         userService.sendRecoverPasswordToken(form.getEmail());
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_RECOVER_PASSWORD_JSON)
-    public Response recoverPassword(@PathParam("user_id") final int userId, @Valid @NotNull final RecoverPasswordForm form) {
-        userService.recoverPassword(userId, form.getPassword());
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{user_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_USER_BLOCK_JSON)
-    @PreAuthorize("hasRole('ADMIN')")
-    public Response blockUser(@PathParam("user_id") final int userId) {
-        userService.blockUser(userId);
         return Response.noContent().build();
     }
 

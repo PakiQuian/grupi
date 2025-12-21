@@ -20,10 +20,12 @@ public class UserPatchForm {
     @Pattern(regexp = "en|es")
     private String preferredLanguage;
 
+    private Integer blockLevel;
+
     @AssertTrue(message = "{atLeastOneField}")
     public boolean isAtLeastOneFieldPresent() {
         return firstName != null || lastName != null || locationUri != null 
-            || password != null || preferredLanguage != null;
+            || password != null || preferredLanguage != null || blockLevel != null;
     }
 
     public String getFirstName() {
@@ -64,6 +66,14 @@ public class UserPatchForm {
 
     public void setPreferredLanguage(String preferredLanguage) {
         this.preferredLanguage = preferredLanguage;
+    }
+
+    public Integer getBlockLevel() {
+        return blockLevel;
+    }
+
+    public void setBlockLevel(Integer blockLevel) {
+        this.blockLevel = blockLevel;
     }
 }
 

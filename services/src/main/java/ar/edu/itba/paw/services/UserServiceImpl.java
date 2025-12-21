@@ -135,7 +135,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language) {
+    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel) {
         final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
 
         if (firstName != null || lastName != null || locationUri != null) {
@@ -157,6 +157,18 @@ public class UserServiceImpl implements UserService {
                 throw new IllegalArgumentException("Invalid language");
             }
             userDao.updatePreferredLanguage(id, language);
+        }
+
+        if (blockLevel != null && !blockLevel.equals(user.getBlockLevel())) {
+            Date blockedUntil = switch (blockLevel) {
+                case 0 -> null;
+                case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
+                case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
+                case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
+                case 4 -> null;
+                default -> throw new IllegalStateException("Unexpected blockLevel value: " + blockLevel);
+            };
+            userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
         }
     }
 

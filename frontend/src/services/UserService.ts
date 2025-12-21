@@ -205,7 +205,6 @@ export class UserService {
 
     await api.patch(`/users/${userId}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
         Authorization: `Basic ${encodedCredentials}`,
       },
     });
@@ -231,16 +230,9 @@ export class UserService {
     await api.patch(`/users/${userId}`, { preferredLanguage: language });
   }
 
-  async blockUser(userId: number): Promise<void> {
-    await api.patch(
-      `/users/${userId}`,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.user.block.v1+json',
-        },
-      },
-    );
+  async blockUser(userId: number, currentBlockLevel: number): Promise<void> {
+    const newBlockLevel = Math.min(currentBlockLevel + 1, 4);
+    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel });
   }
 
   async requestValidationEmail(userId: number): Promise<void> {
