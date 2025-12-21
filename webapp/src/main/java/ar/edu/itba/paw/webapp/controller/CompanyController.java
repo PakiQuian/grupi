@@ -37,9 +37,7 @@ public class CompanyController {
     private final UserService userService;
 
     @Autowired
-    public CompanyController(
-            final CompanyService companyService,
-            final UserService userService) {
+    public CompanyController(final CompanyService companyService, final UserService userService) {
         this.companyService = companyService;
         this.userService = userService;
     }
@@ -92,18 +90,8 @@ public class CompanyController {
     @Consumes(MediaType.APPLICATION_JSON)
     @PreAuthorize("isAuthenticated()")
     public Response patchCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyPatchForm form) {
-        companyService.patchCompany(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri());
+        companyService.patchCompany(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), form.getValidated());
         LOGGER.info("Company patched: {}", companyId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{company_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_COMPANY_VALIDATION_JSON)
-    @PreAuthorize("hasRole('ADMIN')")
-    public Response validateCompany(@PathParam("company_id") final int companyId) {
-        final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
-        companyService.validate(company.getId());
         return Response.noContent().build();
     }
 

@@ -84,15 +84,7 @@ export class CompanyService {
   }
 
   async validate(id: number): Promise<void> {
-    await api.patch(
-      `/companies/${id}`,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.company.validation.v1+json',
-        },
-      },
-    );
+    await api.patch(`/companies/${id}`, { validated: true });
   }
 }
 

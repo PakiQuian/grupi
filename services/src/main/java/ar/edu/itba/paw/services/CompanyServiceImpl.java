@@ -58,7 +58,7 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional
     @Override
-    public void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri) {
+    public void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
         final String finalAddress = address != null ? address : company.getAddress();
         final String finalEmail = email != null ? email : company.getEmail();
@@ -74,7 +74,12 @@ public class CompanyServiceImpl implements CompanyService {
             }
         }
 
-        companyDao.edit(id, finalAddress, finalEmail, finalPhone, company.isValidated(), finalCbu, finalImage);
+        boolean finalValidated = company.isValidated();
+        if (validated != null && validated && !company.isValidated()) {
+            finalValidated = true;
+        }
+
+        companyDao.edit(id, finalAddress, finalEmail, finalPhone, finalValidated, finalCbu, finalImage);
     }
 
     @Transactional

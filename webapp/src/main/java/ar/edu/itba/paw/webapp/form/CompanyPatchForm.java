@@ -24,10 +24,12 @@ public class CompanyPatchForm {
 
     private String imageUri;
 
+    private Boolean validated;
+
     @AssertTrue(message = "{atLeastOneField}")
     public boolean isAtLeastOneFieldPresent() {
         return address != null || email != null || phone != null 
-            || cbu != null || imageUri != null;
+            || cbu != null || imageUri != null || validated != null;
     }
 
     public String getAddress() {
@@ -68,6 +70,14 @@ public class CompanyPatchForm {
 
     public void setImageUri(String imageUri) {
         this.imageUri = imageUri;
+    }
+
+    public Boolean getValidated() {
+        return validated;
+    }
+
+    public void setValidated(Boolean validated) {
+        this.validated = validated;
     }
 }
 

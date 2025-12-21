@@ -21,7 +21,7 @@ export class ReviewService {
   async update(productId: number, reviewId: number, payload: CreateReviewPayload) {
     return api.patch(`/products/${productId}/reviews/${reviewId}`, payload, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.review.update.v1+json',
+        'Content-Type': 'application/vnd.grupi.review.v1+json',
         Accept: 'application/json',
       },
     });

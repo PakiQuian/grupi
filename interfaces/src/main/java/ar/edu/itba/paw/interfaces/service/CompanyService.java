@@ -13,7 +13,7 @@ public interface CompanyService {
 
     void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document image);
 
-    void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri);
+    void patchCompany(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated);
 
     void validate(final int id);
 
