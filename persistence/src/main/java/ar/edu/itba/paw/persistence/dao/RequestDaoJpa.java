@@ -56,10 +56,7 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public Optional<Request> findByUserAndPool(int userId, int poolId) {
-        TypedQuery<Request> query = entityManager.createQuery(
-                "from Request where user.id = :user_id and pool.id = :pool_id",
-                Request.class
-        );
+        TypedQuery<Request> query = entityManager.createQuery("from Request where user.id = :user_id and pool.id = :pool_id", Request.class);
         query.setParameter("user_id", userId);
         query.setParameter("pool_id", poolId);
         return query.getResultList().stream().findFirst();
@@ -67,8 +64,10 @@ public class RequestDaoJpa implements RequestDao {
 
     @Override
     public Optional<Request> findByPayment(int paymentId) {
-        // TODO: implementar
-        return Optional.empty();
+        TypedQuery<Request> query = entityManager.createQuery("from Request where downPayment.id = :downPaymentId or finalPayment.id = :finalPaymentId", Request.class);
+        query.setParameter("downPaymentId", paymentId);
+        query.setParameter("finalPaymentId", paymentId);
+        return query.getResultList().stream().findFirst();
     }
 
     @Override
