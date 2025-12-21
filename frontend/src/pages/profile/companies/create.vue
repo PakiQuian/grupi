@@ -182,13 +182,12 @@ definePage({
   },
 });
 
-const form = ref<CreateCompanyData>({
+const form = ref({
   name: '',
   address: '',
   email: '',
   phone: '',
   cbu: '',
-  imageId: 0,
 });
 
 const fieldErrors = ref({

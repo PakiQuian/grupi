@@ -46,7 +46,7 @@ vi.mock('@/services', () => ({
 const userFixture = {
   id: 1,
   email: 'a@b.com',
-  company: '/companies/1',
+  companyUri: '/companies/1',
 };
 
 const flush = async () => {

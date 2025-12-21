@@ -57,8 +57,8 @@ describe('useProductReviews', () => {
     reviewDeleteMock.mockReset();
     reviewListMock.mockResolvedValue({
       data: [
-        { id: 1, rating: 4, description: 'good', reviewer: '/reviewers/1', createdAt: '2025-01-01' },
-        { id: 2, rating: 5, description: 'great', reviewer: '/reviewers/2', createdAt: '2025-01-02' },
+        { id: 1, rating: 4, description: 'good', reviewerUri: '/reviewers/1', createdAt: '2025-01-01', selfUri: '/reviews/1', productUri: '/products/10' },
+        { id: 2, rating: 5, description: 'great', reviewerUri: '/reviewers/2', createdAt: '2025-01-02', selfUri: '/reviews/2', productUri: '/products/10' },
       ],
     });
     reviewersFetch.mockImplementation((uri: string) => {
