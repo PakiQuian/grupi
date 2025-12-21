@@ -64,8 +64,21 @@ api.interceptors.response.use(
           authStore.setTokens(accessToken, refreshToken);
 
           return response;
-        } catch (refreshError) {
-          handleLogout(authStore);
+        } catch (refreshError: any) {
+          if (refreshError.response?.status === 401) {
+            handleLogout(authStore);
+            return Promise.reject(refreshError);
+          }
+
+          if (refreshError.response?.headers) {
+            const accessToken = refreshError.response.headers['x-grupi-access-token'];
+            const refreshToken = refreshError.response.headers['x-grupi-refresh-token'];
+
+            if (accessToken && refreshToken) {
+              authStore.setTokens(accessToken, refreshToken);
+            }
+          }
+
           return Promise.reject(refreshError);
         }
       } else {

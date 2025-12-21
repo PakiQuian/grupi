@@ -164,18 +164,9 @@ const handleSubmit = async () => {
     console.error('Password change failed:', err);
     const { validationErrors } = handleApiError(err, { showToast: false });
     if (validationErrors && Object.keys(validationErrors).length > 0) {
-      // Translate validation error messages
-      const translatedErrors: Record<string, string> = {};
-      for (const [key, value] of Object.entries(validationErrors)) {
-        if (value === 'OldPasswordCorrect') {
-          translatedErrors[key] = t('old_password_incorrect');
-        } else {
-          translatedErrors[key] = value;
-        }
-      }
       fieldErrors.value = {
         ...fieldErrors.value,
-        ...translatedErrors,
+        ...validationErrors,
       };
       error.value = t('please_fix_errors');
     } else {

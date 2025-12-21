@@ -286,7 +286,6 @@
   "password_updated_successfully": "Password updated successfully! You can now log in with your new password.",
   "passwords_do_not_match": "Passwords do not match",
   "passwords_must_match": "Passwords must match",
-  "old_password_incorrect": "Current password is incorrect",
   "pending": "Pending",
   "pending_verification": "Pending Verification",
   "personal_information": "Personal Information",
