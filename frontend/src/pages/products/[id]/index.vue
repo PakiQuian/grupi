@@ -130,6 +130,15 @@
                 </div>
               </div>
             </v-card>
+            <PaginationLinks
+              v-if="reviewPagination.links"
+              :links="reviewPagination.links"
+              :current-page="reviewPagination.currentPage"
+              :total-pages="reviewPagination.totalPages"
+              :show-text="false"
+              @navigate="handleReviewLinkNavigation"
+              class="mt-4"
+            />
           </v-col>
 
           <v-col cols="12" md="8" lg="9">
@@ -149,9 +158,11 @@
               />
             </div>
 
-            <v-skeleton-loader v-if="isLoadingReviews" type="article" class="mb-4" />
+            <div v-if="isLoadingReviews" class="reviews-list">
+              <v-skeleton-loader v-for="n in 3" :key="`review-skeleton-${n}`" :elevation="1" type="paragraph" class="mb-3 rounded-lg" />
+            </div>
 
-            <div v-if="reviewItems.length" class="reviews-list">
+            <div v-else-if="reviewItems.length" class="reviews-list">
               <v-card v-for="review in reviewItems" :key="review.id" class="mb-3 rounded-lg elevation-1">
                 <v-card-text>
                   <div class="d-flex align-center justify-space-between mb-2">
@@ -176,7 +187,7 @@
                 </v-card-text>
               </v-card>
             </div>
-            <div v-else-if="!isLoadingReviews" class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
+            <div v-else class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
           </v-col>
         </v-row>
       </section>
@@ -294,11 +305,14 @@ const {
   isSubmitting: isSubmittingReview,
   hasUserReview,
   canSubmit: canSubmitReview,
+  pagination: reviewPagination,
   submitReview,
   loadReviews: loadProductReviews,
   deleteReview,
   setCurrentUserId,
   setProductId,
+  handlePageChange: handleReviewPageChange,
+  handleLinkNavigation: handleReviewLinkNavigation,
 } = useProductReviews(null);
 
 const rawProductId = Number((route.params as { id?: string }).id);

@@ -3,12 +3,12 @@
     <div class="d-flex align-center justify-center ga-2">
       <v-btn :disabled="!links?.prev" @click="navigateToLink(links?.first)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.first')">
         <v-icon>mdi-page-first</v-icon>
-        <span class="ml-2 d-none d-sm-inline">{{ $t('pagination.first') }}</span>
+        <span v-if="showText" class="ml-2 d-none d-sm-inline">{{ $t('pagination.first') }}</span>
       </v-btn>
 
       <v-btn :disabled="!links?.prev" @click="navigateToLink(links?.prev)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.previous')">
         <v-icon>mdi-chevron-left</v-icon>
-        <span class="ml-2 d-none d-sm-inline">{{ $t('pagination.previous') }}</span>
+        <span v-if="showText" class="ml-2 d-none d-sm-inline">{{ $t('pagination.previous') }}</span>
       </v-btn>
 
       <div class="pagination-info px-4">
@@ -18,12 +18,12 @@
       </div>
 
       <v-btn :disabled="!links?.next" @click="navigateToLink(links?.next)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.next')">
-        <span class="mr-2 d-none d-sm-inline">{{ $t('pagination.next') }}</span>
+        <span v-if="showText" class="mr-2 d-none d-sm-inline">{{ $t('pagination.next') }}</span>
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
 
       <v-btn :disabled="!links?.next" @click="navigateToLink(links?.last)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.last')">
-        <span class="mr-2 d-none d-sm-inline">{{ $t('pagination.last') }}</span>
+        <span v-if="showText" class="mr-2 d-none d-sm-inline">{{ $t('pagination.last') }}</span>
         <v-icon>mdi-page-last</v-icon>
       </v-btn>
     </div>
@@ -39,9 +39,12 @@ interface Props {
   links?: PaginationLinks;
   currentPage?: number;
   totalPages?: number;
+  showText?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  showText: true,
+});
 const emit = defineEmits<{
   navigate: [url: string];
 }>();
@@ -54,7 +57,10 @@ const hasAnyLink = computed(() => {
 
 const currentPageDisplay = computed(() => {
   if (props.currentPage && props.totalPages) {
-    return t('pagination.current_page', { current: props.currentPage, total: props.totalPages });
+    if (props.showText) {
+      return t('pagination.current_page', { current: props.currentPage, total: props.totalPages });
+    }
+    return `${props.currentPage} / ${props.totalPages}`;
   }
   return '';
 });
