@@ -255,7 +255,7 @@ const rules = {
 
 const emailRules = [(v: string) => !!v || t('email_required'), (v: string) => /.+@.+\..+/.test(v) || t('email_invalid')];
 
-const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 6 || t('password_min_length')];
+const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 8 || t('password_min_length')];
 
 const passwordConfirmRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.value.password || t('passwords_must_match')];
 

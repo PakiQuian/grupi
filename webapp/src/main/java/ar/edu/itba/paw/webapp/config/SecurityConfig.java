@@ -91,8 +91,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
                 .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
-                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.productOwnerId(principal, #product_id)")
-                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.productOwnerId(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
 
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/pools").hasRole("COMPANY_VERIFIED")
