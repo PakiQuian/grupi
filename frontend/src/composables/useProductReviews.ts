@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { reviewService, type CreateReviewPayload } from '@/services/ReviewService';
 import { useNotifications } from '@/composables/useNotifications';
 import { useReviewersStore } from '@/stores/reviewers';
-import type { Reviewer } from '@/models';
+import type { Reviewer, Review } from '@/models';
 
 export interface ReviewEntry {
   id: number;
@@ -68,10 +68,10 @@ export function useProductReviews(productId: number | null) {
     isLoading.value = true;
     try {
       const response = await reviewService.list(activeProductId.value, params);
-      const data = response.data || [];
+      const data: Review[] = response.data || [];
       const enriched = await Promise.all(
-        data.map(async (entry: any) => {
-          const reviewerUri: string | undefined = entry.reviewer;
+        data.map(async (entry: Review) => {
+          const reviewerUri: string | undefined = entry.reviewerUri;
           let reviewer: Reviewer | undefined;
           if (reviewerUri) {
             try {
