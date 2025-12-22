@@ -131,9 +131,9 @@ public class RequestDaoJpa implements RequestDao {
 
         String orderBy, field;
         if (order != null && (field = getOrderByField(order)) != null) {
-            orderBy = "ORDER BY " + field + (desc ? " DESC " : " ASC ") + ", id DESC";
+            orderBy = "ORDER BY " + field + (desc ? " DESC " : " ASC ") + ", id " + (desc ? "DESC" : "ASC");
         } else {
-            orderBy = "ORDER BY id DESC";
+            orderBy = "ORDER BY id " + (desc ? "DESC" : "ASC");
         }
 
         final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);

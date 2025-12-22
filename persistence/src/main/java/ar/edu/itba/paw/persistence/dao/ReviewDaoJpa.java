@@ -69,7 +69,7 @@ public class ReviewDaoJpa implements ReviewDao {
         final StringBuilder where = new StringBuilder("WHERE product_id = :product_id ");
 
         if (userId != null)
-            where.append("AND user_id = :user_id ");
+            where.append("AND reviewer_id = :user_id ");
 
         final String orderBy = "ORDER BY created_at DESC, id DESC";
         final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);

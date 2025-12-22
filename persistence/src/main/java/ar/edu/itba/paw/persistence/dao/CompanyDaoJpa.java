@@ -58,7 +58,7 @@ public class CompanyDaoJpa implements CompanyDao {
 
         if (search != null) {
             where.append(where.isEmpty() ? "WHERE" : "AND")
-                    .append(" (lower(name) LIKE lower(:search) OR lower(email) LIKE lower(:search) ");
+                    .append(" (lower(name) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
         }
 
         if (ownerId != null)
