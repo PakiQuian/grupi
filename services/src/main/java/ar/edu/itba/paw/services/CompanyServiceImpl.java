@@ -83,29 +83,6 @@ public class CompanyServiceImpl implements CompanyService {
         return companyDao.filter(search, ownerId, validated, page);
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isSameImage(final int companyId, final String imageUri) {
-        final Optional<Company> company = companyDao.findById(companyId);
-        if (company.isEmpty())
-            return false;
-
-        final Company c = company.get();
-        final Document image = c.getImage();
-
-        if (image == null && (imageUri == null || imageUri.isEmpty()))
-            return true;
-        if (image == null || imageUri == null || imageUri.isEmpty())
-            return false;
-
-        try {
-            final int imageIdFromUri = extractIdFromUri(imageUri);
-            return image.getId() == imageIdFromUri;
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-    }
-
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty()) {
             throw new IllegalArgumentException("URI cannot be null or empty");

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.interfaces.dao.ReviewDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
@@ -19,6 +18,7 @@ import java.util.Optional;
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewDao reviewDao;
+
     private final ProductService productService;
 
     @Autowired
@@ -62,21 +62,6 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public Paginator<Review> filter(final int productId, final Integer userId, int page) {
         return reviewDao.filter(productId, userId, page);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isReviewOwner(final int reviewId, final int userId, final Integer companyId) {
-        final Optional<Review> review = reviewDao.findById(reviewId);
-        if (review.isEmpty())
-            return false;
-
-        final Review r = review.get();
-        final User reviewer = r.getReviewer();
-        final Product product = r.getProduct();
-        final Company company = product.getCompany();
-
-        return reviewer.getId() == userId || (companyId != null && companyId == company.getId());
     }
 
 }

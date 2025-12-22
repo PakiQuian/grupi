@@ -23,17 +23,15 @@ public class AccessValidator {
     private final RequestService requestService;
     private final ReviewService reviewService;
     private final CompanyService companyService;
-    private final DocumentService documentService;
 
     @Autowired
-    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService, final ReviewService reviewService, final CompanyService companyService, DocumentService documentService) {
+    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService, final ReviewService reviewService, final CompanyService companyService) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
         this.requestService = requestService;
         this.reviewService = reviewService;
         this.companyService = companyService;
-        this.documentService = documentService;
     }
 
     public boolean isUserSelf(final AuthUser authUser, final String userId) {
@@ -52,7 +50,7 @@ public class AccessValidator {
 
         final boolean changingFirstName = form.getFirstName() != null && !form.getFirstName().equals(originalUser.getFirstName());
         final boolean changingLastName = form.getLastName() != null && !form.getLastName().equals(originalUser.getLastName());
-        final boolean changingLocation = form.getLocationUri() != null && !userService.isSameLocation(Integer.parseInt(userId), form.getLocationUri());
+        final boolean changingLocation = form.getLocationUri() != null && !isSameLocation(originalUser.getLocation(), form.getLocationUri());
         final boolean changingPassword = form.getPassword() != null;
         final boolean changingPreferredLanguage = form.getPreferredLanguage() != null && !form.getPreferredLanguage().equals(originalUser.getPreferredLanguage());
         final boolean changingBlockLevel = form.getBlockLevel() != null && !form.getBlockLevel().equals(originalUser.getBlockLevel());
@@ -89,7 +87,7 @@ public class AccessValidator {
         final boolean changingEmail = form.getEmail() != null && !form.getEmail().equals(originalCompany.getEmail());
         final boolean changingPhone = form.getPhone() != null && !form.getPhone().equals(originalCompany.getPhone());
         final boolean changingCbu = form.getCbu() != null && !form.getCbu().equals(originalCompany.getCbu());
-        final boolean changingImage = form.getImageUri() != null && !companyService.isSameImage(Integer.parseInt(companyId), form.getImageUri());
+        final boolean changingImage = form.getImageUri() != null && !isSameImage(originalCompany.getImage(), form.getImageUri());
         final boolean changingValidated = form.getValidated() != null && !form.getValidated().equals(originalCompany.isValidated());
 
         if (isAdmin)
@@ -108,7 +106,10 @@ public class AccessValidator {
     }
 
     public boolean isProductOwnerId(final AuthUser authUser, final String productId) {
-        return productService.isProductOwner(Integer.parseInt(productId), authUser.getUserId());
+        final Optional<Product> product = productService.findById(Integer.parseInt(productId));
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        // TODO: revisar lazy
+        return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
     }
 
     public boolean canDeleteProduct(final String productId) {
@@ -126,14 +127,8 @@ public class AccessValidator {
         final Pool originalPool = pool.get();
         final boolean changingStatus = form.getStatus() != null && !form.getStatus().equals(originalPool.getStatus().name());
 
-        if (changingStatus) {
-            try {
-                final Pool.Status newStatus = Pool.Status.valueOf(form.getStatus());
-                return poolService.canChangePoolStatus(Integer.parseInt(poolId), newStatus);
-            } catch (IllegalArgumentException e) {
-                return false;
-            }
-        }
+        if (changingStatus)
+            return canChangePoolStatus(originalPool, form.getStatus());
 
         return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(originalPool.getStatus());
     }
@@ -141,7 +136,8 @@ public class AccessValidator {
     public boolean canCreateRequest(final String poolUri) {
         try {
             final int poolId = extractIdFromUri(poolUri);
-            return poolService.canCreateRequest(poolId);
+            final Optional<Pool> pool = poolService.findById(poolId);
+            return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
         } catch (Exception e) {
             return false;
         }
@@ -159,8 +155,8 @@ public class AccessValidator {
 
         final boolean changingQuantity = form.getQuantity() != null && !form.getQuantity().equals(originalRequest.getQuantity());
         final boolean changingStatus = form.getStatus() != null && !form.getStatus().equals(originalRequest.getStatus().name());
-        final boolean changingDownPayment = form.getDownPaymentUri() != null && !requestService.isSameDocument(Integer.parseInt(requestId), form.getDownPaymentUri(), true);
-        final boolean changingFinalPayment = form.getFinalPaymentUri() != null && !requestService.isSameDocument(Integer.parseInt(requestId), form.getFinalPaymentUri(), false);
+        final boolean changingDownPayment = form.getDownPaymentUri() != null && !isSameDocument(originalRequest.getDownPayment(), form.getDownPaymentUri());
+        final boolean changingFinalPayment = form.getFinalPaymentUri() != null && !isSameDocument(originalRequest.getFinalPayment(), form.getFinalPaymentUri());
 
         final boolean isCompanyVerified = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_COMPANY_VERIFIED"));
         final boolean isClient = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CLIENT"));
@@ -168,14 +164,8 @@ public class AccessValidator {
         if (isCompanyVerified) {
             if (changingQuantity || changingDownPayment || changingFinalPayment)
                 return false;
-            if (changingStatus) {
-                try {
-                    final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
-                    return requestService.canChangeRequestStatus(Integer.parseInt(requestId), newStatus);
-                } catch (IllegalArgumentException e) {
-                    return false;
-                }
-            }
+            if (changingStatus)
+                return canChangeRequestStatus(originalRequest, form.getStatus());
             return true;
         }
 
@@ -183,7 +173,7 @@ public class AccessValidator {
             if (changingStatus)
                 return false;
             if (changingQuantity)
-                return requestService.canUpdateRequestQuantity(Integer.parseInt(requestId));
+                return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) && request.get().getStatus() == Request.Status.PENDING && request.get().getDownPayment() == null;
             return true;
         }
 
@@ -191,7 +181,11 @@ public class AccessValidator {
     }
 
     public boolean canDeleteRequest(final AuthUser authUser, final String requestId) {
-        return requestService.canDeleteRequest(Integer.parseInt(requestId), authUser.getUserId());
+        final Optional<Request> request = requestService.findById(Integer.parseInt(requestId));
+        return request.isPresent()
+                && request.get().getUser().getId() == authUser.getUserId()
+                && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus())
+                && request.get().getStatus() == Request.Status.PENDING;
     }
 
     public boolean hasInteractedWithProduct(final AuthUser authUser, final String productId) {
@@ -205,36 +199,39 @@ public class AccessValidator {
     }
 
     public boolean isPoolOwner(final AuthUser authUser, final String poolId) {
-        return poolService.isPoolOwner(Integer.parseInt(poolId), authUser.getUserId());
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(poolId));
+        return pool.isPresent() && isProductOwnerId(authUser, String.valueOf(pool.get().getProduct().getId()));
     }
 
     public boolean isRequestOwner(final AuthUser authUser, final String requestId) {
-        return requestService.isRequestOwner(Integer.parseInt(requestId), authUser.getUserId());
+        final Optional<Request> request = requestService.findById(Integer.parseInt(requestId));
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        return request.isPresent() && user.isPresent() && request.get().getUser().getId() == user.get().getId();
     }
 
     public boolean isRequestPoolOwner(final AuthUser authUser, final String requestId) {
-        return requestService.isRequestPoolOwner(Integer.parseInt(requestId), authUser.getUserId());
+        final Optional<Request> request = requestService.findById(Integer.parseInt(requestId));
+        return request.isPresent() && isPoolOwner(authUser, String.valueOf(request.get().getPool().getId()));
     }
 
     public boolean isReviewOwner(final AuthUser authUser, final String reviewId) {
+        final Optional<Review> review = reviewService.findById(Integer.parseInt(reviewId));
         final Optional<User> user = userService.findById(authUser.getUserId());
-        final Integer companyId = user.isPresent() && user.get().getCompany() != null
-                ? user.get().getCompany().getId()
-                : null;
-        return reviewService.isReviewOwner(Integer.parseInt(reviewId), authUser.getUserId(), companyId);
+        return review.isPresent() && user.isPresent()
+                && (review.get().getReviewer().getId() == authUser.getUserId()
+                || review.get().getProduct().getCompany().getId() == user.get().getCompany().getId());
     }
 
     public boolean isNotReceipt(final Authentication auth, final String documentId) {
-        final Optional<Document> document = documentService.findById(Integer.parseInt(documentId));
-        if (document.isEmpty() || document.get().isPublic())
+        final Optional<Request> request = requestService.findByPayment(Integer.parseInt(documentId));
+        if (request.isEmpty())
             return true;
         if (!(auth.getPrincipal() instanceof AuthUser u))
             return false;
         final Optional<User> user = userService.findById(u.getUserId());
-        final Integer companyId = user.isPresent() && user.get().getCompany() != null
-                ? user.get().getCompany().getId()
-                : null;
-        return requestService.canAccessRequestReceipt(Integer.parseInt(documentId), u.getUserId(), companyId);
+        return user.isPresent()
+                && (request.get().getUser().getId() == user.get().getId()
+                || request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());
     }
 
     public boolean isUserInCompanyProductPool(final AuthUser authUser, final String userId) {
@@ -248,6 +245,135 @@ public class AccessValidator {
     }
 
     // PRIVATE UTILS
+    private boolean canChangePoolStatus(final Pool pool, final String statusStr) {
+        if (statusStr == null || statusStr.isEmpty())
+            return false;
+
+        final Pool.Status newStatus;
+        try {
+            newStatus = Pool.Status.valueOf(statusStr);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        return switch (newStatus) {
+            case AVAILABLE -> canAwaitPool(pool);
+            case PAUSED -> canPausePool(pool);
+            case CANCELLED -> canCancelPool(pool);
+            case DELIVERING -> canDeliverPool(pool);
+            case FINISHED -> canFinishPool(pool);
+        };
+    }
+
+    private boolean canAwaitPool(final Pool pool) {
+        if (pool.getStatus() == Pool.Status.DELIVERING && pool.getDeliveredRequestsCount() == 0)
+            return true;
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus());
+    }
+
+    private boolean canPausePool(final Pool pool) {
+        return pool.getStatus() == Pool.Status.AVAILABLE;
+    }
+
+    private boolean canCancelPool(final Pool pool) {
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
+                && pool.getAcceptedRequestsCount() == 0 && pool.getDeliveredRequestsCount() == 0;
+    }
+
+    private boolean canDeliverPool(final Pool pool) {
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
+                && pool.getAcceptedRequestsSum() >= pool.getMinQuantity();
+    }
+
+    private boolean canFinishPool(final Pool pool) {
+        return pool.getStatus() == Pool.Status.DELIVERING && pool.getAcceptedRequestsCount() == 0;
+    }
+
+    private boolean canChangeRequestStatus(final Request request, final String statusStr) {
+        if (statusStr == null || statusStr.isEmpty())
+            return false;
+
+        final Request.Status newStatus;
+        try {
+            newStatus = Request.Status.valueOf(statusStr);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+
+        return switch (newStatus) {
+            case PENDING -> canAwaitRequest(request);
+            case ACCEPTED -> canAcceptRequest(request);
+            case REJECTED -> canRejectRequest(request);
+            case DELIVERED -> canDeliverRequest(request);
+        };
+    }
+
+    private boolean canAwaitRequest(final Request request) {
+        return request.getPool().getStatus() == Pool.Status.AVAILABLE
+                && request.getStatus() == Request.Status.ACCEPTED;
+    }
+
+    private boolean canAcceptRequest(final Request request) {
+        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(request.getPool().getStatus())
+                && List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.getStatus())
+                && (request.getPool().getDownPayment() == 0 || request.getDownPayment() != null);
+    }
+
+    private boolean canRejectRequest(final Request request) {
+        return request.getPool().getStatus() == Pool.Status.AVAILABLE
+                && request.getStatus() == Request.Status.PENDING;
+    }
+
+    private boolean canDeliverRequest(final Request request) {
+        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
+        return request.getPool().getStatus() == Pool.Status.DELIVERING
+                && request.getStatus() == Request.Status.ACCEPTED
+                && request.getFinalPayment() != null;
+    }
+
+    private boolean isSameLocation(final Location location, final String locationUri) {
+        if (location == null && (locationUri == null || locationUri.isEmpty()))
+            return true;
+        if (location == null || locationUri == null || locationUri.isEmpty())
+            return false;
+
+        try {
+            final int locationIdFromUri = extractIdFromUri(locationUri);
+            return location.getId() == locationIdFromUri;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private boolean isSameImage(final Document image, final String imageUri) {
+        if (image == null && (imageUri == null || imageUri.isEmpty()))
+            return true;
+        if (image == null || imageUri == null || imageUri.isEmpty())
+            return false;
+
+        try {
+            final int imageIdFromUri = extractIdFromUri(imageUri);
+            return image.getId() == imageIdFromUri;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private boolean isSameDocument(final Document document, final String documentUri) {
+        if (document == null && (documentUri == null || documentUri.isEmpty()))
+            return true;
+        if (document == null || documentUri == null || documentUri.isEmpty())
+            return false;
+
+        try {
+            final int documentIdFromUri = extractIdFromUri(documentUri);
+            return document.getId() == documentIdFromUri;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty())
             throw new IllegalArgumentException("URI cannot be null or empty");

@@ -16,7 +16,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -83,67 +82,6 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
         return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isPoolOwner(final int poolId, final int userId) {
-        final Optional<Pool> pool = poolDao.findById(poolId);
-        if (pool.isEmpty())
-            return false;
-
-        final Pool p = pool.get();
-        final Product product = p.getProduct();
-        return productService.isProductOwner(product.getId(), userId);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canCreateRequest(final int poolId) {
-        final Optional<Pool> pool = poolDao.findById(poolId);
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canChangePoolStatus(final int poolId, final Pool.Status newStatus) {
-        final Optional<Pool> pool = poolDao.findById(poolId);
-        if (pool.isEmpty())
-            return false;
-
-        final Pool p = pool.get();
-
-        return switch (newStatus) {
-            case AVAILABLE -> canAwaitPool(p);
-            case PAUSED -> canPausePool(p);
-            case CANCELLED -> canCancelPool(p);
-            case DELIVERING -> canDeliverPool(p);
-            case FINISHED -> canFinishPool(p);
-        };
-    }
-
-    private boolean canAwaitPool(final Pool pool) {
-        if (pool.getStatus() == Pool.Status.DELIVERING && pool.getDeliveredRequestsCount() == 0)
-            return true;
-        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus());
-    }
-
-    private boolean canPausePool(final Pool pool) {
-        return pool.getStatus() == Pool.Status.AVAILABLE;
-    }
-
-    private boolean canCancelPool(final Pool pool) {
-        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
-                && pool.getAcceptedRequestsCount() == 0 && pool.getDeliveredRequestsCount() == 0;
-    }
-
-    private boolean canDeliverPool(final Pool pool) {
-        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
-                && pool.getAcceptedRequestsSum() >= pool.getMinQuantity();
-    }
-
-    private boolean canFinishPool(final Pool pool) {
-        return pool.getStatus() == Pool.Status.DELIVERING && pool.getAcceptedRequestsCount() == 0;
     }
 
     private void setStatus(final int id, final Pool.Status status) {

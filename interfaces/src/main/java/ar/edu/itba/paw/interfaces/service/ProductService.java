@@ -20,7 +20,4 @@ public interface ProductService {
 
     boolean canDelete(final int id);
 
-    // Métodos de validación para evitar problemas de lazy loading
-    boolean isProductOwner(final int productId, final int userId);
-
 }

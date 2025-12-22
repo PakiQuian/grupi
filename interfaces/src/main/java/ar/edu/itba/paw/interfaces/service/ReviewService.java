@@ -20,7 +20,4 @@ public interface ReviewService {
 
     Paginator<Review> filter(final int productId, final Integer userId, final int page);
 
-    // Validation methods to avoid lazy loading issues
-    boolean isReviewOwner(final int reviewId, final int userId, final Integer companyId);
-
 }

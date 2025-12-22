@@ -5,15 +5,20 @@ import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
-import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Document;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -24,15 +29,13 @@ public class RequestServiceImpl implements RequestService {
     private final PoolService poolService;
     private final DocumentService documentService;
     private final EmailService emailService;
-    private final UserService userService;
 
     @Autowired
-    public RequestServiceImpl(final RequestDao requestDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService, final UserService userService) {
+    public RequestServiceImpl(final RequestDao requestDao, final PoolService poolService, final DocumentService documentService, final EmailService emailService) {
         this.requestDao = requestDao;
         this.poolService = poolService;
         this.documentService = documentService;
         this.emailService = emailService;
-        this.userService = userService;
     }
 
     @Transactional
@@ -136,130 +139,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
         return requestDao.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canDeleteRequest(final int requestId, final int userId) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        // Access lazy properties within transaction
-        final Pool pool = r.getPool();
-        final User user = r.getUser();
-
-        return user.getId() == userId
-                && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
-                && r.getStatus() == Request.Status.PENDING;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canUpdateRequestQuantity(final int requestId) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        final Pool pool = r.getPool();
-
-        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.getStatus())
-                && r.getStatus() == Request.Status.PENDING
-                && r.getDownPayment() == null;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canChangeRequestStatus(final int requestId, final Request.Status newStatus) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        final Pool pool = r.getPool();
-
-        return switch (newStatus) {
-            case PENDING -> pool.getStatus() == Pool.Status.AVAILABLE
-                    && r.getStatus() == Request.Status.ACCEPTED;
-            case ACCEPTED -> List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(pool.getStatus())
-                    && List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(r.getStatus())
-                    && (pool.getDownPayment() == 0 || r.getDownPayment() != null);
-            case REJECTED -> pool.getStatus() == Pool.Status.AVAILABLE
-                    && r.getStatus() == Request.Status.PENDING;
-            case DELIVERED -> pool.getStatus() == Pool.Status.DELIVERING
-                    && r.getStatus() == Request.Status.ACCEPTED
-                    && r.getFinalPayment() != null;
-        };
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isRequestOwner(final int requestId, final int userId) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        final User user = r.getUser();
-        return user.getId() == userId;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isRequestPoolOwner(final int requestId, final int userId) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        final Pool pool = r.getPool();
-        final Product product = pool.getProduct();
-        final Company company = product.getCompany();
-        final Optional<User> user = userService.findById(userId);
-
-        return user.isPresent() && user.get().getCompany() != null
-                && user.get().getCompany().getId() == company.getId();
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canAccessRequestReceipt(final int documentId, final int userId, final Integer companyId) {
-        final Optional<Request> request = requestDao.findByPayment(documentId);
-        if (request.isEmpty())
-            return true;
-
-        final Request r = request.get();
-        final User user = r.getUser();
-        final Pool pool = r.getPool();
-        final Product product = pool.getProduct();
-        final Company company = product.getCompany();
-
-        return user.getId() == userId || (companyId != null && companyId == company.getId());
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isSameDocument(final int requestId, final String documentUri, final boolean isDownPayment) {
-        final Optional<Request> request = requestDao.findById(requestId);
-        if (request.isEmpty())
-            return false;
-
-        final Request r = request.get();
-        final Document document = isDownPayment ? r.getDownPayment() : r.getFinalPayment();
-
-        if (document == null && (documentUri == null || documentUri.isEmpty()))
-            return true;
-        if (document == null || documentUri == null || documentUri.isEmpty())
-            return false;
-
-        try {
-            final int documentIdFromUri = extractIdFromUri(documentUri);
-            return document.getId() == documentIdFromUri;
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
     }
 
     private void preloadPoolRequests(final Pool pool) {
