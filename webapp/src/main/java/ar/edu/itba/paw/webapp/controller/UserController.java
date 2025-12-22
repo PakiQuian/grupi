@@ -123,7 +123,7 @@ public class UserController {
         if (form == null)
             throw new BadRequestException("Request body is required for user update");
 
-        userService.patchUser(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage(), form.getBlockLevel());
+        userService.edit(userId, form.getFirstName(), form.getLastName(), form.getLocationUri(), form.getPassword(), form.getPreferredLanguage(), form.getBlockLevel());
         LOGGER.info("User patched: {}", userId);
         return Response.noContent().build();
     }

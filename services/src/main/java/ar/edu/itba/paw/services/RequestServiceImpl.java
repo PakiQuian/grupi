@@ -56,30 +56,35 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public Request edit(final int id, final int quantity) {
+    public void edit(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
-        return request;
-    }
 
-    @Transactional
-    @Override
-    public void uploadDownPaymentReceipt(final int id, final Document downPayment) {
-        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        if (downPayment != null && downPayment.isPublic()) {
-            throw new InvalidDocumentVisibilityException();
+        if (quantity != null) {
+            requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
         }
-        requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
-    }
 
-    @Transactional
-    @Override
-    public void uploadFinalPaymentReceipt(final int id, final Document finalPayment) {
-        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        if (finalPayment != null && finalPayment.isPublic()) {
-            throw new InvalidDocumentVisibilityException();
+        if (status != null) {
+            final Request.Status newStatus = Request.Status.valueOf(status);
+            setStatus(id, newStatus);
         }
-        requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
+
+        if (downPaymentUri != null) {
+            final int documentId = extractIdFromUri(downPaymentUri);
+            final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (downPayment.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
+            requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
+        }
+
+        if (finalPaymentUri != null) {
+            final int documentId = extractIdFromUri(finalPaymentUri);
+            final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (finalPayment.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
+            requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
+        }
     }
 
     @Transactional
@@ -118,39 +123,6 @@ public class RequestServiceImpl implements RequestService {
         return oldStatus;
     }
 
-    @Transactional
-    @Override
-    public void patchRequest(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri) {
-        final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-
-        if (quantity != null) {
-            requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
-        }
-
-        if (status != null) {
-            final Request.Status newStatus = Request.Status.valueOf(status);
-            setStatus(id, newStatus);
-        }
-
-        if (downPaymentUri != null) {
-            final int documentId = extractIdFromUri(downPaymentUri);
-            final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-            if (downPayment.isPublic()) {
-                throw new InvalidDocumentVisibilityException();
-            }
-            requestDao.edit(id, request.getQuantity(), downPayment, request.getFinalPayment());
-        }
-
-        if (finalPaymentUri != null) {
-            final int documentId = extractIdFromUri(finalPaymentUri);
-            final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-            if (finalPayment.isPublic()) {
-                throw new InvalidDocumentVisibilityException();
-            }
-            requestDao.edit(id, request.getQuantity(), request.getDownPayment(), finalPayment);
-        }
-    }
-
     @Transactional(readOnly = true)
     @Override
     public Optional<Request> findById(final int id) {
@@ -167,11 +139,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Optional<Request> findByCompanyAndUser(final int companyId, final int userId) {
         return requestDao.findByCompanyAndUser(companyId, userId);
-    }
-
-    @Override
-    public Optional<Request> findByPayment(final int paymentId) {
-        return requestDao.findByPayment(paymentId);
     }
 
     @Transactional(readOnly = true)

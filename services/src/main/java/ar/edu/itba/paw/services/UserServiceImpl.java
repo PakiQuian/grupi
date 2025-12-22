@@ -53,89 +53,7 @@ public class UserServiceImpl implements UserService {
 
     @Transactional
     @Override
-    public void edit(final int id, final String firstName, final String lastName, final Location location) {
-        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
-        userDao.edit(id, firstName, lastName, location, user.getBlockLevel(), user.getBlockedUntil());
-    }
-
-    @Transactional
-    @Override
-    public void updatePassword(final String email, final String password) {
-        userDao.updatePassword(email, passwordEncoder.encode(password));
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean checkPassword(final int id, final String password) {
-        final Optional<User> user = userDao.findById(id);
-        return user.isPresent() && passwordEncoder.matches(password, user.get().getPassword());
-    }
-
-    @Transactional
-    @Override
-    public void blockUser(final int id) {
-        User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
-        int blockLevel = user.getBlockLevel() + 1;
-
-        Date blockedUntil = switch (blockLevel) {
-            case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
-            case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
-            case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
-            case 4 -> null;
-            default -> throw new IllegalStateException("Unexpected value: " + blockLevel);
-        };
-
-        userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
-    }
-
-    @Transactional
-    @Override
-    public void validateAccount(final int id) {
-        userDao.validateAccount(id);
-    }
-
-    @Transactional
-    @Override
-    public void resendValidationEmail(final int id) {
-        final Optional<User> user = userDao.findById(id);
-        if (user.isEmpty() || user.get().isValidated())
-            return;
-        userDao.updateValidationToken(user.get().getId(), generateToken(24));
-        emailService.sendValidationTokenEmail(user.get(), LocaleContextHolder.getLocale());
-    }
-
-    @Transactional
-    @Override
-    public void recoverPassword(final int id, final String password) {
-        if (password == null || password.isEmpty())
-            throw new IllegalArgumentException("exception.IllegalArgumentException.updatePassword");
-        final Optional<User> user = userDao.findById(id);
-        if (user.isEmpty())
-            throw new UserNotFoundException();
-        userDao.updatePassword(user.get().getEmail(), passwordEncoder.encode(password));
-    }
-
-    @Transactional
-    @Override
-    public void sendRecoverPasswordToken(final String email) {
-        final Optional<User> user = userDao.findByEmail(email);
-        if (user.isEmpty())
-            return;
-        userDao.updatePasswordToken(user.get().getId(), generateToken(1));
-        emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
-    }
-
-    @Transactional
-    @Override
-    public void updatePreferredLanguage(final int id, final String language) {
-        if (!language.equals("es") && !language.equals("en"))
-            throw new IllegalArgumentException("Invalid language");
-        userDao.updatePreferredLanguage(id, language);
-    }
-
-    @Transactional
-    @Override
-    public void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel) {
+    public void edit(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel) {
         final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
 
         if (firstName != null || lastName != null || locationUri != null) {
@@ -170,6 +88,45 @@ public class UserServiceImpl implements UserService {
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
         }
+    }
+
+    @Transactional
+    @Override
+    public void updatePassword(final String email, final String password) {
+        userDao.updatePassword(email, passwordEncoder.encode(password));
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean checkPassword(final int id, final String password) {
+        final Optional<User> user = userDao.findById(id);
+        return user.isPresent() && passwordEncoder.matches(password, user.get().getPassword());
+    }
+
+    @Transactional
+    @Override
+    public void validateAccount(final int id) {
+        userDao.validateAccount(id);
+    }
+
+    @Transactional
+    @Override
+    public void resendValidationEmail(final int id) {
+        final Optional<User> user = userDao.findById(id);
+        if (user.isEmpty() || user.get().isValidated())
+            return;
+        userDao.updateValidationToken(user.get().getId(), generateToken(24));
+        emailService.sendValidationTokenEmail(user.get(), LocaleContextHolder.getLocale());
+    }
+
+    @Transactional
+    @Override
+    public void sendRecoverPasswordToken(final String email) {
+        final Optional<User> user = userDao.findByEmail(email);
+        if (user.isEmpty())
+            return;
+        userDao.updatePasswordToken(user.get().getId(), generateToken(1));
+        emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
     }
 
     @Transactional(readOnly = true)

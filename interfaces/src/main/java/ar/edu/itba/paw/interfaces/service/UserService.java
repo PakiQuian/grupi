@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 
@@ -10,25 +9,17 @@ public interface UserService {
 
     User create(final String email, final String password, final String firstName, final String lastName, final String locationUri, final boolean isCompany, final String preferredLanguage);
 
-    void edit(final int id, final String firstName, final String lastName, final Location location);
+    void edit(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel);
 
     void updatePassword(final String email, final String password);
 
     boolean checkPassword(final int id, final String password);
 
-    void blockUser(final int id);
-
     void validateAccount(final int id);
 
     void resendValidationEmail(final int id);
 
-    void recoverPassword(final int id, final String password);
-
     void sendRecoverPasswordToken(final String email);
-
-    void updatePreferredLanguage(final int id, final String language);
-
-    void patchUser(final int id, final String firstName, final String lastName, final String locationUri, final String password, final String language, final Integer blockLevel);
 
     Optional<User> getCurrentUser();
 
@@ -38,7 +29,7 @@ public interface UserService {
 
     Paginator<User> filter(final String search, final Boolean validated, final int page);
 
-    // Validation methods to avoid lazy loading issues
+    // Métodos de validación para evitar problemas de lazy loading
     boolean isSameLocation(final int userId, final String locationUri);
 
 }

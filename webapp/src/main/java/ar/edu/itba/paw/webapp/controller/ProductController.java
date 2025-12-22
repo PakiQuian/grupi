@@ -92,7 +92,7 @@ public class ProductController {
     @Path("/{product_id:\\d+}")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
-        productService.patchProduct(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
+        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
         return Response.noContent().build();
     }
 

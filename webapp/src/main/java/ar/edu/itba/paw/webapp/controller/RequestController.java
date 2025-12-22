@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.RequestPatchForm;
@@ -88,7 +87,7 @@ public class RequestController {
     @Consumes(MediaType.APPLICATION_JSON)
     @PreAuthorize("@accessValidator.canUpdateRequest(principal, #requestId, #form)")
     public Response updateRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestPatchForm form) {
-        requestService.patchRequest(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
+        requestService.edit(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
         LOGGER.info("Request patched: {}", requestId);
         return Response.noContent().build();
     }
