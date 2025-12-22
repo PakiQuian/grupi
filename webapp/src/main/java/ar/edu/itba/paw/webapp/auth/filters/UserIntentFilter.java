@@ -54,7 +54,7 @@ public class UserIntentFilter extends OncePerRequestFilter {
         }
 
         // Se envía un Header custom
-        // X-Grupi-Action: "resend-validation" o X-Grupi-Intent: "recover-password"
+        // X-Grupi-Action: "resend-validation" o X-Grupi-Action: "recover-password"
         String action = request.getHeader(ACTION_HEADER);
         if (action == null || action.isEmpty()) {
             filterChain.doFilter(request, response);
