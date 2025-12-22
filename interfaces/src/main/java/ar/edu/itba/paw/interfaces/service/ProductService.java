@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 
@@ -12,9 +10,7 @@ public interface ProductService {
 
     Product create(final String name, final String description, final double price, final String imageUri, final Company company, final String categoryUri);
 
-    void edit(final int id, final String name, final String description, final double price, final Document document, final Category category);
-
-    void patchProduct(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri);
+    void edit(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri);
 
     void delete(final int id);
 
@@ -24,9 +20,7 @@ public interface ProductService {
 
     boolean canDelete(final int id);
 
-    // Validation methods to avoid lazy loading issues
+    // Métodos de validación para evitar problemas de lazy loading
     boolean isProductOwner(final int productId, final int userId);
-
-    boolean isProductCompanyOwner(final int productId, final int companyId);
 
 }

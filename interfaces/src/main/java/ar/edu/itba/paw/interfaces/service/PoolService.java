@@ -17,7 +17,7 @@ public interface PoolService {
 
     Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc);
 
-    // Validation methods to avoid lazy loading issues
+    // Métodos de validación para evitar problemas de lazy loading
     boolean isPoolOwner(final int poolId, final int userId);
 
     boolean canCreateRequest(final int poolId);

@@ -5,12 +5,7 @@ import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.CategoryService;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
-import ar.edu.itba.paw.interfaces.service.EmailService;
-import ar.edu.itba.paw.interfaces.service.PoolService;
-import ar.edu.itba.paw.interfaces.service.ProductService;
-import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,18 +53,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
-        final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        final Document finalImage = image != null ? image : product.getImage();
-        if (finalImage != null && !finalImage.isPublic()) {
-            throw new InvalidDocumentVisibilityException();
-        }
-        productDao.edit(id, name, description, price, finalImage, category);
-    }
-
-    @Transactional
-    @Override
-    public void patchProduct(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri) {
+    public void edit(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         final String finalName = name != null ? name : product.getName();
         final String finalDescription = description != null ? description : product.getDescription();
@@ -135,20 +119,7 @@ public class ProductServiceImpl implements ProductService {
         final Company company = p.getCompany();
         final Optional<User> user = userService.findById(userId);
 
-        return user.isPresent() && user.get().getCompany() != null
-                && user.get().getCompany().getId() == company.getId();
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean isProductCompanyOwner(final int productId, final int companyId) {
-        final Optional<Product> product = productDao.findById(productId);
-        if (product.isEmpty())
-            return false;
-
-        final Product p = product.get();
-        final Company company = p.getCompany();
-        return company.getId() == companyId;
+        return user.isPresent() && user.get().getCompany() != null && user.get().getCompany().getId() == company.getId();
     }
 
     private int extractIdFromUri(final String uri) {

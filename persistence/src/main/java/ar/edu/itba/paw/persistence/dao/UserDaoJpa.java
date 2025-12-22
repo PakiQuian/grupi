@@ -23,36 +23,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(
-            final String email,
-            final String password,
-            final String firstName,
-            final String lastName,
-            final Location location,
-            final boolean isCompany,
-            final boolean validated,
-            final String validationToken,
-            final String passwordToken,
-            final boolean admin,
-            final int blockLevel,
-            final Date blockedUntil,
-            final String preferredLanguage
-    ) {
-        final User user = new User(
-                email,
-                password,
-                firstName,
-                lastName,
-                location,
-                isCompany,
-                validated,
-                validationToken,
-                passwordToken,
-                admin,
-                blockLevel,
-                blockedUntil,
-                preferredLanguage
-        );
+    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
+        final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil, preferredLanguage);
         entityManager.persist(user);
         return user;
     }
@@ -118,11 +90,8 @@ public class UserDaoJpa implements UserDao {
 
         final StringBuilder where = new StringBuilder("WHERE admin = false ");
 
-        if (search != null && !search.trim().isEmpty()) {
-            where.append(
-                    "AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower"
-                            + "(:search)) ");
-        }
+        if (search != null && !search.trim().isEmpty())
+            where.append("AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
 
         if (validated != null)
             where.append("AND validated = :validated ");
@@ -167,7 +136,11 @@ public class UserDaoJpa implements UserDao {
     }
 
     private String sanitize(String str) {
-        return str.replace("%", "\\%").replace("_", "\\_");
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
     }
 
 }

@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
 import ar.edu.itba.paw.webapp.form.RequestForm;
 import ar.edu.itba.paw.webapp.form.RequestPatchForm;
@@ -56,7 +55,6 @@ public class RequestController {
             @QueryParam("order_by") @DefaultValue("id") final String orderBy,
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
-
         Paginator<Request> paginator = requestService.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
@@ -89,7 +87,7 @@ public class RequestController {
     @Consumes(MediaType.APPLICATION_JSON)
     @PreAuthorize("@accessValidator.canUpdateRequest(principal, #requestId, #form)")
     public Response updateRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestPatchForm form) {
-        requestService.patchRequest(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
+        requestService.edit(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
         LOGGER.info("Request patched: {}", requestId);
         return Response.noContent().build();
     }
