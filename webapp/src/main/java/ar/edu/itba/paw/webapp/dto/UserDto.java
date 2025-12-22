@@ -95,7 +95,7 @@ public class UserDto {
         this.lastName = lastName;
     }
 
-    public boolean isCompany() {
+    public boolean getIsCompany() {
         return isCompany;
     }
 
@@ -103,7 +103,7 @@ public class UserDto {
         this.isCompany = isCompany;
     }
 
-    public boolean isValidated() {
+    public boolean getValidated() {
         return validated;
     }
 
@@ -111,7 +111,7 @@ public class UserDto {
         this.validated = validated;
     }
 
-    public boolean isAdmin() {
+    public boolean getAdmin() {
         return admin;
     }
 
@@ -143,7 +143,7 @@ public class UserDto {
         this.preferredLanguage = preferredLanguage;
     }
 
-    public boolean hasReports() {
+    public boolean getHasReports() {
         return hasReports;
     }
 
