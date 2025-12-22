@@ -200,7 +200,11 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     private String sanitize(String str) {
-        return str.replace("%", "\\%").replace("_", "\\_");
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
     }
 
     private String getOrderByField(final String order) {

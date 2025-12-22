@@ -56,7 +56,6 @@ public class RequestController {
             @QueryParam("order_by") @DefaultValue("id") final String orderBy,
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
-
         Paginator<Request> paginator = requestService.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();

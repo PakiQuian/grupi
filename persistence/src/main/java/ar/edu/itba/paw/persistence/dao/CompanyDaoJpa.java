@@ -112,7 +112,11 @@ public class CompanyDaoJpa implements CompanyDao {
     }
 
     private String sanitize(String str) {
-        return str.replace("%", "\\%").replace("_", "\\_");
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
     }
 
 }
