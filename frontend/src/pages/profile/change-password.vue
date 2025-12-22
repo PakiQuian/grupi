@@ -41,7 +41,7 @@
                 />
 
                 <v-text-field
-                  v-model="form.newPassword"
+                  v-model="form.password"
                   :label="$t('new_password')"
                   type="password"
                   variant="outlined"
@@ -50,7 +50,7 @@
                   color="primary"
                   class="mb-2"
                   :rules="newPasswordRules"
-                  :error-messages="fieldErrors.newPassword"
+                  :error-messages="fieldErrors.password"
                   required
                 />
 
@@ -109,13 +109,13 @@ const error = ref<string | null>(null);
 
 const form = ref({
   oldPassword: '',
-  newPassword: '',
+  password: '',
   confirmPassword: '',
 });
 
 const fieldErrors = ref({
   oldPassword: '',
-  newPassword: '',
+  password: '',
   confirmPassword: '',
 });
 
@@ -123,12 +123,12 @@ const rules = {
   required: (v: string) => !!v || t('field_required'),
 };
 
-const newPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 6) || t('password_min_length')];
+const newPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 8) || t('password_min_length')];
 
-const confirmPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => v === form.value.newPassword || t('passwords_must_match')];
+const confirmPasswordRules = [(v: string) => !!v || t('field_required'), (v: string) => v === form.value.password || t('passwords_must_match')];
 
 const isFormValid = computed(() => {
-  return form.value.oldPassword && form.value.newPassword && form.value.confirmPassword && form.value.newPassword.length >= 6 && form.value.newPassword === form.value.confirmPassword;
+  return form.value.oldPassword && form.value.password && form.value.confirmPassword && form.value.password.length >= 8 && form.value.password === form.value.confirmPassword;
 });
 
 const handleSubmit = async () => {
@@ -139,8 +139,13 @@ const handleSubmit = async () => {
     return;
   }
 
-  if (form.value.newPassword !== form.value.confirmPassword) {
+  if (form.value.password !== form.value.confirmPassword) {
     error.value = t('passwords_must_match');
+    return;
+  }
+
+  if (!authStore.email) {
+    error.value = t('failed_to_change_password');
     return;
   }
 
@@ -150,18 +155,27 @@ const handleSubmit = async () => {
   try {
     fieldErrors.value = {
       oldPassword: '',
-      newPassword: '',
+      password: '',
       confirmPassword: '',
     };
 
-    await userService.changePassword(authStore.userId!, {
-      oldPassword: form.value.oldPassword,
-      newPassword: form.value.newPassword,
-    });
+    await userService.changePassword(authStore.userId!, authStore.email, form.value.oldPassword, form.value.password);
     showSuccess('password_changed_successfully');
     router.push('/profile');
-  } catch (err) {
+  } catch (err: any) {
     console.error('Password change failed:', err);
+
+    // Si la respuesta es 401 es porque el request con Authorization Basic falló (contraseña actual incorrecta)
+    if (err?.response?.status === 401) {
+      error.value = t('incorrect_current_password');
+      fieldErrors.value = {
+        oldPassword: t('incorrect_current_password'),
+        password: '',
+        confirmPassword: '',
+      };
+      return;
+    }
+
     const { validationErrors } = handleApiError(err, { showToast: false });
     if (validationErrors && Object.keys(validationErrors).length > 0) {
       fieldErrors.value = {
@@ -170,7 +184,7 @@ const handleSubmit = async () => {
       };
       error.value = t('please_fix_errors');
     } else {
-      const errorMessage = (err as any)?.response?.data?.message || (err as any)?.message || t('failed_to_change_password');
+      const errorMessage = err?.response?.data?.message || err?.message || t('failed_to_change_password');
       error.value = errorMessage;
       showError(errorMessage);
     }

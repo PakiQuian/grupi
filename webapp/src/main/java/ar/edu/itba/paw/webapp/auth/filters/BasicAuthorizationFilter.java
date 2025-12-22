@@ -12,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -34,18 +35,21 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailService;
     private final UserService userService;
+    private final AuthenticationEntryPoint authenticationEntryPoint;
 
     @Autowired
     public BasicAuthorizationFilter(
             final JwtService jwtService,
             final AuthenticationManager authenticationManager,
             final UserDetailsService userDetailService,
-            final UserService userService
+            final UserService userService,
+            final AuthenticationEntryPoint authenticationEntryPoint
     ) {
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.userDetailService = userDetailService;
         this.userService = userService;
+        this.authenticationEntryPoint = authenticationEntryPoint;
     }
 
     @Override
@@ -56,8 +60,19 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Basic ")) {
+            final String intentHeader = request.getHeader("X-Grupi-Intent");
+            if ("recover-password".equalsIgnoreCase(intentHeader)) {
+                // El recover password ya lo manejó el UserIntentFilter
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             try {
                 handleBasicAuth(authHeader, request, response);
+            } catch (BadCredentialsException e) {
+                SecurityContextHolder.clearContext();
+                authenticationEntryPoint.commence(request, response, e);
+                return;
             } catch (Exception e) {
                 SecurityContextHolder.clearContext();
             }
@@ -65,7 +80,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void handleBasicAuth(final String authHeader, final HttpServletRequest request, final HttpServletResponse response) {
+    private void handleBasicAuth(final String authHeader, final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         String base64Credentials = authHeader.substring(6);
         String credentials = new String(Base64.getDecoder().decode(base64Credentials));
         String[] values = credentials.split(":", 2);
@@ -128,6 +143,8 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             }
 
             addTokensToResponse(response, userDetails);
+        } else {
+            throw new BadCredentialsException("Invalid credentials");
         }
     }
 
@@ -150,10 +167,6 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
             this.expirationTime = expirationTime;
         }
 
-        @Override
-        public String toString() {
-            return String.format("{%s, %s}", token, expirationTime.toString());
-        }
     }
 
 }

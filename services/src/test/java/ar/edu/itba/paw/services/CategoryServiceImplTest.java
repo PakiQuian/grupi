@@ -2,12 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CategoryDao;
 import ar.edu.itba.paw.models.db.Category;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import org.junit.Before;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
@@ -15,73 +15,96 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
-import static org.mockito.Mockito.*;
-
 @RunWith(MockitoJUnitRunner.class)
 public class CategoryServiceImplTest {
-
-    private static final int CATEGORY_ID = 1;
-    private static final String CATEGORY_NAME = "Electronics";
-    private static final String ICON_NAME = "electronic-icon";
-
-    @InjectMocks
-    private CategoryServiceImpl categoryService;
 
     @Mock
     private CategoryDao categoryDao;
 
-    private Category mockCategory;
+    @InjectMocks
+    private CategoryServiceImpl categoryService;
 
-    @Before
-    public void setUp() {
-        mockCategory = new Category(CATEGORY_ID, CATEGORY_NAME, ICON_NAME);
+    // Tests for findById
+    @Test
+    public void testFindByIdExists() {
+        int categoryId = 1;
+        Category category = Mockito.mock(Category.class);
+        Mockito.when(categoryDao.findById(categoryId)).thenReturn(Optional.of(category));
+
+        Optional<Category> result = categoryService.findById(categoryId);
+
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(category, result.get());
+        Mockito.verify(categoryDao, Mockito.times(1)).findById(categoryId);
     }
 
     @Test
-    public void testFindById() {
-        when(categoryDao.findById(CATEGORY_ID)).thenReturn(Optional.of(mockCategory));
+    public void testFindByIdNotExists() {
+        int categoryId = 1;
+        Mockito.when(categoryDao.findById(categoryId)).thenReturn(Optional.empty());
 
-        Optional<Category> result = categoryService.findById(CATEGORY_ID);
+        Optional<Category> result = categoryService.findById(categoryId);
 
-        assertTrue(result.isPresent());
-        assertEquals(mockCategory, result.get());
-        verify(categoryDao, times(1)).findById(CATEGORY_ID);
+        Assert.assertFalse(result.isPresent());
+        Mockito.verify(categoryDao, Mockito.times(1)).findById(categoryId);
     }
 
     @Test
-    public void testFindByIdNotFound() {
-        when(categoryDao.findById(CATEGORY_ID)).thenReturn(Optional.empty());
+    public void testFindByIdWithDifferentId() {
+        int categoryId = 42;
+        Category category = Mockito.mock(Category.class);
+        Mockito.when(categoryDao.findById(categoryId)).thenReturn(Optional.of(category));
 
-        Optional<Category> result = categoryService.findById(CATEGORY_ID);
+        Optional<Category> result = categoryService.findById(categoryId);
 
-        assertFalse(result.isPresent());
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(category, result.get());
+        Mockito.verify(categoryDao, Mockito.times(1)).findById(categoryId);
     }
 
+    // Tests for getAll
     @Test
-    public void testGetAll() {
-        List<Category> categories = Collections.singletonList(mockCategory);
-        when(categoryDao.getAll()).thenReturn(categories);
+    public void testGetAllWithMultipleCategories() {
+        Category category1 = Mockito.mock(Category.class);
+        Category category2 = Mockito.mock(Category.class);
+        Category category3 = Mockito.mock(Category.class);
+        List<Category> categories = Arrays.asList(category1, category2, category3);
+        Mockito.when(categoryDao.getAll()).thenReturn(categories);
 
         List<Category> result = categoryService.getAll();
 
-        assertEquals(1, result.size());
-        assertEquals(mockCategory, result.getFirst());
-        verify(categoryDao, times(1)).getAll();
+        Assert.assertNotNull(result);
+        Assert.assertEquals(3, result.size());
+        Assert.assertEquals(category1, result.get(0));
+        Assert.assertEquals(category2, result.get(1));
+        Assert.assertEquals(category3, result.get(2));
+        Mockito.verify(categoryDao, Mockito.times(1)).getAll();
     }
 
     @Test
-    public void testFilter() {
-        QueryArguments conditions = new QueryArguments();
-        List<Category> categories = Collections.singletonList(mockCategory);
-        when(categoryDao.filter(conditions)).thenReturn(categories);
+    public void testGetAllWithEmptyList() {
+        List<Category> categories = Collections.emptyList();
+        Mockito.when(categoryDao.getAll()).thenReturn(categories);
 
-        List<Category> result = categoryService.filter(conditions);
+        List<Category> result = categoryService.getAll();
 
-        assertEquals(1, result.size());
-        assertEquals(mockCategory, result.getFirst());
-        verify(categoryDao, times(1)).filter(conditions);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(0, result.size());
+        Assert.assertTrue(result.isEmpty());
+        Mockito.verify(categoryDao, Mockito.times(1)).getAll();
     }
 
-}
+    @Test
+    public void testGetAllWithSingleCategory() {
+        Category category = Mockito.mock(Category.class);
+        List<Category> categories = Collections.singletonList(category);
+        Mockito.when(categoryDao.getAll()).thenReturn(categories);
 
+        List<Category> result = categoryService.getAll();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals(category, result.getFirst());
+        Mockito.verify(categoryDao, Mockito.times(1)).getAll();
+    }
+}

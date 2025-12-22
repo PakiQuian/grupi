@@ -17,10 +17,10 @@ public class Location {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
-    @OneToMany(mappedBy = "location")
+    @OneToMany(mappedBy = "location", fetch = FetchType.LAZY)
     private Set<User> users;
 
-    @OneToMany(mappedBy = "location")
+    @OneToMany(mappedBy = "location", fetch = FetchType.LAZY)
     private Set<Pool> pools;
 
     @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 0)")
@@ -47,13 +47,16 @@ public class Location {
         return name;
     }
 
-    public int getPoolsCount() {
-        return poolsCount;
+    public Set<User> getUsers() {
+        return users;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return (this == o) || (o instanceof Location c && id == c.id);
+    public Set<Pool> getPools() {
+        return pools;
+    }
+
+    public int getPoolsCount() {
+        return poolsCount;
     }
 
 }

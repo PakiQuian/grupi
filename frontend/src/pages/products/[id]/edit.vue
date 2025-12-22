@@ -67,18 +67,18 @@
                   </v-col>
                   <v-col cols="12" sm="6">
                     <v-select
-                      v-model="form.categoryId"
+                      v-model="form.categoryUri"
                       :label="$t('product_category')"
                       :items="categories"
                       item-title="name"
-                      item-value="id"
+                      item-value="selfUri"
                       variant="outlined"
                       density="comfortable"
                       prepend-inner-icon="mdi-shape"
                       color="primary"
                       class="mb-2"
                       :rules="[rules.required]"
-                      :error-messages="fieldErrors.categoryId"
+                      :error-messages="fieldErrors.categoryUri"
                       required
                     />
                   </v-col>
@@ -186,7 +186,7 @@ const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
 const currentProduct = ref<EnrichedProduct | null>(null);
 const currentImageUrl = ref<string | null>(null);
-const currentImageId = ref<number | null>(null);
+const currentImageUri = ref<string | null>(null);
 
 definePage({
   meta: {
@@ -202,7 +202,7 @@ definePage({
     try {
       const productData = await productService.getById(productId);
 
-      const companyData = await companiesStore.fetch(productData.company);
+      const companyData = await companiesStore.fetch(productData.companyUri);
 
       const currentCompanyId = authStore.currentCompany?.id;
 
@@ -221,14 +221,14 @@ const form = ref({
   name: '',
   description: '',
   price: 0,
-  categoryId: null as number | null,
+  categoryUri: null as string | null,
 });
 
 const fieldErrors = ref({
   name: '',
   description: '',
   price: '',
-  categoryId: '',
+  categoryUri: '',
   document: '',
 });
 
@@ -237,7 +237,7 @@ const categories = computed(() => categoriesStore.items);
 const productId = computed(() => parseInt((route.params as { id?: string }).id ?? '0'));
 
 const isFormValid = computed(() => {
-  return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 0 && form.value.categoryId;
+  return form.value.name && form.value.description && form.value.price !== null && form.value.price >= 0 && form.value.categoryUri;
 });
 
 const rules = {
@@ -293,8 +293,8 @@ const loadProduct = async () => {
     isLoading.value = true;
     const fetched = await productService.getById(id);
 
-    const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
-    const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
+    const company = fetched.companyUri ? await companiesStore.fetch(fetched.companyUri) : undefined;
+    const category = fetched.categoryUri ? await categoriesStore.fetch(fetched.categoryUri) : undefined;
 
     currentProduct.value = {
       ...fetched,
@@ -305,8 +305,11 @@ const loadProduct = async () => {
     form.value.name = currentProduct.value.name;
     form.value.description = currentProduct.value.description;
     form.value.price = currentProduct.value.price;
-    if (category) form.value.categoryId = category.id;
-    if (fetched.image) currentImageUrl.value = fetched.image;
+    if (category) form.value.categoryUri = category.selfUri;
+    if (fetched.imageUri) {
+      currentImageUrl.value = fetched.imageUri;
+      currentImageUri.value = fetched.imageUri;
+    }
   } finally {
     isLoading.value = false;
   }
@@ -347,28 +350,25 @@ const handleUpdate = async () => {
       name: '',
       description: '',
       price: '',
-      categoryId: '',
+      categoryUri: '',
       document: '',
     };
 
-    let imageIdToUse = currentImageId.value;
+    const updateData: EditProductData = {
+      name: form.value.name,
+      description: form.value.description,
+      price: form.value.price,
+      categoryUri: form.value.categoryUri!,
+    };
 
     if (imageFile.value) {
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
         const document = await documentService.upload(file);
-        imageIdToUse = document.id;
+        updateData.imageUri = document.selfUri;
       }
     }
-
-    const updateData: EditProductData = {
-      name: form.value.name,
-      description: form.value.description,
-      price: form.value.price,
-      categoryId: form.value.categoryId!,
-      imageId: imageIdToUse,
-    };
 
     await productService.update(productId.value, updateData);
     showSuccess('product_updated_success');

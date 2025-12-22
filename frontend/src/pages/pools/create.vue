@@ -19,18 +19,18 @@
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="poolForm">
                 <v-select
-                  v-model="form.productId"
+                  v-model="form.productUri"
                   :label="$t('pool_product')"
                   :items="companyProducts"
                   item-title="name"
-                  item-value="id"
+                  item-value="selfUri"
                   variant="outlined"
                   density="comfortable"
                   prepend-inner-icon="mdi-package-variant"
                   color="primary"
                   class="mb-2"
                   :rules="[rules.required]"
-                  :error-messages="fieldErrors.productId"
+                  :error-messages="fieldErrors.productUri"
                   :loading="isLoadingProducts"
                   required
                 >
@@ -49,18 +49,18 @@
                 </v-select>
 
                 <v-select
-                  v-model="form.locationId"
+                  v-model="form.locationUri"
                   :label="$t('pool_location')"
                   :items="locations"
                   item-title="name"
-                  item-value="id"
+                  item-value="selfUri"
                   variant="outlined"
                   density="comfortable"
                   prepend-inner-icon="mdi-map-marker"
                   color="primary"
                   class="mb-2"
                   :rules="[rules.required]"
-                  :error-messages="fieldErrors.locationId"
+                  :error-messages="fieldErrors.locationUri"
                   required
                 />
 
@@ -158,15 +158,15 @@ const isLoadingProducts = ref(false);
 const companyProducts = ref<Array<Product & { imageUrl: string }>>([]);
 
 const form = ref({
-  productId: null as number | null,
-  locationId: null as number | null,
+  productUri: null as string | null,
+  locationUri: null as string | null,
   minQuantity: null as number | null,
   downPayment: 0,
 });
 
 const fieldErrors = ref({
-  productId: '',
-  locationId: '',
+  productUri: '',
+  locationUri: '',
   minQuantity: '',
   downPayment: '',
 });
@@ -174,7 +174,7 @@ const fieldErrors = ref({
 const locations = computed(() => locationsStore.items);
 
 const isFormValid = computed(() => {
-  return form.value.productId !== null && form.value.locationId !== null && form.value.minQuantity !== null && form.value.minQuantity >= 1 && form.value.downPayment !== null && form.value.downPayment >= 0 && form.value.downPayment <= 100;
+  return form.value.productUri !== null && form.value.locationUri !== null && form.value.minQuantity !== null && form.value.minQuantity >= 1 && form.value.downPayment !== null && form.value.downPayment >= 0 && form.value.downPayment <= 100;
 });
 
 const rules = {
@@ -198,7 +198,7 @@ const loadCompanyProducts = async () => {
 
     companyProducts.value = response.data.map((product: Product) => ({
       ...product,
-      imageUrl: product.image,
+      imageUrl: product.imageUri,
     }));
   } catch (error) {
     console.error('Failed to load company products:', error);
@@ -227,15 +227,15 @@ const handleCreate = async () => {
     isLoading.value = true;
 
     fieldErrors.value = {
-      productId: '',
-      locationId: '',
+      productUri: '',
+      locationUri: '',
       minQuantity: '',
       downPayment: '',
     };
 
     const createData = {
-      productId: form.value.productId!,
-      locationId: form.value.locationId!,
+      productUri: form.value.productUri!,
+      locationUri: form.value.locationUri!,
       minQuantity: form.value.minQuantity!,
       downPayment: form.value.downPayment,
     };

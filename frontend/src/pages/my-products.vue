@@ -259,7 +259,7 @@ const deletionMeta = computed(() => {
 });
 
 const deleteProductName = computed(() => productBeingDeleted.value?.product.name ?? '');
-const deleteProductImage = computed(() => productBeingDeleted.value?.product.image ?? '');
+const deleteProductImage = computed(() => productBeingDeleted.value?.product.imageUri ?? '');
 const deleteProductDescription = computed(() => (productBeingDeleted.value?.product.description ? truncateText(productBeingDeleted.value.product.description, 180) : ''));
 
 const handleDeleteProduct = (productId: number) => {

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
@@ -18,10 +17,6 @@ public interface PoolDao {
 
     Optional<Pool> findById(final int id);
 
-    Paginator<Pool> getAll(final int page);
-
-    Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc);
-
-    Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final boolean desc);
+    Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc);
 
 }

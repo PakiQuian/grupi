@@ -2,14 +2,13 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthorizationFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BearerAuthorizationFilter;
-import ar.edu.itba.paw.webapp.errors.ProblemDetails;
+import ar.edu.itba.paw.webapp.auth.filters.UserIntentFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
@@ -44,6 +43,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
     private BearerAuthorizationFilter bearerAuthorizationFilter;
+
+    @Autowired
+    private UserIntentFilter userIntentFilter;
 
     @Qualifier("corsBasePath")
     private final String corsBasePath;
@@ -81,39 +83,36 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
                 .antMatchers(HttpMethod.PATCH, "/api/users").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}").permitAll()
-                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").permitAll()
+                .antMatchers(HttpMethod.PATCH, "/api/users/{user_id:\\d+}").access("hasRole('ADMIN') or (authenticated and @accessValidator.isUserSelf(principal, #user_id))")
 
-                .antMatchers(HttpMethod.GET, "/api/companies").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/companies/{company_id:\\d+}").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/companies/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/companies").hasRole("COMPANY_PENDING")
-                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/companies/{company_id:\\d+}").access("hasRole('ADMIN') or ((hasRole('COMPANY_PENDING') or hasRole('COMPANY_UNVERIFIED') or hasRole('COMPANY_VERIFIED')) and @accessValidator.isCompanyOwner(principal, #company_id))")
 
-                .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
-                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id)")
-                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwner(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
                 .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
+                .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id)")
+                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
 
-                .antMatchers(HttpMethod.POST, "/api/pools").access("hasRole('COMPANY_VERIFIED') and @accessValidator.canCreatePool(principal)")
-                .antMatchers(HttpMethod.PATCH, "/api/pools/{pool_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isPoolOwner(principal, #pool_id)")
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/pools").hasRole("COMPANY_VERIFIED")
+                .antMatchers(HttpMethod.PATCH, "/api/pools/{pool_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isPoolOwner(principal, #pool_id)")
 
-                .antMatchers(HttpMethod.GET, "/api/requests").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/requests").access("hasRole('COMPANY_VERIFIED') or hasRole('CLIENT')")
                 .antMatchers(HttpMethod.POST, "/api/requests").hasRole("CLIENT")
-                .antMatchers(HttpMethod.GET, "/api/requests/{request_id:\\d+}").authenticated()
-                .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/requests/{request_id:\\d+}").access("(hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #request_id)) or (hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #request_id))")
                 .antMatchers(HttpMethod.DELETE, "/api/requests/{request_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #request_id) and @accessValidator.canDeleteRequest(principal, #request_id)")
 
+                .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/products/{product_id:\\d+}/reviews").access("hasRole('CLIENT') and @accessValidator.hasInteractedWithProduct(principal, #product_id) and @accessValidator.hasNotReviewedProduct(principal, #product_id)")
                 .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
                 .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}/reviews/{review_id:\\d+}").access("hasRole('CLIENT') and @accessValidator.isReviewOwner(principal, #review_id)")
-                .antMatchers(HttpMethod.GET, "/api/products/{product_id:\\d+}/reviews").permitAll()
 
                 .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports").hasRole("ADMIN")
-                .antMatchers(HttpMethod.GET, "/api/users/{user_id:\\d+}/reports/{report_id:\\d+}").hasRole("ADMIN")
                 .antMatchers(HttpMethod.POST, "/api/users/{user_id:\\d+}/reports").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isUserInCompanyProductPool(principal, #user_id)")
 
                 .antMatchers(HttpMethod.POST, "/api/documents").authenticated()
-                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') || @accessValidator.isNotReceipt(authentication, #document_id)")
+                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') or @accessValidator.isNotReceipt(authentication, #document_id)")
 
                 .antMatchers("/**").permitAll()
 
@@ -124,6 +123,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .addFilterBefore(basicAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(bearerAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(userIntentFilter, UsernamePasswordAuthenticationFilter.class)
                 .cors().and().csrf().disable();
     }
 
@@ -133,20 +133,17 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/problem+json");
 
-            ProblemDetails problemDetails = new ProblemDetails(
+            String detail = exception != null && exception.getMessage() != null
+                    ? exception.getMessage()
+                    : "Authentication is required to access this resource.";
+
+            String json = String.format(
+                    "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
                     "about:blank",
                     "Unauthorized",
                     HttpServletResponse.SC_UNAUTHORIZED,
-                    "Authentication is required to access this resource.",
+                    detail,
                     request.getRequestURI()
-            );
-
-            String json = String.format(
-                    "{ \"type\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
-                    problemDetails.getType(),
-                    problemDetails.getStatus(),
-                    problemDetails.getDetail(),
-                    problemDetails.getInstance()
             );
 
             response.getWriter().write(json);
@@ -156,14 +153,14 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Bean
     public AccessDeniedHandler accessDeniedHandler() {
         return (request, response, exception) -> {
-            response.setStatus(HttpStatus.FORBIDDEN.value());
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/problem+json");
 
             String json = String.format(
                     "{ \"type\": \"%s\", \"title\": \"%s\", \"status\": %d, \"detail\": \"%s\", \"instance\": \"%s\" }",
                     "about:blank",
                     "Forbidden",
-                    HttpStatus.FORBIDDEN.value(),
+                    HttpServletResponse.SC_FORBIDDEN,
                     "You do not have permission to access this resource.",
                     request.getRequestURI()
             );

@@ -4,7 +4,6 @@ import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -28,7 +27,8 @@ public class User {
     @Column(nullable = false, length = 30, name = "last_name")
     private String lastName;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
 
     @Column(unique = true, length = 70, name = "validation_token")
@@ -52,10 +52,10 @@ public class User {
     @Column(name = "blocked_until")
     private Date blockedUntil;
 
-    @Column(name = "preferred_language", nullable = false, length = 5)
-    private String preferredLanguage = "en";
+    @Column(nullable = false, length = 5, name = "preferred_language")
+    private String preferredLanguage;
 
-    @OneToOne(mappedBy = "owner", fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "owner")
     private Company company;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
@@ -64,8 +64,8 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Report> reports;
 
-    @Formula("(CONCAT(first_name, ' ', last_name))")
-    private String fullName;
+    @OneToMany(mappedBy = "reviewer", fetch = FetchType.LAZY)
+    private Set<Review> reviews;
 
     @Formula("(EXISTS (SELECT 1 FROM reports re WHERE re.user_id = id))")
     private boolean hasReports;
@@ -74,20 +74,7 @@ public class User {
     protected User() {
     }
 
-    public User(
-            final String email,
-            final String password,
-            final String firstName,
-            final String lastName,
-            final Location location,
-            final boolean isCompany,
-            final boolean validated,
-            final String validationToken,
-            final String passwordToken,
-            final boolean admin,
-            final int blockLevel,
-            final Date blockedUntil
-    ) {
+    public User(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
         this.email = email;
         this.password = password;
         this.firstName = firstName;
@@ -100,34 +87,16 @@ public class User {
         this.admin = admin;
         this.blockLevel = blockLevel;
         this.blockedUntil = blockedUntil;
-        this.preferredLanguage = "en";
+        this.preferredLanguage = preferredLanguage;
     }
 
-    public User(
-            final int id,
-            final String email,
-            final String password,
-            final String firstName,
-            final String lastName,
-            final Location location,
-            final boolean isCompany,
-            final boolean validated,
-            final String validationToken,
-            final String passwordToken,
-            final boolean admin,
-            final int blockLevel,
-            final Date blockedUntil
-    ) {
-        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
+    public User(final int id, final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
+        this(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil, preferredLanguage);
         this.id = id;
     }
 
     public int getId() {
         return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getEmail() {
@@ -190,10 +159,6 @@ public class User {
         return isCompany;
     }
 
-    public void setIsCompany(boolean isCompany) {
-        this.isCompany = isCompany;
-    }
-
     public boolean isValidated() {
         return validated;
     }
@@ -222,6 +187,22 @@ public class User {
         this.blockedUntil = blockedUntil;
     }
 
+    public String getPreferredLanguage() {
+        return preferredLanguage;
+    }
+
+    public void setPreferredLanguage(final String preferredLanguage) {
+        this.preferredLanguage = preferredLanguage;
+    }
+
+    public boolean hasReports() {
+        return hasReports;
+    }
+
+    public boolean getIsBlocked() {
+        return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
+    }
+
     public Company getCompany() {
         return company;
     }
@@ -234,36 +215,8 @@ public class User {
         return reports;
     }
 
-    public String getFullName() {
-        return fullName.trim();
-    }
-
-    public String getDisplayName() {
-        if (firstName.trim().isEmpty()) {
-            return email;
-        }
-        return fullName;
-    }
-
-    public boolean getIsBlocked() {
-        return blockLevel == 4 || (blockLevel >= 1 && blockedUntil != null && blockedUntil.after(new Date()));
-    }
-
-    public boolean hasReports() {
-        return hasReports;
-    }
-
-    public String getPreferredLanguage() {
-        return preferredLanguage;
-    }
-
-    public void setPreferredLanguage(final String preferredLanguage) {
-        this.preferredLanguage = preferredLanguage;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, email, firstName, lastName, location, validated, admin, blockLevel, blockedUntil);
+    public Set<Review> getReviews() {
+        return reviews;
     }
 
 }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.util.Set;
 
 @Entity
 @Table(name = "categories")
@@ -18,6 +19,9 @@ public class Category {
 
     @Column(nullable = false, length = 30, name = "icon_name")
     private String iconName;
+
+    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
+    private Set<Product> products;
 
     @Formula("(SELECT COUNT(*) FROM products p WHERE p.category_id = id AND p.active = true)")
     private int productsCount;
@@ -51,17 +55,16 @@ public class Category {
         return iconName;
     }
 
+    public Set<Product> getProducts() {
+        return products;
+    }
+
     public int getProductsCount() {
         return productsCount;
     }
 
     public int getPoolsCount() {
         return poolsCount;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return (this == o) || (o instanceof Category c && id == c.id);
     }
 
 }

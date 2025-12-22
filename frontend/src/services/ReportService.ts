@@ -26,16 +26,6 @@ export class ReportService {
     };
   }
 
-  async getById(id: number): Promise<Report> {
-    const response = await api.get(`/reports/${id}`);
-    return response.data;
-  }
-
-  async create(report: Omit<Report, 'id'>): Promise<Report> {
-    const response = await api.post('/reports', report);
-    return response.data;
-  }
-
   async createReportForUser(userId: number, description: string): Promise<void> {
     await api.post(
       `/users/${userId}/reports`,

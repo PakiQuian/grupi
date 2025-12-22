@@ -36,7 +36,7 @@ api.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
 
 api.interceptors.response.use(
@@ -45,18 +45,16 @@ api.interceptors.response.use(
     const originalRequest = error.config;
     const authStore = useAuthStore();
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const skip401Handler = (originalRequest as any).skip401Handler === true;
+
+    if (error.response?.status === 401 && !originalRequest._retry && !skip401Handler) {
       originalRequest._retry = true;
 
       if (authStore.refreshToken) {
         try {
-          const response = await axios.head(`${import.meta.env.VITE_API_BASE_URL}/users`, {
-            headers: {
-              Authorization: `Bearer ${authStore.refreshToken}`,
-              Accept: 'application/vnd.grupi.user.v1+json',
-              'Accept-Language': i18n.global.locale.value,
-            },
-          });
+          originalRequest.headers.Authorization = `Bearer ${authStore.refreshToken}`;
+
+          const response = await api(originalRequest);
 
           const accessToken = response.headers['x-grupi-access-token'];
           const refreshToken = response.headers['x-grupi-refresh-token'];
@@ -67,11 +65,22 @@ api.interceptors.response.use(
 
           authStore.setTokens(accessToken, refreshToken);
 
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          return response;
+        } catch (refreshError: any) {
+          if (refreshError.response?.status === 401) {
+            handleLogout(authStore);
+            return Promise.reject(refreshError);
+          }
 
-          return api(originalRequest);
-        } catch (refreshError) {
-          handleLogout(authStore);
+          if (refreshError.response?.headers) {
+            const accessToken = refreshError.response.headers['x-grupi-access-token'];
+            const refreshToken = refreshError.response.headers['x-grupi-refresh-token'];
+
+            if (accessToken && refreshToken) {
+              authStore.setTokens(accessToken, refreshToken);
+            }
+          }
+
           return Promise.reject(refreshError);
         }
       } else {
@@ -95,7 +104,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 function handleLogout(authStore: ReturnType<typeof useAuthStore>) {

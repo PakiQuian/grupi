@@ -18,7 +18,7 @@ const initialFilters: BaseFilters = {
   categoryId: null,
   priceMin: null,
   priceMax: null,
-  orderBy: 'r.status',
+  orderBy: 'request_status',
   desc: false,
   status: null,
 };
@@ -35,43 +35,43 @@ interface CompanyOption {
 
 const sortOptions = [
   {
-    value: 'r.total-asc',
-    orderBy: 'r.total',
+    value: 'price-asc',
+    orderBy: 'price',
     desc: false,
     text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
-    value: 'r.total-desc',
-    orderBy: 'r.total',
+    value: 'price-desc',
+    orderBy: 'price',
     desc: true,
     text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
-    value: 'pool.status-asc',
-    orderBy: 'pool.status',
+    value: 'pool_status-asc',
+    orderBy: 'pool_status',
     desc: false,
     text: 'sort_pool_status_asc',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'pool.status-desc',
-    orderBy: 'pool.status',
+    value: 'pool_status-desc',
+    orderBy: 'pool_status',
     desc: true,
     text: 'sort_pool_status_desc',
     icon: 'mdi-sort-descending',
   },
   {
-    value: 'r.status-asc',
-    orderBy: 'r.status',
+    value: 'request_status-asc',
+    orderBy: 'request_status',
     desc: false,
     text: 'sort_request_status_asc',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'r.status-desc',
-    orderBy: 'r.status',
+    value: 'request_status-desc',
+    orderBy: 'request_status',
     desc: true,
     text: 'sort_request_status_desc',
     icon: 'mdi-sort-descending',
@@ -135,12 +135,12 @@ export function useMyRequestsPage() {
       try {
         const resolvedData: EnrichedRequest[] = await Promise.all(
           newRequests.map(async (request: Request) => {
-            const pool = await poolsStore.fetch(request.pool);
+            const pool = await poolsStore.fetch(request.poolUri);
 
-            const product = await productsStore.fetch(pool.product);
-            const location = await locationsStore.fetch(pool.location);
-            const company = product ? await companiesStore.fetch(product.company) : null;
-            const category = product ? await categoriesStore.fetch(product.category) : null;
+            const product = await productsStore.fetch(pool.productUri);
+            const location = await locationsStore.fetch(pool.locationUri);
+            const company = product ? await companiesStore.fetch(product.companyUri) : null;
+            const category = product ? await categoriesStore.fetch(product.categoryUri) : null;
 
             if (!product || !location || !company || !category) {
               throw new Error('Failed to fetch required data for EnrichedRequest');

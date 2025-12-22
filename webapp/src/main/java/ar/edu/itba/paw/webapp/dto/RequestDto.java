@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.dto;
 
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Request;
 
 import javax.ws.rs.core.UriInfo;
@@ -12,13 +13,13 @@ public class RequestDto {
     private int id;
     private Request.Status status;
     private int quantity;
-    private Integer downPaymentDocumentId;
-    private Integer finalPaymentDocumentId;
     private Double total;
 
-    private URI self;
-    private URI user;
-    private URI pool;
+    private URI selfUri;
+    private URI downPaymentUri;
+    private URI finalPaymentUri;
+    private URI userUri;
+    private URI poolUri;
 
     public static Function<Request, RequestDto> mapper(UriInfo uriInfo) {
         return r -> fromRequest(uriInfo, r);
@@ -30,13 +31,20 @@ public class RequestDto {
         dto.id = request.getId();
         dto.status = request.getStatus();
         dto.quantity = request.getQuantity();
-        dto.downPaymentDocumentId = request.getDownPaymentDocumentId();
-        dto.finalPaymentDocumentId = request.getFinalPaymentDocumentId();
         dto.total = request.getTotal();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build();
-        dto.user = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(request.getUser().getId())).build();
-        dto.pool = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(request.getPool().getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build();
+
+        Document downPayment = request.getDownPayment();
+        if (downPayment != null)
+            dto.downPaymentUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(downPayment.getId())).build();
+
+        Document finalPayment = request.getFinalPayment();
+        if (finalPayment != null)
+            dto.finalPaymentUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(finalPayment.getId())).build();
+
+        dto.userUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(request.getUser().getId())).build();
+        dto.poolUri = uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(request.getPool().getId())).build();
 
         return dto;
     }
@@ -65,22 +73,6 @@ public class RequestDto {
         this.quantity = quantity;
     }
 
-    public Integer getDownPaymentDocumentId() {
-        return downPaymentDocumentId;
-    }
-
-    public void setDownPaymentDocumentId(Integer downPaymentDocumentId) {
-        this.downPaymentDocumentId = downPaymentDocumentId;
-    }
-
-    public Integer getFinalPaymentDocumentId() {
-        return finalPaymentDocumentId;
-    }
-
-    public void setFinalPaymentDocumentId(Integer finalPaymentDocumentId) {
-        this.finalPaymentDocumentId = finalPaymentDocumentId;
-    }
-
     public Double getTotal() {
         return total;
     }
@@ -89,33 +81,49 @@ public class RequestDto {
         this.total = total;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getUser() {
-        return user;
+    public URI getDownPaymentUri() {
+        return downPaymentUri;
     }
 
-    public void setUser(URI user) {
-        this.user = user;
+    public void setDownPaymentUri(URI downPaymentUri) {
+        this.downPaymentUri = downPaymentUri;
     }
 
-    public URI getPool() {
-        return pool;
+    public URI getFinalPaymentUri() {
+        return finalPaymentUri;
     }
 
-    public void setPool(URI pool) {
-        this.pool = pool;
+    public void setFinalPaymentUri(URI finalPaymentUri) {
+        this.finalPaymentUri = finalPaymentUri;
+    }
+
+    public URI getUserUri() {
+        return userUri;
+    }
+
+    public void setUserUri(URI userUri) {
+        this.userUri = userUri;
+    }
+
+    public URI getPoolUri() {
+        return poolUri;
+    }
+
+    public void setPoolUri(URI poolUri) {
+        this.poolUri = poolUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, status, quantity, downPaymentDocumentId, finalPaymentDocumentId, total, self, user, pool);
+        return Objects.hash(id, status, quantity, total, selfUri, downPaymentUri, finalPaymentUri, userUri, poolUri);
     }
 
 }

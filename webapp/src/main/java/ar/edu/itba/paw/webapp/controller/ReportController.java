@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.ReportNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotAssociatedWithCompanyException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ReportService;
@@ -8,8 +7,6 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReportDto;
 import ar.edu.itba.paw.webapp.form.ReportForm;
@@ -48,10 +45,7 @@ public class ReportController {
             @PathParam("user_id") final int userId,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("user_id", userId, QueryCondition.EQUALS, false);
-
-        Paginator<Report> paginator = reportService.filter(conditions, page, null, false);
+        Paginator<Report> paginator = reportService.filter(userId, page);
         List<ReportDto> reports = paginator.getList().stream().map(ReportDto.mapper(uriInfo, userId)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reports) {
@@ -68,25 +62,14 @@ public class ReportController {
         return r.build();
     }
 
-    @GET
-    @Path("/{report_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_REPORT_JSON)
-    public Response getReport(
-            @PathParam("user_id") final int userId,
-            @PathParam("report_id") final int reportId,
-            @Context final Request request
-    ) {
-        final Report report = reportService.findById(reportId).orElseThrow(ReportNotFoundException::new);
-        return Response.ok(ReportDto.fromReport(uriInfo, userId, report)).build();
-    }
-
     @POST
     @Consumes(CustomMediaType.APPLICATION_REPORT_JSON)
     public Response createReport(@PathParam("user_id") final int userId, @Valid @NotNull final ReportForm form) {
         final User currentUser = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        if (currentUser.getCompany() == null) {
+
+        if (currentUser.getCompany() == null)
             throw new UserNotAssociatedWithCompanyException();
-        }
+
         final Report report = reportService.create(form.getDescription(), currentUser.getCompany(), userId);
         LOGGER.info("Report created: {}", report.getId());
         return Response.created(

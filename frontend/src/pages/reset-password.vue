@@ -134,7 +134,7 @@ const isFormValid = computed(() => {
 
 const tokenRules = [(v: string) => !!v || t('token_required')];
 
-const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 6 || t('password_min_length')];
+const passwordRules = [(v: string) => !!v || t('password_required'), (v: string) => v.length >= 8 || t('password_min_length')];
 
 const confirmPasswordRules = [(v: string) => !!v || t('password_confirm_required'), (v: string) => v === form.password || t('passwords_must_match')];
 

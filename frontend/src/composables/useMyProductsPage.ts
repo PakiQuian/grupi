@@ -65,8 +65,8 @@ export function useMyProductsPage() {
       try {
         const resolvedData = await Promise.all(
           newProducts.map(async (product: Product) => {
-            const company = await companiesStore.fetch(product.company);
-            const category = await categoriesStore.fetch(product.category);
+            const company = await companiesStore.fetch(product.companyUri);
+            const category = await categoriesStore.fetch(product.categoryUri);
 
             return {
               product,

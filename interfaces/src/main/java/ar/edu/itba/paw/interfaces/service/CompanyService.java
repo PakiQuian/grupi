@@ -1,26 +1,22 @@
 package ar.edu.itba.paw.interfaces.service;
 
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface CompanyService {
 
-    Company create(final String name, final String address, final String email, final String phone, final String cbu, final Document document, final User owner);
+    Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner);
 
-    void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document document);
-
-    void validate(final int id);
+    void edit(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated);
 
     Optional<Company> findById(final int id);
 
-    List<Company> getAll();
+    Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page);
 
-    Paginator<Company> filter(final QueryArguments conditions, final int page);
+    // Métodos de validación para evitar problemas de lazy loading
+    boolean isSameImage(final int companyId, final String imageUri);
 
 }

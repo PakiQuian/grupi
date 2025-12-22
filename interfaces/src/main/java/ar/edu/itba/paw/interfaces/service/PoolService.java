@@ -1,31 +1,27 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
 public interface PoolService {
 
-    Pool create(final int minQuantity, final int downPayment, final Product product, final Location location);
+    Pool create(final int minQuantity, final int downPayment, final String productUri, final String locationUri);
 
-    Pool copy(final int id);
-
-    void edit(final int id, final int minQuantity);
+    void edit(final int id, final Integer minQuantity, final String statusStr);
 
     void delete(int id);
 
-    void setStatus(final int id, final Pool.Status status);
-
     Optional<Pool> findById(final int id);
 
-    Paginator<Pool> getAll(final int page);
+    Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc);
 
-    Paginator<Pool> filter(final QueryArguments conditions, final int page, final String orderBy, final Boolean desc);
+    // Métodos de validación para evitar problemas de lazy loading
+    boolean isPoolOwner(final int poolId, final int userId);
 
-    Paginator<Pool> filter(final QueryArguments conditions, final int page, final int pageSize, final String orderBy, final Boolean desc);
+    boolean canCreateRequest(final int poolId);
+
+    boolean canChangePoolStatus(final int poolId, final Pool.Status newStatus);
 
 }

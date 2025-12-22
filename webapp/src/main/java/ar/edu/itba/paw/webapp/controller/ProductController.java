@@ -1,18 +1,19 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.*;
-import ar.edu.itba.paw.interfaces.service.CategoryService;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.exception.CompanyInfoNotFilledException;
+import ar.edu.itba.paw.interfaces.exception.CompanyNotValidatedException;
+import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.ProductCreateForm;
-import ar.edu.itba.paw.webapp.form.ProductEditForm;
+import ar.edu.itba.paw.webapp.form.ProductPatchForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -30,15 +31,11 @@ public class ProductController {
     private UriInfo uriInfo;
 
     private final ProductService productService;
-    private final CategoryService categoryService;
-    private final DocumentService documentService;
     private final UserService userService;
 
     @Autowired
-    public ProductController(final ProductService productService, final CategoryService categoryService, final DocumentService documentService, final UserService userService) {
+    public ProductController(final ProductService productService, final UserService userService) {
         this.productService = productService;
-        this.categoryService = categoryService;
-        this.documentService = documentService;
         this.userService = userService;
     }
 
@@ -54,15 +51,8 @@ public class ProductController {
             @QueryParam("order_by") @DefaultValue("price") final String orderBy,
             @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
-        QueryArguments productsConditions = new QueryArguments();
-        productsConditions.put("name", search, QueryCondition.ILIKE, false);
-        productsConditions.put("category_id", categoryId, QueryCondition.EQUALS, false);
-        productsConditions.put("company_id", companyId, QueryCondition.EQUALS, false);
-        productsConditions.put("price", priceMin == null ? null : Math.max(priceMin, 0), QueryCondition.GREATER_EQUALS, false);
-        productsConditions.put("price", priceMax == null ? null : Math.max(priceMax, 0), QueryCondition.LESS_EQUALS, false);
-        productsConditions.put("active", true, QueryCondition.EQUALS, false);
 
-        Paginator<Product> paginator = productService.filter(productsConditions, page, orderBy, desc);
+        Paginator<Product> paginator = productService.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
         List<ProductDto> products = paginator.getList().stream().map(ProductDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(products) {
@@ -90,8 +80,6 @@ public class ProductController {
     @POST
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
     public Response createProduct(@Valid @NotNull final ProductCreateForm form) {
-        final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        final Document image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Company company = user.getCompany();
 
@@ -100,19 +88,16 @@ public class ProductController {
         if (!company.isValidated())
             throw new CompanyNotValidatedException();
 
-        final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), image, company, category);
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
+        final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), company, form.getCategoryUri());
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId()))
+                .build()).build();
     }
 
     @PATCH
     @Path("/{product_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_PRODUCT_UPDATE_JSON)
-    public Response editProduct(@PathParam("product_id") final int productId, @Valid @NotNull ProductEditForm form) {
-        final Category category = categoryService.findById(form.getCategoryId()).orElseThrow(CategoryNotFoundException::new);
-        Document image = null;
-        if (form.getImageId() != null)
-            image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
-        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), image, category);
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
+        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
         return Response.noContent().build();
     }
 

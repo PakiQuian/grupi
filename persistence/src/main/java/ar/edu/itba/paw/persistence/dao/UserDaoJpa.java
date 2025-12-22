@@ -5,14 +5,13 @@ import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -24,9 +23,8 @@ public class UserDaoJpa implements UserDao {
     private EntityManager entityManager;
 
     @Override
-    public User create(String email, String password, String firstName, String lastName, Location location, boolean isCompany, boolean validated, String validationToken, String passwordToken, boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
-        final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil);
-        user.setPreferredLanguage(preferredLanguage != null ? preferredLanguage : "en");
+    public User create(final String email, final String password, final String firstName, final String lastName, final Location location, final boolean isCompany, final boolean validated, final String validationToken, final String passwordToken, final boolean admin, final int blockLevel, final Date blockedUntil, final String preferredLanguage) {
+        final User user = new User(email, password, firstName, lastName, location, isCompany, validated, validationToken, passwordToken, admin, blockLevel, blockedUntil, preferredLanguage);
         entityManager.persist(user);
         return user;
     }
@@ -86,40 +84,63 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public Optional<User> findByToken(final String token) {
-        TypedQuery<User> query = entityManager.createQuery("from User where validationToken = :token", User.class);
-        query.setParameter("token", token);
-        return query.getResultList().stream().findFirst();
-    }
+    public Paginator<User> filter(final String search, final Boolean validated, final int page) {
+        final String idsQuerySql = "SELECT id FROM users ";
+        final String countQuerySql = "SELECT count(*) FROM users ";
 
-    @Override
-    public Paginator<User> filter(final QueryArguments conditions, final int page) {
-        String query = "SELECT id FROM (" +
-                "    SELECT id, email, first_name, last_name, location_id, validation_token, password_token, validated, admin, block_level, blocked_until, " +
-                "    CONCAT(first_name, ' ', last_name) AS full_name FROM users" +
-                ") users WHERE admin = false " +
-                QueryBuilder.buildWhereQuery(conditions, true) +
-                " ORDER BY full_name, email";
-        Query paginatorQuery = entityManager.createNativeQuery(query);
-        QueryBuilder.setParameters(paginatorQuery, conditions);
+        final StringBuilder where = new StringBuilder("WHERE admin = false ");
 
-        long countResults = paginatorQuery.getResultList().size();
+        if (search != null && !search.trim().isEmpty())
+            where.append("AND (lower(CONCAT(first_name,  ' ', last_name)) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
 
-        return getUserPaginator(page, paginatorQuery, (int) countResults);
-    }
+        if (validated != null)
+            where.append("AND validated = :validated ");
 
-    private Paginator<User> getUserPaginator(final int page, final Query paginatorQuery, final int countResult) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        final String orderBy = "ORDER BY first_name, last_name, email, id DESC";
+        final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);
+        final Query countQuery = entityManager.createNativeQuery(countQuerySql + where);
+
+        if (search != null && !search.trim().isEmpty()) {
+            String searchParam = "%" + sanitize(search) + "%";
+            countQuery.setParameter("search", searchParam);
+            paginatorQuery.setParameter("search", searchParam);
+        }
+
+        if (validated != null) {
+            countQuery.setParameter("validated", validated);
+            paginatorQuery.setParameter("validated", validated);
+        }
+
+        final long count = ((Number) countQuery.getSingleResult()).longValue();
+        final int pageNorm = Math.max(0, page);
+
+        paginatorQuery.setFirstResult(pageNorm * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
+        final List<User> userList = getUsersList(paginatorQuery, orderBy);
+        return new Paginator<>(userList, pageNorm, Paginator.DEFAULT_PAGE_SIZE, (int) count);
+    }
+
+    private List<User> getUsersList(Query paginatorQuery, String orderBy) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from User r where id in :ids_list order by fullName, email";
+        if (paginatedIdsList.isEmpty())
+            return Collections.emptyList();
+
+        String orderedQuery = "from User where id in :ids_list " + orderBy;
         TypedQuery<User> query = entityManager.createQuery(orderedQuery, User.class);
         query.setParameter("ids_list", paginatedIdsList);
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return query.getResultList();
+    }
+
+    private String sanitize(String str) {
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
     }
 
 }

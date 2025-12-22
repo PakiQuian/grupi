@@ -36,11 +36,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-clock-outline</v-icon>
-            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
+            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.requestsStats.pendingCount }} ({{ enrichedPool.pool.requestsStats.pendingSum }})
           </span>
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-check-circle-outline</v-icon>
-            {{ $t('request_status.accepted') }}: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
+            {{ $t('request_status.accepted') }}: {{ enrichedPool.pool.requestsStats.acceptedCount }} ({{ enrichedPool.pool.requestsStats.acceptedSum }})
           </span>
         </div>
       </div>
@@ -49,11 +49,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-truck-outline</v-icon>
-            {{ $t('request_status.not_delivered') }}: {{ enrichedPool.pool.acceptedRequestsCount }} ({{ enrichedPool.pool.acceptedRequestsSum }})
+            {{ $t('request_status.not_delivered') }}: {{ enrichedPool.pool.requestsStats.acceptedCount }} ({{ enrichedPool.pool.requestsStats.acceptedSum }})
           </span>
           <span class="text-body-2 text-success">
             <v-icon size="small" class="mr-1">mdi-check-circle</v-icon>
-            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
+            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.requestsStats.deliveredCount }} ({{ enrichedPool.pool.requestsStats.deliveredSum }})
           </span>
         </div>
       </div>
@@ -62,7 +62,7 @@
         <div class="d-flex justify-end mb-2">
           <span class="text-body-2 text-success">
             <v-icon size="small" class="mr-1">mdi-check-circle</v-icon>
-            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.deliveredRequestsCount }} ({{ enrichedPool.pool.deliveredRequestsSum }})
+            {{ $t('request_status.delivered') }}: {{ enrichedPool.pool.requestsStats.deliveredCount }} ({{ enrichedPool.pool.requestsStats.deliveredSum }})
           </span>
         </div>
       </div>
@@ -71,11 +71,11 @@
         <div class="d-flex justify-space-between mb-2">
           <span class="text-body-2">
             <v-icon size="small" class="mr-1">mdi-clock-outline</v-icon>
-            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.pendingRequestsCount }} ({{ enrichedPool.pool.pendingRequestsSum }})
+            {{ $t('request_status.pending') }}: {{ enrichedPool.pool.requestsStats.pendingCount }} ({{ enrichedPool.pool.requestsStats.pendingSum }})
           </span>
           <span class="text-body-2 text-error">
             <v-icon size="small" class="mr-1">mdi-close-circle</v-icon>
-            {{ $t('request_status.rejected') }}: {{ enrichedPool.pool.rejectedRequestsCount }}
+            {{ $t('request_status.rejected') }}: {{ enrichedPool.pool.requestsStats.rejectedCount }}
           </span>
         </div>
       </div>
@@ -87,7 +87,7 @@
           </template>
         </v-progress-linear>
         <p class="text-center text-caption text-medium-emphasis ma-0">
-          {{ enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} / {{ enrichedPool.pool.pendingRequestsSum + enrichedPool.pool.acceptedRequestsSum + enrichedPool.pool.deliveredRequestsSum }} /
+          {{ enrichedPool.pool.requestsStats.acceptedSum + enrichedPool.pool.requestsStats.deliveredSum }} / {{ enrichedPool.pool.requestsStats.pendingSum + enrichedPool.pool.requestsStats.acceptedSum + enrichedPool.pool.requestsStats.deliveredSum }} /
           {{ enrichedPool.pool.minQuantity }}
         </p>
       </div>
@@ -178,13 +178,15 @@ const statusCardClass = computed(() => {
 });
 
 const progressPercentage = computed(() => {
-  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
-  return ((props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum) * 100) / total;
+  const stats = props.enrichedPool.pool.requestsStats;
+  const total = Math.max(stats.pendingSum + stats.acceptedSum + stats.deliveredSum, props.enrichedPool.pool.minQuantity);
+  return ((stats.acceptedSum + stats.deliveredSum) * 100) / total;
 });
 
 const pendingPercentage = computed(() => {
-  const total = Math.max(props.enrichedPool.pool.pendingRequestsSum + props.enrichedPool.pool.acceptedRequestsSum + props.enrichedPool.pool.deliveredRequestsSum, props.enrichedPool.pool.minQuantity);
-  return (props.enrichedPool.pool.pendingRequestsSum * 100) / total;
+  const stats = props.enrichedPool.pool.requestsStats;
+  const total = Math.max(stats.pendingSum + stats.acceptedSum + stats.deliveredSum, props.enrichedPool.pool.minQuantity);
+  return (stats.pendingSum * 100) / total;
 });
 
 const progressColor = computed(() => {

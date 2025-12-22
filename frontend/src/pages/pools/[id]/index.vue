@@ -160,19 +160,19 @@
                 </div>
 
                 <v-row v-if="userRequest.status === RequestStatus.PENDING" class="mt-2 compact-buttons-row">
-                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && !userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && !userRequest.downPaymentUri" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>
                       {{ $t('pool_detail.upload_down_payment') }}
                     </v-btn>
                   </v-col>
-                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
-                    <v-btn color="info" block @click="viewReceipt(userRequest.downPaymentDocumentId!)">
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentUri" cols="12" class="compact-button-col">
+                    <v-btn color="info" block @click="viewReceipt(userRequest.downPaymentUri!)">
                       <v-icon start>mdi-eye</v-icon>
                       {{ $t('pool_detail.view_down_payment_receipt') }}
                     </v-btn>
                   </v-col>
-                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentDocumentId" cols="12" class="compact-button-col">
+                  <v-col v-if="pool?.downPayment && pool.downPayment > 0 && userRequest.downPaymentUri" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadDownPaymentDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ $t('pool_detail.edit_down_payment_receipt') }}
@@ -188,19 +188,19 @@
                 </v-row>
 
                 <v-row v-if="userRequest.status === RequestStatus.ACCEPTED && pool?.status === PoolStatus.DELIVERING" class="mt-2 compact-buttons-row">
-                  <v-col v-if="!userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
+                  <v-col v-if="!userRequest.finalPaymentUri" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
                       <v-icon start>mdi-upload</v-icon>
                       {{ t('pool_detail.upload_final_payment') }}
                     </v-btn>
                   </v-col>
-                  <v-col v-if="userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
-                    <v-btn color="info" block @click="viewReceipt(userRequest.finalPaymentDocumentId!)">
+                  <v-col v-if="userRequest.finalPaymentUri" cols="12" class="compact-button-col">
+                    <v-btn color="info" block @click="viewReceipt(userRequest.finalPaymentUri!)">
                       <v-icon start>mdi-eye</v-icon>
                       {{ t('pool_detail.view_final_payment_receipt') }}
                     </v-btn>
                   </v-col>
-                  <v-col v-if="userRequest.finalPaymentDocumentId" cols="12" class="compact-button-col">
+                  <v-col v-if="userRequest.finalPaymentUri" cols="12" class="compact-button-col">
                     <v-btn color="warning" block @click="openUploadFinalPaymentDialog">
                       <v-icon start>mdi-pencil</v-icon>
                       {{ t('pool_detail.edit_final_payment_receipt') }}
@@ -641,8 +641,8 @@ const deliveredRequestsCount = ref<number>(0);
 const rejectedRequestsCount = ref<number>(0);
 
 const productImage = computed(() => {
-  if (product.value?.image) {
-    return product.value.image;
+  if (product.value?.imageUri) {
+    return product.value.imageUri;
   }
   return '';
 });
@@ -658,13 +658,13 @@ const createdDate = computed(() => {
 });
 
 const filledUnits = computed(() => {
-  if (!pool.value) return 0;
-  return (pool.value.acceptedRequestsSum || 0) + (pool.value.deliveredRequestsSum || 0);
+  if (!pool.value?.requestsStats) return 0;
+  return (pool.value.requestsStats.acceptedSum || 0) + (pool.value.requestsStats.deliveredSum || 0);
 });
 
 const pendingUnits = computed(() => {
-  if (!pool.value) return 0;
-  return pool.value.pendingRequestsSum || 0;
+  if (!pool.value?.requestsStats) return 0;
+  return pool.value.requestsStats.pendingSum || 0;
 });
 
 const totalUnits = computed(() => filledUnits.value + pendingUnits.value);
@@ -699,11 +699,11 @@ const canStartDelivery = computed(() => {
 });
 
 const canCancel = computed(() => {
-  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && (pool.value?.acceptedRequestsCount || 0) === 0 && (pool.value?.deliveredRequestsCount || 0) === 0;
+  return (pool.value?.status === PoolStatus.AVAILABLE || pool.value?.status === PoolStatus.PAUSED) && (pool.value?.requestsStats?.acceptedCount || 0) === 0 && (pool.value?.requestsStats?.deliveredCount || 0) === 0;
 });
 
 const canFinish = computed(() => {
-  return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.acceptedRequestsCount || 0) === 0;
+  return pool.value?.status === PoolStatus.DELIVERING && (pool.value?.requestsStats?.acceptedCount || 0) === 0;
 });
 
 const poolStatusBadge = computed(() => {
@@ -799,7 +799,7 @@ const requestStatusText = computed(() => {
   const status = userRequest.value.status;
 
   if (status === RequestStatus.PENDING) {
-    if (pool.value?.downPayment && !userRequest.value.downPaymentDocumentId) {
+    if (pool.value?.downPayment && !userRequest.value.downPaymentUri) {
       return 'pool_detail.status_pending_down_payment';
     }
     return 'pool_detail.status_pending';
@@ -807,7 +807,7 @@ const requestStatusText = computed(() => {
 
   if (status === RequestStatus.ACCEPTED) {
     if (pool.value?.status === PoolStatus.DELIVERING) {
-      if (!userRequest.value.finalPaymentDocumentId) {
+      if (!userRequest.value.finalPaymentUri) {
         return 'pool_detail.status_pending_final_payment';
       }
       return 'pool_detail.status_not_delivered';
@@ -828,21 +828,21 @@ const requestStatusText = computed(() => {
 
 const shouldShowCBU = computed(() => {
   if (!userRequest.value || !pool.value) return false;
-  const needsDown = userRequest.value.status === RequestStatus.PENDING && pool.value.downPayment > 0 && !userRequest.value.downPaymentDocumentId;
-  const needsFinal = userRequest.value.status === RequestStatus.ACCEPTED && pool.value.status === PoolStatus.DELIVERING && !userRequest.value.finalPaymentDocumentId;
+  const needsDown = userRequest.value.status === RequestStatus.PENDING && pool.value.downPayment > 0 && !userRequest.value.downPaymentUri;
+  const needsFinal = userRequest.value.status === RequestStatus.ACCEPTED && pool.value.status === PoolStatus.DELIVERING && !userRequest.value.finalPaymentUri;
   return needsDown || needsFinal;
 });
 
 const needsDownPaymentUpload = computed(() => {
-  return pool.value?.downPayment && pool.value.downPayment > 0 && userRequest.value?.downPaymentDocumentId == null;
+  return pool.value?.downPayment && pool.value.downPayment > 0 && userRequest.value?.downPaymentUri == null;
 });
 
 const needsFinalPaymentUpload = computed(() => {
-  return userRequest.value?.status === RequestStatus.ACCEPTED && pool.value?.status === PoolStatus.DELIVERING && userRequest.value?.finalPaymentDocumentId == null;
+  return userRequest.value?.status === RequestStatus.ACCEPTED && pool.value?.status === PoolStatus.DELIVERING && userRequest.value?.finalPaymentUri == null;
 });
 
 const canEditRequest = computed(() => {
-  return userRequest.value?.status === RequestStatus.PENDING && !userRequest.value?.downPaymentDocumentId;
+  return userRequest.value?.status === RequestStatus.PENDING && !userRequest.value?.downPaymentUri;
 });
 
 const canDeleteRequest = computed(() => {
@@ -885,24 +885,24 @@ const loadPool = async () => {
     const fetched = await poolService.getById(id);
     pool.value = fetched;
 
-    pendingRequestsCount.value = fetched.pendingRequestsCount || 0;
-    acceptedRequestsCount.value = fetched.acceptedRequestsCount || 0;
-    deliveredRequestsCount.value = fetched.deliveredRequestsCount || 0;
-    rejectedRequestsCount.value = fetched.rejectedRequestsCount || 0;
+    pendingRequestsCount.value = fetched.requestsStats?.pendingCount || 0;
+    acceptedRequestsCount.value = fetched.requestsStats?.acceptedCount || 0;
+    deliveredRequestsCount.value = fetched.requestsStats?.deliveredCount || 0;
+    rejectedRequestsCount.value = fetched.requestsStats?.rejectedCount || 0;
 
-    const fetchedProduct = fetched.product ? await productsStore.fetch(fetched.product) : null;
+    const fetchedProduct = fetched.productUri ? await productsStore.fetch(fetched.productUri) : null;
     product.value = fetchedProduct;
 
-    if (fetchedProduct?.company) company.value = await companiesStore.fetch(fetchedProduct.company);
-    if (fetchedProduct?.category) category.value = await categoriesStore.fetch(fetchedProduct.category);
-    if (fetched.location) location.value = await locationsStore.fetch(fetched.location);
+    if (fetchedProduct?.companyUri) company.value = await companiesStore.fetch(fetchedProduct.companyUri);
+    if (fetchedProduct?.categoryUri) category.value = await categoriesStore.fetch(fetchedProduct.categoryUri);
+    if (fetched.locationUri) location.value = await locationsStore.fetch(fetched.locationUri);
   } finally {
     isLoading.value = false;
   }
 };
 
 const loadRequests = async () => {
-  if (!pool.value?.requests || !isPoolOwner.value) return;
+  if (!pool.value?.requestsUri || !isPoolOwner.value) return;
 
   try {
     requestsLoading.value = true;
@@ -1079,9 +1079,9 @@ const handleEditRequest = async () => {
   }
 };
 
-const viewReceipt = async (documentId: number) => {
+const viewReceipt = async (documentUri: string) => {
   try {
-    const blob = await documentService.getById(documentId);
+    const blob = await documentService.getByUri(documentUri);
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
 
@@ -1139,7 +1139,7 @@ const handleUploadDownPayment = async () => {
 
     const document = await documentService.uploadReceipt(file);
 
-    await requestService.uploadDownPayment(userRequest.value.id, document.id);
+    await requestService.uploadDownPayment(userRequest.value.id, document.selfUri);
 
     showSuccess('pool_detail.down_payment_uploaded');
     closeUploadDownPaymentDialog();
@@ -1176,7 +1176,7 @@ const handleUploadFinalPayment = async () => {
 
     const document = await documentService.uploadReceipt(file);
 
-    await requestService.uploadFinalPayment(userRequest.value.id, document.id);
+    await requestService.uploadFinalPayment(userRequest.value.id, document.selfUri);
 
     showSuccess('pool_detail.final_payment_uploaded');
     closeUploadFinalPaymentDialog();
@@ -1219,7 +1219,7 @@ const handleJoinPool = async () => {
 
   try {
     isSubmitting.value = true;
-    await requestService.create(pool.value.id, joinQuantity.value);
+    await requestService.create(pool.value.selfUri, joinQuantity.value);
     showSuccess('pool_detail.join_success');
     closeJoinDialog();
     await loadPoolAndRequests();

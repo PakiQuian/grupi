@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.LocationDao;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,12 +30,6 @@ public class LocationServiceImpl implements LocationService {
     @Override
     public List<Location> getAll() {
         return locationDao.getAll();
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public List<Location> filter(QueryArguments conditions) {
-        return locationDao.filter(conditions);
     }
 
 }

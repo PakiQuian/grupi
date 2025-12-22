@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
-import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
 import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
 
 import javax.validation.constraints.Email;
@@ -10,7 +9,7 @@ import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 @PasswordsMatch
-public class UserRegisterForm {
+public class UserCreateForm {
 
     @NotNull
     @Email
@@ -34,9 +33,10 @@ public class UserRegisterForm {
     @Size(min = 1, max = 30)
     private String lastName;
 
-    @LocationIdExists
-    private Integer locationId;
+    @NotNull
+    private String locationUri;
 
+    @NotNull
     private Boolean isCompany;
 
     @Pattern(regexp = "en|es")
@@ -82,12 +82,12 @@ public class UserRegisterForm {
         this.lastName = lastName;
     }
 
-    public Integer getLocationId() {
-        return locationId;
+    public String getLocationUri() {
+        return locationUri;
     }
 
-    public void setLocationId(final Integer locationId) {
-        this.locationId = locationId;
+    public void setLocationUri(final String locationUri) {
+        this.locationUri = locationUri;
     }
 
     public Boolean getIsCompany() {

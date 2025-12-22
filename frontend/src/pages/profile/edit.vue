@@ -41,11 +41,11 @@
 
                   <v-col cols="12">
                     <v-select
-                      v-model="form.locationId"
+                      v-model="form.locationUri"
                       :label="$t('preferred_location')"
                       :items="locations"
                       item-title="name"
-                      item-value="id"
+                      item-value="selfUri"
                       variant="outlined"
                       prepend-inner-icon="mdi-map-marker"
                       density="comfortable"
@@ -109,7 +109,7 @@ const form = ref({
   email: '',
   firstName: '',
   lastName: '',
-  locationId: null as number | null,
+  locationUri: null as string | null,
 });
 
 const rules = {
@@ -119,7 +119,7 @@ const rules = {
 const locations = computed(() => locationsStore.items);
 
 const isFormValid = computed(() => {
-  return form.value.firstName && form.value.lastName && form.value.locationId;
+  return form.value.firstName && form.value.lastName && form.value.locationUri;
 });
 
 onMounted(async () => {
@@ -129,7 +129,7 @@ onMounted(async () => {
     form.value.email = user.email;
     form.value.firstName = user.firstName;
     form.value.lastName = user.lastName;
-    form.value.locationId = authStore.preferredLocation?.id || null;
+    form.value.locationUri = authStore.preferredLocation?.selfUri || null;
   }
 });
 
@@ -146,7 +146,7 @@ const handleSubmit = async () => {
     await userService.update(authStore.currentUser!.id, {
       firstName: form.value.firstName,
       lastName: form.value.lastName,
-      locationId: form.value.locationId!,
+      locationUri: form.value.locationUri!,
     });
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);
     showSuccess('profile_updated_successfully');

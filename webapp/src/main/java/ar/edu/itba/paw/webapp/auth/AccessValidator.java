@@ -2,10 +2,13 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
+import ar.edu.itba.paw.webapp.form.CompanyPatchForm;
+import ar.edu.itba.paw.webapp.form.PoolPatchForm;
+import ar.edu.itba.paw.webapp.form.RequestPatchForm;
+import ar.edu.itba.paw.webapp.form.UserPatchForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,226 +22,218 @@ public class AccessValidator {
     private final PoolService poolService;
     private final RequestService requestService;
     private final ReviewService reviewService;
+    private final CompanyService companyService;
+    private final DocumentService documentService;
 
     @Autowired
-    public AccessValidator(
-            final UserService userService,
-            final ProductService productService,
-            final PoolService poolService,
-            final RequestService requestService,
-            final ReviewService reviewService
-    ) {
+    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService, final ReviewService reviewService, final CompanyService companyService, DocumentService documentService) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
         this.requestService = requestService;
         this.reviewService = reviewService;
+        this.companyService = companyService;
+        this.documentService = documentService;
     }
 
-    public boolean isUserSelf(final AuthUser authUser, final String id) {
-        return authUser.getUserId() == Integer.parseInt(id);
+    public boolean isUserSelf(final AuthUser authUser, final String userId) {
+        return authUser.getUserId() == Integer.parseInt(userId);
     }
 
-    public boolean isCompanyOwner(final AuthUser authUser, final String id) {
-        final Optional<User> user = userService.findById(Integer.parseInt(id));
-        return user.isPresent() && user.get().getCompany() != null && user.get().getCompany().getOwner().getId() == authUser.getUserId();
+    public boolean canUpdateUser(final AuthUser authUser, final String userId, final UserPatchForm form) {
+        if (form == null)
+            return true;
+
+        final Optional<User> user = userService.findById(Integer.parseInt(userId));
+        if (user.isEmpty())
+            return false;
+
+        final User originalUser = user.get();
+
+        final boolean changingFirstName = form.getFirstName() != null && !form.getFirstName().equals(originalUser.getFirstName());
+        final boolean changingLastName = form.getLastName() != null && !form.getLastName().equals(originalUser.getLastName());
+        final boolean changingLocation = form.getLocationUri() != null && !userService.isSameLocation(Integer.parseInt(userId), form.getLocationUri());
+        final boolean changingPassword = form.getPassword() != null;
+        final boolean changingPreferredLanguage = form.getPreferredLanguage() != null && !form.getPreferredLanguage().equals(originalUser.getPreferredLanguage());
+        final boolean changingBlockLevel = form.getBlockLevel() != null && !form.getBlockLevel().equals(originalUser.getBlockLevel());
+
+        final boolean isAdmin = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        if (isAdmin)
+            return !changingFirstName && !changingLastName && !changingLocation && !changingPassword && !changingPreferredLanguage;
+
+        return !changingBlockLevel;
     }
 
-    public boolean canBlockUser(final String id) {
-        final Optional<User> user = userService.findById(Integer.parseInt(id));
-        return user.isPresent() && user.get().getCompany() == null && !user.get().isAdmin() && user.get().getBlockLevel() >= 0 && user.get().getBlockLevel() <= 4;
-    }
-
-    public boolean isProductOwner(final AuthUser authUser, final String id) {
-        final Optional<Product> product = productService.findById(Integer.parseInt(id));
+    public boolean isCompanyOwner(final AuthUser authUser, final String companyId) {
         final Optional<User> user = userService.findById(authUser.getUserId());
-        return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
+        return user.isPresent() && user.get().getCompany() != null && user.get().getCompany().getId() == Integer.parseInt(companyId);
     }
 
-    public boolean canDeleteProduct(final String id) {
-        return productService.canDelete(Integer.parseInt(id));
+    public boolean canUpdateCompany(final AuthUser authUser, final String companyId, final CompanyPatchForm form) {
+        if (form == null)
+            return true;
+
+        final boolean isAdmin = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        if (!isCompanyOwner(authUser, companyId) && !isAdmin)
+            return false;
+
+        final Optional<Company> company = companyService.findById(Integer.parseInt(companyId));
+        if (company.isEmpty())
+            return false;
+
+        final Company originalCompany = company.get();
+
+        final boolean changingAddress = form.getAddress() != null && !form.getAddress().equals(originalCompany.getAddress());
+        final boolean changingEmail = form.getEmail() != null && !form.getEmail().equals(originalCompany.getEmail());
+        final boolean changingPhone = form.getPhone() != null && !form.getPhone().equals(originalCompany.getPhone());
+        final boolean changingCbu = form.getCbu() != null && !form.getCbu().equals(originalCompany.getCbu());
+        final boolean changingImage = form.getImageUri() != null && !companyService.isSameImage(Integer.parseInt(companyId), form.getImageUri());
+        final boolean changingValidated = form.getValidated() != null && !form.getValidated().equals(originalCompany.isValidated());
+
+        if (isAdmin)
+            return !changingAddress && !changingEmail && !changingPhone && !changingCbu && !changingImage;
+
+        return !changingValidated;
     }
 
-    public boolean isPoolOwner(final AuthUser authUser, final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && isProductOwner(authUser, String.valueOf(pool.get().getProduct().getId()));
+    public boolean isProductOwnerUri(final AuthUser authUser, final String productUri) {
+        try {
+            final int productId = extractIdFromUri(productUri);
+            return isProductOwnerId(authUser, String.valueOf(productId));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    public boolean isRequestOwner(final AuthUser authUser, final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        final Optional<User> user = userService.findById(authUser.getUserId());
-        return request.isPresent() && user.isPresent() && request.get().getUser().getId() == user.get().getId();
+    public boolean isProductOwnerId(final AuthUser authUser, final String productId) {
+        return productService.isProductOwner(Integer.parseInt(productId), authUser.getUserId());
     }
 
-    public boolean isRequestPoolOwner(final AuthUser authUser, final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && isPoolOwner(authUser, String.valueOf(request.get().getPool().getId()));
+    public boolean canDeleteProduct(final String productId) {
+        return productService.canDelete(Integer.parseInt(productId));
     }
 
-    public boolean isReviewOwner(final AuthUser authUser, final String id) {
-        final Optional<Review> review = reviewService.findById(Integer.parseInt(id));
-        final Optional<User> user = userService.findById(authUser.getUserId());
-        return review.isPresent() && user.isPresent() && (
-                review.get().getReviewer().getId() == authUser.getUserId() ||
-                        review.get().getProduct().getCompany().getId() == user.get().getCompany().getId()
-        );
-    }
+    public boolean canUpdatePool(final String poolId, final PoolPatchForm form) {
+        if (form == null)
+            return true;
 
-    public boolean canCreatePool(final AuthUser authUser) {
-        final Optional<User> user = userService.findById(authUser.getUserId());
-        return user.isPresent() && user.get().getCompany() != null && !user.get().getCompany().getCbu().isEmpty();
-    }
-
-    public boolean canEditPool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus());
-    }
-
-    public boolean canAwaitPool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
+        final Optional<Pool> pool = poolService.findById(Integer.parseInt(poolId));
         if (pool.isEmpty())
             return false;
-        if (pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getDeliveredRequestsCount() == 0)
+
+        final Pool originalPool = pool.get();
+        final boolean changingStatus = form.getStatus() != null && !form.getStatus().equals(originalPool.getStatus().name());
+
+        if (changingStatus) {
+            try {
+                final Pool.Status newStatus = Pool.Status.valueOf(form.getStatus());
+                return poolService.canChangePoolStatus(Integer.parseInt(poolId), newStatus);
+            } catch (IllegalArgumentException e) {
+                return false;
+            }
+        }
+
+        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(originalPool.getStatus());
+    }
+
+    public boolean canCreateRequest(final String poolUri) {
+        try {
+            final int poolId = extractIdFromUri(poolUri);
+            return poolService.canCreateRequest(poolId);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean canUpdateRequest(final AuthUser authUser, final String requestId, final RequestPatchForm form) {
+        if (form == null)
             return true;
-        return List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus());
-    }
 
-    public boolean canPausePool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
-    }
-
-    public boolean canCancelPool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus()) &&
-                pool.get().getAcceptedRequestsCount() == 0 && pool.get().getDeliveredRequestsCount() == 0;
-    }
-
-    public boolean canDeliverPool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() &&
-                List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(pool.get().getStatus()) &&
-                pool.get().getAcceptedRequestsSum() >= pool.get().getMinQuantity();
-    }
-
-    public boolean canFinishPool(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.DELIVERING && pool.get().getAcceptedRequestsCount() == 0;
-    }
-
-    public boolean canChangePoolStatus(final String id, final String statusStr) {
-        if (statusStr == null || statusStr.isEmpty()) {
+        final Optional<Request> request = requestService.findById(Integer.parseInt(requestId));
+        if (request.isEmpty())
             return false;
+
+        final Request originalRequest = request.get();
+
+        final boolean changingQuantity = form.getQuantity() != null && !form.getQuantity().equals(originalRequest.getQuantity());
+        final boolean changingStatus = form.getStatus() != null && !form.getStatus().equals(originalRequest.getStatus().name());
+        final boolean changingDownPayment = form.getDownPaymentUri() != null && !requestService.isSameDocument(Integer.parseInt(requestId), form.getDownPaymentUri(), true);
+        final boolean changingFinalPayment = form.getFinalPaymentUri() != null && !requestService.isSameDocument(Integer.parseInt(requestId), form.getFinalPaymentUri(), false);
+
+        final boolean isCompanyVerified = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_COMPANY_VERIFIED"));
+        final boolean isClient = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CLIENT"));
+
+        if (isCompanyVerified) {
+            if (changingQuantity || changingDownPayment || changingFinalPayment)
+                return false;
+            if (changingStatus) {
+                try {
+                    final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
+                    return requestService.canChangeRequestStatus(Integer.parseInt(requestId), newStatus);
+                } catch (IllegalArgumentException e) {
+                    return false;
+                }
+            }
+            return true;
         }
 
-        final Pool.Status newStatus;
-        try {
-            newStatus = Pool.Status.valueOf(statusStr);
-        } catch (IllegalArgumentException e) {
-            return false;
+        if (isClient) {
+            if (changingStatus)
+                return false;
+            if (changingQuantity)
+                return requestService.canUpdateRequestQuantity(Integer.parseInt(requestId));
+            return true;
         }
 
-        return switch (newStatus) {
-            case AVAILABLE -> canAwaitPool(id);
-            case PAUSED -> canPausePool(id);
-            case CANCELLED -> canCancelPool(id);
-            case DELIVERING -> canDeliverPool(id);
-            case FINISHED -> canFinishPool(id);
-        };
+        return false;
     }
 
-    public boolean canCreateRequest(final String id) {
-        final Optional<Pool> pool = poolService.findById(Integer.parseInt(id));
-        return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
+    public boolean canDeleteRequest(final AuthUser authUser, final String requestId) {
+        return requestService.canDeleteRequest(Integer.parseInt(requestId), authUser.getUserId());
     }
 
-    public boolean canEditRequest(final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() &&
-                List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
-                request.get().getStatus() == Request.Status.PENDING &&
-                request.get().getDownPaymentDocumentId() == null;
-    }
-
-    public boolean canDeleteRequest(final AuthUser authUser, final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getUser().getId() == authUser.getUserId() &&
-                List.of(Pool.Status.AVAILABLE, Pool.Status.PAUSED).contains(request.get().getPool().getStatus()) &&
-                request.get().getStatus() == Request.Status.PENDING;
-    }
-
-    public boolean canAwaitRequest(final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE && request.get().getStatus() == Request.Status.ACCEPTED;
-    }
-
-    public boolean canAcceptRequest(final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() &&
-                List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(request.get().getPool().getStatus()) &&
-                List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.get().getStatus()) &&
-                (request.get().getPool().getDownPayment() == 0 || request.get().getDownPaymentDocumentId() != null);
-    }
-
-    public boolean canRejectRequest(final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.AVAILABLE && request.get().getStatus() == Request.Status.PENDING;
-    }
-
-    public boolean canDeliverRequest(final String id) {
-        final Optional<Request> request = requestService.findById(Integer.parseInt(id));
-        return request.isPresent() && request.get().getPool().getStatus() == Pool.Status.DELIVERING &&
-                request.get().getStatus() == Request.Status.ACCEPTED &&
-                request.get().getFinalPaymentDocumentId() != null;
-    }
-
-    public boolean canChangeRequestStatus(final String id, final String statusStr) {
-        if (statusStr == null || statusStr.isEmpty()) {
-            return false;
-        }
-
-        final Request.Status newStatus;
-        try {
-            newStatus = Request.Status.valueOf(statusStr);
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
-
-        return switch (newStatus) {
-            case PENDING -> canAwaitRequest(id);
-            case ACCEPTED -> canAcceptRequest(id);
-            case REJECTED -> canRejectRequest(id);
-            case DELIVERED -> canDeliverRequest(id);
-        };
-    }
-
-    public boolean hasInteractedWithProduct(final AuthUser authUser, final String id) {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("pool.product_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-        conditions.put("pool.status", Pool.Status.FINISHED.ordinal(), QueryCondition.EQUALS, false);
-        conditions.put("r.status", Request.Status.DELIVERED.ordinal(), QueryCondition.EQUALS, false);
-        conditions.put("r.user_id", authUser.getUserId(), QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+    public boolean hasInteractedWithProduct(final AuthUser authUser, final String productId) {
+        final Optional<Request> request = requestService.findFinishedByProductAndUser(Integer.parseInt(productId), authUser.getUserId());
         return request.isPresent();
     }
 
-    public boolean hasNotReviewedProduct(final AuthUser authUser, final String id) {
-        final Optional<Review> review = reviewService.findByUserAndProduct(authUser.getUserId(), Integer.parseInt(id));
+    public boolean hasNotReviewedProduct(final AuthUser authUser, final String productId) {
+        final Optional<Review> review = reviewService.findByUserAndProduct(authUser.getUserId(), Integer.parseInt(productId));
         return review.isEmpty();
     }
 
-    public boolean isNotReceipt(final Authentication auth, final String id) {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("r.down_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, true);
-        conditions.put("r.final_payment_document_id", Integer.valueOf(id), QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
-        if (request.isEmpty())
+    public boolean isPoolOwner(final AuthUser authUser, final String poolId) {
+        return poolService.isPoolOwner(Integer.parseInt(poolId), authUser.getUserId());
+    }
+
+    public boolean isRequestOwner(final AuthUser authUser, final String requestId) {
+        return requestService.isRequestOwner(Integer.parseInt(requestId), authUser.getUserId());
+    }
+
+    public boolean isRequestPoolOwner(final AuthUser authUser, final String requestId) {
+        return requestService.isRequestPoolOwner(Integer.parseInt(requestId), authUser.getUserId());
+    }
+
+    public boolean isReviewOwner(final AuthUser authUser, final String reviewId) {
+        final Optional<User> user = userService.findById(authUser.getUserId());
+        final Integer companyId = user.isPresent() && user.get().getCompany() != null
+                ? user.get().getCompany().getId()
+                : null;
+        return reviewService.isReviewOwner(Integer.parseInt(reviewId), authUser.getUserId(), companyId);
+    }
+
+    public boolean isNotReceipt(final Authentication auth, final String documentId) {
+        final Optional<Document> document = documentService.findById(Integer.parseInt(documentId));
+        if (document.isEmpty() || document.get().isPublic())
             return true;
         if (!(auth.getPrincipal() instanceof AuthUser u))
             return false;
         final Optional<User> user = userService.findById(u.getUserId());
-        return user.isPresent() && (request.get().getUser().getId() == user.get().getId() ||
-                request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());
+        final Integer companyId = user.isPresent() && user.get().getCompany() != null
+                ? user.get().getCompany().getId()
+                : null;
+        return requestService.canAccessRequestReceipt(Integer.parseInt(documentId), u.getUserId(), companyId);
     }
 
     public boolean isUserInCompanyProductPool(final AuthUser authUser, final String userId) {
@@ -247,11 +242,21 @@ public class AccessValidator {
             return false;
 
         final int companyId = currentUser.get().getCompany().getId();
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("r.user_id", Integer.parseInt(userId), QueryCondition.EQUALS, false);
-        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        final Optional<Request> request = requestService.filter(conditions, 0, null, false).getList().stream().findFirst();
+        final Optional<Request> request = requestService.findByCompanyAndUser(companyId, Integer.parseInt(userId));
         return request.isPresent();
+    }
+
+    // PRIVATE UTILS
+    private int extractIdFromUri(final String uri) {
+        if (uri == null || uri.isEmpty())
+            throw new IllegalArgumentException("URI cannot be null or empty");
+        String[] parts = uri.split("/");
+        String lastPart = parts[parts.length - 1];
+        try {
+            return Integer.parseInt(lastPart);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+        }
     }
 
 }

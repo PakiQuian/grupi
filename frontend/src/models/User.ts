@@ -4,25 +4,23 @@ import type { Report } from './Report';
 
 export interface User {
   id: number;
-
+  email: string;
   firstName: string;
   lastName: string;
-  email: string;
-
+  isCompany: boolean;
   validated: boolean;
   admin: boolean;
   blockLevel: number;
   blockedUntil?: string;
-  isBlocked: boolean;
-  hasReports: boolean;
-  isCompany: boolean;
   preferredLanguage?: 'en' | 'es';
+  hasReports: boolean;
+  isBlocked: boolean;
 
-  self: string;
-  location: string;
-  company?: string;
-  reports: string;
-  requests: string;
+  selfUri: string;
+  locationUri: string;
+  companyUri?: string;
+  reportsUri: string;
+  requestsUri: string;
 }
 
 export interface EnrichedUser {

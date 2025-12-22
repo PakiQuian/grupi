@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
@@ -20,6 +19,6 @@ public interface ReviewDao {
 
     Optional<Review> findByUserAndProduct(final int userId, final int productId);
 
-    Paginator<Review> filter(final QueryArguments conditions, final int page);
+    Paginator<Review> filter(final int productId, final Integer userId, final int page);
 
 }

@@ -3,16 +3,16 @@ package ar.edu.itba.paw.persistence.dao;
 import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,19 +23,19 @@ public class ProductDaoJpa implements ProductDao {
     private EntityManager entityManager;
 
     @Override
-    public Product create(String name, String description, double price, int documentId, Company company, Category category) {
-        final Product product = new Product(name, description, price, documentId, company, category);
+    public Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category) {
+        final Product product = new Product(name, description, price, image, company, category);
         entityManager.persist(product);
         return product;
     }
 
     @Override
-    public void edit(int id, String name, String description, double price, int documentId, Category category) {
+    public void edit(final int id, final String name, final String description, final double price, final Document image, final Category category) {
         Product product = entityManager.find(Product.class, id);
         product.setName(name);
         product.setDescription(description);
         product.setPrice(price);
-        product.setDocumentId(documentId);
+        product.setImage(image);
         product.setCategory(category);
     }
 
@@ -51,53 +51,107 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public List<Product> getAllFromCompany(int id) {
-        String queryString = "from Product p where p.company.id = :companyId order by name";
-        TypedQuery<Product> query = entityManager.createQuery(queryString, Product.class);
-        query.setParameter("companyId", id);
-        return query.getResultList();
-    }
+    public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String order, final boolean desc) {
+        String idsQuerySql = "SELECT id FROM products ";
+        String countQuerySql = "SELECT count(*) FROM products ";
 
-    @Override
-    public List<Product> getAllFromRequest(final Integer userId) {
-        String queryString = "from Product p where exists (from Request r where r.pool.product.id = p.id" +
-                (userId != null ? " and r.user.id = :userId" : "") + ") " +
-                "order by name";
-        TypedQuery<Product> query = entityManager.createQuery(queryString, Product.class);
-        if (userId != null) {
-            query.setParameter("userId", userId);
+        if (order.equals("rating")) {
+            idsQuerySql = "SELECT id FROM (SELECT p.*, (SELECT COALESCE(AVG(re.rating), 0) FROM reviews re "
+                    + "WHERE re.product_id = id) rating FROM products p) products ";
         }
-        return query.getResultList();
-    }
 
-    @Override
-    public Paginator<Product> filter(QueryArguments conditions, int page, String orderBy, boolean desc) {
-        String query = "SELECT id FROM (" +
-                "   SELECT id, name, description, price, company_id, document_id, category_id, active," +
-                "   (SELECT COALESCE(AVG(r.rating), 0) AS rating FROM reviews r WHERE r.product_id = p.id) FROM products p" +
-                ") products " +
-                QueryBuilder.buildWhereQuery(conditions, false) +
-                QueryBuilder.buildOrderByQuery(orderBy, desc);
-        Query paginatorQuery = entityManager.createNativeQuery(query);
-        QueryBuilder.setParameters(paginatorQuery, conditions);
+        final StringBuilder where = new StringBuilder("WHERE active = true ");
 
-        long countResult = paginatorQuery.getResultList().size();
+        if (search != null)
+            where.append("AND lower(name) LIKE lower(:search) ");
 
-        return getProductPaginator(page, paginatorQuery, (int) countResult, orderBy, desc);
-    }
+        if (categoryId != null)
+            where.append("AND category_id = :category_id ");
 
-    private Paginator<Product> getProductPaginator(int page, Query paginatorQuery, int countResult, String orderBy, boolean desc) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        if (companyId != null)
+            where.append("AND company_id = :company_id ");
+
+        if (priceMin != null)
+            where.append("AND price >= :price_min ");
+
+        if (priceMax != null)
+            where.append("AND price <= :price_max ");
+
+        String orderBy, field;
+        if (order != null && (field = getOrderByField(order)) != null) {
+            orderBy = "ORDER BY " + field + (desc ? " DESC " : " ASC ") + ", id " + (desc ? "DESC" : "ASC");
+        } else {
+            orderBy = "ORDER BY id " + (desc ? "DESC" : "ASC");
+        }
+
+        final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);
+        final Query countQuery = entityManager.createNativeQuery(countQuerySql + where);
+
+        if (search != null) {
+            String searchParam = "%" + sanitize(search) + "%";
+            countQuery.setParameter("search", searchParam);
+            paginatorQuery.setParameter("search", searchParam);
+        }
+
+        if (categoryId != null) {
+            countQuery.setParameter("category_id", categoryId);
+            paginatorQuery.setParameter("category_id", categoryId);
+        }
+
+        if (companyId != null) {
+            countQuery.setParameter("company_id", companyId);
+            paginatorQuery.setParameter("company_id", companyId);
+        }
+
+        if (priceMin != null) {
+            countQuery.setParameter("price_min", priceMin);
+            paginatorQuery.setParameter("price_min", priceMin);
+        }
+
+        if (priceMax != null) {
+            countQuery.setParameter("price_max", priceMax);
+            paginatorQuery.setParameter("price_max", priceMax);
+        }
+
+        final long count = ((Number) countQuery.getSingleResult()).longValue();
+        final int pageNorm = Math.max(0, page);
+
+        paginatorQuery.setFirstResult(pageNorm * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
+        final List<Product> productList = getProductList(paginatorQuery, orderBy);
+        return new Paginator<>(productList, pageNorm, Paginator.DEFAULT_PAGE_SIZE, (int) count);
+    }
+
+    private List<Product> getProductList(Query paginatorQuery, String orderBy) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from Product where id in :ids_list" + QueryBuilder.buildOrderByQuery(orderBy, desc);
+        if (paginatedIdsList.isEmpty())
+            return Collections.emptyList();
+
+        String orderedQuery = "from Product where id in :ids_list " + orderBy;
         TypedQuery<Product> query = entityManager.createQuery(orderedQuery, Product.class);
         query.setParameter("ids_list", paginatedIdsList);
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return query.getResultList();
+    }
+
+    private String sanitize(String str) {
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
+    }
+
+    private String getOrderByField(final String order) {
+        return switch (order) {
+            case "name" -> "name";
+            case "price" -> "price";
+            case "rating" -> "rating";
+            default -> null;
+        };
     }
 
 }

@@ -130,6 +130,15 @@
                 </div>
               </div>
             </v-card>
+            <PaginationLinks
+              v-if="reviewPagination.links"
+              :links="reviewPagination.links"
+              :current-page="reviewPagination.currentPage"
+              :total-pages="reviewPagination.totalPages"
+              :show-text="false"
+              @navigate="handleReviewLinkNavigation"
+              class="mt-4"
+            />
           </v-col>
 
           <v-col cols="12" md="8" lg="9">
@@ -149,9 +158,11 @@
               />
             </div>
 
-            <v-skeleton-loader v-if="isLoadingReviews" type="article" class="mb-4" />
+            <div v-if="isLoadingReviews" class="reviews-list">
+              <v-skeleton-loader v-for="n in 3" :key="`review-skeleton-${n}`" :elevation="1" type="paragraph" class="mb-3 rounded-lg" />
+            </div>
 
-            <div v-if="reviewItems.length" class="reviews-list">
+            <div v-else-if="reviewItems.length" class="reviews-list">
               <v-card v-for="review in reviewItems" :key="review.id" class="mb-3 rounded-lg elevation-1">
                 <v-card-text>
                   <div class="d-flex align-center justify-space-between mb-2">
@@ -176,7 +187,7 @@
                 </v-card-text>
               </v-card>
             </div>
-            <div v-else-if="!isLoadingReviews" class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
+            <div v-else class="text-medium-emphasis text-center py-8">{{ t('product_detail.no_reviews') }}</div>
           </v-col>
         </v-row>
       </section>
@@ -294,11 +305,14 @@ const {
   isSubmitting: isSubmittingReview,
   hasUserReview,
   canSubmit: canSubmitReview,
+  pagination: reviewPagination,
   submitReview,
   loadReviews: loadProductReviews,
   deleteReview,
   setCurrentUserId,
   setProductId,
+  handlePageChange: handleReviewPageChange,
+  handleLinkNavigation: handleReviewLinkNavigation,
 } = useProductReviews(null);
 
 const rawProductId = Number((route.params as { id?: string }).id);
@@ -309,8 +323,8 @@ if (normalizedProductId !== null) {
 }
 
 const productImage = computed(() => {
-  if (product.value?.image) {
-    return product.value.image;
+  if (product.value?.imageUri) {
+    return product.value.imageUri;
   }
   return '';
 });
@@ -359,13 +373,13 @@ const reviewFormSubtitle = computed(() => (hasUserReview.value ? t('product_deta
 const reviewCount = computed(() => reviewItems.value.length);
 
 const aggregatedDistribution = computed(() => {
-  if (!product.value) {
+  if (!product.value || !product.value.ratings) {
     return {
       total: 0,
       counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<number, number>,
     };
   }
-  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value as any;
+  const { oneStar = 0, twoStars = 0, threeStars = 0, fourStars = 0, fiveStars = 0 } = product.value.ratings;
   return {
     total: oneStar + twoStars + threeStars + fourStars + fiveStars,
     counts: {
@@ -450,8 +464,8 @@ const loadProduct = async () => {
     isLoading.value = true;
     const fetched = await productService.getById(id);
 
-    const company = fetched.company ? await companiesStore.fetch(fetched.company) : undefined;
-    const category = fetched.category ? await categoriesStore.fetch(fetched.category) : undefined;
+    const company = fetched.companyUri ? await companiesStore.fetch(fetched.companyUri) : undefined;
+    const category = fetched.categoryUri ? await categoriesStore.fetch(fetched.categoryUri) : undefined;
 
     product.value = {
       ...fetched,
@@ -472,8 +486,19 @@ const goBack = () => {
 };
 
 onMounted(() => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   loadProduct();
 });
+
+watch(
+  () => (route.params as { id?: string }).id,
+  (newId, oldId) => {
+    if (newId !== oldId && newId) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadProduct();
+    }
+  },
+);
 
 const currentUserId = computed(() => authStore.currentUser?.id ?? authStore.userId ?? null);
 
@@ -561,10 +586,10 @@ const getStatusName = (status: any): string => {
 
 const enrichPool = async (pool: Pool, productOverride?: Product): Promise<EnrichedPool | null> => {
   try {
-    const poolProduct = productOverride ?? (await productsStore.fetch(pool.product));
-    const location = await locationsStore.fetch(pool.location);
-    const company = poolProduct ? await companiesStore.fetch(poolProduct.company) : null;
-    const category = poolProduct ? await categoriesStore.fetch(poolProduct.category) : null;
+    const poolProduct = productOverride ?? (await productsStore.fetch(pool.productUri));
+    const location = await locationsStore.fetch(pool.locationUri);
+    const company = poolProduct ? await companiesStore.fetch(poolProduct.companyUri) : null;
+    const category = poolProduct ? await categoriesStore.fetch(poolProduct.categoryUri) : null;
     if (!poolProduct || !location || !company || !category) return null;
     return {
       pool,
@@ -591,9 +616,9 @@ const loadActivePools = async (productId: number, productData: Product) => {
 
 const loadOtherPools = async (category?: Category, productId?: number) => {
   try {
-    const catId = idFromUri(category?.self) ?? category?.id;
+    const catId = idFromUri(category?.selfUri) ?? category?.id;
     const response = await poolService.list({ category_id: catId || undefined });
-    const pools = response.data.filter((p) => idFromUri(p.product) !== productId);
+    const pools = response.data.filter((p) => idFromUri(p.productUri) !== productId);
     const enriched = await Promise.all(pools.map((p) => enrichPool(p)));
     otherPools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
   } catch (e) {
@@ -603,8 +628,8 @@ const loadOtherPools = async (category?: Category, productId?: number) => {
 
 const loadSimilarProducts = async (category?: Category, company?: Company, currentId?: number) => {
   try {
-    const catId = category?.id ?? idFromUri(category?.self);
-    const companyId = company?.id ?? idFromUri(company?.self);
+    const catId = category?.id ?? idFromUri(category?.selfUri);
+    const companyId = company?.id ?? idFromUri(company?.selfUri);
     const params: Record<string, any> = {};
     if (catId) params.category_id = catId;
     else if (companyId) params.company_id = companyId;
@@ -613,8 +638,8 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
 
     const enriched = await Promise.all(
       items.map(async (p) => {
-        const comp = p.company ? await companiesStore.fetch(p.company) : undefined;
-        const cat = p.category ? await categoriesStore.fetch(p.category) : undefined;
+        const comp = p.companyUri ? await companiesStore.fetch(p.companyUri) : undefined;
+        const cat = p.categoryUri ? await categoriesStore.fetch(p.categoryUri) : undefined;
         return { product: { ...p, companyData: comp, categoryData: cat }, company: comp, category: cat };
       }),
     );

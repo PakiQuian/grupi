@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.Review;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.ReviewDaoJpa;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,207 +21,428 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-import java.util.Optional;
 
-import static org.junit.Assert.*;
-
+@Transactional
+@Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-@Transactional
 public class ReviewDaoJpaTest {
 
-    private static final int NON_EXISTING_REVIEW_ID = 30;
+    private static final int EXISTING_REVIEW_ID = 1;
+    private static final String EXISTING_REVIEW_DESCRIPTION = "description1";
+    private static final double EXISTING_REVIEW_RATING = 5.0;
 
-    @Autowired
-    private DataSource ds;
+    private static final int EXISTING_REVIEW_ID_2 = 2;
 
-    @Autowired
-    private ReviewDaoJpa reviewDao;
+    private static final int EXISTING_USER_ID = 3;
+    private static final int EXISTING_PRODUCT_ID = 3;
 
-    private JdbcTemplate jdbcTemplate;
+    private static final int NON_EXISTING_REVIEW_ID = 9999;
+
+    private static final String REVIEWS_TABLE = "reviews";
 
     @PersistenceContext
     private EntityManager em;
 
-    private User reviewer;
-    private Product product;
+    @Autowired
+    private ReviewDaoJpa reviewDao;
+
+    @Autowired
+    private DataSource ds;
+
+    private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        Location location = new Location(3, "location3");
-        reviewer = new User(3, "email3", "password3", "user3", "user3", location, false, true, "c", null, false, 0, null);
-        User owner = new User(1, "email1", "password1", "user1", "user1", location, false, true, "a", null, false, 0, null);
-        Company company = new Company(1, "company1", "address1", "companyemail1", "phone1", true, "cbu1", 1, owner);
-        Category category = new Category(3, "category3", "icon3");
-        product = new Product(3, "product3", "description3", 300, 3, company, category);
     }
 
+    // ==================== TESTS PARA CREATE ====================
+
     @Test
-    @Rollback
-    public void testCreate() {
-        final Review review = reviewDao.create(reviewer, product, "Great product!", 5.0);
+    public void testCreateReview() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+
+        Review review = reviewDao.create(reviewer, product, "Great product!", 5.0);
         em.flush();
 
-        assertNotNull(review);
-        assertEquals(3, JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews"));
-        assertEquals("Great product!", review.getDescription());
-        assertEquals(5.0, review.getRating(), 0.01);
-        assertEquals(3, review.getReviewer().getId());
-        assertEquals(3, review.getProduct().getId());
-        assertNotNull(review.getCreatedAt());
+        Assert.assertNotNull(review);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "description = 'Great product!' AND rating = 5.0"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testCreateWithLowRating() {
-        final Review review = reviewDao.create(reviewer, product, "Not satisfied", 1.0);
+    public void testCreateReviewWithDifferentRating() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+
+        Review review = reviewDao.create(reviewer, product, "Average product", 3.5);
         em.flush();
 
-        assertNotNull(review);
-        assertEquals(1.0, review.getRating(), 0.01);
+        Assert.assertNotNull(review);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "rating = 3.5"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testEdit() {
-        reviewDao.edit(1, "Updated review description", 3.5);
+    public void testCreateReviewWithMinRating() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+
+        Review review = reviewDao.create(reviewer, product, "Bad product", 1.0);
         em.flush();
 
-        final Optional<Review> updatedReview = reviewDao.findById(1);
-
-        assertTrue(updatedReview.isPresent());
-        assertEquals("Updated review description", updatedReview.get().getDescription());
-        assertEquals(3.5, updatedReview.get().getRating(), 0.01);
+        Assert.assertNotNull(review);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "rating = 1.0"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testDelete() {
-        final int initialCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews");
+    public void testCreateReviewWithLongDescription() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        String longDescription = "A".repeat(1000);
 
-        reviewDao.delete(1);
+        Review review = reviewDao.create(reviewer, product, longDescription, 4.0);
         em.flush();
 
-        final int finalCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "reviews");
-        assertEquals(initialCount - 1, finalCount);
+        Assert.assertNotNull(review);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+    }
 
-        final Optional<Review> deletedReview = reviewDao.findById(1);
-        assertFalse(deletedReview.isPresent());
+    // ==================== TESTS PARA FIND BY ID ====================
+
+    @Test
+    public void testFindByIdExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID
+        );
+        Assert.assertEquals(1, count);
+
+        Review foundReview = reviewDao.findById(EXISTING_REVIEW_ID).orElse(null);
+
+        Assert.assertNotNull(foundReview);
+        Assert.assertEquals(EXISTING_REVIEW_ID, foundReview.getId());
+
+        int verifyCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID + " AND description = '" + EXISTING_REVIEW_DESCRIPTION + "'"
+        );
+        Assert.assertEquals(1, verifyCount);
     }
 
     @Test
-    @Rollback
-    public void testFindById() {
-        final Optional<Review> review = reviewDao.findById(1);
+    public void testFindByIdNotExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + NON_EXISTING_REVIEW_ID
+        );
+        Assert.assertEquals(0, count);
 
-        assertTrue(review.isPresent());
-        assertEquals(1, review.get().getId());
-        assertEquals("description1", review.get().getDescription());
-        assertEquals(5.0, review.get().getRating(), 0.01);
-        assertEquals(3, review.get().getReviewer().getId());
-        assertEquals(3, review.get().getProduct().getId());
+        Review foundReview = reviewDao.findById(NON_EXISTING_REVIEW_ID).orElse(null);
+
+        Assert.assertNull(foundReview);
     }
 
     @Test
-    @Rollback
-    public void testFindByIdNonExisting() {
-        final Optional<Review> review = reviewDao.findById(NON_EXISTING_REVIEW_ID);
+    public void testFindByIdReturnsCorrectData() {
+        Review review = reviewDao.findById(EXISTING_REVIEW_ID).orElse(null);
 
-        assertFalse(review.isPresent());
+        Assert.assertNotNull(review);
+        Assert.assertEquals(EXISTING_REVIEW_ID, review.getId());
+        Assert.assertEquals(EXISTING_REVIEW_DESCRIPTION, review.getDescription());
+        Assert.assertEquals(EXISTING_REVIEW_RATING, review.getRating(), 0.01);
+    }
+
+    // ==================== TESTS PARA EDIT ====================
+
+    @Test
+    public void testEditReview() {
+        String newDescription = "Updated review description";
+        double newRating = 3.0;
+
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID + " AND rating = " + EXISTING_REVIEW_RATING
+        );
+        Assert.assertEquals(1, initialCount);
+
+        reviewDao.edit(EXISTING_REVIEW_ID, newDescription, newRating);
+        em.flush();
+
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID + " AND description = '" + newDescription + "' AND rating = " + newRating
+        );
+        Assert.assertEquals(1, updatedCount);
+
+        int oldCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID + " AND description = '" + EXISTING_REVIEW_DESCRIPTION + "'"
+        );
+        Assert.assertEquals(0, oldCount);
     }
 
     @Test
-    @Rollback
-    public void testFindByUserAndProduct() {
-        final Optional<Review> review = reviewDao.findByUserAndProduct(3, 3);
+    public void testEditReviewRatingOnly() {
+        double newRating = 2.5;
 
-        assertTrue(review.isPresent());
-        assertEquals(3, review.get().getReviewer().getId());
-        assertEquals(3, review.get().getProduct().getId());
+        reviewDao.edit(EXISTING_REVIEW_ID, EXISTING_REVIEW_DESCRIPTION, newRating);
+        em.flush();
+
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID + " AND rating = " + newRating
+        );
+        Assert.assertEquals(1, updatedCount);
+    }
+
+    // ==================== TESTS PARA DELETE ====================
+
+    @Test
+    public void testDeleteReview() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID_2
+        );
+        Assert.assertEquals(1, initialCount);
+
+        reviewDao.delete(EXISTING_REVIEW_ID_2);
+        em.flush();
+
+        Assert.assertEquals(initialRows - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+        int deletedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + EXISTING_REVIEW_ID_2
+        );
+        Assert.assertEquals(0, deletedCount);
     }
 
     @Test
-    @Rollback
-    public void testFindByUserAndProductNonExisting() {
-        final Optional<Review> review = reviewDao.findByUserAndProduct(1, 1);
+    public void testDeleteRemovesFromDatabase() {
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        Review review = reviewDao.create(reviewer, product, "To delete", 4.0);
+        em.flush();
 
-        assertFalse(review.isPresent());
+        int createdId = review.getId();
+        int afterCreate = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+
+        reviewDao.delete(createdId);
+        em.flush();
+
+        int afterDelete = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        Assert.assertEquals(afterCreate - 1, afterDelete);
+
+        int deletedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "id = " + createdId
+        );
+        Assert.assertEquals(0, deletedCount);
+    }
+
+    // ==================== TESTS PARA FIND BY USER AND PRODUCT ====================
+
+    @Test
+    public void testFindByUserAndProductExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "reviewer_id = " + EXISTING_USER_ID + " AND product_id = " + EXISTING_PRODUCT_ID
+        );
+        Assert.assertTrue(count > 0);
+
+        Review found = reviewDao.findByUserAndProduct(EXISTING_USER_ID, EXISTING_PRODUCT_ID).orElse(null);
+
+        Assert.assertNotNull(found);
+        Assert.assertEquals(EXISTING_USER_ID, found.getReviewer().getId());
+        Assert.assertEquals(EXISTING_PRODUCT_ID, found.getProduct().getId());
     }
 
     @Test
-    @Rollback
-    public void testFilter() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("product_id", "3", QueryCondition.EQUALS, false);
+    public void testFindByUserAndProductNotExists() {
+        int userId = 1;
+        int productId = 1;
 
-        final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "reviewer_id = " + userId + " AND product_id = " + productId
+        );
+        Assert.assertEquals(0, count);
 
-        assertEquals(2, reviews.getTotalItems());
-        assertEquals(2, reviews.getList().size());
+        Review found = reviewDao.findByUserAndProduct(userId, productId).orElse(null);
 
-        for (Review review : reviews.getList()) {
-            assertEquals(3, review.getProduct().getId());
+        Assert.assertNull(found);
+    }
+
+    // ==================== TESTS PARA FILTER ====================
+
+    @Test
+    public void testFilterByProductId() {
+        int reviewsForProduct = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "product_id = " + EXISTING_PRODUCT_ID
+        );
+        Assert.assertTrue(reviewsForProduct > 0);
+
+        Paginator<Review> result = reviewDao.filter(EXISTING_PRODUCT_ID, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(reviewsForProduct, result.getTotalItems());
+        Assert.assertTrue(result.getList().stream()
+                .allMatch(r -> r.getProduct().getId() == EXISTING_PRODUCT_ID));
+    }
+
+    @Test
+    public void testFilterByProductIdAndUserId() {
+        int reviewsForProductAndUser = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "product_id = " + EXISTING_PRODUCT_ID + " AND reviewer_id = " + EXISTING_USER_ID
+        );
+        Assert.assertTrue(reviewsForProductAndUser > 0);
+
+        Paginator<Review> result = reviewDao.filter(EXISTING_PRODUCT_ID, EXISTING_USER_ID, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(reviewsForProductAndUser, result.getTotalItems());
+        Assert.assertTrue(result.getList().stream()
+                .allMatch(r -> r.getReviewer().getId() == EXISTING_USER_ID));
+    }
+
+    @Test
+    public void testFilterByProductWithNoReviews() {
+        int productWithNoReviews = 1;
+        int reviewsCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "product_id = " + productWithNoReviews
+        );
+        Assert.assertEquals(0, reviewsCount);
+
+        Paginator<Review> result = reviewDao.filter(productWithNoReviews, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(0, result.getTotalItems());
+        Assert.assertTrue(result.getList().isEmpty());
+    }
+
+    @Test
+    public void testFilterOrderedByCreatedAtDesc() {
+        Paginator<Review> result = reviewDao.filter(EXISTING_PRODUCT_ID, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getList().isEmpty());
+
+        for (int i = 0; i < result.getList().size() - 1; i++) {
+            Review current = result.getList().get(i);
+            Review next = result.getList().get(i + 1);
+            Assert.assertTrue(current.getCreatedAt().compareTo(next.getCreatedAt()) >= 0);
         }
     }
 
     @Test
-    @Rollback
-    public void testFilterByReviewer() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("reviewer_id", "3", QueryCondition.EQUALS, false);
+    public void testFilterPagination() {
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
 
-        final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
-
-        assertEquals(1, reviews.getTotalItems());
-
-        final Review review = reviews.getList().getFirst();
-        assertEquals(3, review.getReviewer().getId());
-    }
-
-    @Test
-    @Rollback
-    public void testFilterByRating() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("rating", "5", QueryCondition.EQUALS, false);
-
-        final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
-
-        assertEquals(1, reviews.getTotalItems());
-
-        final Review review = reviews.getList().getFirst();
-        assertEquals(5.0, review.getRating(), 0.01);
-    }
-
-    @Test
-    @Rollback
-    public void testFilterByDescription() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("description", "description1", QueryCondition.ILIKE, false);
-
-        final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
-
-        assertEquals(1, reviews.getTotalItems());
-
-        final Review review = reviews.getList().getFirst();
-        assertTrue(review.getDescription().toLowerCase().contains("description1"));
-    }
-
-    @Test
-    @Rollback
-    public void testMultipleReviewsForSameProduct() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("product_id", "3", QueryCondition.EQUALS, false);
-
-        final Paginator<Review> reviews = reviewDao.filter(conditions, 0);
-
-        assertEquals(2, reviews.getTotalItems());
-
-        // Both reviews should be for product 3
-        for (Review review : reviews.getList()) {
-            assertEquals(3, review.getProduct().getId());
+        for (int i = 0; i < 15; i++) {
+            reviewDao.create(reviewer, product, "Pagination test review " + i, 4.0);
         }
+        em.flush();
+
+        int totalReviews = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "product_id = " + EXISTING_PRODUCT_ID
+        );
+        Assert.assertTrue(totalReviews >= 15);
+
+        Paginator<Review> page0 = reviewDao.filter(EXISTING_PRODUCT_ID, null, 0);
+        Paginator<Review> page1 = reviewDao.filter(EXISTING_PRODUCT_ID, null, 1);
+
+        Assert.assertNotNull(page0);
+        Assert.assertNotNull(page1);
+        Assert.assertEquals(totalReviews, page0.getTotalItems());
+        Assert.assertEquals(totalReviews, page1.getTotalItems());
+        Assert.assertTrue(page0.getList().size() <= Paginator.DEFAULT_PAGE_SIZE);
+    }
+
+    // ==================== TEST DE INTEGRIDAD ====================
+
+    @Test
+    public void testReviewFieldsAreNotNull() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE);
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+
+        Review review = reviewDao.create(reviewer, product, "Not null test", 5.0);
+        em.flush();
+
+        Assert.assertNotNull(review);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REVIEWS_TABLE));
+
+        int countNotNull = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "description = 'Not null test' AND description IS NOT NULL AND rating IS NOT NULL AND created_at IS NOT NULL"
+        );
+        Assert.assertEquals(1, countNotNull);
+    }
+
+    @Test
+    public void testReviewRatingRange() {
+        User reviewer = em.find(User.class, EXISTING_USER_ID);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+
+        Review review1 = reviewDao.create(reviewer, product, "Min rating", 1.0);
+        Review review5 = reviewDao.create(reviewer, product, "Max rating", 5.0);
+        em.flush();
+
+        Assert.assertNotNull(review1);
+        Assert.assertNotNull(review5);
+
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "description = 'Min rating' AND rating = 1.0"
+        ));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REVIEWS_TABLE,
+                "description = 'Max rating' AND rating = 5.0"
+        ));
     }
 
 }
-

@@ -1,50 +1,29 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
-import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
-
 import javax.validation.constraints.Email;
-import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-public class CompanyRegisterForm {
+public class CompanyPatchForm {
 
-    @NotNull
-    @Size(min = 1, max = 30)
-    private String name;
-
-    @NotNull
     @Size(min = 1, max = 100)
     private String address;
 
-    @NotNull
     @Email
     @Size(min = 1, max = 30)
     private String email;
 
-    @NotNull
     @Size(min = 1, max = 15)
     @Pattern(regexp = "\\+?\\d{1,15}")
     private String phone;
 
-    @NotNull
     @Size(min = 1, max = 22)
     @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
-    @NotNull
-    @DocumentIdExists
-    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
-    private Integer imageId;
+    private String imageUri;
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
+    private Boolean validated;
 
     public String getAddress() {
         return address;
@@ -78,13 +57,20 @@ public class CompanyRegisterForm {
         this.cbu = cbu;
     }
 
-    public Integer getImageId() {
-        return imageId;
+    public String getImageUri() {
+        return imageUri;
     }
 
-    public void setImageId(Integer imageId) {
-        this.imageId = imageId;
+    public void setImageUri(String imageUri) {
+        this.imageUri = imageUri;
     }
 
+    public Boolean getValidated() {
+        return validated;
+    }
+
+    public void setValidated(Boolean validated) {
+        this.validated = validated;
+    }
 }
 

@@ -7,8 +7,6 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
 import ar.edu.itba.paw.webapp.form.ReviewForm;
@@ -48,11 +46,8 @@ public class ReviewController {
             @QueryParam("user_id") final Integer userId,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("product_id", productId, QueryCondition.EQUALS, false);
-        conditions.put("reviewer_id", userId, QueryCondition.EQUALS, false);
 
-        Paginator<Review> paginator = reviewService.filter(conditions, page);
+        Paginator<Review> paginator = reviewService.filter(productId, userId, page);
         List<ReviewDto> reviews = paginator.getList().stream().map(ReviewDto.mapper(uriInfo, productId)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(reviews) {
@@ -67,18 +62,6 @@ public class ReviewController {
             r.link(uriBuilder.clone().replaceQueryParam("page", paginator.getPage() + 1).build(), "next");
 
         return r.build();
-    }
-
-    @GET
-    @Path("/{review_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response getReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId,
-            @Context final Request request
-    ) {
-        final Review review = reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
-        return Response.ok(ReviewDto.fromReview(uriInfo, productId, review)).build();
     }
 
     @POST
@@ -99,12 +82,8 @@ public class ReviewController {
 
     @PATCH
     @Path("/{review_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REVIEW_UPDATE_JSON)
-    public Response editReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId,
-            @Valid @NotNull final ReviewForm form
-    ) {
+    @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
+    public Response updateReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId, @Valid @NotNull final ReviewForm form) {
         reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
         reviewService.edit(reviewId, form.getDescription(), form.getRating());
         LOGGER.info("Review edited: {}", reviewId);
@@ -113,10 +92,7 @@ public class ReviewController {
 
     @DELETE
     @Path("/{review_id:\\d+}")
-    public Response deleteReview(
-            @PathParam("product_id") final int productId,
-            @PathParam("review_id") final int reviewId
-    ) {
+    public Response deleteReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId) {
         reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
         reviewService.delete(reviewId);
         LOGGER.info("Review deleted: {}", reviewId);

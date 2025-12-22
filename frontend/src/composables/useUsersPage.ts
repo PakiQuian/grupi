@@ -53,8 +53,8 @@ export function useUsersPage() {
         const resolvedData: EnrichedUser[] = await Promise.all(
           newUsers.map(async (user: User) => {
             let company = undefined;
-            if (user.company) {
-              company = await companiesStore.fetch(user.company);
+            if (user.companyUri) {
+              company = await companiesStore.fetch(user.companyUri);
             }
 
             return {
@@ -165,9 +165,9 @@ export function useUsersPage() {
     updateURL();
   };
 
-  const blockUser = async (userId: number) => {
+  const blockUser = async (userId: number, currentBlockLevel: number) => {
     try {
-      await userService.blockUser(userId);
+      await userService.blockUser(userId, currentBlockLevel);
       showSuccess('User blocked successfully');
       usersEtag.value = null;
       await loadUsers();

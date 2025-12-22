@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.interfaces.dao;
 
 import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,5 @@ public interface LocationDao {
     Optional<Location> findById(final int id);
 
     List<Location> getAll();
-
-    List<Location> filter(QueryArguments conditions);
 
 }

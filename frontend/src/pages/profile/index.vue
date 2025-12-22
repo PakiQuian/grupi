@@ -439,8 +439,8 @@ const companyId = computed(() => {
     return currentCompany.value.id;
   }
 
-  if (user.value?.company) {
-    const match = user.value.company.match(/\/(\d+)(\/)?$/);
+  if (user.value?.companyUri) {
+    const match = user.value.companyUri.match(/\/(\d+)(\/)?$/);
     return match ? Number(match[1]) : null;
   }
   return null;
@@ -487,11 +487,7 @@ const companyStatusChip = computed(() => {
 });
 
 const companyImageUrl = computed(() => {
-  if (!currentCompany.value?.documentId) {
-    return null;
-  }
-  const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
-  return `${baseURL}/documents/${currentCompany.value.documentId}`;
+  return currentCompany.value?.imageUri || null;
 });
 
 const getInitials = (user: User): string => {

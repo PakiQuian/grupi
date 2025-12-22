@@ -13,9 +13,9 @@ public class LocationDto {
     private String name;
     private int poolsCount;
 
-    private URI self;
-    private URI pools;
-    private URI users;
+    private URI selfUri;
+    private URI usersUri;
+    private URI poolsUri;
 
     public static Function<Location, LocationDto> mapper(UriInfo uriInfo) {
         return l -> fromLocation(uriInfo, l);
@@ -28,9 +28,9 @@ public class LocationDto {
         dto.name = location.getName();
         dto.poolsCount = location.getPoolsCount();
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(location.getId())).build();
-        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("location_id", String.valueOf(location.getId())).build();
-        dto.users = uriInfo.getBaseUriBuilder().path("api/users").queryParam("location_id", String.valueOf(location.getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(location.getId())).build();
+        dto.usersUri = uriInfo.getBaseUriBuilder().path("api/users").queryParam("location_id", String.valueOf(location.getId())).build();
+        dto.poolsUri = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("location_id", String.valueOf(location.getId())).build();
 
         return dto;
     }
@@ -59,33 +59,33 @@ public class LocationDto {
         this.poolsCount = poolsCount;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getPools() {
-        return pools;
+    public URI getUsersUri() {
+        return usersUri;
     }
 
-    public void setPools(URI pools) {
-        this.pools = pools;
+    public void setUsersUri(URI usersUri) {
+        this.usersUri = usersUri;
     }
 
-    public URI getUsers() {
-        return users;
+    public URI getPoolsUri() {
+        return poolsUri;
     }
 
-    public void setUsers(URI users) {
-        this.users = users;
+    public void setPoolsUri(URI poolsUri) {
+        this.poolsUri = poolsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, poolsCount, self, pools, users);
+        return Objects.hash(id, name, poolsCount, selfUri, usersUri, poolsUri);
     }
 
 }

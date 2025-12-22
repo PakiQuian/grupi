@@ -182,13 +182,12 @@ definePage({
   },
 });
 
-const form = ref<CreateCompanyData>({
+const form = ref({
   name: '',
   address: '',
   email: '',
   phone: '',
   cbu: '',
-  imageId: 0,
 });
 
 const fieldErrors = ref({
@@ -315,7 +314,7 @@ const handleCreate = async () => {
 
     const companyData: CreateCompanyData = {
       ...form.value,
-      imageId: document.id,
+      imageUri: document.selfUri,
     };
 
     await companyService.create(companyData);

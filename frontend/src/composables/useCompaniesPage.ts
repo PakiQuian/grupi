@@ -52,7 +52,7 @@ export function useCompaniesPage() {
       try {
         const resolvedData: EnrichedCompany[] = await Promise.all(
           newCompanies.map(async (company: Company) => {
-            const owner = await userStore.fetch(company.owner);
+            const owner = await userStore.fetch(company.ownerUri);
 
             return {
               company: company,

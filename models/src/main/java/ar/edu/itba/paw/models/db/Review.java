@@ -2,7 +2,6 @@ package ar.edu.itba.paw.models.db;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
 @Table(name = "reviews")
@@ -13,12 +12,6 @@ public class Review {
     @SequenceGenerator(name = "reviews_id_seq", sequenceName = "reviews_id_seq", allocationSize = 1)
     private int id;
 
-    @ManyToOne(optional = false)
-    private User reviewer;
-
-    @ManyToOne(optional = false)
-    private Product product;
-
     @Column(nullable = false, precision = 2)
     private double rating;
 
@@ -28,17 +21,19 @@ public class Review {
     @Column(name = "created_at", nullable = false)
     private Date createdAt;
 
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewer_id", referencedColumnName = "id")
+    private User reviewer;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", referencedColumnName = "id")
+    private Product product;
+
     /* default */
     protected Review() {
     }
 
-    public Review(
-            final User reviewer,
-            final Product product,
-            final String description,
-            final double rating,
-            final Date createdAt
-    ) {
+    public Review(final User reviewer, final Product product, final String description, final double rating, final Date createdAt) {
         this.reviewer = reviewer;
         this.product = product;
         this.description = description;
@@ -46,16 +41,13 @@ public class Review {
         this.createdAt = createdAt;
     }
 
+    public Review(final int id, final User reviewer, final Product product, final String description, final double rating, final Date createdAt) {
+        this(reviewer, product, description, rating, createdAt);
+        this.id = id;
+    }
+
     public int getId() {
         return id;
-    }
-
-    public User getReviewer() {
-        return reviewer;
-    }
-
-    public Product getProduct() {
-        return product;
     }
 
     public double getRating() {
@@ -78,9 +70,12 @@ public class Review {
         return createdAt;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, rating, description, createdAt);
+    public User getReviewer() {
+        return reviewer;
+    }
+
+    public Product getProduct() {
+        return product;
     }
 
 }

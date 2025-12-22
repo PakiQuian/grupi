@@ -32,10 +32,12 @@ public class Pool {
     @Column(nullable = false, precision = 2)
     private double price;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", referencedColumnName = "id")
     private Product product;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
 
     @OneToMany(mappedBy = "pool", fetch = FetchType.LAZY)
@@ -72,15 +74,7 @@ public class Pool {
     protected Pool() {
     }
 
-    public Pool(
-            final int minQuantity,
-            final Status status,
-            final int downPayment,
-            final double price,
-            final Product product,
-            final Location location,
-            final Date createdAt
-    ) {
+    public Pool(final int minQuantity, final Status status, final int downPayment, final double price, final Product product, final Location location, final Date createdAt) {
         this.minQuantity = minQuantity;
         this.status = status;
         this.downPayment = downPayment;
@@ -90,16 +84,7 @@ public class Pool {
         this.createdAt = createdAt;
     }
 
-    public Pool(
-            final int id,
-            final int minQuantity,
-            final Status status,
-            final int downPayment,
-            final double price,
-            final Product product,
-            final Location location,
-            final Date createdAt
-    ) {
+    public Pool(final int id, final int minQuantity, final Status status, final int downPayment, final double price, final Product product, final Location location, final Date createdAt) {
         this(minQuantity, status, downPayment, price, product, location, createdAt);
         this.id = id;
     }

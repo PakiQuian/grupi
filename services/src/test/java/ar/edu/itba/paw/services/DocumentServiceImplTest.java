@@ -2,95 +2,130 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.DocumentDao;
 import ar.edu.itba.paw.models.db.Document;
-import org.junit.Before;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Optional;
 
-import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 @RunWith(MockitoJUnitRunner.class)
 public class DocumentServiceImplTest {
-
-    private static final int DOCUMENT_ID = 1;
-    private static final String FILE_NAME = "test.pdf";
-    private static final String FILE_TYPE = "application/pdf";
-    private static final byte[] FILE_BYTES = {1, 2, 3, 4};
-    private static final boolean IS_PUBLIC = true;
-
-    @InjectMocks
-    private DocumentServiceImpl documentService;
 
     @Mock
     private DocumentDao documentDao;
 
-    private Document mockDocument;
+    @InjectMocks
+    private DocumentServiceImpl documentService;
 
-    @Before
-    public void setUp() {
-        mockDocument = new Document(FILE_NAME, FILE_TYPE, FILE_BYTES, IS_PUBLIC);
-    }
-
+    // Tests for create
     @Test
-    public void testCreate() {
-        when(documentDao.create(anyString(), anyString(), any(byte[].class), anyBoolean()))
-                .thenReturn(mockDocument);
+    public void testCreatePublicDocument() {
+        String name = "test.pdf";
+        String fileType = "application/pdf";
+        byte[] bytes = new byte[]{1, 2, 3, 4, 5};
+        boolean isPublic = true;
+        Document document = Mockito.mock(Document.class);
+        Mockito.when(documentDao.create(name, fileType, bytes, isPublic)).thenReturn(document);
 
-        Document result = documentService.create(FILE_NAME, FILE_TYPE, FILE_BYTES, IS_PUBLIC);
+        Document result = documentService.create(name, fileType, bytes, isPublic);
 
-        assertNotNull(result);
-        assertEquals(FILE_NAME, result.getName());
-        assertEquals(FILE_TYPE, result.getFileType());
-        assertArrayEquals(FILE_BYTES, result.getBytes());
-        assertEquals(IS_PUBLIC, result.isPublic());
-        verify(documentDao, times(1)).create(FILE_NAME, FILE_TYPE, FILE_BYTES, IS_PUBLIC);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(document, result);
+        Mockito.verify(documentDao, Mockito.times(1)).create(name, fileType, bytes, isPublic);
     }
 
     @Test
     public void testCreatePrivateDocument() {
-        Document privateDoc = new Document(FILE_NAME, FILE_TYPE, FILE_BYTES, false);
-        when(documentDao.create(anyString(), anyString(), any(byte[].class), anyBoolean()))
-                .thenReturn(privateDoc);
+        String name = "private.doc";
+        String fileType = "application/msword";
+        byte[] bytes = new byte[]{10, 20, 30};
+        boolean isPublic = false;
+        Document document = Mockito.mock(Document.class);
+        Mockito.when(documentDao.create(name, fileType, bytes, isPublic)).thenReturn(document);
 
-        Document result = documentService.create(FILE_NAME, FILE_TYPE, FILE_BYTES, false);
+        Document result = documentService.create(name, fileType, bytes, isPublic);
 
-        assertNotNull(result);
-        assertFalse(result.isPublic());
-        verify(documentDao, times(1)).create(FILE_NAME, FILE_TYPE, FILE_BYTES, false);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(document, result);
+        Mockito.verify(documentDao, Mockito.times(1)).create(name, fileType, bytes, isPublic);
     }
 
+    @Test
+    public void testCreateWithEmptyBytes() {
+        String name = "empty.txt";
+        String fileType = "text/plain";
+        byte[] bytes = new byte[]{};
+        boolean isPublic = true;
+        Document document = Mockito.mock(Document.class);
+        Mockito.when(documentDao.create(name, fileType, bytes, isPublic)).thenReturn(document);
+
+        Document result = documentService.create(name, fileType, bytes, isPublic);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(document, result);
+        Mockito.verify(documentDao, Mockito.times(1)).create(name, fileType, bytes, isPublic);
+    }
+
+    // Tests for delete
     @Test
     public void testDelete() {
-        documentService.delete(DOCUMENT_ID);
+        int documentId = 1;
+        Mockito.doNothing().when(documentDao).delete(documentId);
 
-        verify(documentDao, times(1)).delete(DOCUMENT_ID);
+        documentService.delete(documentId);
+
+        Mockito.verify(documentDao, Mockito.times(1)).delete(documentId);
     }
 
     @Test
-    public void testFindById() {
-        when(documentDao.findById(DOCUMENT_ID)).thenReturn(Optional.of(mockDocument));
+    public void testDeleteWithDifferentId() {
+        int documentId = 42;
+        Mockito.doNothing().when(documentDao).delete(documentId);
 
-        Optional<Document> result = documentService.findById(DOCUMENT_ID);
+        documentService.delete(documentId);
 
-        assertTrue(result.isPresent());
-        assertEquals(mockDocument, result.get());
-        verify(documentDao, times(1)).findById(DOCUMENT_ID);
+        Mockito.verify(documentDao, Mockito.times(1)).delete(documentId);
+    }
+
+    // Tests for findById
+    @Test
+    public void testFindByIdExists() {
+        int documentId = 1;
+        Document document = Mockito.mock(Document.class);
+        Mockito.when(documentDao.findById(documentId)).thenReturn(Optional.of(document));
+
+        Optional<Document> result = documentService.findById(documentId);
+
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(document, result.get());
+        Mockito.verify(documentDao, Mockito.times(1)).findById(documentId);
     }
 
     @Test
-    public void testFindByIdNotFound() {
-        when(documentDao.findById(DOCUMENT_ID)).thenReturn(Optional.empty());
+    public void testFindByIdNotExists() {
+        int documentId = 1;
+        Mockito.when(documentDao.findById(documentId)).thenReturn(Optional.empty());
 
-        Optional<Document> result = documentService.findById(DOCUMENT_ID);
+        Optional<Document> result = documentService.findById(documentId);
 
-        assertFalse(result.isPresent());
+        Assert.assertFalse(result.isPresent());
+        Mockito.verify(documentDao, Mockito.times(1)).findById(documentId);
     }
 
+    @Test
+    public void testFindByIdWithDifferentId() {
+        int documentId = 99;
+        Document document = Mockito.mock(Document.class);
+        Mockito.when(documentDao.findById(documentId)).thenReturn(Optional.of(document));
+
+        Optional<Document> result = documentService.findById(documentId);
+
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(document, result.get());
+        Mockito.verify(documentDao, Mockito.times(1)).findById(documentId);
+    }
 }
-

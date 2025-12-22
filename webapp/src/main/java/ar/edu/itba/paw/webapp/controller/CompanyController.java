@@ -1,21 +1,16 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
-import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
-import ar.edu.itba.paw.webapp.form.CompanyEditForm;
-import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
+import ar.edu.itba.paw.webapp.form.CompanyPatchForm;
+import ar.edu.itba.paw.webapp.form.CompanyCreateForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +28,6 @@ import java.util.List;
 public class CompanyController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CompanyController.class);
-    private final DocumentService documentService;
 
     @Context
     private UriInfo uriInfo;
@@ -42,13 +36,9 @@ public class CompanyController {
     private final UserService userService;
 
     @Autowired
-    public CompanyController(
-            final CompanyService companyService,
-            final UserService userService,
-            DocumentService documentService) {
+    public CompanyController(final CompanyService companyService, final UserService userService) {
         this.companyService = companyService;
         this.userService = userService;
-        this.documentService = documentService;
     }
 
     @GET
@@ -59,13 +49,8 @@ public class CompanyController {
             @QueryParam("validated") final Boolean validated,
             @QueryParam("page") @DefaultValue("0") final int page
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("owner_id", ownerId, QueryCondition.EQUALS, false);
-        conditions.put("name", search, QueryCondition.ILIKE, true);
-        conditions.put("email", search, QueryCondition.ILIKE, false);
-        conditions.put("validated", validated, QueryCondition.EQUALS, false);
 
-        Paginator<Company> paginator = companyService.filter(conditions, page);
+        Paginator<Company> paginator = companyService.filter(search, ownerId, validated, page);
         List<CompanyDto> companies = paginator.getList().stream().map(CompanyDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(companies) {
@@ -92,34 +77,20 @@ public class CompanyController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
-    public Response createCompany(@Valid @NotNull final CompanyRegisterForm form) {
+    public Response createCompany(@Valid @NotNull final CompanyCreateForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        final Document document = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
-        final Company company = companyService.create(form.getName(), form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), document, user);
+        final Company company = companyService.create(form.getName(), form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), user);
         LOGGER.info("Company created: {}", company.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(company.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{company_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_COMPANY_UPDATE_JSON)
-    @PreAuthorize("hasRole('COMPANY_UNVERIFIED') and @accessValidator.isCompanyOwner(principal, #company_id)")
-    public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyEditForm form) {
-        Document image = null;
-        if (form.getImageId() != null)
-            image = documentService.findById(form.getImageId()).orElseThrow(DocumentNotFoundException::new);
-        companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), image);
-        LOGGER.info("Company updated: {}", companyId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{company_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_COMPANY_VALIDATION_JSON)
-    @PreAuthorize("hasRole('ADMIN')")
-    public Response validateCompany(@PathParam("company_id") final int companyId) {
-        final Company company = companyService.findById(companyId).orElseThrow(CompanyNotFoundException::new);
-        companyService.validate(company.getId());
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PreAuthorize("@accessValidator.canUpdateCompany(principal, #companyId, #form)")
+    public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyPatchForm form) {
+        companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), form.getValidated());
+        LOGGER.info("Company patched: {}", companyId);
         return Response.noContent().build();
     }
 

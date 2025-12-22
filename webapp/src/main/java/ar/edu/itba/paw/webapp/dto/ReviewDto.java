@@ -15,9 +15,9 @@ public class ReviewDto {
     private String description;
     private Date createdAt;
 
-    private URI self;
-    private URI reviewer;
-    private URI product;
+    private URI selfUri;
+    private URI reviewerUri;
+    private URI productUri;
 
     public static Function<Review, ReviewDto> mapper(UriInfo uriInfo, int productId) {
         return r -> fromReview(uriInfo, productId, r);
@@ -31,14 +31,9 @@ public class ReviewDto {
         dto.description = review.getDescription();
         dto.createdAt = review.getCreatedAt();
 
-        dto.self = uriInfo.getBaseUriBuilder()
-                .path("api/products")
-                .path(String.valueOf(productId))
-                .path("reviews")
-                .path(String.valueOf(review.getId()))
-                .build();
-        dto.reviewer = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(review.getReviewer().getId())).build();
-        dto.product = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(review.getProduct().getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(productId)).path("reviews").path(String.valueOf(review.getId())).build();
+        dto.reviewerUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(review.getReviewer().getId())).build();
+        dto.productUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(review.getProduct().getId())).build();
 
         return dto;
     }
@@ -75,33 +70,33 @@ public class ReviewDto {
         this.createdAt = createdAt;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public URI getReviewer() {
-        return reviewer;
+    public URI getReviewerUri() {
+        return reviewerUri;
     }
 
-    public void setReviewer(URI reviewer) {
-        this.reviewer = reviewer;
+    public void setReviewerUri(URI reviewerUri) {
+        this.reviewerUri = reviewerUri;
     }
 
-    public URI getProduct() {
-        return product;
+    public URI getProductUri() {
+        return productUri;
     }
 
-    public void setProduct(URI product) {
-        this.product = product;
+    public void setProductUri(URI productUri) {
+        this.productUri = productUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, rating, description, createdAt, self, reviewer, product);
+        return Objects.hash(id, rating, description, createdAt, selfUri, reviewerUri, productUri);
     }
 
 }

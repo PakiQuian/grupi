@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +37,8 @@ public class ReportServiceImpl implements ReportService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Report> filter(final QueryArguments conditions, final int page, final String orderBy, final boolean desc) {
-        return reportDao.filter(conditions, Math.max(page, 0), orderBy, desc);
+    public Paginator<Report> filter(final int userId, final int page) {
+        return reportDao.filter(userId, Math.max(page, 0));
     }
 
     @Transactional(readOnly = true)

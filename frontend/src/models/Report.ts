@@ -3,6 +3,8 @@ export interface Report {
   description: string;
   createdAt: string;
   userReported: boolean;
-  company: string;
-  user: string;
+
+  selfUri: string;
+  userUri: string;
+  companyUri: string;
 }

@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 @Service
 public class JwtService {
 
-    private final long ACCESS_TOKEN_EXPIRATION = 1 * 60 * 60 * 1000; // 1 hora
-    private final long REFRESH_TOKEN_EXPIRATION = 7 * 24 * 60 * 60 * 1000; // 7 días
+    private final long ACCESS_TOKEN_EXPIRATION = 1 * 1000 * 60 * 15; // 15 minutos
+    private final long REFRESH_TOKEN_EXPIRATION = 1 * 1000 * 60 * 60 * 24 * 7; // 7 días
 
     @Value("classpath:openssl/access.key")
     private Resource secretKeyResource;
@@ -71,12 +71,6 @@ public class JwtService {
 
     public String generateRefreshToken(AuthUser userDetails) {
         return generateToken(userDetails, new Date(), REFRESH_TOKEN_EXPIRATION, refreshKey);
-    }
-
-    public String regenerateRefreshToken(AuthUser userDetails, Claims claims) {
-        Date issuedAt = claims.getIssuedAt();
-
-        return generateToken(userDetails, issuedAt, REFRESH_TOKEN_EXPIRATION, refreshKey);
     }
 
     private String generateToken(AuthUser userDetails, Date issuedAt, long expiration, SecretKey key) {

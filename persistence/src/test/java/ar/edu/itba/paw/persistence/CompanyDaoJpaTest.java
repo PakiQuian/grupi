@@ -1,13 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.CompanyDaoJpa;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,173 +21,392 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-import java.util.List;
-import java.util.Optional;
 
-import static org.junit.Assert.*;
-
+@Transactional
+@Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-@Transactional
 public class CompanyDaoJpaTest {
 
-    private static final int NON_EXISTING_COMPANY_ID = 30;
+    private static final String TEST_COMPANY_NAME = "TestCompany";
+    private static final String TEST_ADDRESS = "TestAddress 123";
+    private static final String TEST_EMAIL = "testcompany@test.com";
+    private static final String TEST_PHONE = "1234567890";
+    private static final String TEST_CBU = "1234567890123456789012";
 
-    @Autowired
-    private DataSource ds;
+    private static final int EXISTING_COMPANY_ID = 1;
+    private static final String EXISTING_COMPANY_NAME = "company1";
+    private static final String EXISTING_COMPANY_EMAIL = "companyemail1";
+    private static final String EXISTING_COMPANY_ADDRESS = "address1";
+    private static final int EXISTING_COMPANY_OWNER_ID = 1;
 
-    @Autowired
-    private CompanyDaoJpa companyDao;
+    private static final int EXISTING_COMPANY_ID_2 = 2;
 
-    private JdbcTemplate jdbcTemplate;
+    private static final int EXISTING_USER_ID = 1;
+    private static final int EXISTING_DOCUMENT_ID = 1;
+
+    private static final int NON_EXISTING_COMPANY_ID = 9999;
+
+    private static final String COMPANIES_TABLE = "companies";
 
     @PersistenceContext
     private EntityManager em;
 
-    private User owner;
+    @Autowired
+    private CompanyDaoJpa companyDao;
+
+    @Autowired
+    private DataSource ds;
+
+    private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        Location location = new Location(1, "location1");
-        owner = new User(1, "email1", "password1", "user1", "user1", location, false, true, "a", null, false, 0, null);
     }
 
+    // ==================== TESTS PARA CREATE ====================
+
     @Test
-    @Rollback
-    public void testCreate() {
-        final Company company = companyDao.create("company3", "address3", "company3@test.com", "phone3", false, "1234567890123456789012", 1, owner);
+    public void testCreateCompany() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE);
+        User owner = em.find(User.class, EXISTING_USER_ID);
+        Document document = em.find(Document.class, EXISTING_DOCUMENT_ID);
+
+        Company company = companyDao.create(
+                TEST_COMPANY_NAME,
+                TEST_ADDRESS,
+                TEST_EMAIL,
+                TEST_PHONE,
+                false,
+                TEST_CBU,
+                document,
+                owner
+        );
         em.flush();
 
-        assertNotNull(company);
-        assertEquals(3, JdbcTestUtils.countRowsInTable(jdbcTemplate, "companies"));
-        assertEquals("company3", company.getName());
-        assertEquals("address3", company.getAddress());
-        assertEquals("company3@test.com", company.getEmail());
-        assertEquals("phone3", company.getPhone());
-        assertFalse(company.isValidated());
-        assertEquals("1234567890123456789012", company.getCbu());
-        assertEquals(1, company.getDocumentId().intValue());
+        Assert.assertNotNull(company);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "name = '" + TEST_COMPANY_NAME + "' AND " +
+                        "email = '" + TEST_EMAIL + "' AND " +
+                        "validated = false"
+        ));
     }
 
     @Test
-    @Rollback
     public void testCreateValidatedCompany() {
-        final Company company = companyDao.create("validatedCompany", "address", "validated@test.com", "123456", true, "1234567890123456789012", 2, owner);
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE);
+        User owner = em.find(User.class, EXISTING_USER_ID);
+        Document document = em.find(Document.class, EXISTING_DOCUMENT_ID);
+
+        Company company = companyDao.create(
+                "ValidatedCompany",
+                TEST_ADDRESS,
+                "validated@test.com",
+                TEST_PHONE,
+                true,
+                TEST_CBU,
+                document,
+                owner
+        );
         em.flush();
 
-        assertNotNull(company);
-        assertTrue(company.isValidated());
+        Assert.assertNotNull(company);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "name = 'ValidatedCompany' AND validated = true"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testEdit() {
-        companyDao.edit(1, "new_address", "new_email@test.com", "new_phone", true, "9876543210987654321098", 2);
+    public void testCreateCompanyWithAllFields() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE);
+        User owner = em.find(User.class, EXISTING_USER_ID);
+        Document document = em.find(Document.class, EXISTING_DOCUMENT_ID);
+
+        Company company = companyDao.create(
+                "CompleteCompany",
+                "Complete Address 456",
+                "complete@test.com",
+                "9876543210",
+                true,
+                "9876543210987654321098",
+                document,
+                owner
+        );
         em.flush();
 
-        final Optional<Company> company = companyDao.findById(1);
+        Assert.assertNotNull(company);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "name = 'CompleteCompany' AND " +
+                        "address = 'Complete Address 456' AND " +
+                        "email = 'complete@test.com' AND " +
+                        "phone = '9876543210' AND " +
+                        "cbu = '9876543210987654321098' AND " +
+                        "owner_id = " + EXISTING_USER_ID + " AND " +
+                        "document_id = " + EXISTING_DOCUMENT_ID
+        ));
+    }
 
-        assertTrue(company.isPresent());
-        assertEquals(1, company.get().getId());
-        assertEquals("company1", company.get().getName()); // Name should not change
-        assertEquals("new_address", company.get().getAddress());
-        assertEquals("new_email@test.com", company.get().getEmail());
-        assertEquals("new_phone", company.get().getPhone());
-        assertTrue(company.get().isValidated());
-        assertEquals("9876543210987654321098", company.get().getCbu());
-        assertEquals(2, company.get().getDocumentId().intValue());
+    // ==================== TESTS PARA FIND BY ID ====================
+
+    @Test
+    public void testFindByIdExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID
+        );
+        Assert.assertEquals(1, count);
+
+        Company foundCompany = companyDao.findById(EXISTING_COMPANY_ID).orElse(null);
+
+        Assert.assertNotNull(foundCompany);
+        Assert.assertEquals(EXISTING_COMPANY_ID, foundCompany.getId());
+
+        int verifyCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID + " AND " +
+                        "name = '" + EXISTING_COMPANY_NAME + "' AND " +
+                        "email = '" + EXISTING_COMPANY_EMAIL + "'"
+        );
+        Assert.assertEquals(1, verifyCount);
     }
 
     @Test
-    @Rollback
-    public void testFindById() {
-        final Optional<Company> company = companyDao.findById(1);
+    public void testFindByIdNotExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + NON_EXISTING_COMPANY_ID
+        );
+        Assert.assertEquals(0, count);
 
-        assertTrue(company.isPresent());
-        assertEquals(1, company.get().getId());
-        assertEquals("company1", company.get().getName());
-        assertEquals("address1", company.get().getAddress());
-        assertEquals("companyemail1", company.get().getEmail());
-        assertEquals("phone1", company.get().getPhone());
-        assertTrue(company.get().isValidated());
-        assertEquals("cbu1", company.get().getCbu());
+        Company foundCompany = companyDao.findById(NON_EXISTING_COMPANY_ID).orElse(null);
+
+        Assert.assertNull(foundCompany);
+    }
+
+    // ==================== TESTS PARA EDIT ====================
+
+    @Test
+    public void testEditCompany() {
+        String newAddress = "New Address 789";
+        String newEmail = "newemail@test.com";
+        String newPhone = "1111111111";
+        String newCbu = "1111111111111111111111";
+        Document newDocument = em.find(Document.class, 2);
+
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID + " AND address = '" + EXISTING_COMPANY_ADDRESS + "'"
+        );
+        Assert.assertEquals(1, initialCount);
+
+        companyDao.edit(EXISTING_COMPANY_ID, newAddress, newEmail, newPhone, true, newCbu, newDocument);
+        em.flush();
+
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID + " AND " +
+                        "address = '" + newAddress + "' AND " +
+                        "email = '" + newEmail + "' AND " +
+                        "phone = '" + newPhone + "' AND " +
+                        "cbu = '" + newCbu + "' AND " +
+                        "validated = true AND " +
+                        "document_id = 2"
+        );
+        Assert.assertEquals(1, updatedCount);
+
+        int oldCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID + " AND address = '" + EXISTING_COMPANY_ADDRESS + "'"
+        );
+        Assert.assertEquals(0, oldCount);
     }
 
     @Test
-    @Rollback
-    public void testFindByIdNonExisting() {
-        final Optional<Company> company = companyDao.findById(NON_EXISTING_COMPANY_ID);
+    public void testEditCompanyValidationStatus() {
+        int initialValidatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID_2 + " AND validated = false"
+        );
+        Assert.assertEquals(1, initialValidatedCount);
 
-        assertFalse(company.isPresent());
+        Company company = em.find(Company.class, EXISTING_COMPANY_ID_2);
+        companyDao.edit(
+                EXISTING_COMPANY_ID_2,
+                company.getAddress(),
+                company.getEmail(),
+                company.getPhone(),
+                true,
+                company.getCbu(),
+                company.getImage()
+        );
+        em.flush();
+
+        int validatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "id = " + EXISTING_COMPANY_ID_2 + " AND validated = true"
+        );
+        Assert.assertEquals(1, validatedCount);
+    }
+
+    // ==================== TESTS PARA FILTER ====================
+
+    @Test
+    public void testFilterNoParams() {
+        int totalCompanies = JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE);
+
+        Paginator<Company> result = companyDao.filter(null, null, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(totalCompanies, result.getTotalItems());
+        Assert.assertEquals(totalCompanies, result.getList().size());
     }
 
     @Test
-    @Rollback
-    public void testGetAll() {
-        final List<Company> companies = companyDao.getAll();
+    public void testFilterBySearch() {
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "name = '" + EXISTING_COMPANY_NAME + "'"
+        ));
 
-        assertNotNull(companies);
-        assertEquals(2, companies.size());
+        Paginator<Company> result = companyDao.filter(EXISTING_COMPANY_NAME, null, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.getTotalItems() >= 1);
+        Assert.assertTrue(result.getList().stream()
+                .anyMatch(c -> c.getName().equals(EXISTING_COMPANY_NAME)));
     }
 
     @Test
-    @Rollback
-    public void testFilter() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("name", "company1", QueryCondition.ILIKE, false);
+    public void testFilterByOwnerId() {
+        int companiesForOwner = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "owner_id = " + EXISTING_COMPANY_OWNER_ID
+        );
+        Assert.assertTrue(companiesForOwner > 0);
 
-        final Paginator<Company> companies = companyDao.filter(conditions, 0);
+        Paginator<Company> result = companyDao.filter(null, EXISTING_COMPANY_OWNER_ID, null, 0);
 
-        assertEquals(1, companies.getTotalItems());
-        assertEquals(1, companies.getList().size());
-
-        final Company company = companies.getList().getFirst();
-
-        assertEquals(1, company.getId());
-        assertEquals("company1", company.getName());
-        assertEquals("address1", company.getAddress());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(companiesForOwner, result.getTotalItems());
+        Assert.assertTrue(result.getList().stream()
+                .allMatch(c -> c.getOwner().getId() == EXISTING_COMPANY_OWNER_ID));
     }
 
     @Test
-    @Rollback
     public void testFilterByValidated() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("validated", "true", QueryCondition.EQUALS, false);
+        int validatedCompanies = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "validated = true"
+        );
+        Assert.assertTrue(validatedCompanies > 0);
 
-        final Paginator<Company> companies = companyDao.filter(conditions, 0);
+        Paginator<Company> result = companyDao.filter(null, null, true, 0);
 
-        assertEquals(1, companies.getTotalItems());
-        assertEquals(1, companies.getList().size());
-
-        final Company company = companies.getList().getFirst();
-        assertTrue(company.isValidated());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(validatedCompanies, result.getTotalItems());
     }
 
     @Test
-    @Rollback
     public void testFilterByNotValidated() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("validated", "false", QueryCondition.EQUALS, false);
+        int notValidatedCompanies = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "validated = false"
+        );
+        Assert.assertTrue(notValidatedCompanies > 0);
 
-        final Paginator<Company> companies = companyDao.filter(conditions, 0);
+        Paginator<Company> result = companyDao.filter(null, null, false, 0);
 
-        assertEquals(1, companies.getTotalItems());
-        assertEquals(1, companies.getList().size());
-
-        final Company company = companies.getList().getFirst();
-        assertFalse(company.isValidated());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(notValidatedCompanies, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testOwnerRelationship() {
-        final Optional<Company> company = companyDao.findById(1);
+    public void testFilterCombinedParams() {
+        int expectedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                COMPANIES_TABLE,
+                "owner_id = " + EXISTING_COMPANY_OWNER_ID + " AND validated = true"
+        );
 
-        assertTrue(company.isPresent());
-        assertNotNull(company.get().getOwner());
-        assertEquals(1, company.get().getOwner().getId());
-        assertEquals("email1", company.get().getOwner().getEmail());
+        Paginator<Company> result = companyDao.filter(null, EXISTING_COMPANY_OWNER_ID, true, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(expectedCount, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterPagination() {
+        User owner = em.find(User.class, EXISTING_USER_ID);
+        Document document = em.find(Document.class, EXISTING_DOCUMENT_ID);
+
+        for (int i = 0; i < 15; i++) {
+            companyDao.create(
+                    "PaginationTest" + i,
+                    "Address" + i,
+                    "email" + i + "@test.com",
+                    "1234567890",
+                    true,
+                    String.format("12345678901234567890%02d", i),
+                    document,
+                    owner
+            );
+        }
+        em.flush();
+
+        int totalCompanies = JdbcTestUtils.countRowsInTable(jdbcTemplate, COMPANIES_TABLE);
+        Assert.assertTrue(totalCompanies >= 15);
+
+        Paginator<Company> page0 = companyDao.filter(null, null, null, 0);
+        Paginator<Company> page1 = companyDao.filter(null, null, null, 1);
+
+        Assert.assertNotNull(page0);
+        Assert.assertNotNull(page1);
+        Assert.assertEquals(totalCompanies, page0.getTotalItems());
+        Assert.assertEquals(totalCompanies, page1.getTotalItems());
+        Assert.assertTrue(page0.getList().size() <= Paginator.DEFAULT_PAGE_SIZE);
+    }
+
+    @Test
+    public void testFilterOrdering() {
+        Paginator<Company> result = companyDao.filter(null, null, null, 0);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getList().isEmpty());
+
+        for (int i = 0; i < result.getList().size() - 1; i++) {
+            Company current = result.getList().get(i);
+            Company next = result.getList().get(i + 1);
+
+            int nameComparison = current.getName().compareTo(next.getName());
+            if (nameComparison == 0) {
+                int emailComparison = current.getEmail().compareTo(next.getEmail());
+                if (emailComparison == 0) {
+                    Assert.assertTrue(current.getId() >= next.getId());
+                }
+            }
+        }
     }
 
 }

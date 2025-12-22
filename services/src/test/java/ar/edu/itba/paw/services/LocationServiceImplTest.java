@@ -2,12 +2,12 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.LocationDao;
 import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import org.junit.Before;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
@@ -15,72 +15,96 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
-import static org.mockito.Mockito.*;
-
 @RunWith(MockitoJUnitRunner.class)
 public class LocationServiceImplTest {
-
-    private static final int LOCATION_ID = 1;
-    private static final String LOCATION_NAME = "Buenos Aires";
-
-    @InjectMocks
-    private LocationServiceImpl locationService;
 
     @Mock
     private LocationDao locationDao;
 
-    private Location mockLocation;
+    @InjectMocks
+    private LocationServiceImpl locationService;
 
-    @Before
-    public void setUp() {
-        mockLocation = new Location(LOCATION_ID, LOCATION_NAME);
+    // Tests for findById
+    @Test
+    public void testFindByIdExists() {
+        int locationId = 1;
+        Location location = Mockito.mock(Location.class);
+        Mockito.when(locationDao.findById(locationId)).thenReturn(Optional.of(location));
+
+        Optional<Location> result = locationService.findById(locationId);
+
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(location, result.get());
+        Mockito.verify(locationDao, Mockito.times(1)).findById(locationId);
     }
 
     @Test
-    public void testFindById() {
-        when(locationDao.findById(LOCATION_ID)).thenReturn(Optional.of(mockLocation));
+    public void testFindByIdNotExists() {
+        int locationId = 1;
+        Mockito.when(locationDao.findById(locationId)).thenReturn(Optional.empty());
 
-        Optional<Location> result = locationService.findById(LOCATION_ID);
+        Optional<Location> result = locationService.findById(locationId);
 
-        assertTrue(result.isPresent());
-        assertEquals(mockLocation, result.get());
-        verify(locationDao, times(1)).findById(LOCATION_ID);
+        Assert.assertFalse(result.isPresent());
+        Mockito.verify(locationDao, Mockito.times(1)).findById(locationId);
     }
 
     @Test
-    public void testFindByIdNotFound() {
-        when(locationDao.findById(LOCATION_ID)).thenReturn(Optional.empty());
+    public void testFindByIdWithDifferentId() {
+        int locationId = 42;
+        Location location = Mockito.mock(Location.class);
+        Mockito.when(locationDao.findById(locationId)).thenReturn(Optional.of(location));
 
-        Optional<Location> result = locationService.findById(LOCATION_ID);
+        Optional<Location> result = locationService.findById(locationId);
 
-        assertFalse(result.isPresent());
+        Assert.assertTrue(result.isPresent());
+        Assert.assertEquals(location, result.get());
+        Mockito.verify(locationDao, Mockito.times(1)).findById(locationId);
     }
 
+    // Tests for getAll
     @Test
-    public void testGetAll() {
-        List<Location> locations = Collections.singletonList(mockLocation);
-        when(locationDao.getAll()).thenReturn(locations);
+    public void testGetAllWithMultipleLocations() {
+        Location location1 = Mockito.mock(Location.class);
+        Location location2 = Mockito.mock(Location.class);
+        Location location3 = Mockito.mock(Location.class);
+        List<Location> locations = Arrays.asList(location1, location2, location3);
+        Mockito.when(locationDao.getAll()).thenReturn(locations);
 
         List<Location> result = locationService.getAll();
 
-        assertEquals(1, result.size());
-        assertEquals(mockLocation, result.getFirst());
-        verify(locationDao, times(1)).getAll();
+        Assert.assertNotNull(result);
+        Assert.assertEquals(3, result.size());
+        Assert.assertEquals(location1, result.get(0));
+        Assert.assertEquals(location2, result.get(1));
+        Assert.assertEquals(location3, result.get(2));
+        Mockito.verify(locationDao, Mockito.times(1)).getAll();
     }
 
     @Test
-    public void testFilter() {
-        QueryArguments conditions = new QueryArguments();
-        List<Location> locations = Collections.singletonList(mockLocation);
-        when(locationDao.filter(conditions)).thenReturn(locations);
+    public void testGetAllWithEmptyList() {
+        List<Location> locations = Collections.emptyList();
+        Mockito.when(locationDao.getAll()).thenReturn(locations);
 
-        List<Location> result = locationService.filter(conditions);
+        List<Location> result = locationService.getAll();
 
-        assertEquals(1, result.size());
-        assertEquals(mockLocation, result.getFirst());
-        verify(locationDao, times(1)).filter(conditions);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(0, result.size());
+        Assert.assertTrue(result.isEmpty());
+        Mockito.verify(locationDao, Mockito.times(1)).getAll();
     }
 
-}
+    @Test
+    public void testGetAllWithSingleLocation() {
+        Location location = Mockito.mock(Location.class);
+        List<Location> locations = Collections.singletonList(location);
+        Mockito.when(locationDao.getAll()).thenReturn(locations);
 
+        List<Location> result = locationService.getAll();
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals(location, result.getFirst());
+        Mockito.verify(locationDao, Mockito.times(1)).getAll();
+    }
+}

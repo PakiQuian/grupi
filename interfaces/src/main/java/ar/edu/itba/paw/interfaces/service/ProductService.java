@@ -1,26 +1,26 @@
 package ar.edu.itba.paw.interfaces.service;
 
-import ar.edu.itba.paw.models.db.Category;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
 public interface ProductService {
 
-    Product create(final String name, final String description, final double price, final Document image, final Company company, final Category category);
+    Product create(final String name, final String description, final double price, final String imageUri, final Company company, final String categoryUri);
 
-    void edit(final int id, final String name, final String description, final double price, final Document document, final Category category);
+    void edit(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri);
 
     void delete(final int id);
 
     Optional<Product> findById(final int id);
 
-    Paginator<Product> filter(final QueryArguments conditions, final int page, String orderBy, Boolean desc);
+    Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String orderBy, final boolean desc);
 
     boolean canDelete(final int id);
+
+    // Métodos de validación para evitar problemas de lazy loading
+    boolean isProductOwner(final int productId, final int userId);
 
 }

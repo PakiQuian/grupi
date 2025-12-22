@@ -11,6 +11,18 @@ export enum PoolStatus {
   FINISHED = 'FINISHED',
 }
 
+export interface RequestsStats {
+  pendingCount: number;
+  pendingSum: number;
+  acceptedCount: number;
+  acceptedSum: number;
+  rejectedCount: number;
+  deliveredCount: number;
+  deliveredSum: number;
+  acceptedOrDeliveredSum: number;
+  productsCount: number;
+}
+
 export interface Pool {
   id: number;
   minQuantity: number;
@@ -18,20 +30,12 @@ export interface Pool {
   createdAt: string;
   downPayment: number;
   price: number;
-  acceptedOrDeliveredRequestsSum: number;
-  productsRequestedCount: number;
-  pendingRequestsCount: number;
-  pendingRequestsSum: number;
-  acceptedRequestsCount: number;
-  acceptedRequestsSum: number;
-  rejectedRequestsCount: number;
-  deliveredRequestsCount: number;
-  deliveredRequestsSum: number;
+  requestsStats: RequestsStats;
 
-  self: string;
-  product: string;
-  location: string;
-  requests: string;
+  selfUri: string;
+  productUri: string;
+  locationUri: string;
+  requestsUri: string;
 }
 
 export interface EnrichedPool {

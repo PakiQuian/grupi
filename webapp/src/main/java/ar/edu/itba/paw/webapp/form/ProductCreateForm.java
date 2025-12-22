@@ -1,9 +1,5 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
-import ar.edu.itba.paw.webapp.form.validations.CategoryIdExists;
-import ar.edu.itba.paw.webapp.form.validations.DocumentIdExists;
-
 import javax.validation.constraints.Digits;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
@@ -25,13 +21,10 @@ public class ProductCreateForm {
     private Double price;
 
     @NotNull
-    @CategoryIdExists
-    private Integer categoryId;
+    private String categoryUri;
 
     @NotNull
-    @DocumentIdExists
-    @AllowedMimeTypes(allowedTypes = {"image/jpeg", "image/jpg", "image/png"}, message = "{ValidDocumentMimeType.image}")
-    private Integer imageId;
+    private String imageUri;
 
     public String getName() {
         return name;
@@ -57,20 +50,20 @@ public class ProductCreateForm {
         this.price = price;
     }
 
-    public Integer getCategoryId() {
-        return categoryId;
+    public String getCategoryUri() {
+        return categoryUri;
     }
 
-    public void setCategoryId(final Integer categoryId) {
-        this.categoryId = categoryId;
+    public void setCategoryUri(final String categoryUri) {
+        this.categoryUri = categoryUri;
     }
 
-    public Integer getImageId() {
-        return imageId;
+    public String getImageUri() {
+        return imageUri;
     }
 
-    public void setImageId(final Integer imageId) {
-        this.imageId = imageId;
+    public void setImageUri(final String imageUri) {
+        this.imageUri = imageUri;
     }
 
 }

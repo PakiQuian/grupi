@@ -2,8 +2,8 @@ import api from './api';
 import type { Document } from '@/models';
 
 export class DocumentService {
-  async getById(id: number): Promise<Blob> {
-    const response = await api.get(`/documents/${id}`, {
+  async getByUri(uri: string): Promise<Blob> {
+    const response = await api.get(uri, {
       responseType: 'blob',
     });
     return response.data;

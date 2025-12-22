@@ -1,23 +1,16 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
-import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
-import ar.edu.itba.paw.webapp.form.EditRequestForm;
-import ar.edu.itba.paw.webapp.form.PaymentReceiptForm;
-import ar.edu.itba.paw.webapp.form.RequestForm;
-import ar.edu.itba.paw.webapp.form.RequestStatusForm;
+import ar.edu.itba.paw.webapp.form.RequestCreateForm;
+import ar.edu.itba.paw.webapp.form.RequestPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,19 +28,17 @@ import java.util.List;
 public class RequestController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestController.class);
-    private final UserService userService;
-    private final PoolService poolService;
 
     @Context
     private UriInfo uriInfo;
 
     private final RequestService requestService;
+    private final UserService userService;
 
     @Autowired
-    public RequestController(final RequestService requestService, UserService userService, PoolService poolService) {
+    public RequestController(final RequestService requestService, final UserService userService) {
         this.requestService = requestService;
         this.userService = userService;
-        this.poolService = poolService;
     }
 
     @GET
@@ -61,42 +52,10 @@ public class RequestController {
             @QueryParam("pool_id") final Integer poolId,
             @QueryParam("user_id") final Integer userId,
             @QueryParam("page") @DefaultValue("0") final int page,
-            @QueryParam("order_by") @DefaultValue("r.id") final String orderBy,
+            @QueryParam("order_by") @DefaultValue("id") final String orderBy,
             @QueryParam("desc") @DefaultValue("false") final Boolean desc
     ) {
-        QueryArguments conditions = new QueryArguments();
-        conditions.put("product.name", search, QueryCondition.ILIKE, false);
-        conditions.put("product.company_id", companyId, QueryCondition.EQUALS, false);
-        conditions.put("pool.product_id", productId, QueryCondition.EQUALS, false);
-        conditions.put("r.pool_id", poolId, QueryCondition.EQUALS, false);
-        conditions.put("r.user_id", userId, QueryCondition.EQUALS, false);
-        if (poolStatusStr != null && !poolStatusStr.isEmpty()) {
-            try {
-                Pool.Status statusEnum = Pool.Status.valueOf(poolStatusStr);
-                int statusInt = statusEnum.ordinal();
-                conditions.put("pool.status", statusInt, QueryCondition.EQUALS, false);
-
-            } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid status value provided")
-                        .build();
-            }
-        }
-        if (requestStatusStr != null && !requestStatusStr.isEmpty()) {
-            try {
-                Request.Status statusEnum = Request.Status.valueOf(requestStatusStr);
-                int statusInt = statusEnum.ordinal();
-
-                conditions.put("r.status", statusInt, QueryCondition.EQUALS, false);
-
-            } catch (IllegalArgumentException e) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid status value provided")
-                        .build();
-            }
-        }
-
-        Paginator<Request> paginator = requestService.filter(conditions, page, orderBy, desc);
+        Paginator<Request> paginator = requestService.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
         List<RequestDto> requests = paginator.getList().stream().map(RequestDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(requests) {
@@ -113,52 +72,23 @@ public class RequestController {
         return r.build();
     }
 
-    @GET
-    @Path("/{request_id:\\d+}")
-    @Produces(CustomMediaType.APPLICATION_REQUEST_JSON)
-    public Response getRequest(@PathParam("request_id") final int requestId, @Context final javax.ws.rs.core.Request request) {
-        final Request requestEntity = requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
-        return Response.ok(RequestDto.fromRequest(uriInfo, requestEntity)).build();
-    }
-
     @POST
     @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
-    @PreAuthorize("@accessValidator.canCreateRequest(#form.poolId)")
-    public Response createRequest(@Valid @NotNull final RequestForm form) {
+    @PreAuthorize("@accessValidator.canCreateRequest(#form.poolUri)")
+    public Response createRequest(@Valid @NotNull final RequestCreateForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
-        final Pool pool = poolService.findById(form.getPoolId()).orElseThrow(PoolNotFoundException::new);
-        final Request request = requestService.create(form.getQuantity(), user, pool);
+        final Request request = requestService.create(form.getQuantity(), user, form.getPoolUri());
         LOGGER.info("Request created: {}", request.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/requests").path(String.valueOf(request.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_EDIT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId) and @accessValidator.canEditRequest(#requestId)")
-    public Response editRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final EditRequestForm form) {
-        requestService.edit(requestId, form.getQuantity());
-        LOGGER.info("Request edited: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_DOWN_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadDownPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
-        requestService.uploadDownPaymentReceipt(requestId, form.getDocumentId());
-        LOGGER.info("Down payment uploaded for request: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_UPLOAD_FINAL_PAYMENT_JSON)
-    @PreAuthorize("hasRole('CLIENT') and @accessValidator.isRequestOwner(principal, #requestId)")
-    public Response uploadFinalPaymentRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final PaymentReceiptForm form) {
-        requestService.uploadFinalPaymentReceipt(requestId, form.getDocumentId());
-        LOGGER.info("Final payment uploaded for request: {}", requestId);
+    @Consumes(MediaType.APPLICATION_JSON)
+    @PreAuthorize("@accessValidator.canUpdateRequest(principal, #requestId, #form)")
+    public Response updateRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestPatchForm form) {
+        requestService.edit(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());
+        LOGGER.info("Request patched: {}", requestId);
         return Response.noContent().build();
     }
 
@@ -168,17 +98,6 @@ public class RequestController {
         requestService.findById(requestId).orElseThrow(RequestNotFoundException::new);
         requestService.delete(requestId);
         LOGGER.info("Request deleted: {}", requestId);
-        return Response.noContent().build();
-    }
-
-    @PATCH
-    @Path("/{request_id:\\d+}")
-    @Consumes(CustomMediaType.APPLICATION_REQUEST_STATUS_JSON)
-    @PreAuthorize("hasRole('COMPANY_VERIFIED') and @accessValidator.isRequestPoolOwner(principal, #requestId) and @accessValidator.canChangeRequestStatus(#requestId, #form.status)")
-    public Response updateRequestStatus(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestStatusForm form) {
-        final Request.Status newStatus = Request.Status.valueOf(form.getStatus());
-        requestService.setStatus(requestId, newStatus);
-        LOGGER.info("Request status changed to {}: {}", newStatus, requestId);
         return Response.noContent().build();
     }
 

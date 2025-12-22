@@ -77,7 +77,17 @@ const poolFixture = {
   price: 100,
   minQuantity: 10,
   status: PoolStatus.AVAILABLE,
-  productsRequestedCount: 5,
+  requestsStats: {
+    pendingCount: 0,
+    pendingSum: 0,
+    acceptedCount: 0,
+    acceptedSum: 0,
+    rejectedCount: 0,
+    deliveredCount: 0,
+    deliveredSum: 0,
+    acceptedOrDeliveredSum: 0,
+    productsCount: 5,
+  },
 };
 
 const flush = async () => {
@@ -125,7 +135,7 @@ describe('useLandingPage', () => {
     expect(poolListMock).toHaveBeenCalledWith(
       expect.objectContaining({
         page: 0,
-        order_by: 'p.productsRequestedCount',
+        order_by: 'requested_count',
         desc: true,
         status: PoolStatus.AVAILABLE,
       }),

@@ -29,64 +29,64 @@ const initialFilters: PoolFilters = {
   productId: null,
   priceMin: null,
   priceMax: null,
-  orderBy: 'p.productsRequestedCount',
+  orderBy: 'requested_count',
   desc: true,
   status: null,
 };
 
 const sortOptions = [
   {
-    value: 'product.name-asc',
-    orderBy: 'product.name',
+    value: 'product_name-asc',
+    orderBy: 'product_name',
     desc: false,
     text: 'sort_name_az',
     icon: 'mdi-sort-alphabetical-ascending',
   },
   {
-    value: 'product.name-desc',
-    orderBy: 'product.name',
+    value: 'product_name-desc',
+    orderBy: 'product_name',
     desc: true,
     text: 'sort_name_za',
     icon: 'mdi-sort-alphabetical-descending',
   },
   {
-    value: 'p.price-asc',
-    orderBy: 'p.price',
+    value: 'price-asc',
+    orderBy: 'price',
     desc: false,
     text: 'sort_price_low_high',
     icon: 'mdi-sort-numeric-ascending',
   },
   {
-    value: 'p.price-desc',
-    orderBy: 'p.price',
+    value: 'price-desc',
+    orderBy: 'price',
     desc: true,
     text: 'sort_price_high_low',
     icon: 'mdi-sort-numeric-descending',
   },
   {
-    value: 'product.rating-asc',
-    orderBy: 'product.rating',
+    value: 'product_rating-asc',
+    orderBy: 'product_rating',
     desc: false,
     text: 'sort_rating_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'product.rating-desc',
-    orderBy: 'product.rating',
+    value: 'product_rating-desc',
+    orderBy: 'product_rating',
     desc: true,
     text: 'sort_rating_high_low',
     icon: 'mdi-sort-descending',
   },
   {
-    value: 'p.productsRequestedCount-asc',
-    orderBy: 'p.productsRequestedCount',
+    value: 'requested_count-asc',
+    orderBy: 'requested_count',
     desc: false,
     text: 'sort_requests_low_high',
     icon: 'mdi-sort-ascending',
   },
   {
-    value: 'p.productsRequestedCount-desc',
-    orderBy: 'p.productsRequestedCount',
+    value: 'requested_count-desc',
+    orderBy: 'requested_count',
     desc: true,
     text: 'sort_requests_high_low',
     icon: 'mdi-sort-descending',
@@ -121,10 +121,10 @@ export function usePoolsPage() {
       try {
         const resolvedData: EnrichedPool[] = await Promise.all(
           newPools.map(async (pool: Pool) => {
-            const product = await productsStore.fetch(pool.product);
-            const location = await locationsStore.fetch(pool.location);
-            const company = product ? await companiesStore.fetch(product.company) : null;
-            const category = product ? await categoriesStore.fetch(product.category) : null;
+            const product = await productsStore.fetch(pool.productUri);
+            const location = await locationsStore.fetch(pool.locationUri);
+            const company = product ? await companiesStore.fetch(product.companyUri) : null;
+            const category = product ? await categoriesStore.fetch(product.categoryUri) : null;
 
             if (!product || !location || !company || !category) {
               throw new Error('Failed to fetch required data for EnrichedPool');

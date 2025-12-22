@@ -20,8 +20,8 @@ export interface PoolListParams {
 export interface CreatePoolData {
   minQuantity: number;
   downPayment: number;
-  productId: number;
-  locationId: number;
+  productUri: string;
+  locationUri: string;
 }
 
 export interface EditPoolData {
@@ -72,26 +72,30 @@ export class PoolService {
   }
 
   async update(id: number, data: EditPoolData): Promise<void> {
-    await api.patch(`/pools/${id}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.pool.update.v1+json',
-      },
-    });
+    await api.patch(`/pools/${id}`, data);
   }
 
   async copy(id: number): Promise<number> {
+    const pool = await this.getById(id);
+
     const response = await api.post(
-      `/pools/${id}`,
-      {},
+      '/pools',
+      {
+        minQuantity: pool.minQuantity,
+        downPayment: pool.downPayment,
+        productUri: pool.productUri,
+        locationUri: pool.locationUri,
+      },
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.pool.copy.v1+json',
+          'Content-Type': 'application/vnd.grupi.pool.v1+json',
         },
       },
     );
+
     const location = response.headers['location'];
     if (!location) {
-      throw new Error('Missing Location header on copy response');
+      throw new Error('Missing Location header on pool creation response');
     }
     const newId = parseInt(location.split('/').filter(Boolean).pop() || '', 10);
     if (Number.isNaN(newId)) {
@@ -101,73 +105,23 @@ export class PoolService {
   }
 
   async await(id: number): Promise<void> {
-    await api.patch(
-      `/pools/${id}`,
-      {
-        status: 'AVAILABLE',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
-        },
-      },
-    );
+    await api.patch(`/pools/${id}`, { status: 'AVAILABLE' });
   }
 
   async pause(id: number): Promise<void> {
-    await api.patch(
-      `/pools/${id}`,
-      {
-        status: 'PAUSED',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
-        },
-      },
-    );
+    await api.patch(`/pools/${id}`, { status: 'PAUSED' });
   }
 
   async cancel(id: number): Promise<void> {
-    await api.patch(
-      `/pools/${id}`,
-      {
-        status: 'CANCELLED',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
-        },
-      },
-    );
+    await api.patch(`/pools/${id}`, { status: 'CANCELLED' });
   }
 
   async deliver(id: number): Promise<void> {
-    await api.patch(
-      `/pools/${id}`,
-      {
-        status: 'DELIVERING',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
-        },
-      },
-    );
+    await api.patch(`/pools/${id}`, { status: 'DELIVERING' });
   }
 
   async finish(id: number): Promise<void> {
-    await api.patch(
-      `/pools/${id}`,
-      {
-        status: 'FINISHED',
-      },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.pool.status.v1+json',
-        },
-      },
-    );
+    await api.patch(`/pools/${id}`, { status: 'FINISHED' });
   }
 }
 

@@ -2,62 +2,73 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
 
     private final CompanyDao companyDao;
-
+    private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final DocumentService documentService, final EmailService emailService) {
         this.companyDao = companyDao;
+        this.documentService = documentService;
         this.emailService = emailService;
     }
 
     @Transactional
     @Override
-    public Company create(
-            final String name,
-            final String address,
-            final String email,
-            final String phone,
-            final String cbu,
-            final Document document,
-            final User owner
-    ) {
-        final Company company = companyDao.create(name, address, email, phone, false, cbu, document.getId(), owner);
+    public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
+        final int imageId = extractIdFromUri(imageUri);
+        final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
+        if (!image.isPublic()) {
+            throw new InvalidDocumentVisibilityException();
+        }
+        final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
         emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
         return company;
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final Document document) {
+    public void edit(final int id, final String address, final String email, final String phone, final String cbu, final String imageUri, final Boolean validated) {
         Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, address, email, phone, company.isValidated(), cbu, document != null ? document.getId() : company.getDocumentId());
-    }
+        final String finalAddress = address != null ? address : company.getAddress();
+        final String finalEmail = email != null ? email : company.getEmail();
+        final String finalPhone = phone != null ? phone : company.getPhone();
+        final String finalCbu = cbu != null ? cbu : company.getCbu();
 
-    @Transactional
-    @Override
-    public void validate(final int id) {
-        Company company = companyDao.findById(id).orElseThrow(CompanyNotFoundException::new);
-        companyDao.edit(id, company.getAddress(), company.getEmail(), company.getPhone(), true, company.getCbu(), company.getDocumentId());
+        Document finalImage = company.getImage();
+        if (imageUri != null) {
+            final int documentId = extractIdFromUri(imageUri);
+            finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
+            if (!finalImage.isPublic()) {
+                throw new InvalidDocumentVisibilityException();
+            }
+        }
+
+        boolean finalValidated = company.isValidated();
+        if (validated != null && validated && !company.isValidated()) {
+            finalValidated = true;
+        }
+
+        companyDao.edit(id, finalAddress, finalEmail, finalPhone, finalValidated, finalCbu, finalImage);
     }
 
     @Transactional(readOnly = true)
@@ -68,14 +79,44 @@ public class CompanyServiceImpl implements CompanyService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Company> getAll() {
-        return companyDao.getAll();
+    public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
+        return companyDao.filter(search, ownerId, validated, page);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
-        return companyDao.filter(conditions, page);
+    public boolean isSameImage(final int companyId, final String imageUri) {
+        final Optional<Company> company = companyDao.findById(companyId);
+        if (company.isEmpty())
+            return false;
+
+        final Company c = company.get();
+        final Document image = c.getImage();
+
+        if (image == null && (imageUri == null || imageUri.isEmpty()))
+            return true;
+        if (image == null || imageUri == null || imageUri.isEmpty())
+            return false;
+
+        try {
+            final int imageIdFromUri = extractIdFromUri(imageUri);
+            return image.getId() == imageIdFromUri;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private int extractIdFromUri(final String uri) {
+        if (uri == null || uri.isEmpty()) {
+            throw new IllegalArgumentException("URI cannot be null or empty");
+        }
+        String[] parts = uri.split("/");
+        String lastPart = parts[parts.length - 1];
+        try {
+            return Integer.parseInt(lastPart);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+        }
     }
 
 }

@@ -1,10 +1,10 @@
 package ar.edu.itba.paw.interfaces.dao;
 
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
 
 import java.util.Optional;
 
@@ -12,7 +12,7 @@ public interface RequestDao {
 
     Request create(final int quantity, final User user, final Pool pool);
 
-    void edit(final int id, final int quantity, final Integer downPaymentDocumentId, final Integer finalPaymentDocumentId);
+    void edit(final int id, final int quantity, final Document downPayment, final Document finalPayment);
 
     void delete(final int id);
 
@@ -20,8 +20,12 @@ public interface RequestDao {
 
     Optional<Request> findById(final int id);
 
-    Optional<Request> findByUserAndPool(final int userId, final int poolId);
+    Optional<Request> findFinishedByProductAndUser(final int productId, final int userId);
 
-    Paginator<Request> filter(QueryArguments conditions, int page, String orderBy, boolean desc);
+    Optional<Request> findByCompanyAndUser(final int companyId, final int userId);
+
+    Optional<Request> findByPayment(final int paymentId);
+
+    Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc);
 
 }

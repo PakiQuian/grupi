@@ -62,6 +62,20 @@
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
 
+  <!-- Static Assets Cache Filter -->
+  <filter>
+    <filter-name>staticAssetsCacheFilter</filter-name>
+    <filter-class>ar.edu.itba.paw.webapp.servlet.filters.StaticAssetsCacheFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>staticAssetsCacheFilter</filter-name>
+    <url-pattern>/assets/*</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>staticAssetsCacheFilter</filter-name>
+    <url-pattern>/favicon.ico</url-pattern>
+  </filter-mapping>
+
   <!-- Jersey -->
   <filter>
     <filter-name>jersey</filter-name>
@@ -97,7 +111,7 @@
   <!-- SPA Servlet in case of no API match -->
   <servlet>
     <servlet-name>spaServlet</servlet-name>
-    <servlet-class>ar.edu.itba.paw.webapp.config.SpaFallbackServlet</servlet-class>
+    <servlet-class>ar.edu.itba.paw.webapp.servlet.SpaFallbackServlet</servlet-class>
   </servlet>
   <servlet-mapping>
     <servlet-name>spaServlet</servlet-name>

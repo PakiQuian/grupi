@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Location;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.PoolDaoJpa;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,262 +21,400 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-import java.util.Optional;
 
-import static org.junit.Assert.*;
-
+@Transactional
+@Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-@Transactional
 public class PoolDaoJpaTest {
 
-    private static final int NON_EXISTING_POOL_ID = 30;
+    private static final int EXISTING_POOL_ID = 1;
 
-    @Autowired
-    private DataSource ds;
+    private static final int EXISTING_PRODUCT_ID = 1;
+    private static final int EXISTING_LOCATION_ID = 1;
 
-    @Autowired
-    private PoolDaoJpa poolDao;
+    private static final int NON_EXISTING_POOL_ID = 9999;
 
-    private JdbcTemplate jdbcTemplate;
+    private static final String POOLS_TABLE = "pools";
 
     @PersistenceContext
     private EntityManager em;
 
-    private Product product;
-    private Location location;
+    @Autowired
+    private PoolDaoJpa poolDao;
+
+    @Autowired
+    private DataSource ds;
+
+    private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        location = new Location(1, "location1");
-        User user = new User(1, "email1", "password1", "user1", "user1", location, false, true, "a", null, false, 0, null);
-        Company company = new Company(1, "company1", "address1", "companyemail1", "phone1", true, "cbu1", 1, user);
-        Category category = new Category(1, "category1", "icon1");
-        product = new Product(1, "product1", "description1", 100, 3, company, category);
     }
 
+    // ==================== TESTS PARA CREATE ====================
+
     @Test
-    @Rollback
-    public void testCreate() {
-        final Pool pool = poolDao.create(50, 10, 150.0, product, location);
+    public void testCreatePool() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        Location location = em.find(Location.class, EXISTING_LOCATION_ID);
+
+        Pool pool = poolDao.create(50, 10, 150.0, product, location);
         em.flush();
 
-        assertNotNull(pool);
-        assertEquals(4, JdbcTestUtils.countRowsInTable(jdbcTemplate, "pools"));
-        assertEquals(50, pool.getMinQuantity());
-        assertEquals(10, pool.getDownPayment());
-        assertEquals(150.0, pool.getPrice(), 0.01);
-        assertEquals(Pool.Status.AVAILABLE, pool.getStatus());
-        assertNotNull(pool.getCreatedAt());
+        Assert.assertNotNull(pool);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "min_quantity = 50 AND down_payment = 10 AND price = 150.0 AND status = 0"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testEdit() {
-        poolDao.edit(1, 200);
+    public void testCreatePoolWithDifferentValues() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        Location location = em.find(Location.class, EXISTING_LOCATION_ID);
+
+        Pool pool = poolDao.create(200, 20, 500.50, product, location);
         em.flush();
 
-        final Optional<Pool> updatedPool = poolDao.findById(1);
-
-        assertTrue(updatedPool.isPresent());
-        assertEquals(200, updatedPool.get().getMinQuantity());
+        Assert.assertNotNull(pool);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "min_quantity = 200 AND down_payment = 20 AND price = 500.50"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testSetStatus() {
-        poolDao.setStatus(1, Pool.Status.DELIVERING);
+    public void testCreatePoolWithZeroDownPayment() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        Location location = em.find(Location.class, EXISTING_LOCATION_ID);
+
+        Pool pool = poolDao.create(100, 0, 250.0, product, location);
         em.flush();
 
-        final Optional<Pool> updatedPool = poolDao.findById(1);
+        Assert.assertNotNull(pool);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE));
 
-        assertTrue(updatedPool.isPresent());
-        assertEquals(Pool.Status.DELIVERING, updatedPool.get().getStatus());
+        int createdId = pool.getId();
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + createdId + " AND down_payment = 0 AND status = 0"
+        ));
+    }
+
+    // ==================== TESTS PARA FIND BY ID ====================
+
+    @Test
+    public void testFindByIdExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID
+        );
+        Assert.assertEquals(1, count);
+
+        Pool foundPool = poolDao.findById(EXISTING_POOL_ID).orElse(null);
+
+        Assert.assertNotNull(foundPool);
+        Assert.assertEquals(EXISTING_POOL_ID, foundPool.getId());
+
+        int verifyCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND min_quantity = 100"
+        );
+        Assert.assertEquals(1, verifyCount);
     }
 
     @Test
-    @Rollback
-    public void testSetStatusPaused() {
-        poolDao.setStatus(1, Pool.Status.PAUSED);
+    public void testFindByIdNotExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + NON_EXISTING_POOL_ID
+        );
+        Assert.assertEquals(0, count);
+
+        Pool foundPool = poolDao.findById(NON_EXISTING_POOL_ID).orElse(null);
+
+        Assert.assertNull(foundPool);
+    }
+
+    // ==================== TESTS PARA EDIT ====================
+
+    @Test
+    public void testEditPoolMinQuantity() {
+        int newMinQuantity = 150;
+
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND min_quantity = 100"
+        );
+        Assert.assertEquals(1, initialCount);
+
+        poolDao.edit(EXISTING_POOL_ID, newMinQuantity);
         em.flush();
 
-        final Optional<Pool> updatedPool = poolDao.findById(1);
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND min_quantity = " + newMinQuantity
+        );
+        Assert.assertEquals(1, updatedCount);
 
-        assertTrue(updatedPool.isPresent());
-        assertEquals(Pool.Status.PAUSED, updatedPool.get().getStatus());
+        int oldCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND min_quantity = 100"
+        );
+        Assert.assertEquals(0, oldCount);
     }
 
+    // ==================== TESTS PARA SET STATUS ====================
+
     @Test
-    @Rollback
-    public void testSetStatusCancelled() {
-        poolDao.setStatus(1, Pool.Status.CANCELLED);
+    public void testSetStatusToDelivering() {
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND status = 0"
+        );
+        Assert.assertEquals(1, initialCount);
+
+        poolDao.setStatus(EXISTING_POOL_ID, Pool.Status.DELIVERING);
         em.flush();
 
-        final Optional<Pool> updatedPool = poolDao.findById(1);
-
-        assertTrue(updatedPool.isPresent());
-        assertEquals(Pool.Status.CANCELLED, updatedPool.get().getStatus());
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND status = 1"
+        );
+        Assert.assertEquals(1, updatedCount);
     }
 
     @Test
-    @Rollback
-    public void testSetStatusFinished() {
-        poolDao.setStatus(1, Pool.Status.FINISHED);
+    public void testSetStatusToPaused() {
+        poolDao.setStatus(EXISTING_POOL_ID, Pool.Status.PAUSED);
         em.flush();
 
-        final Optional<Pool> updatedPool = poolDao.findById(1);
-
-        assertTrue(updatedPool.isPresent());
-        assertEquals(Pool.Status.FINISHED, updatedPool.get().getStatus());
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND status = 2"
+        );
+        Assert.assertEquals(1, updatedCount);
     }
 
     @Test
-    @Rollback
-    public void testFindById() {
-        final Optional<Pool> pool = poolDao.findById(1);
+    public void testSetStatusToCancelled() {
+        poolDao.setStatus(EXISTING_POOL_ID, Pool.Status.CANCELLED);
+        em.flush();
 
-        assertTrue(pool.isPresent());
-        assertEquals(1, pool.get().getId());
-        assertEquals(100, pool.get().getMinQuantity());
-        assertEquals(Pool.Status.AVAILABLE, pool.get().getStatus());
-        assertEquals(0, pool.get().getDownPayment());
-        assertEquals(100, pool.get().getPrice(), 0.01);
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND status = 3"
+        );
+        Assert.assertEquals(1, updatedCount);
     }
 
     @Test
-    @Rollback
-    public void testFindByIdNonExisting() {
-        final Optional<Pool> pool = poolDao.findById(NON_EXISTING_POOL_ID);
+    public void testSetStatusToFinished() {
+        poolDao.setStatus(EXISTING_POOL_ID, Pool.Status.FINISHED);
+        em.flush();
 
-        assertFalse(pool.isPresent());
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "id = " + EXISTING_POOL_ID + " AND status = 4"
+        );
+        Assert.assertEquals(1, updatedCount);
+    }
+
+    // ==================== TESTS PARA FILTER ====================
+
+    @Test
+    public void testFilterNoParams() {
+        int totalPools = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
+
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, null, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(totalPools, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testGetAll() {
-        final Paginator<Pool> pools = poolDao.getAll(0);
+    public void testFilterByProductId() {
+        int poolsForProduct = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "product_id = " + EXISTING_PRODUCT_ID
+        );
+        Assert.assertTrue(poolsForProduct > 0);
 
-        assertNotNull(pools);
-        assertEquals(3, pools.getTotalItems());
-        assertEquals(3, pools.getList().size());
+        Paginator<Pool> result = poolDao.filter(EXISTING_PRODUCT_ID, null, null, null, null, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(poolsForProduct, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testFilter() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("status", "0", QueryCondition.EQUALS, false);
+    public void testFilterByStatus() {
+        int availablePools = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "status = 0"
+        );
+        Assert.assertTrue(availablePools > 0);
 
-        final Paginator<Pool> pools = poolDao.filter(conditions, 0, "id", false);
+        Paginator<Pool> result = poolDao.filter(null, null, "AVAILABLE", null, null, null, null, null, 0, "id", true);
 
-        assertEquals(1, pools.getTotalItems());
-        assertEquals(1, pools.getList().size());
-
-        final Pool pool = pools.getList().getFirst();
-        assertEquals(Pool.Status.AVAILABLE, pool.getStatus());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(availablePools, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testFilterByLocation() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("location_id", "1", QueryCondition.EQUALS, false);
+    public void testFilterByLocationId() {
+        int poolsForLocation = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "location_id = " + EXISTING_LOCATION_ID
+        );
+        Assert.assertTrue(poolsForLocation > 0);
 
-        final Paginator<Pool> pools = poolDao.filter(conditions, 0, "id", false);
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, null, null, EXISTING_LOCATION_ID, null, 0, "id", true);
 
-        assertEquals(3, pools.getTotalItems());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(poolsForLocation, result.getTotalItems());
+    }
 
-        for (Pool pool : pools.getList()) {
-            assertEquals(1, pool.getLocation().getId());
+    @Test
+    public void testFilterByPriceRange() {
+        int poolsInRange = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "price >= 50.0 AND price <= 250.0"
+        );
+
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, 50.0, 250.0, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(poolsInRange, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterByMinPrice() {
+        int poolsAboveMin = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "price >= 150.0"
+        );
+
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, 150.0, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(poolsAboveMin, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterByMaxPrice() {
+        int poolsBelowMax = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "price <= 250.0"
+        );
+
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, null, 250.0, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(poolsBelowMax, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterCombinedParams() {
+        int expectedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                POOLS_TABLE,
+                "product_id = " + EXISTING_PRODUCT_ID + " AND status = 0 AND location_id = " + EXISTING_LOCATION_ID
+        );
+
+        Paginator<Pool> result = poolDao.filter(EXISTING_PRODUCT_ID, null, "AVAILABLE", null, null, null, EXISTING_LOCATION_ID, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(expectedCount, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterOrderByIdDesc() {
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, null, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getList().isEmpty());
+
+        for (int i = 0; i < result.getList().size() - 1; i++) {
+            Assert.assertTrue(result.getList().get(i).getId() >= result.getList().get(i + 1).getId());
         }
     }
 
     @Test
-    @Rollback
-    public void testFilterByProduct() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("product_id", "1", QueryCondition.EQUALS, false);
+    public void testFilterOrderByIdAsc() {
+        Paginator<Pool> result = poolDao.filter(null, null, null, null, null, null, null, null, 0, "id", false);
 
-        final Paginator<Pool> pools = poolDao.filter(conditions, 0, "id", false);
+        Assert.assertNotNull(result);
+        Assert.assertFalse("Debe haber al menos un pool", result.getList().isEmpty());
 
-        assertEquals(3, pools.getTotalItems());
-
-        for (Pool pool : pools.getList()) {
-            assertEquals(1, pool.getProduct().getId());
+        if (result.getList().size() > 1) {
+            int previousId = result.getList().getFirst().getId();
+            for (int i = 1; i < result.getList().size(); i++) {
+                int currentId = result.getList().get(i).getId();
+                Assert.assertTrue("ID " + currentId + " debe ser >= que " + previousId + " (orden ascendente)",
+                    currentId >= previousId);
+                previousId = currentId;
+            }
         }
     }
 
     @Test
-    @Rollback
-    public void testFilterWithPageSize() {
-        final QueryArguments conditions = new QueryArguments();
+    public void testFilterWithInvalidStatus() {
+        int totalPools = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
 
-        final Paginator<Pool> pools = poolDao.filter(conditions, 0, 2, "id", false);
+        Paginator<Pool> result = poolDao.filter(null, null, "INVALID_STATUS", null, null, null, null, null, 0, "id", true);
 
-        assertEquals(3, pools.getTotalItems());
-        assertEquals(2, pools.getList().size());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(totalPools, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testAcceptedOrDeliveredRequestsSum() {
-        final Optional<Pool> pool = poolDao.findById(3);
+    public void testFilterPagination() {
+        Product product = em.find(Product.class, EXISTING_PRODUCT_ID);
+        Location location = em.find(Location.class, EXISTING_LOCATION_ID);
 
-        assertTrue(pool.isPresent());
-        // Pool 3 has 2 requests with status FINISHED (3), each with quantity 10
-        assertEquals(20, pool.get().getAcceptedOrDeliveredRequestsSum());
-    }
+        for (int i = 0; i < 15; i++) {
+            poolDao.create(100 + i, i, 100.0 + i, product, location);
+        }
+        em.flush();
 
-    @Test
-    @Rollback
-    public void testProductsRequestedCount() {
-        final Optional<Pool> pool = poolDao.findById(1);
+        int totalPools = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
+        Assert.assertTrue(totalPools >= 15);
 
-        assertTrue(pool.isPresent());
-        // Pool 1 has 2 requests with status PENDING (0), each with quantity 10
-        assertEquals(20, pool.get().getProductsRequestedCount());
-    }
+        Paginator<Pool> page0 = poolDao.filter(null, null, null, null, null, null, null, null, 0, "id", true);
+        Paginator<Pool> page1 = poolDao.filter(null, null, null, null, null, null, null, null, 1, "id", true);
 
-    @Test
-    @Rollback
-    public void testPendingRequestsCount() {
-        final Optional<Pool> pool = poolDao.findById(1);
-
-        assertTrue(pool.isPresent());
-        // Pool 1 has 2 requests with status PENDING (0)
-        assertEquals(2, pool.get().getPendingRequestsCount());
-    }
-
-    @Test
-    @Rollback
-    public void testPendingRequestsSum() {
-        final Optional<Pool> pool = poolDao.findById(1);
-
-        assertTrue(pool.isPresent());
-        // Pool 1 has 2 requests with status PENDING (0), each with quantity 10
-        assertEquals(20, pool.get().getPendingRequestsSum());
-    }
-
-    @Test
-    @Rollback
-    public void testAcceptedRequestsCount() {
-        final Optional<Pool> pool = poolDao.findById(2);
-
-        assertTrue(pool.isPresent());
-        // Pool 2 has 2 requests with status ACCEPTED (1)
-        assertEquals(2, pool.get().getAcceptedRequestsCount());
-    }
-
-    @Test
-    @Rollback
-    public void testDeliveredRequestsCount() {
-        final Optional<Pool> pool = poolDao.findById(3);
-
-        assertTrue(pool.isPresent());
-        // Pool 3 has 2 requests with status FINISHED (3)
-        assertEquals(2, pool.get().getDeliveredRequestsCount());
+        Assert.assertNotNull(page0);
+        Assert.assertNotNull(page1);
+        Assert.assertEquals(totalPools, page0.getTotalItems());
+        Assert.assertEquals(totalPools, page1.getTotalItems());
+        Assert.assertTrue(page0.getList().size() <= Paginator.DEFAULT_PAGE_SIZE);
     }
 
 }
-

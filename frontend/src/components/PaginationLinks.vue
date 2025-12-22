@@ -3,29 +3,34 @@
     <div class="d-flex align-center justify-center ga-2">
       <v-btn :disabled="!links?.prev" @click="navigateToLink(links?.first)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.first')">
         <v-icon>mdi-page-first</v-icon>
-        <span class="ml-2 d-none d-sm-inline">{{ $t('pagination.first') }}</span>
+        <span v-if="showText" class="ml-2 d-none d-sm-inline">{{ $t('pagination.first') }}</span>
       </v-btn>
 
       <v-btn :disabled="!links?.prev" @click="navigateToLink(links?.prev)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.previous')">
         <v-icon>mdi-chevron-left</v-icon>
-        <span class="ml-2 d-none d-sm-inline">{{ $t('pagination.previous') }}</span>
+        <span v-if="showText" class="ml-2 d-none d-sm-inline">{{ $t('pagination.previous') }}</span>
       </v-btn>
 
-      <div class="pagination-info px-4">
+      <div v-if="showText" class="pagination-info px-4">
         <span class="text-body-1 font-weight-medium">
           {{ currentPageDisplay }}
         </span>
       </div>
 
       <v-btn :disabled="!links?.next" @click="navigateToLink(links?.next)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.next')">
-        <span class="mr-2 d-none d-sm-inline">{{ $t('pagination.next') }}</span>
+        <span v-if="showText" class="mr-2 d-none d-sm-inline">{{ $t('pagination.next') }}</span>
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
 
       <v-btn :disabled="!links?.next" @click="navigateToLink(links?.last)" color="primary" variant="elevated" size="large" class="pagination-btn" :title="$t('pagination.last')">
-        <span class="mr-2 d-none d-sm-inline">{{ $t('pagination.last') }}</span>
+        <span v-if="showText" class="mr-2 d-none d-sm-inline">{{ $t('pagination.last') }}</span>
         <v-icon>mdi-page-last</v-icon>
       </v-btn>
+    </div>
+    <div v-if="!showText && currentPageDisplay" class="pagination-info-below">
+      <span class="text-body-1 font-weight-medium">
+        {{ currentPageDisplay }}
+      </span>
     </div>
   </div>
 </template>
@@ -39,9 +44,12 @@ interface Props {
   links?: PaginationLinks;
   currentPage?: number;
   totalPages?: number;
+  showText?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  showText: true,
+});
 const emit = defineEmits<{
   navigate: [url: string];
 }>();
@@ -84,6 +92,11 @@ const navigateToLink = (url?: string) => {
 .pagination-info {
   min-width: 100px;
   text-align: center;
+}
+
+.pagination-info-below {
+  text-align: center;
+  padding-top: 0.5rem;
 }
 
 @media (max-width: 600px) {

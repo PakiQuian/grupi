@@ -241,14 +241,14 @@ const formatDate = (dateString: string): string => {
 };
 
 const viewReports = (enrichedUser: EnrichedUser) => {
-  if (enrichedUser.user.reports) {
+  if (enrichedUser.user.reportsUri) {
     selectedUserForReports.value = enrichedUser;
     reportsDialogOpen.value = true;
   }
 };
 
 const canBlockUser = (enrichedUser: EnrichedUser): boolean => {
-  return !enrichedUser.user.company && enrichedUser.user.blockLevel !== 4;
+  return !enrichedUser.user.companyUri && enrichedUser.user.blockLevel !== 4;
 };
 
 const openBlockDialog = (enrichedUser: EnrichedUser) => {
@@ -257,7 +257,8 @@ const openBlockDialog = (enrichedUser: EnrichedUser) => {
 };
 
 const handleBlockUser = async (userId: number) => {
-  await blockUser(userId);
+  const currentBlockLevel = selectedUser.value?.user.blockLevel ?? 0;
+  await blockUser(userId, currentBlockLevel);
   blockDialogOpen.value = false;
   selectedUser.value = null;
 };

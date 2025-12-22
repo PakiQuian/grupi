@@ -2,16 +2,16 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.persistence.querybuilder.QueryBuilder;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,21 +22,21 @@ public class CompanyDaoJpa implements CompanyDao {
     private EntityManager entityManager;
 
     @Override
-    public Company create(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final int documentId, final User owner) {
-        final Company company = new Company(name, address, email, phone, validated, cbu, documentId, owner);
+    public Company create(final String name, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image, final User owner) {
+        final Company company = new Company(name, address, email, phone, validated, cbu, image, owner);
         entityManager.persist(company);
         return company;
     }
 
     @Override
-    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu, int documentId) {
+    public void edit(final int id, final String address, final String email, final String phone, final boolean validated, final String cbu, final Document image) {
         Company company = entityManager.find(Company.class, id);
         company.setAddress(address);
         company.setEmail(email);
         company.setPhone(phone);
         company.setValidated(validated);
         company.setCbu(cbu);
-        company.setDocumentId(documentId);
+        company.setImage(image);
     }
 
     @Override
@@ -45,35 +45,78 @@ public class CompanyDaoJpa implements CompanyDao {
     }
 
     @Override
-    public List<Company> getAll() {
-        return entityManager.createQuery("from Company", Company.class).getResultList();
-    }
+    public Paginator<Company> filter(
+            final String search,
+            final Integer ownerId,
+            final Boolean validated,
+            final int page
+    ) {
+        final String idsQuerySql = "SELECT id FROM companies ";
+        final String countQuerySql = "SELECT count(*) FROM companies ";
 
-    @Override
-    public Paginator<Company> filter(final QueryArguments conditions, final int page) {
-        String query = "SELECT id FROM companies " +
-                QueryBuilder.buildWhereQuery(conditions, false) +
-                " ORDER BY name, email";
-        Query paginatorQuery = entityManager.createNativeQuery(query);
-        QueryBuilder.setParameters(paginatorQuery, conditions);
+        final StringBuilder where = new StringBuilder();
 
-        long countResults = paginatorQuery.getResultList().size();
+        if (search != null) {
+            where.append(where.isEmpty() ? "WHERE" : "AND")
+                    .append(" (lower(name) LIKE lower(:search) OR lower(email) LIKE lower(:search)) ");
+        }
 
-        return getCompanyPaginator(page, paginatorQuery, (int) countResults);
-    }
+        if (ownerId != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" owner_id = :owner_id ");
 
-    private Paginator<Company> getCompanyPaginator(final int page, final Query paginatorQuery, final int countResult) {
-        paginatorQuery.setFirstResult(page * Paginator.DEFAULT_PAGE_SIZE);
+        if (validated != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" validated = :validated ");
+
+        final String orderBy = "ORDER BY name, email, id DESC";
+        final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql + where + orderBy);
+        final Query countQuery = entityManager.createNativeQuery(countQuerySql + where);
+
+        if (search != null) {
+            String searchParam = "%" + sanitize(search) + "%";
+            countQuery.setParameter("search", searchParam);
+            paginatorQuery.setParameter("search", searchParam);
+        }
+
+        if (ownerId != null) {
+            countQuery.setParameter("owner_id", ownerId);
+            paginatorQuery.setParameter("owner_id", ownerId);
+        }
+
+        if (validated != null) {
+            countQuery.setParameter("validated", validated);
+            paginatorQuery.setParameter("validated", validated);
+        }
+
+        final long count = ((Number) countQuery.getSingleResult()).longValue();
+        final int pageNorm = Math.max(0, page);
+
+        paginatorQuery.setFirstResult(pageNorm * Paginator.DEFAULT_PAGE_SIZE);
         paginatorQuery.setMaxResults(Paginator.DEFAULT_PAGE_SIZE);
 
+        final List<Company> companyList = getCompanyList(paginatorQuery, orderBy);
+        return new Paginator<>(companyList, pageNorm, Paginator.DEFAULT_PAGE_SIZE, (int) count);
+    }
+
+    private List<Company> getCompanyList(Query paginatorQuery, String orderBy) {
         @SuppressWarnings("unchecked")
         List<Integer> paginatedIdsList = paginatorQuery.getResultList();
 
-        String orderedQuery = "from Company where id in :ids_list order by name, email";
+        if (paginatedIdsList.isEmpty())
+            return Collections.emptyList();
+
+        String orderedQuery = "FROM Company WHERE id IN :ids_list " + orderBy;
         TypedQuery<Company> query = entityManager.createQuery(orderedQuery, Company.class);
         query.setParameter("ids_list", paginatedIdsList);
 
-        return new Paginator<>(query.getResultList(), page, Paginator.DEFAULT_PAGE_SIZE, countResult);
+        return query.getResultList();
+    }
+
+    private String sanitize(String str) {
+        return str.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_")
+                .replace("'", "''")
+                .replace("\"", "\"\"");
     }
 
 }

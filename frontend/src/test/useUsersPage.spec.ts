@@ -46,7 +46,7 @@ vi.mock('@/services', () => ({
 const userFixture = {
   id: 1,
   email: 'a@b.com',
-  company: '/companies/1',
+  companyUri: '/companies/1',
 };
 
 const flush = async () => {
@@ -123,10 +123,10 @@ describe('useUsersPage', () => {
     await flush();
     userListMock.mockClear();
 
-    await page.blockUser(1);
+    await page.blockUser(1, 0);
     await flush();
 
-    expect(blockUserMock).toHaveBeenCalledWith(1);
+    expect(blockUserMock).toHaveBeenCalledWith(1, 0);
     expect(showSuccess).toHaveBeenCalled();
     expect(userListMock).toHaveBeenCalled();
   });

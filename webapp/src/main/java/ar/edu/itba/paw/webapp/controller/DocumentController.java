@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.InvalidDocumentFileTypeException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.webapp.CustomMediaType;
@@ -62,9 +63,30 @@ public class DocumentController {
     private Response uploadDocument(@Valid @BeanParam final DocumentForm form, boolean isPublic) {
         final String fileName = form.getFormDataBodyPart().getContentDisposition().getFileName();
         final String fileType = form.getFormDataBodyPart().getMediaType().toString();
+
+        if (isPublic) {
+            if (!isImageType(fileType))
+                throw new InvalidDocumentFileTypeException();
+        } else {
+            if (!isImageType(fileType) && !isPdfType(fileType))
+                throw new InvalidDocumentFileTypeException();
+        }
+
         final Document document = documentService.create(fileName, fileType, form.getBytes(), isPublic);
         final DocumentDto dto = DocumentDto.fromDocument(uriInfo, document);
         return Response.created(uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build()).entity(dto).build();
+    }
+
+    private boolean isImageType(final String fileType) {
+        return fileType != null && (
+                fileType.startsWith("image/png") ||
+                        fileType.startsWith("image/jpg") ||
+                        fileType.startsWith("image/jpeg")
+        );
+    }
+
+    private boolean isPdfType(final String fileType) {
+        return fileType != null && fileType.startsWith("application/pdf");
     }
 
 }

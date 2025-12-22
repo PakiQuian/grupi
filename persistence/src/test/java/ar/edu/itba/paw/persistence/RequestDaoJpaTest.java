@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Pool;
+import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import ar.edu.itba.paw.models.querybuilder.QueryArguments;
-import ar.edu.itba.paw.models.querybuilder.QueryCondition;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistence.dao.RequestDaoJpa;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -20,241 +21,457 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
-import java.util.Date;
-import java.util.Optional;
 
-import static org.junit.Assert.*;
-
+@Transactional
+@Rollback
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-@Transactional
 public class RequestDaoJpaTest {
 
-    private static final int NON_EXISTING_REQUEST_ID = 30;
+    private static final int EXISTING_REQUEST_ID = 1;
+    private static final int EXISTING_REQUEST_ID_5 = 5;
+    private static final int EXISTING_REQUEST_ID_6 = 6;
 
-    @Autowired
-    private DataSource ds;
+    private static final int EXISTING_USER_ID = 3;
+    private static final int EXISTING_POOL_ID = 1;
+    private static final int EXISTING_COMPANY_ID = 1;
+    private static final int EXISTING_DOCUMENT_ID = 3;
 
-    @Autowired
-    private RequestDaoJpa requestDao;
+    private static final int NON_EXISTING_REQUEST_ID = 9999;
 
-    private JdbcTemplate jdbcTemplate;
+    private static final String REQUESTS_TABLE = "requests";
 
     @PersistenceContext
     private EntityManager em;
 
-    private User user;
-    private Pool pool;
+    @Autowired
+    private RequestDaoJpa requestDao;
+
+    @Autowired
+    private DataSource ds;
+
+    private JdbcTemplate jdbcTemplate;
 
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        Location location = new Location(1, "location1");
-        user = new User(3, "email3", "password3", "user3", "user3", location, false, true, "c", null, false, 0, null);
-        User owner = new User(1, "email1", "password1", "user1", "user1", location, false, true, "a", null, false, 0, null);
-        Company company = new Company(1, "company1", "address1", "companyemail1", "phone1", true, "cbu1", 1, owner);
-        Category category = new Category(1, "category1", "icon1");
-        Product product = new Product(1, "product1", "description1", 100, 3, company, category);
-        pool = new Pool(1, 100, Pool.Status.AVAILABLE, 0, 100, product, location, new Date());
     }
 
+    // ==================== TESTS PARA CREATE ====================
+
     @Test
-    @Rollback
-    public void testCreate() {
-        final Request request = requestDao.create(15, user, pool);
+    public void testCreateRequest() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+        User user = em.find(User.class, EXISTING_USER_ID);
+        Pool pool = em.find(Pool.class, EXISTING_POOL_ID);
+
+        Request request = requestDao.create(25, user, pool);
         em.flush();
 
-        assertNotNull(request);
-        assertEquals(7, JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests"));
-        assertEquals(15, request.getQuantity());
-        assertEquals(Request.Status.PENDING, request.getStatus());
-        assertNull(request.getDownPaymentDocumentId());
-        assertNull(request.getFinalPaymentDocumentId());
+        Assert.assertNotNull(request);
+        Assert.assertEquals(initialRows + 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE));
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "quantity = 25 AND status = 0 AND user_id = " + EXISTING_USER_ID
+        ));
     }
 
     @Test
-    @Rollback
-    public void testEdit() {
-        requestDao.edit(1, 25, 5, 6);
+    public void testCreateRequestDefaultStatusPending() {
+        User user = em.find(User.class, EXISTING_USER_ID);
+        Pool pool = em.find(Pool.class, EXISTING_POOL_ID);
+
+        Request request = requestDao.create(15, user, pool);
         em.flush();
 
-        final Optional<Request> updatedRequest = requestDao.findById(1);
-
-        assertTrue(updatedRequest.isPresent());
-        assertEquals(25, updatedRequest.get().getQuantity());
-        assertEquals(5, updatedRequest.get().getDownPaymentDocumentId().intValue());
-        assertEquals(6, updatedRequest.get().getFinalPaymentDocumentId().intValue());
+        Assert.assertNotNull(request);
+        Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "quantity = 15 AND status = 0"
+        ));
     }
 
     @Test
-    @Rollback
-    public void testEditWithNullDocuments() {
-        requestDao.edit(1, 30, null, null);
+    public void testCreateMultipleRequests() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+        User user = em.find(User.class, EXISTING_USER_ID);
+        Pool pool = em.find(Pool.class, EXISTING_POOL_ID);
+
+        Request request1 = requestDao.create(10, user, pool);
+        Request request2 = requestDao.create(20, user, pool);
         em.flush();
 
-        final Optional<Request> updatedRequest = requestDao.findById(1);
+        Assert.assertNotNull(request1);
+        Assert.assertNotNull(request2);
+        Assert.assertEquals(initialRows + 2, JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE));
+    }
 
-        assertTrue(updatedRequest.isPresent());
-        assertEquals(30, updatedRequest.get().getQuantity());
-        assertNull(updatedRequest.get().getDownPaymentDocumentId());
-        assertNull(updatedRequest.get().getFinalPaymentDocumentId());
+    // ==================== TESTS PARA FIND BY ID ====================
+
+    @Test
+    public void testFindByIdExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID
+        );
+        Assert.assertEquals(1, count);
+
+        Request foundRequest = requestDao.findById(EXISTING_REQUEST_ID).orElse(null);
+
+        Assert.assertNotNull(foundRequest);
+        Assert.assertEquals(EXISTING_REQUEST_ID, foundRequest.getId());
+
+        int verifyCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID + " AND quantity = 10"
+        );
+        Assert.assertEquals(1, verifyCount);
     }
 
     @Test
-    @Rollback
-    public void testDelete() {
-        final int initialCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests");
+    public void testFindByIdNotExists() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + NON_EXISTING_REQUEST_ID
+        );
+        Assert.assertEquals(0, count);
 
-        requestDao.delete(1);
+        Request foundRequest = requestDao.findById(NON_EXISTING_REQUEST_ID).orElse(null);
+
+        Assert.assertNull(foundRequest);
+    }
+
+    // ==================== TESTS PARA EDIT ====================
+
+    @Test
+    public void testEditRequest() {
+        int newQuantity = 30;
+
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND quantity = 10"
+        );
+        Assert.assertEquals(1, initialCount);
+
+        requestDao.edit(EXISTING_REQUEST_ID_5, newQuantity, null, null);
         em.flush();
 
-        final int finalCount = JdbcTestUtils.countRowsInTable(jdbcTemplate, "requests");
-        assertEquals(initialCount - 1, finalCount);
-
-        final Optional<Request> deletedRequest = requestDao.findById(1);
-        assertFalse(deletedRequest.isPresent());
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND quantity = " + newQuantity
+        );
+        Assert.assertEquals(1, updatedCount);
     }
 
+    // ==================== TESTS PARA DELETE ====================
+
     @Test
-    @Rollback
-    public void testSetStatus() {
-        requestDao.setStatus(5, Request.Status.ACCEPTED);
+    public void testDeleteRequest() {
+        int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_6
+        );
+        Assert.assertEquals(1, initialCount);
+
+        requestDao.delete(EXISTING_REQUEST_ID_6);
         em.flush();
 
-        final Optional<Request> updatedRequest = requestDao.findById(5);
-
-        assertTrue(updatedRequest.isPresent());
-        assertEquals(Request.Status.ACCEPTED, updatedRequest.get().getStatus());
+        Assert.assertEquals(initialRows - 1, JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE));
+        int deletedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_6
+        );
+        Assert.assertEquals(0, deletedCount);
     }
 
     @Test
-    @Rollback
+    public void testDeleteRemovesFromDatabase() {
+        User user = em.find(User.class, EXISTING_USER_ID);
+        Pool pool = em.find(Pool.class, EXISTING_POOL_ID);
+        Request request = requestDao.create(50, user, pool);
+        em.flush();
+
+        int createdId = request.getId();
+        int afterCreate = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+
+        requestDao.delete(createdId);
+        em.flush();
+
+        int afterDelete = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+        Assert.assertEquals(afterCreate - 1, afterDelete);
+
+        int deletedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + createdId
+        );
+        Assert.assertEquals(0, deletedCount);
+    }
+
+    // ==================== TESTS PARA SET STATUS ====================
+
+    @Test
+    public void testSetStatusToAccepted() {
+        int initialCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 0"
+        );
+        Assert.assertEquals(1, initialCount);
+
+        requestDao.setStatus(EXISTING_REQUEST_ID_5, Request.Status.ACCEPTED);
+        em.flush();
+
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 1"
+        );
+        Assert.assertEquals(1, updatedCount);
+    }
+
+    @Test
     public void testSetStatusToRejected() {
-        requestDao.setStatus(5, Request.Status.REJECTED);
+        requestDao.setStatus(EXISTING_REQUEST_ID_5, Request.Status.REJECTED);
         em.flush();
 
-        final Optional<Request> updatedRequest = requestDao.findById(5);
-
-        assertTrue(updatedRequest.isPresent());
-        assertEquals(Request.Status.REJECTED, updatedRequest.get().getStatus());
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 2"
+        );
+        Assert.assertEquals(1, updatedCount);
     }
 
     @Test
-    @Rollback
     public void testSetStatusToDelivered() {
-        requestDao.setStatus(3, Request.Status.DELIVERED);
+        requestDao.setStatus(EXISTING_REQUEST_ID_5, Request.Status.DELIVERED);
         em.flush();
 
-        final Optional<Request> updatedRequest = requestDao.findById(3);
+        int updatedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 3"
+        );
+        Assert.assertEquals(1, updatedCount);
+    }
 
-        assertTrue(updatedRequest.isPresent());
-        assertEquals(Request.Status.DELIVERED, updatedRequest.get().getStatus());
+    // ==================== TESTS PARA FIND FINISHED BY PRODUCT AND USER ====================
+
+    @Test
+    public void testFindFinishedByProductAndUser() {
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "id = " + EXISTING_REQUEST_ID + " AND status = 3 AND user_id = " + EXISTING_USER_ID
+        );
+        Assert.assertTrue(count >= 1);
+
+        Request found = requestDao.findFinishedByProductAndUser(1, EXISTING_USER_ID).orElse(null);
+
+        Assert.assertNotNull(found);
+        Assert.assertEquals(EXISTING_USER_ID, found.getUser().getId());
     }
 
     @Test
-    @Rollback
-    public void testFindById() {
-        final Optional<Request> request = requestDao.findById(1);
+    public void testFindFinishedByProductAndUserNotExists() {
+        Request found = requestDao.findFinishedByProductAndUser(9999, EXISTING_USER_ID).orElse(null);
 
-        assertTrue(request.isPresent());
-        assertEquals(1, request.get().getId());
-        assertEquals(10, request.get().getQuantity());
-        assertEquals(3, request.get().getUser().getId());
-        assertEquals(3, request.get().getPool().getId());
-        assertEquals(Request.Status.DELIVERED, request.get().getStatus());
+        Assert.assertNull(found);
+    }
+
+    // ==================== TESTS PARA FIND BY COMPANY AND USER ====================
+
+    @Test
+    public void testFindByCompanyAndUser() {
+        Request found = requestDao.findByCompanyAndUser(EXISTING_COMPANY_ID, EXISTING_USER_ID).orElse(null);
+
+        Assert.assertNotNull(found);
+        Assert.assertEquals(EXISTING_USER_ID, found.getUser().getId());
     }
 
     @Test
-    @Rollback
-    public void testFindByIdNonExisting() {
-        final Optional<Request> request = requestDao.findById(NON_EXISTING_REQUEST_ID);
+    public void testFindByCompanyAndUserNotExists() {
+        Request found = requestDao.findByCompanyAndUser(9999, EXISTING_USER_ID).orElse(null);
 
-        assertFalse(request.isPresent());
+        Assert.assertNull(found);
+    }
+
+    // ==================== TESTS PARA FIND BY PAYMENT ====================
+
+    @Test
+    public void testFindByPaymentDownPayment() {
+        int paymentId = EXISTING_DOCUMENT_ID;
+
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "down_payment_document_id = " + paymentId
+        );
+        Assert.assertTrue(count > 0);
+
+        Request found = requestDao.findByPayment(paymentId).orElse(null);
+
+        Assert.assertNotNull(found);
     }
 
     @Test
-    @Rollback
-    public void testFindByUserAndPool() {
-        final Optional<Request> request = requestDao.findByUserAndPool(3, 3);
+    public void testFindByPaymentFinalPayment() {
+        int paymentId = 4;
 
-        assertTrue(request.isPresent());
-        assertEquals(3, request.get().getUser().getId());
-        assertEquals(3, request.get().getPool().getId());
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "final_payment_document_id = " + paymentId
+        );
+        Assert.assertTrue(count > 0);
+
+        Request found = requestDao.findByPayment(paymentId).orElse(null);
+
+        Assert.assertNotNull(found);
     }
 
     @Test
-    @Rollback
-    public void testFindByUserAndPoolNonExisting() {
-        final Optional<Request> request = requestDao.findByUserAndPool(1, 1);
+    public void testFindByPaymentNotExists() {
+        int paymentId = 9999;
 
-        assertFalse(request.isPresent());
+        Request found = requestDao.findByPayment(paymentId).orElse(null);
+
+        Assert.assertNull(found);
+    }
+
+    // ==================== TESTS PARA FILTER ====================
+
+    @Test
+    public void testFilterNoParams() {
+        int totalRequests = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(totalRequests, result.getTotalItems());
     }
 
     @Test
-    @Rollback
-    public void testFilter() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("user_id", "3", QueryCondition.EQUALS, false);
+    public void testFilterByUserId() {
+        int requestsForUser = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "user_id = " + EXISTING_USER_ID
+        );
+        Assert.assertTrue(requestsForUser > 0);
 
-        final Paginator<Request> requests = requestDao.filter(conditions, 0, "id", false);
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, null, EXISTING_USER_ID, 0, "id", true);
 
-        assertEquals(3, requests.getTotalItems());
-        assertEquals(3, requests.getList().size());
+        Assert.assertNotNull(result);
+        Assert.assertEquals(requestsForUser, result.getTotalItems());
+    }
 
-        for (Request request : requests.getList()) {
-            assertEquals(3, request.getUser().getId());
+    @Test
+    public void testFilterByPoolId() {
+        int requestsForPool = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "pool_id = " + EXISTING_POOL_ID
+        );
+        Assert.assertTrue(requestsForPool > 0);
+
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, EXISTING_POOL_ID, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(requestsForPool, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterByRequestStatus() {
+        int pendingRequests = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "status = 0"
+        );
+        Assert.assertTrue(pendingRequests > 0);
+
+        Paginator<Request> result = requestDao.filter(null, null, null, null, "PENDING", null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(pendingRequests, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterCombinedParams() {
+        int expectedCount = JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                REQUESTS_TABLE,
+                "user_id = " + EXISTING_USER_ID + " AND pool_id = " + EXISTING_POOL_ID
+        );
+
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, EXISTING_POOL_ID, EXISTING_USER_ID, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertEquals(expectedCount, result.getTotalItems());
+    }
+
+    @Test
+    public void testFilterOrderByIdDesc() {
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, null, null, 0, "id", true);
+
+        Assert.assertNotNull(result);
+        Assert.assertFalse(result.getList().isEmpty());
+
+        for (int i = 0; i < result.getList().size() - 1; i++) {
+            Assert.assertTrue(result.getList().get(i).getId() >= result.getList().get(i + 1).getId());
         }
     }
 
     @Test
-    @Rollback
-    public void testFilterByStatus() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("status", "0", QueryCondition.EQUALS, false);
+    public void testFilterOrderByIdAsc() {
+        Paginator<Request> result = requestDao.filter(null, null, null, null, null, null, null, 0, "id", false);
 
-        final Paginator<Request> requests = requestDao.filter(conditions, 0, "id", false);
+        Assert.assertNotNull(result);
+        Assert.assertFalse("Debe haber al menos un request", result.getList().isEmpty());
 
-        assertEquals(2, requests.getTotalItems());
-
-        for (Request request : requests.getList()) {
-            assertEquals(Request.Status.PENDING, request.getStatus());
+        if (result.getList().size() > 1) {
+            int previousId = result.getList().getFirst().getId();
+            for (int i = 1; i < result.getList().size(); i++) {
+                int currentId = result.getList().get(i).getId();
+                Assert.assertTrue("ID " + currentId + " debe ser >= que " + previousId + " (orden ascendente)",
+                    currentId >= previousId);
+                previousId = currentId;
+            }
         }
     }
 
     @Test
-    @Rollback
-    public void testFilterByPool() {
-        final QueryArguments conditions = new QueryArguments();
-        conditions.put("pool_id", "3", QueryCondition.EQUALS, false);
+    public void testFilterPagination() {
+        User user = em.find(User.class, EXISTING_USER_ID);
+        Pool pool = em.find(Pool.class, EXISTING_POOL_ID);
 
-        final Paginator<Request> requests = requestDao.filter(conditions, 0, "id", false);
-
-        assertEquals(2, requests.getTotalItems());
-
-        for (Request request : requests.getList()) {
-            assertEquals(3, request.getPool().getId());
+        for (int i = 0; i < 15; i++) {
+            requestDao.create(5 + i, user, pool);
         }
-    }
+        em.flush();
 
-    @Test
-    @Rollback
-    public void testDocumentReferences() {
-        final Optional<Request> request = requestDao.findById(1);
+        int totalRequests = JdbcTestUtils.countRowsInTable(jdbcTemplate, REQUESTS_TABLE);
+        Assert.assertTrue(totalRequests >= 15);
 
-        assertTrue(request.isPresent());
-        assertEquals(3, request.get().getDownPaymentDocumentId().intValue());
-        assertEquals(4, request.get().getFinalPaymentDocumentId().intValue());
-    }
+        Paginator<Request> page0 = requestDao.filter(null, null, null, null, null, null, null, 0, "id", true);
+        Paginator<Request> page1 = requestDao.filter(null, null, null, null, null, null, null, 1, "id", true);
 
-    @Test
-    @Rollback
-    public void testRequestWithoutDocuments() {
-        final Optional<Request> request = requestDao.findById(5);
-
-        assertTrue(request.isPresent());
-        assertNull(request.get().getDownPaymentDocumentId());
-        assertNull(request.get().getFinalPaymentDocumentId());
+        Assert.assertNotNull(page0);
+        Assert.assertNotNull(page1);
+        Assert.assertEquals(totalRequests, page0.getTotalItems());
+        Assert.assertEquals(totalRequests, page1.getTotalItems());
+        Assert.assertTrue(page0.getList().size() <= Paginator.DEFAULT_PAGE_SIZE);
     }
 
 }
-

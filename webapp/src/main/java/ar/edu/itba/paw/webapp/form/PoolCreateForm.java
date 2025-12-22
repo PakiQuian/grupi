@@ -1,23 +1,16 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.IsUserOwnerOfProduct;
-import ar.edu.itba.paw.webapp.form.validations.LocationIdExists;
-import ar.edu.itba.paw.webapp.form.validations.ProductIdExists;
-
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
-public class PoolForm {
+public class PoolCreateForm {
 
     @NotNull
-    @ProductIdExists
-    @IsUserOwnerOfProduct
-    private Integer productId;
+    private String productUri;
 
     @NotNull
-    @LocationIdExists
-    private Integer locationId;
+    private String locationUri;
 
     @NotNull
     @Min(value = 1)
@@ -28,12 +21,12 @@ public class PoolForm {
     @Max(value = 100)
     private Integer downPayment;
 
-    public Integer getProductId() {
-        return productId;
+    public String getProductUri() {
+        return productUri;
     }
 
-    public void setProductId(final Integer productId) {
-        this.productId = productId;
+    public void setProductUri(final String productUri) {
+        this.productUri = productUri;
     }
 
     public Integer getMinQuantity() {
@@ -52,12 +45,12 @@ public class PoolForm {
         this.downPayment = downPayment;
     }
 
-    public Integer getLocationId() {
-        return locationId;
+    public String getLocationUri() {
+        return locationUri;
     }
 
-    public void setLocationId(final Integer locationId) {
-        this.locationId = locationId;
+    public void setLocationUri(final String locationUri) {
+        this.locationUri = locationUri;
     }
 
 }

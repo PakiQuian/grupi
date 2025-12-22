@@ -1,4 +1,7 @@
 import api from './api';
+import type { CachedListResponse } from '@/models/Http';
+import type { Review } from '@/models';
+import { parseLinkHeader } from '@/utils/pagination';
 
 export interface CreateReviewPayload {
   rating: number | undefined;
@@ -18,7 +21,7 @@ export class ReviewService {
   async update(productId: number, reviewId: number, payload: CreateReviewPayload) {
     return api.patch(`/products/${productId}/reviews/${reviewId}`, payload, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.review.update.v1+json',
+        'Content-Type': 'application/vnd.grupi.review.v1+json',
         Accept: 'application/json',
       },
     });
@@ -28,8 +31,32 @@ export class ReviewService {
     return api.delete(`/products/${productId}/reviews/${reviewId}`);
   }
 
-  async list(productId: number, params?: Record<string, any>) {
-    return api.get(`/products/${productId}/reviews`, { params });
+  async list(productId: number, params?: Record<string, any>, currentEtag?: string | null): Promise<CachedListResponse<Review[]>> {
+    const headers: Record<string, string> = {};
+    if (currentEtag) {
+      headers['If-None-Match'] = `"${currentEtag}"`;
+    }
+    const response = await api.get(`/products/${productId}/reviews`, { params, headers });
+    if (response.status === 304) {
+      return {
+        data: [],
+        notModified: true,
+        etag: currentEtag || null,
+        totalCount: 0,
+      };
+    }
+    const etag = response.headers['etag'] || null;
+    const total = parseInt(response.headers['x-total-count'] || '0', 10);
+    const linkHeader = response.headers['link'] || '';
+    const links = parseLinkHeader(linkHeader);
+
+    return {
+      data: response.data,
+      notModified: false,
+      etag: etag,
+      totalCount: total,
+      links: links,
+    };
   }
 }
 

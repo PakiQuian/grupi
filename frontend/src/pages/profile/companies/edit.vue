@@ -206,7 +206,7 @@ const imageFile = ref<File | File[] | null>(null);
 const imagePreview = ref<string | null>(null);
 const company = ref<Company | null>(null);
 const currentImageUrl = ref<string | null>(null);
-const currentImageId = ref<number | null>(null);
+const currentImageUri = ref<string | null>(null);
 
 const form = ref({
   name: '',
@@ -292,8 +292,9 @@ const loadCompany = async () => {
     form.value.phone = company.value.phone;
     form.value.cbu = company.value.cbu;
 
-    if (company.value.image) {
-      currentImageUrl.value = company.value.image;
+    if (company.value.imageUri) {
+      currentImageUrl.value = company.value.imageUri;
+      currentImageUri.value = company.value.imageUri;
     }
   } catch (error) {
     console.error('Failed to load company:', error);
@@ -343,24 +344,21 @@ const handleUpdate = async () => {
       document: '',
     };
 
-    let imageIdToUse = currentImageId.value;
+    const updateData: EditCompanyData = {
+      address: form.value.address,
+      email: form.value.email,
+      phone: form.value.phone,
+      cbu: form.value.cbu,
+    };
 
     if (imageFile.value) {
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
         const document = await documentService.upload(file);
-        imageIdToUse = document.id;
+        updateData.imageUri = document.selfUri;
       }
     }
-
-    const updateData: EditCompanyData = {
-      address: form.value.address,
-      email: form.value.email,
-      phone: form.value.phone,
-      cbu: form.value.cbu,
-      imageId: imageIdToUse,
-    };
 
     await companyService.update(company.value!.id, updateData);
     await authStore.fetchUserCompanyAndLocation(authStore.userId!, authStore.role!);

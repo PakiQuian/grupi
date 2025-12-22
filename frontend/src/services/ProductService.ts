@@ -18,16 +18,16 @@ export interface CreateProductData {
   name: string;
   description: string;
   price: number;
-  imageId: number;
-  categoryId: number;
+  imageUri: string;
+  categoryUri: string;
 }
 
 export interface EditProductData {
-  name: string;
-  description: string;
-  price: number;
-  categoryId: number;
-  imageId: number | null;
+  name?: string;
+  description?: string;
+  price?: number;
+  categoryUri?: string | null;
+  imageUri?: string | null;
 }
 
 export class ProductService {
@@ -87,11 +87,7 @@ export class ProductService {
   }
 
   async update(id: number, data: EditProductData): Promise<void> {
-    await api.patch(`/products/${id}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.product.update.v1+json',
-      },
-    });
+    await api.patch(`/products/${id}`, data);
   }
 
   async delete(id: number): Promise<void> {

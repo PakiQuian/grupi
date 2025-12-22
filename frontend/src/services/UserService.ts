@@ -13,7 +13,7 @@ export interface RegisterData {
   email: string;
   password: string;
   confirmPassword: string;
-  locationId?: number;
+  locationUri?: string;
   preferredLanguage?: 'en' | 'es';
 }
 
@@ -35,7 +35,7 @@ export interface CreateUserData {
   passwordConfirmation: string;
   firstName: string;
   lastName: string;
-  locationId: number;
+  locationUri: string;
   isCompany: boolean;
   preferredLanguage?: 'en' | 'es';
 }
@@ -43,7 +43,7 @@ export interface CreateUserData {
 export interface EditUserData {
   firstName: string;
   lastName: string;
-  locationId: number;
+  locationUri: string;
 }
 
 export interface RecoverPasswordEmailData {
@@ -81,7 +81,7 @@ export class UserService {
     }
   }
 
-  async authenticate(credentials: LoginCredentials): Promise<{
+  async authenticate(credentials: LoginCredentials, skip401Handler = false): Promise<{
     accessToken: string;
     refreshToken: string;
     userId: number;
@@ -96,7 +96,8 @@ export class UserService {
         Authorization: `Basic ${encodedCredentials}`,
         Accept: 'application/vnd.grupi.user.v1+json',
       },
-    });
+      skip401Handler,
+    } as any);
 
     const accessToken = response.headers['x-grupi-access-token'];
     const refreshToken = response.headers['x-grupi-refresh-token'];
@@ -177,17 +178,15 @@ export class UserService {
   }
 
   async update(id: number, data: EditUserData): Promise<void> {
-    await api.patch(`/users/${id}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.user.update.v1+json',
-      },
-    });
+    await api.patch(`/users/${id}`, data);
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
-    await api.patch('/users', data, {
+    const encodedCredentials = btoa(`${data.email}:recover-password`);
+    await api.patch('/users', {}, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
+        'X-Grupi-Action': 'recover-password',
+        Authorization: `Basic ${encodedCredentials}`,
       },
     });
   }
@@ -209,18 +208,19 @@ export class UserService {
 
     await api.patch(`/users/${userId}`, data, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.recover.password.v1+json',
         Authorization: `Basic ${encodedCredentials}`,
       },
     });
   }
 
-  async changePassword(userId: number, data: { oldPassword: string; newPassword: string }): Promise<void> {
-    await api.patch(`/users/${userId}`, data, {
+  async changePassword(userId: number, email: string, oldPassword: string, newPassword: string): Promise<void> {
+    const encodedCredentials = btoa(`${email}:${oldPassword}`);
+    await api.patch(`/users/${userId}`, { password: newPassword }, {
       headers: {
-        'Content-Type': 'application/vnd.grupi.user.change.password.v1+json',
+        Authorization: `Basic ${encodedCredentials}`,
       },
-    });
+      skip401Handler: true,
+    } as any);
   }
 
   async getUserPools(userId?: number): Promise<User[]> {
@@ -230,27 +230,12 @@ export class UserService {
   }
 
   async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
-    await api.patch(
-      `/users/${userId}`,
-      { language },
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.user.language.v1+json',
-        },
-      },
-    );
+    await api.patch(`/users/${userId}`, { preferredLanguage: language });
   }
 
-  async blockUser(userId: number): Promise<void> {
-    await api.patch(
-      `/users/${userId}`,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.user.block.v1+json',
-        },
-      },
-    );
+  async blockUser(userId: number, currentBlockLevel: number): Promise<void> {
+    const newBlockLevel = Math.min(currentBlockLevel + 1, 4);
+    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel });
   }
 
   async requestValidationEmail(userId: number): Promise<void> {
@@ -259,7 +244,7 @@ export class UserService {
       {},
       {
         headers: {
-          'Content-Type': 'application/vnd.grupi.user.validation.v1+json',
+          'X-Grupi-Action': 'resend-validation',
         },
       },
     );

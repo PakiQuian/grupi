@@ -23,7 +23,7 @@ export const useUsersStore = defineStore('users', () => {
   }
 
   async function fetch(uri: string): Promise<User> {
-    return cache.get(uri);
+    return cache.get(uri, { Accept: 'application/vnd.grupi.user.v1+json' });
   }
 
   async function fetchAll(): Promise<void> {
@@ -37,8 +37,8 @@ export const useUsersStore = defineStore('users', () => {
 
     if (Array.isArray(response.data)) {
       for (const company of response.data) {
-        if (company.self) {
-          cache.seed(company.self, company, null);
+        if (company.selfUri) {
+          cache.seed(company.selfUri, company, null);
         }
       }
     }

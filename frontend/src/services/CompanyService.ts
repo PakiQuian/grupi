@@ -15,15 +15,15 @@ export interface CreateCompanyData {
   email: string;
   phone: string;
   cbu: string;
-  imageId: number;
+  imageUri: string;
 }
 
 export interface EditCompanyData {
-  address: string;
-  email: string;
-  phone: string;
-  cbu: string;
-  imageId: number | null;
+  address?: string;
+  email?: string;
+  phone?: string;
+  cbu?: string;
+  imageUri?: string | null;
 }
 
 export class CompanyService {
@@ -80,23 +80,11 @@ export class CompanyService {
   }
 
   async update(id: number, data: EditCompanyData): Promise<void> {
-    await api.patch(`/companies/${id}`, data, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.company.update.v1+json',
-      },
-    });
+    await api.patch(`/companies/${id}`, data);
   }
 
   async validate(id: number): Promise<void> {
-    await api.patch(
-      `/companies/${id}`,
-      {},
-      {
-        headers: {
-          'Content-Type': 'application/vnd.grupi.company.validation.v1+json',
-        },
-      },
-    );
+    await api.patch(`/companies/${id}`, { validated: true });
   }
 }
 

@@ -15,38 +15,31 @@ import java.io.IOException;
 @Priority(1)
 public class UnconditionalCacheFilter implements ContainerResponseFilter {
 
+    private static final int MAX_AGE_SECONDS = 31536000; // 1 año
+
     @Override
     public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext) throws IOException {
-        if (!"GET".equalsIgnoreCase(requestContext.getMethod()) || responseContext.getStatus() != 200) {
+        if (!"GET".equalsIgnoreCase(requestContext.getMethod()) || responseContext.getStatus() != 200)
             return;
-        }
 
-        String path = requestContext.getUriInfo().getPath();
-
-        if (path.contains("/assets/")) {
-            setUnconditionalPublicCache(responseContext);
-            return;
-        }
-
-        if (requestContext.getProperty("isPublicDocument") != null) {
-
-            boolean isPublic = (Boolean) requestContext.getProperty("isPublicDocument");
-
-            if (isPublic) {
+        Boolean isPublic;
+        if ((isPublic = (Boolean) requestContext.getProperty("isPublicDocument")) != null) {
+            if (isPublic)
                 setUnconditionalPublicCache(responseContext);
-            } else {
+            else
                 setUnconditionalPrivateCache(responseContext);
-            }
         }
     }
 
     private void setUnconditionalPublicCache(ContainerResponseContext responseContext) {
-        responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL, "public, max-age=31536000, immutable");
+        responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL,
+                "public, max-age=" + MAX_AGE_SECONDS + ", immutable");
         responseContext.getHeaders().remove(HttpHeaders.ETAG);
     }
 
     private void setUnconditionalPrivateCache(ContainerResponseContext responseContext) {
-        responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL, "private, max-age=31536000, immutable");
+        responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL,
+                "private, max-age=" + MAX_AGE_SECONDS + ", immutable");
         responseContext.getHeaders().remove(HttpHeaders.ETAG);
     }
 }

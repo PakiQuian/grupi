@@ -14,18 +14,14 @@ public class ProductDto {
     private String description;
     private double price;
     private double rating;
-    private int fiveStars;
-    private int fourStars;
-    private int threeStars;
-    private int twoStars;
-    private int oneStar;
+    private RatingsDto ratings;
 
-    private URI self;
-    private URI pools;
-    private URI reviews;
-    private URI image;
-    private URI company;
-    private URI category;
+    private URI selfUri;
+    private URI imageUri;
+    private URI companyUri;
+    private URI categoryUri;
+    private URI poolsUri;
+    private URI reviewsUri;
 
     public static Function<Product, ProductDto> mapper(UriInfo uriInfo) {
         return p -> fromProduct(uriInfo, p);
@@ -39,18 +35,20 @@ public class ProductDto {
         dto.description = product.getDescription();
         dto.price = product.getPrice();
         dto.rating = product.getRating();
-        dto.fiveStars = product.getFiveStars();
-        dto.fourStars = product.getFourStars();
-        dto.threeStars = product.getThreeStars();
-        dto.twoStars = product.getTwoStars();
-        dto.oneStar = product.getOneStar();
+        dto.ratings = new RatingsDto(
+                product.getOneStar(),
+                product.getTwoStars(),
+                product.getThreeStars(),
+                product.getFourStars(),
+                product.getFiveStars()
+        );
 
-        dto.self = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
-        dto.pools = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id", String.valueOf(product.getId())).build();
-        dto.reviews = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
-        dto.image = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getDocumentId())).build();
-        dto.company = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();
-        dto.category = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(product.getCategory().getId())).build();
+        dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
+        dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
+        dto.companyUri = uriInfo.getBaseUriBuilder().path("api/companies").path(String.valueOf(product.getCompany().getId())).build();
+        dto.categoryUri = uriInfo.getBaseUriBuilder().path("api/categories").path(String.valueOf(product.getCategory().getId())).build();
+        dto.poolsUri = uriInfo.getBaseUriBuilder().path("api/pools").queryParam("product_id", String.valueOf(product.getId())).build();
+        dto.reviewsUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).path("reviews").build();
 
         return dto;
     }
@@ -95,97 +93,65 @@ public class ProductDto {
         this.rating = rating;
     }
 
-    public int getFiveStars() {
-        return fiveStars;
+    public RatingsDto getRatings() {
+        return ratings;
     }
 
-    public void setFiveStars(int fiveStars) {
-        this.fiveStars = fiveStars;
+    public void setRatings(RatingsDto ratings) {
+        this.ratings = ratings;
     }
 
-    public int getFourStars() {
-        return fourStars;
+    public URI getSelfUri() {
+        return selfUri;
     }
 
-    public void setFourStars(int fourStars) {
-        this.fourStars = fourStars;
+    public void setSelfUri(URI selfUri) {
+        this.selfUri = selfUri;
     }
 
-    public int getThreeStars() {
-        return threeStars;
+    public URI getImageUri() {
+        return imageUri;
     }
 
-    public void setThreeStars(int threeStars) {
-        this.threeStars = threeStars;
+    public void setImageUri(URI imageUri) {
+        this.imageUri = imageUri;
     }
 
-    public int getTwoStars() {
-        return twoStars;
+    public URI getCompanyUri() {
+        return companyUri;
     }
 
-    public void setTwoStars(int twoStars) {
-        this.twoStars = twoStars;
+    public void setCompanyUri(URI companyUri) {
+        this.companyUri = companyUri;
     }
 
-    public int getOneStar() {
-        return oneStar;
+    public URI getCategoryUri() {
+        return categoryUri;
     }
 
-    public void setOneStar(int oneStar) {
-        this.oneStar = oneStar;
+    public void setCategoryUri(URI categoryUri) {
+        this.categoryUri = categoryUri;
     }
 
-    public URI getSelf() {
-        return self;
+    public URI getPoolsUri() {
+        return poolsUri;
     }
 
-    public void setSelf(URI self) {
-        this.self = self;
+    public void setPoolsUri(URI poolsUri) {
+        this.poolsUri = poolsUri;
     }
 
-    public URI getPools() {
-        return pools;
+    public URI getReviewsUri() {
+        return reviewsUri;
     }
 
-    public void setPools(URI pools) {
-        this.pools = pools;
-    }
-
-    public URI getReviews() {
-        return reviews;
-    }
-
-    public void setReviews(URI reviews) {
-        this.reviews = reviews;
-    }
-
-    public URI getCompany() {
-        return company;
-    }
-
-    public void setCompany(URI company) {
-        this.company = company;
-    }
-
-    public URI getCategory() {
-        return category;
-    }
-
-    public void setCategory(URI category) {
-        this.category = category;
-    }
-
-    public URI getImage() {
-        return image;
-    }
-
-    public void setImage(URI image) {
-        this.image = image;
+    public void setReviewsUri(URI reviewsUri) {
+        this.reviewsUri = reviewsUri;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, fiveStars, fourStars, threeStars, twoStars, oneStar, self, pools, reviews, image, company, category);
+        return Objects.hash(id, name, description, price, rating, ratings, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }
