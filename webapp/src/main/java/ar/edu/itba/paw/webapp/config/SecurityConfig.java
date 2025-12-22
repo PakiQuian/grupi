@@ -112,7 +112,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.POST, "/api/users/{user_id:\\d+}/reports").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isUserInCompanyProductPool(principal, #user_id)")
 
                 .antMatchers(HttpMethod.POST, "/api/documents").authenticated()
-                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') || @accessValidator.isNotReceipt(authentication, #document_id)")
+                .antMatchers(HttpMethod.GET, "/api/documents/{document_id:\\d+}").access("hasRole('ADMIN') or @accessValidator.isNotReceipt(authentication, #document_id)")
 
                 .antMatchers("/**").permitAll()
 

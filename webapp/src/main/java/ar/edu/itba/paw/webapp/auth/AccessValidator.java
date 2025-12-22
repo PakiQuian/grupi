@@ -23,15 +23,17 @@ public class AccessValidator {
     private final RequestService requestService;
     private final ReviewService reviewService;
     private final CompanyService companyService;
+    private final DocumentService documentService;
 
     @Autowired
-    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService, final ReviewService reviewService, final CompanyService companyService) {
+    public AccessValidator(final UserService userService, final ProductService productService, final PoolService poolService, final RequestService requestService, final ReviewService reviewService, final CompanyService companyService, DocumentService documentService) {
         this.userService = userService;
         this.productService = productService;
         this.poolService = poolService;
         this.requestService = requestService;
         this.reviewService = reviewService;
         this.companyService = companyService;
+        this.documentService = documentService;
     }
 
     public boolean isUserSelf(final AuthUser authUser, final String userId) {
@@ -108,7 +110,6 @@ public class AccessValidator {
     public boolean isProductOwnerId(final AuthUser authUser, final String productId) {
         final Optional<Product> product = productService.findById(Integer.parseInt(productId));
         final Optional<User> user = userService.findById(authUser.getUserId());
-        // TODO: revisar lazy
         return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
     }
 
@@ -223,6 +224,9 @@ public class AccessValidator {
     }
 
     public boolean isNotReceipt(final Authentication auth, final String documentId) {
+        final Optional<Document> document = documentService.findById(Integer.parseInt(documentId));
+        if (document.isEmpty() || document.get().isPublic())
+            return true;
         final Optional<Request> request = requestService.findByPayment(Integer.parseInt(documentId));
         if (request.isEmpty())
             return true;
@@ -314,7 +318,6 @@ public class AccessValidator {
     }
 
     private boolean canAcceptRequest(final Request request) {
-        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
         return List.of(Pool.Status.AVAILABLE, Pool.Status.DELIVERING).contains(request.getPool().getStatus())
                 && List.of(Request.Status.PENDING, Request.Status.DELIVERED).contains(request.getStatus())
                 && (request.getPool().getDownPayment() == 0 || request.getDownPayment() != null);
@@ -326,7 +329,6 @@ public class AccessValidator {
     }
 
     private boolean canDeliverRequest(final Request request) {
-        // TODO: revisar que capaz hay que moverlo a service por LAZY fetching
         return request.getPool().getStatus() == Pool.Status.DELIVERING
                 && request.getStatus() == Request.Status.ACCEPTED
                 && request.getFinalPayment() != null;
