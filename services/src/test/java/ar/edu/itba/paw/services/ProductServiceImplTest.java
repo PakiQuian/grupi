@@ -125,83 +125,10 @@ public class ProductServiceImplTest {
 
     // Tests for edit
     @Test
-    public void testEditProductSuccessfully() {
+    public void testEditProductWithAllFields() {
         int productId = 1;
-        String name = "Updated Product";
-        String description = "Updated description";
-        double price = 2000.0;
-        Document image = Mockito.mock(Document.class);
-        Category category = Mockito.mock(Category.class);
-        Product existingProduct = Mockito.mock(Product.class);
-
-        Mockito.when(image.isPublic()).thenReturn(true);
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-
-        productService.edit(productId, name, description, price, image, category);
-
-        Mockito.verify(productDao, Mockito.times(1)).findById(productId);
-        Mockito.verify(productDao, Mockito.times(1)).edit(productId, name, description, price, image, category);
-    }
-
-    @Test
-    public void testEditProductWithNullImage() {
-        int productId = 1;
-        String name = "Updated Product";
-        String description = "Updated description";
-        double price = 2000.0;
-        Category category = Mockito.mock(Category.class);
-        Product existingProduct = Mockito.mock(Product.class);
-        Document existingImage = Mockito.mock(Document.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-        Mockito.when(existingProduct.getImage()).thenReturn(existingImage);
-        Mockito.when(existingImage.isPublic()).thenReturn(true);
-
-        productService.edit(productId, name, description, price, null, category);
-
-        Mockito.verify(productDao, Mockito.times(1)).edit(productId, name, description, price, existingImage, category);
-    }
-
-    @Test
-    public void testEditProductWithPrivateImage() {
-        int productId = 1;
-        String name = "Updated Product";
-        String description = "Updated description";
-        double price = 2000.0;
-        Document image = Mockito.mock(Document.class);
-        Category category = Mockito.mock(Category.class);
-        Product existingProduct = Mockito.mock(Product.class);
-
-        Mockito.when(image.isPublic()).thenReturn(false);
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                productService.edit(productId, name, description, price, image, category)
-        );
-    }
-
-    @Test
-    public void testEditNonExistentProduct() {
-        int productId = 999;
-        String name = "Updated Product";
-        String description = "Updated description";
-        double price = 2000.0;
-        Document image = Mockito.mock(Document.class);
-        Category category = Mockito.mock(Category.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(ProductNotFoundException.class, () ->
-                productService.edit(productId, name, description, price, image, category)
-        );
-    }
-
-    // Tests for patchProduct
-    @Test
-    public void testPatchProductWithAllFields() {
-        int productId = 1;
-        String name = "Patched Product";
-        String description = "Patched description";
+        String name = "Edit Product";
+        String description = "Edited description";
         double price = 3000.0;
         String imageUri = "/api/documents/2";
         String categoryUri = "/api/categories/3";
@@ -214,13 +141,13 @@ public class ProductServiceImplTest {
         Mockito.when(newImage.isPublic()).thenReturn(true);
         Mockito.when(categoryService.findById(3)).thenReturn(Optional.of(newCategory));
 
-        productService.patchProduct(productId, name, description, price, imageUri, categoryUri);
+        productService.edit(productId, name, description, price, imageUri, categoryUri);
 
         Mockito.verify(productDao, Mockito.times(1)).edit(productId, name, description, price, newImage, newCategory);
     }
 
     @Test
-    public void testPatchProductWithNullFields() {
+    public void testEditProductWithNullFields() {
         int productId = 1;
         Product existingProduct = Mockito.mock(Product.class);
         Document existingImage = Mockito.mock(Document.class);
@@ -233,13 +160,13 @@ public class ProductServiceImplTest {
         Mockito.when(existingProduct.getImage()).thenReturn(existingImage);
         Mockito.when(existingProduct.getCategory()).thenReturn(existingCategory);
 
-        productService.patchProduct(productId, null, null, null, null, null);
+        productService.edit(productId, null, null, null, null, null);
 
         Mockito.verify(productDao, Mockito.times(1)).edit(productId, "Existing Name", "Existing Description", 1500.0, existingImage, existingCategory);
     }
 
     @Test
-    public void testPatchProductWithPrivateImage() {
+    public void testEditProductWithPrivateImage() {
         int productId = 1;
         String imageUri = "/api/documents/2";
         Product existingProduct = Mockito.mock(Product.class);
@@ -250,7 +177,7 @@ public class ProductServiceImplTest {
         Mockito.when(newImage.isPublic()).thenReturn(false);
 
         Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                productService.patchProduct(productId, null, null, null, imageUri, null)
+                productService.edit(productId, null, null, null, imageUri, null)
         );
     }
 
@@ -530,51 +457,6 @@ public class ProductServiceImplTest {
         Mockito.when(userService.findById(userId)).thenReturn(Optional.empty());
 
         boolean result = productService.isProductOwner(productId, userId);
-
-        Assert.assertFalse(result);
-    }
-
-    // Tests for isProductCompanyOwner
-    @Test
-    public void testIsProductCompanyOwnerWhenMatches() {
-        int productId = 1;
-        int companyId = 5;
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getId()).thenReturn(5);
-
-        boolean result = productService.isProductCompanyOwner(productId, companyId);
-
-        Assert.assertTrue(result);
-    }
-
-    @Test
-    public void testIsProductCompanyOwnerWhenDoesNotMatch() {
-        int productId = 1;
-        int companyId = 5;
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getId()).thenReturn(99);
-
-        boolean result = productService.isProductCompanyOwner(productId, companyId);
-
-        Assert.assertFalse(result);
-    }
-
-    @Test
-    public void testIsProductCompanyOwnerWhenProductNotFound() {
-        int productId = 999;
-        int companyId = 5;
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
-
-        boolean result = productService.isProductCompanyOwner(productId, companyId);
 
         Assert.assertFalse(result);
     }

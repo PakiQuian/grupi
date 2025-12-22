@@ -72,117 +72,6 @@ public class RequestServiceImplTest {
         );
     }
 
-    // Tests for edit
-    @Test
-    public void testEditRequestSuccessfully() {
-        int requestId = 1;
-        int newQuantity = 20;
-        Request request = Mockito.mock(Request.class);
-        Document downPayment = Mockito.mock(Document.class);
-        Document finalPayment = Mockito.mock(Document.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(request.getDownPayment()).thenReturn(downPayment);
-        Mockito.when(request.getFinalPayment()).thenReturn(finalPayment);
-
-        Request result = requestService.edit(requestId, newQuantity);
-
-        Assert.assertNotNull(result);
-        Assert.assertEquals(request, result);
-        Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, newQuantity, downPayment, finalPayment);
-    }
-
-    @Test
-    public void testEditNonExistentRequest() {
-        int requestId = 999;
-        int newQuantity = 20;
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(RequestNotFoundException.class, () ->
-                requestService.edit(requestId, newQuantity)
-        );
-    }
-
-    // Tests for uploadDownPaymentReceipt
-    @Test
-    public void testUploadDownPaymentReceiptSuccessfully() {
-        int requestId = 1;
-        Document downPayment = Mockito.mock(Document.class);
-        Request request = Mockito.mock(Request.class);
-        Document finalPayment = Mockito.mock(Document.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(downPayment.isPublic()).thenReturn(false);
-        Mockito.when(request.getQuantity()).thenReturn(10);
-        Mockito.when(request.getFinalPayment()).thenReturn(finalPayment);
-
-        requestService.uploadDownPaymentReceipt(requestId, downPayment);
-
-        Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, 10, downPayment, finalPayment);
-    }
-
-    @Test
-    public void testUploadDownPaymentReceiptWithPublicDocument() {
-        int requestId = 1;
-        Document downPayment = Mockito.mock(Document.class);
-        Request request = Mockito.mock(Request.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(downPayment.isPublic()).thenReturn(true);
-
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                requestService.uploadDownPaymentReceipt(requestId, downPayment)
-        );
-    }
-
-    @Test
-    public void testUploadDownPaymentReceiptWithNull() {
-        int requestId = 1;
-        Request request = Mockito.mock(Request.class);
-        Document finalPayment = Mockito.mock(Document.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(request.getQuantity()).thenReturn(10);
-        Mockito.when(request.getFinalPayment()).thenReturn(finalPayment);
-
-        requestService.uploadDownPaymentReceipt(requestId, null);
-
-        Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, 10, null, finalPayment);
-    }
-
-    // Tests for uploadFinalPaymentReceipt
-    @Test
-    public void testUploadFinalPaymentReceiptSuccessfully() {
-        int requestId = 1;
-        Document finalPayment = Mockito.mock(Document.class);
-        Request request = Mockito.mock(Request.class);
-        Document downPayment = Mockito.mock(Document.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(finalPayment.isPublic()).thenReturn(false);
-        Mockito.when(request.getQuantity()).thenReturn(10);
-        Mockito.when(request.getDownPayment()).thenReturn(downPayment);
-
-        requestService.uploadFinalPaymentReceipt(requestId, finalPayment);
-
-        Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, 10, downPayment, finalPayment);
-    }
-
-    @Test
-    public void testUploadFinalPaymentReceiptWithPublicDocument() {
-        int requestId = 1;
-        Document finalPayment = Mockito.mock(Document.class);
-        Request request = Mockito.mock(Request.class);
-
-        Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
-        Mockito.when(finalPayment.isPublic()).thenReturn(true);
-
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                requestService.uploadFinalPaymentReceipt(requestId, finalPayment)
-        );
-    }
-
     // Tests for delete
     @Test
     public void testDeleteRequestSuccessfully() {
@@ -272,9 +161,9 @@ public class RequestServiceImplTest {
         Mockito.verify(emailService, Mockito.never()).sendRequestAcceptedEmail(Mockito.any(), Mockito.any());
     }
 
-    // Tests for patchRequest
+    // Tests for edit
     @Test
-    public void testPatchRequestQuantityOnly() {
+    public void testEditRequestQuantityOnly() {
         int requestId = 1;
         int newQuantity = 15;
         Request request = Mockito.mock(Request.class);
@@ -285,13 +174,13 @@ public class RequestServiceImplTest {
         Mockito.when(request.getDownPayment()).thenReturn(downPayment);
         Mockito.when(request.getFinalPayment()).thenReturn(finalPayment);
 
-        requestService.patchRequest(requestId, newQuantity, null, null, null);
+        requestService.edit(requestId, newQuantity, null, null, null);
 
         Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, newQuantity, downPayment, finalPayment);
     }
 
     @Test
-    public void testPatchRequestStatusOnly() {
+    public void testEditRequestStatusOnly() {
         int requestId = 1;
         String status = "ACCEPTED";
         Request request = Mockito.mock(Request.class);
@@ -302,13 +191,13 @@ public class RequestServiceImplTest {
         Mockito.when(request.getPool()).thenReturn(pool);
         Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
 
-        requestService.patchRequest(requestId, null, status, null, null);
+        requestService.edit(requestId, null, status, null, null);
 
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.ACCEPTED);
     }
 
     @Test
-    public void testPatchRequestDownPaymentOnly() {
+    public void testEditRequestDownPaymentOnly() {
         int requestId = 1;
         String downPaymentUri = "/api/documents/5";
         Request request = Mockito.mock(Request.class);
@@ -321,13 +210,13 @@ public class RequestServiceImplTest {
         Mockito.when(documentService.findById(5)).thenReturn(Optional.of(downPayment));
         Mockito.when(downPayment.isPublic()).thenReturn(false);
 
-        requestService.patchRequest(requestId, null, null, downPaymentUri, null);
+        requestService.edit(requestId, null, null, downPaymentUri, null);
 
         Mockito.verify(requestDao, Mockito.times(1)).edit(requestId, 10, downPayment, finalPayment);
     }
 
     @Test
-    public void testPatchRequestWithPublicDownPayment() {
+    public void testEditRequestWithPublicDownPayment() {
         int requestId = 1;
         String downPaymentUri = "/api/documents/5";
         Request request = Mockito.mock(Request.class);
@@ -338,7 +227,7 @@ public class RequestServiceImplTest {
         Mockito.when(downPayment.isPublic()).thenReturn(true);
 
         Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                requestService.patchRequest(requestId, null, null, downPaymentUri, null)
+                requestService.edit(requestId, null, null, downPaymentUri, null)
         );
     }
 
@@ -404,20 +293,6 @@ public class RequestServiceImplTest {
         Mockito.when(requestDao.findByCompanyAndUser(companyId, userId)).thenReturn(Optional.of(request));
 
         Optional<Request> result = requestService.findByCompanyAndUser(companyId, userId);
-
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(request, result.get());
-    }
-
-    // Tests for findByPayment
-    @Test
-    public void testFindByPaymentExists() {
-        int paymentId = 1;
-        Request request = Mockito.mock(Request.class);
-
-        Mockito.when(requestDao.findByPayment(paymentId)).thenReturn(Optional.of(request));
-
-        Optional<Request> result = requestService.findByPayment(paymentId);
 
         Assert.assertTrue(result.isPresent());
         Assert.assertEquals(request, result.get());
