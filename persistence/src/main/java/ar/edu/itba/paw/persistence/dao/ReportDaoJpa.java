@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence.dao;
 
 import ar.edu.itba.paw.interfaces.dao.ReportDao;
 import ar.edu.itba.paw.models.db.Company;
-import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
@@ -37,7 +36,7 @@ public class ReportDaoJpa implements ReportDao {
 
     @Override
     public Paginator<Report> filter(final int userId, final int page) {
-        final String idsQuerySql = "SELECT id FROM reports WHERE user_id = :user_id";
+        final String idsQuerySql = "SELECT id FROM reports WHERE user_id = :user_id ORDER BY created_at DESC, id DESC";
         final String countQuerySql = "SELECT count(*) FROM reports WHERE user_id = :user_id";
 
         final Query paginatorQuery = entityManager.createNativeQuery(idsQuerySql);
@@ -63,7 +62,7 @@ public class ReportDaoJpa implements ReportDao {
         if (paginatedIdsList.isEmpty())
             return Collections.emptyList();
 
-        String orderedQuery = "FROM Report WHERE id IN :ids_list";
+        String orderedQuery = "FROM Report WHERE id IN :ids_list ORDER BY createdAt DESC, id DESC";
         TypedQuery<Report> query = entityManager.createQuery(orderedQuery, Report.class);
         query.setParameter("ids_list", paginatedIdsList);
 

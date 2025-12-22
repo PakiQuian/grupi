@@ -6,7 +6,7 @@ import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.PoolDto;
-import ar.edu.itba.paw.webapp.form.PoolForm;
+import ar.edu.itba.paw.webapp.form.PoolCreateForm;
 import ar.edu.itba.paw.webapp.form.PoolPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,7 +79,7 @@ public class PoolController {
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
     @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri)")
-    public Response createPool(@Valid @NotNull final PoolForm form) {
+    public Response createPool(@Valid @NotNull final PoolCreateForm form) {
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductUri(), form.getLocationUri());
         LOGGER.info("Pool created: {}", pool.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/pools").path(String.valueOf(pool.getId())).build()).build();

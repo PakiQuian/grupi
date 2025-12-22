@@ -5,12 +5,10 @@ import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -30,16 +28,14 @@ public class PoolServiceImpl implements PoolService {
     private final LocationService locationService;
     private final RequestService requestService;
     private final EmailService emailService;
-    private final UserService userService;
 
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService, final UserService userService) {
+    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
         this.poolDao = poolDao;
         this.productService = productService;
         this.locationService = locationService;
         this.requestService = requestService;
         this.emailService = emailService;
-        this.userService = userService;
     }
 
     @Transactional

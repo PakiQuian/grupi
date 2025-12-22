@@ -79,11 +79,10 @@ public class UserServiceImpl implements UserService {
 
         if (blockLevel != null && !blockLevel.equals(user.getBlockLevel())) {
             Date blockedUntil = switch (blockLevel) {
-                case 0 -> null;
+                case 0, 4 -> null;
                 case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
                 case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
                 case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
-                case 4 -> null;
                 default -> throw new IllegalStateException("Unexpected blockLevel value: " + blockLevel);
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);

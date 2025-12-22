@@ -9,8 +9,8 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.CompanyDto;
-import ar.edu.itba.paw.webapp.form.CompanyRegisterForm;
 import ar.edu.itba.paw.webapp.form.CompanyPatchForm;
+import ar.edu.itba.paw.webapp.form.CompanyCreateForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,7 +77,7 @@ public class CompanyController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
-    public Response createCompany(@Valid @NotNull final CompanyRegisterForm form) {
+    public Response createCompany(@Valid @NotNull final CompanyCreateForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Company company = companyService.create(form.getName(), form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), user);
         LOGGER.info("Company created: {}", company.getId());

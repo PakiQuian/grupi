@@ -4,7 +4,7 @@ import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
-public class PoolForm {
+public class PoolCreateForm {
 
     @NotNull
     private String productUri;

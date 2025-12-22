@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.paginator.Paginator;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface ProductDao {

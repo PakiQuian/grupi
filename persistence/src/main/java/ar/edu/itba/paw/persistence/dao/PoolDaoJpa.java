@@ -24,15 +24,7 @@ public class PoolDaoJpa implements PoolDao {
 
     @Override
     public Pool create(int minQuantity, int downPayment, double price, Product product, Location location) {
-        final Pool pool = new Pool(
-                minQuantity,
-                Pool.Status.AVAILABLE,
-                downPayment,
-                price,
-                product,
-                location,
-                new Timestamp(System.currentTimeMillis())
-        );
+        final Pool pool = new Pool(minQuantity, Pool.Status.AVAILABLE, downPayment, price, product, location, new Timestamp(System.currentTimeMillis()));
         entityManager.persist(pool);
         return pool;
     }
@@ -55,19 +47,7 @@ public class PoolDaoJpa implements PoolDao {
     }
 
     @Override
-    public Paginator<Pool> filter(
-            final Integer productId,
-            final String search,
-            final String statusStr,
-            final Integer companyId,
-            final Double priceMin,
-            final Double priceMax,
-            final Integer locationId,
-            final Integer categoryId,
-            final int page,
-            final String order,
-            final boolean desc
-    ) {
+    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT pool.id FROM pools pool ";
         String countQuerySql = "SELECT count(*) FROM pools pool ";
 

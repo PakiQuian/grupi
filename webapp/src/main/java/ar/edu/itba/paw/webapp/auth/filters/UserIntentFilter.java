@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.filters;
+package ar.edu.itba.paw.webapp.auth.filters;
 
 import ar.edu.itba.paw.interfaces.service.UserService;
 import org.slf4j.Logger;
@@ -21,11 +21,11 @@ public class UserIntentFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserIntentFilter.class);
 
-    public static final String INTENT_HEADER = "X-Grupi-Intent";
-    public static final String INTENT_ATTRIBUTE = "user.intent";
+    public static final String ACTION_HEADER = "X-Grupi-Action";
+    public static final String ACTION_ATTRIBUTE = "user.action";
 
-    public static final String INTENT_RESEND_VALIDATION = "resend-validation";
-    public static final String INTENT_RECOVER_PASSWORD = "recover-password";
+    public static final String ACTION_RESEND_VALIDATION = "resend-validation";
+    public static final String ACTION_RECOVER_PASSWORD = "recover-password";
     public static final String RECOVER_PASSWORD_AUTH_VALUE = "recover-password";
 
     private final UserService userService;
@@ -54,16 +54,16 @@ public class UserIntentFilter extends OncePerRequestFilter {
         }
 
         // Se envía un Header custom
-        // X-Grupi-Intent: "resend-validation" o X-Grupi-Intent: "recover-password"
-        String intent = request.getHeader(INTENT_HEADER);
-        if (intent == null || intent.isEmpty()) {
+        // X-Grupi-Action: "resend-validation" o X-Grupi-Intent: "recover-password"
+        String action = request.getHeader(ACTION_HEADER);
+        if (action == null || action.isEmpty()) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        intent = intent.trim().toLowerCase();
+        action = action.trim().toLowerCase();
 
-        if (INTENT_RECOVER_PASSWORD.equals(intent)) {
+        if (ACTION_RECOVER_PASSWORD.equals(action)) {
             if (handleRecoverPassword(request, response))
                 return;
             filterChain.doFilter(request, response);
@@ -71,8 +71,8 @@ public class UserIntentFilter extends OncePerRequestFilter {
         }
 
         // El envío de mail de verificación se maneja en el controller (para aprovechar el chequeo de seguridad)
-        if (INTENT_RESEND_VALIDATION.equals(intent))
-            request.setAttribute(INTENT_ATTRIBUTE, intent);
+        if (ACTION_RESEND_VALIDATION.equals(action))
+            request.setAttribute(ACTION_ATTRIBUTE, action);
 
         filterChain.doFilter(request, response);
     }

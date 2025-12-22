@@ -2,7 +2,7 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthorizationFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BearerAuthorizationFilter;
-import ar.edu.itba.paw.webapp.filters.UserIntentFilter;
+import ar.edu.itba.paw.webapp.auth.filters.UserIntentFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;

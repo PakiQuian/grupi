@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.ValidRequestStatus;
 
-import javax.validation.constraints.AssertTrue;
 import javax.validation.constraints.Min;
 
 public class RequestPatchForm {

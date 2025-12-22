@@ -1,13 +1,11 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.webapp.form.validations.AllowedMimeTypes;
-
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-public class CompanyRegisterForm {
+public class CompanyCreateForm {
 
     @NotNull
     @Size(min = 1, max = 30)

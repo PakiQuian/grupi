@@ -185,7 +185,7 @@ export class UserService {
     const encodedCredentials = btoa(`${data.email}:recover-password`);
     await api.patch('/users', {}, {
       headers: {
-        'X-Grupi-Intent': 'recover-password',
+        'X-Grupi-Action': 'recover-password',
         Authorization: `Basic ${encodedCredentials}`,
       },
     });
@@ -244,7 +244,7 @@ export class UserService {
       {},
       {
         headers: {
-          'X-Grupi-Intent': 'resend-validation',
+          'X-Grupi-Action': 'resend-validation',
         },
       },
     );

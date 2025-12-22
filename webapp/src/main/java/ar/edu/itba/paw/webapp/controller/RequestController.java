@@ -9,7 +9,7 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.RequestDto;
-import ar.edu.itba.paw.webapp.form.RequestForm;
+import ar.edu.itba.paw.webapp.form.RequestCreateForm;
 import ar.edu.itba.paw.webapp.form.RequestPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,7 +75,7 @@ public class RequestController {
     @POST
     @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
     @PreAuthorize("@accessValidator.canCreateRequest(#form.poolUri)")
-    public Response createRequest(@Valid @NotNull final RequestForm form) {
+    public Response createRequest(@Valid @NotNull final RequestCreateForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Request request = requestService.create(form.getQuantity(), user, form.getPoolUri());
         LOGGER.info("Request created: {}", request.getId());

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.interfaces.dao.ReviewDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
-import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
@@ -21,13 +20,11 @@ public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewDao reviewDao;
     private final ProductService productService;
-    private final UserService userService;
 
     @Autowired
-    public ReviewServiceImpl(final ReviewDao reviewDao, final ProductService productService, final UserService userService) {
+    public ReviewServiceImpl(final ReviewDao reviewDao, final ProductService productService) {
         this.reviewDao = reviewDao;
         this.productService = productService;
-        this.userService = userService;
     }
 
     @Transactional

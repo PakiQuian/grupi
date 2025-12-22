@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.ReportNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotAssociatedWithCompanyException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ReportService;

@@ -9,7 +9,7 @@ import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 @PasswordsMatch
-public class UserRegisterForm {
+public class UserCreateForm {
 
     @NotNull
     @Email

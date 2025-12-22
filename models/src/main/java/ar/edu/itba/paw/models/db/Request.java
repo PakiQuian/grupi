@@ -3,7 +3,6 @@ package ar.edu.itba.paw.models.db;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
-import javax.print.Doc;
 
 @Entity
 @Table(name = "requests")

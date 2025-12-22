@@ -5,12 +5,11 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.auth.AccessValidator;
 import ar.edu.itba.paw.webapp.dto.ReviewerDto;
 import ar.edu.itba.paw.webapp.dto.UserDto;
-import ar.edu.itba.paw.webapp.filters.UserIntentFilter;
-import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.auth.filters.UserIntentFilter;
 import ar.edu.itba.paw.webapp.form.UserPatchForm;
+import ar.edu.itba.paw.webapp.form.UserCreateForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +22,6 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
-import javax.ws.rs.BadRequestException;
 import java.util.List;
 
 @Path("/api/users")
@@ -36,12 +34,10 @@ public class UserController {
     private UriInfo uriInfo;
 
     private final UserService userService;
-    private final AccessValidator accessValidator;
 
     @Autowired
-    public UserController(final UserService userService, final AccessValidator accessValidator) {
+    public UserController(final UserService userService) {
         this.userService = userService;
-        this.accessValidator = accessValidator;
     }
 
     @GET
@@ -92,7 +88,7 @@ public class UserController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_USER_JSON)
-    public Response createUser(@Valid @NotNull final UserRegisterForm form) {
+    public Response createUser(@Valid @NotNull final UserCreateForm form) {
         String requestedLang = form.getPreferredLanguage();
         if (requestedLang == null || !(requestedLang.equals("es") || requestedLang.equals("en")))
             requestedLang = LocaleContextHolder.getLocale().getLanguage();
@@ -113,8 +109,8 @@ public class UserController {
             @Context final HttpServletRequest request
     ) {
         // Analizamos acá el user intent para aprovechar el chequeo de seguridad
-        final String intent = (String) request.getAttribute(UserIntentFilter.INTENT_ATTRIBUTE);
-        if (UserIntentFilter.INTENT_RESEND_VALIDATION.equals(intent)) {
+        final String intent = (String) request.getAttribute(UserIntentFilter.ACTION_ATTRIBUTE);
+        if (UserIntentFilter.ACTION_RESEND_VALIDATION.equals(intent)) {
             userService.resendValidationEmail(userId);
             LOGGER.info("Validation email resent for user: {}", userId);
             return Response.noContent().build();

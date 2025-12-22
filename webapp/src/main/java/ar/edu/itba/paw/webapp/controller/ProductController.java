@@ -1,9 +1,14 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.exception.*;
+import ar.edu.itba.paw.interfaces.exception.CompanyInfoNotFilledException;
+import ar.edu.itba.paw.interfaces.exception.CompanyNotValidatedException;
+import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;

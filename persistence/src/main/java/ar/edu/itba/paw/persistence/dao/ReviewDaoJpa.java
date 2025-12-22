@@ -24,13 +24,7 @@ public class ReviewDaoJpa implements ReviewDao {
 
     @Override
     public Review create(final User reviewer, final Product product, final String description, final double rating) {
-        final Review review = new Review(
-                reviewer,
-                product,
-                description,
-                rating,
-                new Timestamp(System.currentTimeMillis())
-        );
+        final Review review = new Review(reviewer, product, description, rating, new Timestamp(System.currentTimeMillis()));
         entityManager.persist(review);
         return review;
     }
