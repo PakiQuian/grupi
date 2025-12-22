@@ -58,8 +58,9 @@ public class AccessValidator {
         final boolean changingBlockLevel = form.getBlockLevel() != null && !form.getBlockLevel().equals(originalUser.getBlockLevel());
 
         final boolean isAdmin = authUser.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        final boolean isSelf = isUserSelf(authUser, userId);
 
-        if (isAdmin)
+        if (isAdmin && !isSelf)
             return !changingFirstName && !changingLastName && !changingLocation && !changingPassword && !changingPreferredLanguage;
 
         return !changingBlockLevel;
