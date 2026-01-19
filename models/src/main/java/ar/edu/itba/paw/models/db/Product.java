@@ -112,7 +112,7 @@ public class Product {
         this.price = price;
     }
 
-    public boolean isActive() {
+    public boolean getActive() {
         return active;
     }
 

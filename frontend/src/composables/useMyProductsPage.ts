@@ -16,6 +16,7 @@ interface MyProductFilters extends BaseFilters {
   orderBy: string;
   desc: boolean;
   status: null;
+  active: boolean | null;
 }
 
 const initialFilters: MyProductFilters = {
@@ -27,6 +28,7 @@ const initialFilters: MyProductFilters = {
   orderBy: 'price',
   desc: false,
   status: null,
+  active: true,
 };
 
 const sortOptions = [
@@ -95,13 +97,17 @@ export function useMyProductsPage() {
         isLoading.value = false;
         return;
       }
-      const params = {
+      const params: Record<string, any> = {
         page: baseSearch.value.pagination.currentPage - 1,
         order_by: baseSearch.value.filters.orderBy,
         desc: baseSearch.value.filters.desc,
         search: baseSearch.value.filters.search || undefined,
         company_id: companyId,
       };
+
+      if (baseSearch.value.filters.active !== null) {
+        params.active = baseSearch.value.filters.active;
+      }
 
       const response = await productService.list(params, productsEtag.value);
 
@@ -124,7 +130,28 @@ export function useMyProductsPage() {
     }
   };
 
-  baseSearch.value = useBaseSearch(initialFilters, loadProducts);
+  baseSearch.value = useBaseSearch(initialFilters, loadProducts, {
+    customURLBuilder: (filters, initial, query) => {
+      if (filters.active !== initial.active) {
+        if (filters.active === null) {
+          query.active = 'all';
+        } else {
+          query.active = filters.active.toString();
+        }
+      }
+    },
+    customURLParser: (filters, query) => {
+      if (query.active) {
+        if (query.active === 'all') {
+          filters.active = null;
+        } else {
+          filters.active = query.active === 'true';
+        }
+      } else {
+        filters.active = initialFilters.active;
+      }
+    },
+  });
 
   const resetCacheAndApply = () => {
     productsEtag.value = null;
@@ -160,8 +187,18 @@ export function useMyProductsPage() {
   };
 
   const hasActiveFilters = computed(() => {
-    return baseSearch.value.filters.search !== '' || baseSearch.value.filters.orderBy !== initialFilters.orderBy || baseSearch.value.filters.desc !== initialFilters.desc;
+    return (
+      baseSearch.value.filters.search !== '' ||
+      baseSearch.value.filters.orderBy !== initialFilters.orderBy ||
+      baseSearch.value.filters.desc !== initialFilters.desc ||
+      baseSearch.value.filters.active !== initialFilters.active
+    );
   });
+
+  const setActiveFilter = (value: boolean | null) => {
+    baseSearch.value.filters.active = value;
+    resetCacheAndApply();
+  };
 
   const handleLinkNavigation = (url: string) => {
     const urlObj = new URL(url);
@@ -212,6 +249,7 @@ export function useMyProductsPage() {
     currentSortText,
 
     setSortOrder,
+    setActiveFilter,
     initialize,
 
     applyFilters: resetCacheAndApply,

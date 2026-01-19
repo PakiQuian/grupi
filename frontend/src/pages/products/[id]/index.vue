@@ -20,6 +20,9 @@
             </div>
             <div v-else-if="product">
               <div class="d-flex align-center mb-3 ga-2 flex-wrap">
+                <v-chip v-if="!product.active" color="error" variant="flat" size="large" prepend-icon="mdi-delete-alert" class="deleted-chip elevation-2 mr-2">
+                  {{ t('product_deleted_badge') }}
+                </v-chip>
                 <v-chip v-if="product.categoryData" color="primary" variant="flat" size="large" prepend-icon="mdi-tag" class="category-chip elevation-2 mr-2" @click="router.push(`/products?categoryId=${product.categoryData.id}`)">
                   {{ product.categoryData?.name ?? t('product_detail.uncategorized') }}
                 </v-chip>
@@ -630,7 +633,7 @@ const loadSimilarProducts = async (category?: Category, company?: Company, curre
   try {
     const catId = category?.id ?? idFromUri(category?.selfUri);
     const companyId = company?.id ?? idFromUri(company?.selfUri);
-    const params: Record<string, any> = {};
+    const params: Record<string, any> = { active: true };
     if (catId) params.category_id = catId;
     else if (companyId) params.company_id = companyId;
     const response = await productService.list(params);
@@ -804,13 +807,18 @@ h2.text-primary::after {
 }
 
 .category-chip,
-.company-chip {
+.company-chip,
+.deleted-chip {
   cursor: pointer !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-weight: 600 !important;
   letter-spacing: 0.5px;
   padding: 20px 16px !important;
   border-radius: 12px !important;
+}
+
+.deleted-chip {
+  cursor: default !important;
 }
 
 .category-chip:hover,

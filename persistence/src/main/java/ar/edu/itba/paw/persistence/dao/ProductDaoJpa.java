@@ -51,7 +51,7 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String order, final boolean desc) {
+    public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final Boolean active, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT id FROM products ";
         String countQuerySql = "SELECT count(*) FROM products ";
 
@@ -60,22 +60,25 @@ public class ProductDaoJpa implements ProductDao {
                     + "WHERE re.product_id = id) rating FROM products p) products ";
         }
 
-        final StringBuilder where = new StringBuilder("WHERE active = true ");
+        final StringBuilder where = new StringBuilder();
 
         if (search != null)
-            where.append("AND lower(name) LIKE lower(:search) ");
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" lower(name) LIKE lower(:search) ");
 
         if (categoryId != null)
-            where.append("AND category_id = :category_id ");
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" category_id = :category_id ");
 
         if (companyId != null)
-            where.append("AND company_id = :company_id ");
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" company_id = :company_id ");
 
         if (priceMin != null)
-            where.append("AND price >= :price_min ");
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" price >= :price_min ");
 
         if (priceMax != null)
-            where.append("AND price <= :price_max ");
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" price <= :price_max ");
+
+        if (active != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" active = :active ");
 
         String orderBy, field;
         if (order != null && (field = getOrderByField(order)) != null) {
@@ -111,6 +114,11 @@ public class ProductDaoJpa implements ProductDao {
         if (priceMax != null) {
             countQuery.setParameter("price_max", priceMax);
             paginatorQuery.setParameter("price_max", priceMax);
+        }
+
+        if (active != null) {
+            countQuery.setParameter("active", active);
+            paginatorQuery.setParameter("active", active);
         }
 
         final long count = ((Number) countQuery.getSingleResult()).longValue();

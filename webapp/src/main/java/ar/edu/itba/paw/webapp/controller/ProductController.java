@@ -47,12 +47,13 @@ public class ProductController {
             @QueryParam("company_id") final Integer companyId,
             @QueryParam("price_min") final Double priceMin,
             @QueryParam("price_max") final Double priceMax,
+            @QueryParam("active") final Boolean active,
             @QueryParam("page") @DefaultValue("0") final int page,
             @QueryParam("order_by") @DefaultValue("price") final String orderBy,
             @QueryParam("desc") @DefaultValue("true") final Boolean desc
     ) {
 
-        Paginator<Product> paginator = productService.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
+        Paginator<Product> paginator = productService.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
         List<ProductDto> products = paginator.getList().stream().map(ProductDto.mapper(uriInfo)).toList();
         UriBuilder uriBuilder = uriInfo.getRequestUriBuilder();
         Response.ResponseBuilder r = Response.ok(new GenericEntity<>(products) {

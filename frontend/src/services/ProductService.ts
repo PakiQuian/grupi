@@ -12,6 +12,7 @@ export interface ProductListParams {
   price_max?: number;
   order_by?: string;
   desc?: boolean;
+  active?: boolean;
 }
 
 export interface CreateProductData {

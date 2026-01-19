@@ -13,6 +13,7 @@ public class ProductDto {
     private String name;
     private String description;
     private double price;
+    private boolean active;
     private double rating;
     private RatingsDto ratings;
     private boolean canDelete;
@@ -35,6 +36,7 @@ public class ProductDto {
         dto.name = product.getName();
         dto.description = product.getDescription();
         dto.price = product.getPrice();
+        dto.active = product.getActive();
         dto.rating = product.getRating();
         dto.ratings = new RatingsDto(
                 product.getOneStar(),
@@ -85,6 +87,14 @@ public class ProductDto {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public boolean getActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 
     public double getRating() {
@@ -161,7 +171,7 @@ public class ProductDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
+        return Objects.hash(id, name, description, price, active, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

@@ -14,6 +14,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  active: boolean;
   rating: number;
   ratings: Ratings;
   canDelete: boolean;

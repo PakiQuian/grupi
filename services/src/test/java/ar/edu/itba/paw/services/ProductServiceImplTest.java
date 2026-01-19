@@ -246,20 +246,21 @@ public class ProductServiceImplTest {
         Integer companyId = 2;
         Double priceMin = 100.0;
         Double priceMax = 1000.0;
+        Boolean active = true;
         int page = 0;
         String orderBy = "price";
         boolean desc = false;
         Product product = Mockito.mock(Product.class);
         Paginator<Product> paginator = new Paginator<>(Collections.singletonList(product), page, 12, 1);
 
-        Mockito.when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc))
+        Mockito.when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
+        Paginator<Product> result = productService.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(1, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
+        Mockito.verify(productDao, Mockito.times(1)).filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
     }
 
     @Test
@@ -267,14 +268,14 @@ public class ProductServiceImplTest {
         int page = 0;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
     }
 
     @Test
@@ -282,13 +283,13 @@ public class ProductServiceImplTest {
         int page = -5;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
     }
 
 }
