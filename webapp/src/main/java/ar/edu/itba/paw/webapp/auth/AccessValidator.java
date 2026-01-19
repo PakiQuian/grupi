@@ -2,10 +2,7 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
-import ar.edu.itba.paw.webapp.form.CompanyPatchForm;
-import ar.edu.itba.paw.webapp.form.PoolPatchForm;
-import ar.edu.itba.paw.webapp.form.RequestPatchForm;
-import ar.edu.itba.paw.webapp.form.UserPatchForm;
+import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -13,7 +10,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Component
 public class AccessValidator {
@@ -117,6 +113,13 @@ public class AccessValidator {
     public boolean canDeleteProduct(final String productId) {
         final Optional<Product> product = productService.findById(Integer.parseInt(productId));
         return product.map(Product::getCanDelete).orElse(false);
+    }
+
+    public boolean isActive(final String productUri) {
+        if (productUri == null || productUri.isEmpty())
+            return false;
+        final Optional<Product> product = productService.findById(extractIdFromUri(productUri));
+        return product.isPresent() && product.get().getActive();
     }
 
     public boolean canUpdatePool(final String poolId, final PoolPatchForm form) {
