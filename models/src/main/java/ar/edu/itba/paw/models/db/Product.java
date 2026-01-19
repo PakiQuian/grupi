@@ -62,6 +62,9 @@ public class Product {
     @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 1)")
     private int oneStar;
 
+    @Formula("(SELECT CASE WHEN COUNT(po.id) = 0 THEN true ELSE false END FROM pools po WHERE po.product_id = id AND po.status < 3)")
+    private boolean canDelete;
+
     /* default */
     protected Product() {
     }
@@ -109,7 +112,7 @@ public class Product {
         this.price = price;
     }
 
-    public boolean isActive() {
+    public boolean getActive() {
         return active;
     }
 
@@ -167,6 +170,10 @@ public class Product {
 
     public int getOneStar() {
         return oneStar;
+    }
+
+    public boolean getCanDelete() {
+        return canDelete;
     }
 
 }

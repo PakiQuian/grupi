@@ -1,6 +1,6 @@
 <template>
-  <v-card class="product-card elevation-2 h-100" rounded="xl" hover @click="goToProduct">
-    <v-card-title class="px-4 py-3 company-header">
+  <v-card class="product-card elevation-2 h-100" :class="{ 'product-card--deleted': !product.active }" rounded="xl" hover @click="goToProduct">
+    <v-card-title class="px-4 py-3 company-header" :class="{ 'company-header--deleted': !product.active }">
       <div class="d-flex align-center justify-space-between text-white">
         <div class="d-flex align-center">
           <v-icon class="mr-2" color="white">mdi-domain</v-icon>
@@ -11,7 +11,7 @@
           <v-btn icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
             <v-icon size="small">mdi-pencil</v-icon>
           </v-btn>
-          <v-btn icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
+          <v-btn v-if="product.active && product.canDelete" icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
             <v-icon size="small">mdi-delete</v-icon>
           </v-btn>
         </div>
@@ -105,8 +105,20 @@ const handleDelete = () => {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15) !important;
 }
 
+.product-card--deleted {
+  opacity: 0.85;
+}
+
+.product-card--deleted:hover {
+  box-shadow: 0 12px 30px rgba(220, 38, 38, 0.2) !important;
+}
+
 .company-header {
   background: linear-gradient(135deg, #7f00ff 0%, #a855f7 100%);
+}
+
+.company-header--deleted {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
 }
 
 .action-buttons {

@@ -43,7 +43,31 @@
 
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">
-          <div class="d-flex justify-end mb-4">
+          <div class="d-flex justify-end mb-4 ga-3">
+            <v-menu>
+              <template #activator="{ props }">
+                <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-filter-variant">
+                  {{ $t(activeFilterText) }}
+                  <v-icon end>mdi-chevron-down</v-icon>
+                </v-btn>
+              </template>
+              <v-list>
+                <v-list-item
+                  v-for="option in activeFilterOptions"
+                  :key="option.value"
+                  :class="{
+                    'bg-primary-lighten-4': currentActiveFilter === option.value,
+                  }"
+                  @click="setActiveFilter(option.filterValue)"
+                >
+                  <template #prepend>
+                    <v-icon :icon="option.icon" size="small" class="mr-2" />
+                  </template>
+                  <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+
             <v-menu>
               <template #activator="{ props }">
                 <v-btn v-bind="props" variant="outlined" color="primary" class="text-none" prepend-icon="mdi-sort">
@@ -204,9 +228,28 @@ const {
   handlePageChange,
   handleLinkNavigation,
   setSortOrder,
+  setActiveFilter,
   initialize,
   loadProducts,
 } = myProductsPage;
+
+const activeFilterOptions = [
+  { value: 'active', filterValue: true, text: 'product_filter_active', icon: 'mdi-check-circle' },
+  { value: 'deleted', filterValue: false, text: 'product_filter_deleted', icon: 'mdi-delete' },
+  { value: 'all', filterValue: null, text: 'product_filter_all', icon: 'mdi-format-list-bulleted' },
+];
+
+const currentActiveFilter = computed(() => {
+  const activeValue = filters.value.active;
+  if (activeValue === true) return 'active';
+  if (activeValue === false) return 'deleted';
+  return 'all';
+});
+
+const activeFilterText = computed(() => {
+  const option = activeFilterOptions.find((opt) => opt.value === currentActiveFilter.value);
+  return option ? option.text : 'product_filter_active';
+});
 
 const deleteDialog = ref(false);
 const isDeleting = ref(false);

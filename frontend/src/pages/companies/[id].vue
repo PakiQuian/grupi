@@ -208,7 +208,7 @@ const loadCompany = async () => {
 const loadProducts = async (companyId: number) => {
   try {
     isLoadingProducts.value = true;
-    const response = await productService.list({ company_id: companyId, order_by: 'rating', desc: true });
+    const response = await productService.list({ company_id: companyId, order_by: 'rating', desc: true, active: true });
     totalProductsCount.value = response.totalCount;
     allProducts.value = response.data;
 

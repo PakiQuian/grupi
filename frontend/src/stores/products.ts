@@ -27,7 +27,7 @@ export const useProductsStore = defineStore('products', () => {
   }
 
   async function fetchAll(): Promise<void> {
-    const response = await productService.list(undefined, listEtag.value);
+    const response = await productService.list({ active: true }, listEtag.value);
 
     if (response.notModified) {
       return;

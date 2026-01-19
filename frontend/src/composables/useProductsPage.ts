@@ -95,6 +95,7 @@ export function useProductsPage() {
         category_id: baseSearch.value.filters.categoryId || undefined,
         price_min: baseSearch.value.filters.priceMin || undefined,
         price_max: baseSearch.value.filters.priceMax || undefined,
+        active: true,
       };
 
       const response = await productService.list(params, productsEtag.value);

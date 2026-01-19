@@ -246,20 +246,21 @@ public class ProductServiceImplTest {
         Integer companyId = 2;
         Double priceMin = 100.0;
         Double priceMax = 1000.0;
+        Boolean active = true;
         int page = 0;
         String orderBy = "price";
         boolean desc = false;
         Product product = Mockito.mock(Product.class);
         Paginator<Product> paginator = new Paginator<>(Collections.singletonList(product), page, 12, 1);
 
-        Mockito.when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc))
+        Mockito.when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
+        Paginator<Product> result = productService.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(1, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(search, categoryId, companyId, priceMin, priceMax, page, orderBy, desc);
+        Mockito.verify(productDao, Mockito.times(1)).filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
     }
 
     @Test
@@ -267,14 +268,14 @@ public class ProductServiceImplTest {
         int page = 0;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
     }
 
     @Test
@@ -282,94 +283,13 @@ public class ProductServiceImplTest {
         int page = -5;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
-    }
-
-    // Tests for canDelete
-    @Test
-    public void testCanDeleteWhenAllPoolsCancelled() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Pool pool1 = Mockito.mock(Pool.class);
-        Pool pool2 = Mockito.mock(Pool.class);
-        Set<Pool> pools = new HashSet<>(Arrays.asList(pool1, pool2));
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getPools()).thenReturn(pools);
-        Mockito.when(pool1.getStatus()).thenReturn(Pool.Status.CANCELLED);
-        Mockito.when(pool2.getStatus()).thenReturn(Pool.Status.CANCELLED);
-
-        boolean result = productService.canDelete(productId);
-
-        Assert.assertTrue(result);
-    }
-
-    @Test
-    public void testCanDeleteWhenAllPoolsFinished() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Pool pool1 = Mockito.mock(Pool.class);
-        Pool pool2 = Mockito.mock(Pool.class);
-        Set<Pool> pools = new HashSet<>(Arrays.asList(pool1, pool2));
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getPools()).thenReturn(pools);
-        Mockito.when(pool1.getStatus()).thenReturn(Pool.Status.FINISHED);
-        Mockito.when(pool2.getStatus()).thenReturn(Pool.Status.FINISHED);
-
-        boolean result = productService.canDelete(productId);
-
-        Assert.assertTrue(result);
-    }
-
-    @Test
-    public void testCanDeleteWithMixedCancelledAndFinished() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Pool pool1 = Mockito.mock(Pool.class);
-        Pool pool2 = Mockito.mock(Pool.class);
-        Set<Pool> pools = new HashSet<>(Arrays.asList(pool1, pool2));
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getPools()).thenReturn(pools);
-        Mockito.when(pool1.getStatus()).thenReturn(Pool.Status.CANCELLED);
-        Mockito.when(pool2.getStatus()).thenReturn(Pool.Status.FINISHED);
-
-        boolean result = productService.canDelete(productId);
-
-        Assert.assertTrue(result);
-    }
-
-    @Test
-    public void testCanDeleteWhenPoolsAvailable() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Pool pool = Mockito.mock(Pool.class);
-        Set<Pool> pools = Collections.singleton(pool);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getPools()).thenReturn(pools);
-        Mockito.when(pool.getStatus()).thenReturn(Pool.Status.AVAILABLE);
-
-        boolean result = productService.canDelete(productId);
-
-        Assert.assertFalse(result);
-    }
-
-    @Test
-    public void testCanDeleteWhenProductNotFound() {
-        int productId = 999;
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
-
-        boolean result = productService.canDelete(productId);
-
-        Assert.assertFalse(result);
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
     }
 
 }

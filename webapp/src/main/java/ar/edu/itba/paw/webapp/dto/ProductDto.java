@@ -13,8 +13,10 @@ public class ProductDto {
     private String name;
     private String description;
     private double price;
+    private boolean active;
     private double rating;
     private RatingsDto ratings;
+    private boolean canDelete;
 
     private URI selfUri;
     private URI imageUri;
@@ -34,6 +36,7 @@ public class ProductDto {
         dto.name = product.getName();
         dto.description = product.getDescription();
         dto.price = product.getPrice();
+        dto.active = product.getActive();
         dto.rating = product.getRating();
         dto.ratings = new RatingsDto(
                 product.getOneStar(),
@@ -42,6 +45,7 @@ public class ProductDto {
                 product.getFourStars(),
                 product.getFiveStars()
         );
+        dto.canDelete = product.getCanDelete();
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
@@ -85,6 +89,14 @@ public class ProductDto {
         this.price = price;
     }
 
+    public boolean getActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
     public double getRating() {
         return rating;
     }
@@ -99,6 +111,14 @@ public class ProductDto {
 
     public void setRatings(RatingsDto ratings) {
         this.ratings = ratings;
+    }
+
+    public boolean getCanDelete() {
+        return canDelete;
+    }
+
+    public void setCanDelete(boolean canDelete) {
+        this.canDelete = canDelete;
     }
 
     public URI getSelfUri() {
@@ -151,7 +171,7 @@ public class ProductDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, ratings, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
+        return Objects.hash(id, name, description, price, active, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

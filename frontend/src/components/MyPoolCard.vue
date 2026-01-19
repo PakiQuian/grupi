@@ -197,7 +197,9 @@ const progressColor = computed(() => {
 
 const canEdit = computed(() => props.enrichedPool.pool.status === PoolStatus.AVAILABLE || props.enrichedPool.pool.status === PoolStatus.PAUSED);
 
-const canRestart = computed(() => props.enrichedPool.pool.status === PoolStatus.CANCELLED || props.enrichedPool.pool.status === PoolStatus.FINISHED);
+const canRestart = computed(
+  () => (props.enrichedPool.pool.status === PoolStatus.CANCELLED || props.enrichedPool.pool.status === PoolStatus.FINISHED) && props.enrichedPool.product.active
+);
 
 const viewDetails = () => {
   router.push(`/pools/${props.enrichedPool.pool.id}`);

@@ -11,6 +11,8 @@ import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.Provider;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 @Provider
 @Component
@@ -28,8 +30,8 @@ public class ConditionalCacheFilter implements ContainerResponseFilter {
         }
 
         Object entity = responseContext.getEntity();
-        int hash = entity.hashCode();
-        EntityTag etag = new EntityTag(String.valueOf(hash));
+        String etagHash = buildEtagForObject(entity);
+        EntityTag etag = new EntityTag(etagHash);
 
         Response.ResponseBuilder builder = requestContext.getRequest().evaluatePreconditions(etag);
 
@@ -45,6 +47,25 @@ public class ConditionalCacheFilter implements ContainerResponseFilter {
 
         responseContext.getHeaders().add(HttpHeaders.ETAG, etag);
         responseContext.getHeaders().add(HttpHeaders.CACHE_CONTROL, "no-transform, must-revalidate, max-age=0");
+    }
+
+    private String buildEtagForObject(Object item) {
+        String serialized = String.valueOf(item.hashCode());
+        return generateEtagHash(serialized);
+    }
+
+    private String generateEtagHash(String input) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("MD5");
+            byte[] digest = md.digest(input.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : digest) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating ETag", e);
+        }
     }
 
 }

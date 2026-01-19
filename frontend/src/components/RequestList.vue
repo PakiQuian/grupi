@@ -48,15 +48,7 @@
                 {{ formatCurrency(request.quantity * poolPrice * (poolDownPayment / 100)) }}
               </td>
               <td class="align-middle">
-                <v-btn
-                  v-if="request.downPaymentUri"
-                  variant="text"
-                  size="small"
-                  color="primary"
-                  @click="viewDocument(request.downPaymentUri)"
-                  :loading="viewingDocumentUri === request.downPaymentUri"
-                  :disabled="viewingDocumentUri !== null"
-                >
+                <v-btn v-if="request.downPaymentUri" variant="text" size="small" color="primary" @click="viewDocument(request.downPaymentUri)" :loading="viewingDocumentUri === request.downPaymentUri" :disabled="viewingDocumentUri !== null">
                   {{ $t('pool_detail.show') }}
                 </v-btn>
                 <span v-else class="text-medium-emphasis">{{ $t('pool_detail.not_uploaded') }}</span>
@@ -341,6 +333,7 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n';
 import { ref, onMounted, watch, computed } from 'vue';
 import type { Request, User } from '@/models';
 import { PoolStatus } from '@/models/Pool';
@@ -370,6 +363,7 @@ const emit = defineEmits<{
 
 const usersStore = useUsersStore();
 const { showSuccess, showError, handleApiError } = useNotifications();
+const { t } = useI18n();
 
 const actionLoading = ref<number | null>(null);
 const showRejectDialog = ref(false);
@@ -544,9 +538,9 @@ const handleUndeliver = async (requestId: number) => {
 };
 
 const descriptionRules = computed(() => [
-  (v: string) => !!v || 'pool_detail.report_description_required',
-  (v: string) => (v && v.length >= 1) || 'pool_detail.report_description_min',
-  (v: string) => (v && v.length <= 1024) || 'pool_detail.report_description_max',
+  (v: string) => !!v || t('pool_detail.report_description_required'),
+  (v: string) => (v && v.length >= 1) || t('pool_detail.report_description_min'),
+  (v: string) => (v && v.length <= 1024) || t('pool_detail.report_description_max'),
 ]);
 
 const openReportDialog = (userUri: string) => {

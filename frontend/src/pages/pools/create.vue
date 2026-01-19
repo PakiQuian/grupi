@@ -194,7 +194,7 @@ const loadCompanyProducts = async () => {
       throw new Error('No company found');
     }
 
-    const response = await productService.list({ company_id: company.id });
+    const response = await productService.list({ company_id: company.id, active: true });
 
     companyProducts.value = response.data.map((product: Product) => ({
       ...product,
