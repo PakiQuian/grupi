@@ -18,9 +18,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -98,16 +96,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String orderBy, final boolean desc) {
         return productDao.filter(search, categoryId, companyId, priceMin, priceMax, Math.max(page, 0), orderBy, desc);
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public boolean canDelete(final int id) {
-        final Optional<Product> product = productDao.findById(id);
-        if (product.isEmpty())
-            return false;
-        final Set<Pool> pools = product.get().getPools();
-        return pools.stream().allMatch(pool -> List.of(Pool.Status.CANCELLED, Pool.Status.FINISHED).contains(pool.getStatus()));
     }
 
     private int extractIdFromUri(final String uri) {

@@ -16,6 +16,7 @@ export interface Product {
   price: number;
   rating: number;
   ratings: Ratings;
+  canDelete: boolean;
 
   selfUri: string;
   imageUri: string;

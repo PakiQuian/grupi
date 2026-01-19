@@ -11,7 +11,7 @@
           <v-btn icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
             <v-icon size="small">mdi-pencil</v-icon>
           </v-btn>
-          <v-btn icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
+          <v-btn v-if="product.canDelete" icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
             <v-icon size="small">mdi-delete</v-icon>
           </v-btn>
         </div>
