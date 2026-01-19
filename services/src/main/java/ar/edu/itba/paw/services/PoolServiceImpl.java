@@ -68,6 +68,8 @@ public class PoolServiceImpl implements PoolService {
     @Override
     public void delete(final int id) {
         final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
+        if (pool.getStatus() != Pool.Status.AVAILABLE)
+            return;
         pool.getRequests().forEach(request -> requestService.setStatus(request.getId(), Request.Status.REJECTED));
         poolDao.setStatus(id, Pool.Status.CANCELLED);
     }

@@ -15,6 +15,7 @@ public class ProductDto {
     private double price;
     private double rating;
     private RatingsDto ratings;
+    private boolean canDelete;
 
     private URI selfUri;
     private URI imageUri;
@@ -42,6 +43,7 @@ public class ProductDto {
                 product.getFourStars(),
                 product.getFiveStars()
         );
+        dto.canDelete = product.getCanDelete();
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
@@ -101,6 +103,14 @@ public class ProductDto {
         this.ratings = ratings;
     }
 
+    public boolean getCanDelete() {
+        return canDelete;
+    }
+
+    public void setCanDelete(boolean canDelete) {
+        this.canDelete = canDelete;
+    }
+
     public URI getSelfUri() {
         return selfUri;
     }
@@ -151,7 +161,7 @@ public class ProductDto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, rating, ratings, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
+        return Objects.hash(id, name, description, price, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

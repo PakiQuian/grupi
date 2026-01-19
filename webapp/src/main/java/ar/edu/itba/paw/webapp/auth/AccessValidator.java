@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 public class AccessValidator {
@@ -114,7 +115,8 @@ public class AccessValidator {
     }
 
     public boolean canDeleteProduct(final String productId) {
-        return productService.canDelete(Integer.parseInt(productId));
+        final Optional<Product> product = productService.findById(Integer.parseInt(productId));
+        return product.map(Product::getCanDelete).orElse(false);
     }
 
     public boolean canUpdatePool(final String poolId, final PoolPatchForm form) {

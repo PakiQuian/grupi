@@ -18,6 +18,4 @@ public interface ProductService {
 
     Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final int page, final String orderBy, final boolean desc);
 
-    boolean canDelete(final int id);
-
 }
