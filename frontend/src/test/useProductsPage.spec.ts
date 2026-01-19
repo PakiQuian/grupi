@@ -96,6 +96,7 @@ describe('useProductsPage', () => {
         category_id: undefined,
         price_min: undefined,
         price_max: undefined,
+        active: true,
       },
       null,
     );

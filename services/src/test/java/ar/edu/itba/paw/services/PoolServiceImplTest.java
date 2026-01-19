@@ -172,6 +172,7 @@ public class PoolServiceImplTest {
         Mockito.when(request1.getId()).thenReturn(1);
         Mockito.when(request2.getId()).thenReturn(2);
         Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
+        Mockito.when(pool.getStatus()).thenReturn(Pool.Status.AVAILABLE);
         Mockito.when(pool.getRequests()).thenReturn(requests);
         Mockito.when(requestService.setStatus(Mockito.anyInt(), Mockito.eq(Request.Status.REJECTED))).thenReturn(Request.Status.REJECTED);
         Mockito.doNothing().when(poolDao).setStatus(poolId, Pool.Status.CANCELLED);
