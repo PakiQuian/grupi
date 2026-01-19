@@ -98,6 +98,7 @@ describe('useMyProductsPage', () => {
         desc: false,
         search: undefined,
         company_id: mockCompanyId,
+        active: true,
       },
       null,
     );

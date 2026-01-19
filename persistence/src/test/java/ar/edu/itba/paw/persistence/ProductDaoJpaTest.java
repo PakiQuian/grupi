@@ -238,7 +238,7 @@ public class ProductDaoJpaTest {
                 "active = true"
         );
 
-        Paginator<Product> result = productDao.filter(null, null, null, null, null, null, 0, "id", true);
+        Paginator<Product> result = productDao.filter(null, null, null, null, null, true, 0, "id", true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(activeProducts, result.getTotalItems());
@@ -253,7 +253,7 @@ public class ProductDaoJpaTest {
         );
         Assert.assertTrue(productsForCompany > 0);
 
-        Paginator<Product> result = productDao.filter(null, null, EXISTING_COMPANY_ID, null, null, null, 0, "id", true);
+        Paginator<Product> result = productDao.filter(null, null, EXISTING_COMPANY_ID, null, null, true, 0, "id", true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(productsForCompany, result.getTotalItems());
@@ -296,7 +296,7 @@ public class ProductDaoJpaTest {
                 "price >= 150.0 AND active = true"
         );
 
-        Paginator<Product> result = productDao.filter(null, null, null, 150.0, null, null, 0, "id", true);
+        Paginator<Product> result = productDao.filter(null, null, null, 150.0, null, true, 0, "id", true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(productsAboveMin, result.getTotalItems());
@@ -354,7 +354,7 @@ public class ProductDaoJpaTest {
         );
         Assert.assertEquals(1, inactiveCount);
 
-        Paginator<Product> result = productDao.filter(null, null, null, null, null, null, 0, "id", true);
+        Paginator<Product> result = productDao.filter(null, null, null, null, null, true, 0, "id", true);
 
         Assert.assertNotNull(result);
         boolean containsInactive = result.getList().stream()
@@ -430,8 +430,8 @@ public class ProductDaoJpaTest {
         int totalProducts = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, PRODUCTS_TABLE, "active = true");
         Assert.assertTrue(totalProducts >= 15);
 
-        Paginator<Product> page0 = productDao.filter(null, null, null, null, null, null, 0, "id", true);
-        Paginator<Product> page1 = productDao.filter(null, null, null, null, null, null, 1, "id", true);
+        Paginator<Product> page0 = productDao.filter(null, null, null, null, null, true, 0, "id", true);
+        Paginator<Product> page1 = productDao.filter(null, null, null, null, null, true, 1, "id", true);
 
         Assert.assertNotNull(page0);
         Assert.assertNotNull(page1);
