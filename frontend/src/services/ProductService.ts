@@ -36,7 +36,9 @@ export class ProductService {
    * Fetches products with Conditional GET support.
    */
   async list(params?: ProductListParams, currentEtag?: string | null): Promise<CachedListResponse<Product[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.product.v1+json',
+    };
 
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
@@ -88,7 +90,11 @@ export class ProductService {
   }
 
   async update(id: number, data: EditProductData): Promise<void> {
-    await api.patch(`/products/${id}`, data);
+    await api.patch(`/products/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.product.v1+json',
+      },
+    });
   }
 
   async delete(id: number): Promise<void> {

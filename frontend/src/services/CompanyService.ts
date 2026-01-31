@@ -28,7 +28,9 @@ export interface EditCompanyData {
 
 export class CompanyService {
   async list(params?: CompanyListParams, currentEtag?: string | null): Promise<CachedListResponse<Company[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.company.v1+json',
+    };
 
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
@@ -80,11 +82,19 @@ export class CompanyService {
   }
 
   async update(id: number, data: EditCompanyData): Promise<void> {
-    await api.patch(`/companies/${id}`, data);
+    await api.patch(`/companies/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.company.v1+json',
+      },
+    });
   }
 
   async validate(id: number): Promise<void> {
-    await api.patch(`/companies/${id}`, { validated: true });
+    await api.patch(`/companies/${id}`, { validated: true }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.company.v1+json',
+      },
+    });
   }
 }
 

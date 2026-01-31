@@ -32,7 +32,9 @@ export class ReviewService {
   }
 
   async list(productId: number, params?: Record<string, any>, currentEtag?: string | null): Promise<CachedListResponse<Review[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.review.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }

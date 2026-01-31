@@ -30,7 +30,7 @@ public class CategoryController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_CATEGORY_JSON)
     public Response listCategories() {
         List<Category> categories = categoryService.getAll();
         List<CategoryDto> categoryDtos = categories.stream().map(CategoryDto.mapper(uriInfo)).toList();

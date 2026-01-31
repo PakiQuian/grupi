@@ -30,7 +30,9 @@ export interface EditPoolData {
 
 export class PoolService {
   async list(params?: PoolListParams, currentEtag?: string | null): Promise<CachedListResponse<Pool[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.pool.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -58,7 +60,11 @@ export class PoolService {
   }
 
   async getById(id: number): Promise<Pool> {
-    const response = await api.get(`/pools/${id}`);
+    const response = await api.get(`/pools/${id}`, {
+      headers: {
+        Accept: 'application/vnd.grupi.pool.v1+json',
+      },
+    });
     return response.data;
   }
 
@@ -72,7 +78,11 @@ export class PoolService {
   }
 
   async update(id: number, data: EditPoolData): Promise<void> {
-    await api.patch(`/pools/${id}`, data);
+    await api.patch(`/pools/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 
   async copy(id: number): Promise<number> {
@@ -105,23 +115,43 @@ export class PoolService {
   }
 
   async await(id: number): Promise<void> {
-    await api.patch(`/pools/${id}`, { status: 'AVAILABLE' });
+    await api.patch(`/pools/${id}`, { status: 'AVAILABLE' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 
   async pause(id: number): Promise<void> {
-    await api.patch(`/pools/${id}`, { status: 'PAUSED' });
+    await api.patch(`/pools/${id}`, { status: 'PAUSED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 
   async cancel(id: number): Promise<void> {
-    await api.patch(`/pools/${id}`, { status: 'CANCELLED' });
+    await api.patch(`/pools/${id}`, { status: 'CANCELLED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 
   async deliver(id: number): Promise<void> {
-    await api.patch(`/pools/${id}`, { status: 'DELIVERING' });
+    await api.patch(`/pools/${id}`, { status: 'DELIVERING' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 
   async finish(id: number): Promise<void> {
-    await api.patch(`/pools/${id}`, { status: 'FINISHED' });
+    await api.patch(`/pools/${id}`, { status: 'FINISHED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.pool.v1+json',
+      },
+    });
   }
 }
 

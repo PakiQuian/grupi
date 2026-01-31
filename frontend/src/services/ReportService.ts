@@ -4,7 +4,9 @@ import type { Report } from '@/models';
 
 export class ReportService {
   async list(userId: number, currentEtag?: string | null): Promise<CachedListResponse<Report[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.report.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }

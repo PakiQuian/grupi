@@ -4,7 +4,9 @@ import type { Location } from '@/models';
 
 export class LocationService {
   async list(currentEtag?: string | null): Promise<CachedListResponse<Location[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.location.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -32,7 +34,11 @@ export class LocationService {
   }
 
   async getById(id: number): Promise<Location> {
-    const response = await api.get(`/locations/${id}`);
+    const response = await api.get(`/locations/${id}`, {
+      headers: {
+        Accept: 'application/vnd.grupi.location.v1+json',
+      },
+    });
     return response.data;
   }
 

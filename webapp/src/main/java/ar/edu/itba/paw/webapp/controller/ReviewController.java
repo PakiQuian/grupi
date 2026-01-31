@@ -41,7 +41,7 @@ public class ReviewController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_REVIEW_JSON)
     public Response listReviews(
             @PathParam("product_id") final int productId,
             @QueryParam("user_id") final Integer userId,

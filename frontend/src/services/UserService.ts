@@ -133,7 +133,9 @@ export class UserService {
   }
 
   async list(params?: UserListParams, currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.user.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -177,7 +179,11 @@ export class UserService {
   }
 
   async update(id: number, data: EditUserData): Promise<void> {
-    await api.patch(`/users/${id}`, data);
+    await api.patch(`/users/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
@@ -208,6 +214,7 @@ export class UserService {
     await api.patch(`/users/${userId}`, data, {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
   }
@@ -217,6 +224,7 @@ export class UserService {
     await api.patch(`/users/${userId}`, { password: newPassword }, {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
       skip401Handler: true,
     } as any);
@@ -229,12 +237,20 @@ export class UserService {
   }
 
   async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
-    await api.patch(`/users/${userId}`, { preferredLanguage: language });
+    await api.patch(`/users/${userId}`, { preferredLanguage: language }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async blockUser(userId: number, currentBlockLevel: number): Promise<void> {
     const newBlockLevel = Math.min(currentBlockLevel + 1, 4);
-    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel });
+    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async requestValidationEmail(userId: number): Promise<void> {

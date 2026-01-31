@@ -40,7 +40,7 @@ public class ProductController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_PRODUCT_JSON)
     public Response listProducts(
             @QueryParam("search") final String search,
             @QueryParam("category_id") final Integer categoryId,
@@ -95,7 +95,7 @@ public class ProductController {
 
     @PATCH
     @Path("/{product_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
     public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
         productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
         return Response.noContent().build();

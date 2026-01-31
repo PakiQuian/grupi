@@ -42,7 +42,7 @@ public class RequestController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_REQUEST_JSON)
     public Response listRequests(
             @QueryParam("search") final String search,
             @QueryParam("company_id") final Integer companyId,
@@ -84,7 +84,7 @@ public class RequestController {
 
     @PATCH
     @Path("/{request_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_REQUEST_JSON)
     @PreAuthorize("@accessValidator.canUpdateRequest(principal, #requestId, #form)")
     public Response updateRequest(@PathParam("request_id") final int requestId, @Valid @NotNull final RequestPatchForm form) {
         requestService.edit(requestId, form.getQuantity(), form.getStatus(), form.getDownPaymentUri(), form.getFinalPaymentUri());

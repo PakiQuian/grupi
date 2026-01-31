@@ -4,7 +4,9 @@ import type { Category } from '@/models';
 
 export class CategoryService {
   async list(currentEtag?: string | null): Promise<CachedListResponse<Category[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.category.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -27,7 +29,11 @@ export class CategoryService {
   }
 
   async getById(id: number): Promise<Category> {
-    const response = await api.get(`/categories/${id}`);
+    const response = await api.get(`/categories/${id}`, {
+      headers: {
+        Accept: 'application/vnd.grupi.category.v1+json',
+      },
+    });
     return response.data;
   }
 

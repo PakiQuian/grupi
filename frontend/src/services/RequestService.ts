@@ -23,7 +23,9 @@ export interface EditRequestData {
 
 export class RequestService {
   async list(params?: RequestListParams, currentEtag?: string | null): Promise<CachedListResponse<Request[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.request.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -61,15 +63,27 @@ export class RequestService {
   }
 
   async edit(id: number, data: EditRequestData): Promise<void> {
-    await api.patch(`/requests/${id}`, data);
+    await api.patch(`/requests/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async uploadDownPayment(id: number, documentUri: string): Promise<void> {
-    await api.patch(`/requests/${id}`, { downPaymentUri: documentUri });
+    await api.patch(`/requests/${id}`, { downPaymentUri: documentUri }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async uploadFinalPayment(id: number, documentUri: string): Promise<void> {
-    await api.patch(`/requests/${id}`, { finalPaymentUri: documentUri });
+    await api.patch(`/requests/${id}`, { finalPaymentUri: documentUri }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async delete(id: number): Promise<void> {
@@ -77,19 +91,35 @@ export class RequestService {
   }
 
   async await(id: number): Promise<void> {
-    await api.patch(`/requests/${id}`, { status: 'PENDING' });
+    await api.patch(`/requests/${id}`, { status: 'PENDING' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async accept(id: number): Promise<void> {
-    await api.patch(`/requests/${id}`, { status: 'ACCEPTED' });
+    await api.patch(`/requests/${id}`, { status: 'ACCEPTED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async reject(id: number): Promise<void> {
-    await api.patch(`/requests/${id}`, { status: 'REJECTED' });
+    await api.patch(`/requests/${id}`, { status: 'REJECTED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 
   async deliver(id: number): Promise<void> {
-    await api.patch(`/requests/${id}`, { status: 'DELIVERED' });
+    await api.patch(`/requests/${id}`, { status: 'DELIVERED' }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.request.v1+json',
+      },
+    });
   }
 }
 

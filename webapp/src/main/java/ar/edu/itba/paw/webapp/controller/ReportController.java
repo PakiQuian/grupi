@@ -40,7 +40,7 @@ public class ReportController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_REPORT_JSON)
     public Response listReports(
             @PathParam("user_id") final int userId,
             @QueryParam("page") @DefaultValue("0") final int page
