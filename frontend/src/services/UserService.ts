@@ -32,7 +32,6 @@ export interface PasswordResetData {
 export interface CreateUserData {
   email: string;
   password: string;
-  passwordConfirmation: string;
   firstName: string;
   lastName: string;
   locationUri: string;

@@ -278,7 +278,6 @@ const handleRegister = async () => {
     const registerData = {
       email: form.value.email,
       password: form.value.password,
-      passwordConfirmation: form.value.passwordConfirmation,
       firstName: form.value.firstName,
       lastName: form.value.lastName,
       locationUri: form.value.locationUri!,
