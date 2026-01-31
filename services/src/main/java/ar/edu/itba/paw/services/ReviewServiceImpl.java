@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.ReviewNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.ReviewService;
 import ar.edu.itba.paw.models.db.Product;
@@ -36,8 +37,11 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional
     @Override
-    public void edit(final int id, String description, double rating) {
-        reviewDao.edit(id, description, rating);
+    public void edit(final int id, final String description, final Double rating) {
+        final Review review = reviewDao.findById(id).orElseThrow(ReviewNotFoundException::new);
+        final String finalDescription = description != null ? description : review.getDescription();
+        final double finalRating = rating != null ? rating : review.getRating();
+        reviewDao.edit(id, finalDescription, finalRating);
     }
 
     @Transactional
