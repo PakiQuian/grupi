@@ -43,7 +43,7 @@
                   :rules="descriptionRules"
                   :error-messages="fieldErrors.description"
                   rows="4"
-                  counter="100"
+                  counter="1024"
                   required
                 />
 
@@ -246,7 +246,7 @@ const rules = {
 
 const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 30) || t('product_name_length_edit')];
 
-const descriptionRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 100) || t('product_description_length_edit')];
+const descriptionRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 1024) || t('product_description_length_edit')];
 
 const priceRules = [
   (v: number) => (v !== null && v !== undefined) || t('field_required'),

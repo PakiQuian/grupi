@@ -197,7 +197,7 @@ const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
 
-const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 31) || t('product_name_length')];
+const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 30) || t('product_name_length')];
 
 const descriptionRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 1024) || t('product_description_length')];
 

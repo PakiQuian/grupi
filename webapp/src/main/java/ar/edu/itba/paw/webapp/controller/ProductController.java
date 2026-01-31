@@ -90,8 +90,7 @@ public class ProductController {
             throw new CompanyNotValidatedException();
 
         final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), company, form.getCategoryUri());
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId()))
-                .build()).build();
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
     }
 
     @PATCH

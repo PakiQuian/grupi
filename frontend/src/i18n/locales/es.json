@@ -488,7 +488,7 @@
   "product_deleted_success": "Producto eliminado exitosamente",
   "product_description": "Descripcion del Producto",
   "product_description_length": "La descripcion del producto debe tener entre 1 y 1024 caracteres",
-  "product_description_length_edit": "La descripcion del producto debe tener entre 1 y 100 caracteres",
+  "product_description_length_edit": "La descripcion del producto debe tener entre 1 y 1024 caracteres",
   "product_detail": {
     "active_pools_count": "Pools activos: {count}",
     "active_pools_section": "Pools activos de este producto",

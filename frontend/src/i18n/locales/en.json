@@ -488,7 +488,7 @@
   "product_deleted_success": "Product deleted successfully",
   "product_description": "Product Description",
   "product_description_length": "Product description must be between 1 and 1024 characters",
-  "product_description_length_edit": "Product description must be between 1 and 100 characters",
+  "product_description_length_edit": "Product description must be between 1 and 1024 characters",
   "product_detail": {
     "active_pools_count": "Active pools: {count}",
     "active_pools_section": "Active pools for this product",
