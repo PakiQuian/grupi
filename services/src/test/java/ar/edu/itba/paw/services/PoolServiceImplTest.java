@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
@@ -145,7 +146,7 @@ public class PoolServiceImplTest {
         int poolId = 1;
         String statusStr = "INVALID_STATUS";
 
-        Assert.assertThrows(IllegalArgumentException.class, () ->
+        Assert.assertThrows(InvalidPoolStatusException.class, () ->
                 poolService.edit(poolId, null, statusStr)
         );
     }
