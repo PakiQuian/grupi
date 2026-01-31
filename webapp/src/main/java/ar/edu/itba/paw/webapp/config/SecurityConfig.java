@@ -177,8 +177,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
-        configuration.addAllowedMethod("*");
-        configuration.addAllowedHeader("*");
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "DELETE", "OPTIONS", "HEAD"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Grupi-Action", "If-None-Match", "If-Match", "If-Modified-Since"));
 
         configuration.setExposedHeaders(Arrays.asList(
                 "Authorization",
@@ -186,7 +186,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 "X-Grupi-Refresh-Token",
                 "X-Grupi-User-Id",
                 "X-Grupi-Account-Validated",
-
                 "X-Total-Count",
                 "Link",
                 "ETag",

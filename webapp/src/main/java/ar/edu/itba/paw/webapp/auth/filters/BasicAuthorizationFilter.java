@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.auth.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,6 +32,8 @@ import java.util.Optional;
 @Component
 @Order(1)
 public class BasicAuthorizationFilter extends OncePerRequestFilter {
+
+    Logger LOGGER = LoggerFactory.getLogger(BasicAuthorizationFilter.class);
 
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -74,6 +78,7 @@ public class BasicAuthorizationFilter extends OncePerRequestFilter {
                 authenticationEntryPoint.commence(request, response, e);
                 return;
             } catch (Exception e) {
+                LOGGER.error("Error during authentication", e);
                 SecurityContextHolder.clearContext();
             }
         }
