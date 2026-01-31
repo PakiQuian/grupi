@@ -3,13 +3,13 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
-import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Request;
@@ -42,7 +42,7 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request create(final int quantity, final User user, final String poolUri) {
-        final int poolId = extractIdFromUri(poolUri);
+        final int poolId = UriUtils.extractIdFromUri(poolUri);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Request request = requestDao.create(quantity, user, pool);
         emailService.sendRequestMadeEmail(request, LocaleContextHolder.getLocale());
@@ -64,7 +64,7 @@ public class RequestServiceImpl implements RequestService {
         }
 
         if (downPaymentUri != null) {
-            final int documentId = extractIdFromUri(downPaymentUri);
+            final int documentId = UriUtils.extractIdFromUri(downPaymentUri);
             final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (downPayment.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -73,7 +73,7 @@ public class RequestServiceImpl implements RequestService {
         }
 
         if (finalPaymentUri != null) {
-            final int documentId = extractIdFromUri(finalPaymentUri);
+            final int documentId = UriUtils.extractIdFromUri(finalPaymentUri);
             final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (finalPayment.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -160,19 +160,6 @@ public class RequestServiceImpl implements RequestService {
                 r.getUser().getEmail();
             }
         });
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new InvalidUriException();
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new InvalidUriException();
-        }
     }
 
 }

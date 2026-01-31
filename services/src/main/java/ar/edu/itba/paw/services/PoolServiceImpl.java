@@ -2,11 +2,11 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
 import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
-import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
@@ -42,9 +42,9 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public Pool create(final int minQuantity, final int downPayment, final String productUri, final String locationUri) {
-        final int productId = extractIdFromUri(productUri);
+        final int productId = UriUtils.extractIdFromUri(productUri);
         final Product product = productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        final int locationId = extractIdFromUri(locationUri);
+        final int locationId = UriUtils.extractIdFromUri(locationUri);
         final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
         return poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
     }
@@ -125,19 +125,6 @@ public class PoolServiceImpl implements PoolService {
                 r.getUser().getEmail();
             }
         });
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new InvalidUriException();
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new InvalidUriException();
-        }
     }
 
 }

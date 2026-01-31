@@ -3,12 +3,12 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.dao.UserDao;
 import ar.edu.itba.paw.interfaces.exception.InvalidBlockLevelException;
 import ar.edu.itba.paw.interfaces.exception.InvalidLanguageException;
-import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
@@ -47,7 +47,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final String locationUri, final boolean isCompany, final String preferredLanguage) {
-        final int locationId = extractIdFromUri(locationUri);
+        final int locationId = UriUtils.extractIdFromUri(locationUri);
         final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
         final String lang = ("es".equals(preferredLanguage) || "en".equals(preferredLanguage)) ? preferredLanguage : "en";
         final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null, lang);
@@ -65,7 +65,7 @@ public class UserServiceImpl implements UserService {
             final String finalLastName = lastName != null ? lastName : user.getLastName();
             Location finalLocation = user.getLocation();
             if (locationUri != null) {
-                final int locationId = extractIdFromUri(locationUri);
+                final int locationId = UriUtils.extractIdFromUri(locationUri);
                 finalLocation = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
             }
             userDao.edit(id, finalFirstName, finalLastName, finalLocation, user.getBlockLevel(), user.getBlockedUntil());
@@ -170,19 +170,6 @@ public class UserServiceImpl implements UserService {
 
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return otp + ":" + expirationTime;
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new InvalidUriException();
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new InvalidUriException();
-        }
     }
 
 }

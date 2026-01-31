@@ -4,10 +4,10 @@ import ar.edu.itba.paw.interfaces.dao.CompanyDao;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
-import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
@@ -36,7 +36,7 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     @Override
     public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
-        final int imageId = extractIdFromUri(imageUri);
+        final int imageId = UriUtils.extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
         if (!image.isPublic()) {
             throw new InvalidDocumentVisibilityException();
@@ -57,7 +57,7 @@ public class CompanyServiceImpl implements CompanyService {
 
         Document finalImage = company.getImage();
         if (imageUri != null) {
-            final int documentId = extractIdFromUri(imageUri);
+            final int documentId = UriUtils.extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (!finalImage.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -82,19 +82,6 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
         return companyDao.filter(search, ownerId, validated, page);
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new InvalidUriException();
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new InvalidUriException();
-        }
     }
 
 }

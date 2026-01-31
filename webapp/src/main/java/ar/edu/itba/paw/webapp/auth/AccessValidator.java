@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.service.*;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.webapp.form.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,7 +99,7 @@ public class AccessValidator {
 
     public boolean isProductOwnerUri(final AuthUser authUser, final String productUri) {
         try {
-            final int productId = extractIdFromUri(productUri);
+            final int productId = UriUtils.extractIdFromUri(productUri);
             return isProductOwnerId(authUser, String.valueOf(productId));
         } catch (InvalidUriException e) {
             return false;
@@ -119,7 +120,7 @@ public class AccessValidator {
     public boolean isActive(final String productUri) {
         if (productUri == null || productUri.isEmpty())
             return false;
-        final Optional<Product> product = productService.findById(extractIdFromUri(productUri));
+        final Optional<Product> product = productService.findById(UriUtils.extractIdFromUri(productUri));
         return product.isPresent() && product.get().getActive();
     }
 
@@ -142,7 +143,7 @@ public class AccessValidator {
 
     public boolean canCreateRequest(final String poolUri) {
         try {
-            final int poolId = extractIdFromUri(poolUri);
+            final int poolId = UriUtils.extractIdFromUri(poolUri);
             final Optional<Pool> pool = poolService.findById(poolId);
             return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
         } catch (InvalidUriException e) {
@@ -347,7 +348,7 @@ public class AccessValidator {
             return false;
 
         try {
-            final int locationIdFromUri = extractIdFromUri(locationUri);
+            final int locationIdFromUri = UriUtils.extractIdFromUri(locationUri);
             return location.getId() == locationIdFromUri;
         } catch (InvalidUriException e) {
             return false;
@@ -361,7 +362,7 @@ public class AccessValidator {
             return false;
 
         try {
-            final int imageIdFromUri = extractIdFromUri(imageUri);
+            final int imageIdFromUri = UriUtils.extractIdFromUri(imageUri);
             return image.getId() == imageIdFromUri;
         } catch (InvalidUriException e) {
             return false;
@@ -375,22 +376,10 @@ public class AccessValidator {
             return false;
 
         try {
-            final int documentIdFromUri = extractIdFromUri(documentUri);
+            final int documentIdFromUri = UriUtils.extractIdFromUri(documentUri);
             return document.getId() == documentIdFromUri;
         } catch (InvalidUriException e) {
             return false;
-        }
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty())
-            throw new InvalidUriException();
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new InvalidUriException();
         }
     }
 
