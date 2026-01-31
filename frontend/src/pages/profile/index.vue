@@ -117,7 +117,16 @@
               <div v-if="!currentCompany" class="text-center py-6">
                 <v-icon size="48" color="grey-lighten-1" class="mb-3">mdi-domain-off</v-icon>
                 <p class="text-body-2 mb-3">{{ $t(companyStatusMessage) }}</p>
-                <v-btn color="primary" variant="flat" size="default" to="/profile/companies/create" prepend-icon="mdi-plus-circle" class="text-none">{{ $t('add_company_information') }}</v-btn>
+
+                <template v-if="user && !user.validated">
+                  <v-alert type="info" variant="tonal" density="compact" class="mb-0 text-start">
+                    <div class="text-body-2">
+                      {{ $t('validate_account_to_add_company') }}
+                    </div>
+                  </v-alert>
+                </template>
+
+                <v-btn v-else color="primary" variant="flat" size="default" to="/profile/companies/create" prepend-icon="mdi-plus-circle" class="text-none">{{ $t('add_company_information') }}</v-btn>
               </div>
 
               <template v-else>

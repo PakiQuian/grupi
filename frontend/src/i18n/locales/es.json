@@ -641,6 +641,7 @@
   "validate_account_button": "Validar Mi Cuenta",
   "validate_account_message": "Por favor valida tu cuenta para acceder a todas las funciones.",
   "validate_account_title": "Valida Tu Cuenta",
+  "validate_account_to_add_company": "Debes validar tu cuenta para poder agregar información de tu empresa.",
   "validate_now": "Validar Ahora",
   "validation_error": "Error de Validación",
   "validation_failed": "La validacion fallo. Por favor verifica tu codigo e intenta nuevamente.",
