@@ -17,7 +17,7 @@ export interface User {
   isBlocked: boolean;
 
   selfUri: string;
-  locationUri: string;
+  locationUri?: string;
   companyUri?: string;
   reportsUri: string;
   requestsUri: string;

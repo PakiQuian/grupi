@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
@@ -51,7 +52,10 @@ public class UserDto {
         dto.isBlocked = user.getIsBlocked();
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
-        dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
+
+        Location location = user.getLocation();
+        if (location != null)
+            dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(location.getId())).build();
 
         Company company = user.getCompany();
         if (company != null)
