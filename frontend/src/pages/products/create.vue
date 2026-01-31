@@ -284,14 +284,14 @@ const handleCreate = async () => {
       return;
     }
 
-    const document = await documentService.upload(file);
+    const documentUri = await documentService.upload(file);
 
     const createData = {
       name: form.value.name,
       description: form.value.description,
       price: form.value.price!,
       categoryUri: form.value.categoryUri!,
-      imageUri: document.selfUri,
+      imageUri: documentUri,
     };
 
     await productService.create(createData);

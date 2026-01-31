@@ -72,13 +72,19 @@ export class CompanyService {
     return response.data;
   }
 
-  async create(data: CreateCompanyData): Promise<Company> {
+  async create(data: CreateCompanyData): Promise<string> {
     const response = await api.post('/companies', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.company.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on company creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditCompanyData): Promise<void> {

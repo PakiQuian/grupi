@@ -355,8 +355,8 @@ const handleUpdate = async () => {
       const file = Array.isArray(imageFile.value) ? imageFile.value[0] : imageFile.value;
 
       if (file && file instanceof File) {
-        const document = await documentService.upload(file);
-        updateData.imageUri = document.selfUri;
+        const documentUri = await documentService.upload(file);
+        updateData.imageUri = documentUri;
       }
     }
 

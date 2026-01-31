@@ -80,13 +80,19 @@ export class ProductService {
     return response.data;
   }
 
-  async create(data: CreateProductData): Promise<Product> {
+  async create(data: CreateProductData): Promise<string> {
     const response = await api.post('/products', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.product.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on product creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditProductData): Promise<void> {

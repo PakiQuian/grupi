@@ -4,8 +4,6 @@ import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentFileTypeException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.webapp.CustomMediaType;
-import ar.edu.itba.paw.webapp.dto.DocumentDto;
 import ar.edu.itba.paw.webapp.form.DocumentForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +42,6 @@ public class DocumentController {
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(CustomMediaType.APPLICATION_DOCUMENT_JSON)
     @PreAuthorize("(#form.isPublic and (hasRole('COMPANY_PENDING') or hasRole('COMPANY_UNVERIFIED') or hasRole('COMPANY_VERIFIED'))) or (!#form.isPublic and hasRole('CLIENT'))")
     public Response uploadDocument(@Valid @BeanParam final DocumentForm form) {
         final String fileName = form.getFormDataBodyPart().getContentDisposition().getFileName();
@@ -60,8 +57,7 @@ public class DocumentController {
         }
 
         final Document document = documentService.create(fileName, fileType, form.getBytes(), isPublic);
-        final DocumentDto dto = DocumentDto.fromDocument(uriInfo, document);
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build()).entity(dto).build();
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build()).build();
     }
 
     private boolean isImageType(final String fileType) {

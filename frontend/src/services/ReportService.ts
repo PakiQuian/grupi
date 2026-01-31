@@ -28,8 +28,8 @@ export class ReportService {
     };
   }
 
-  async createReportForUser(userId: number, description: string): Promise<void> {
-    await api.post(
+  async createReportForUser(userId: number, description: string): Promise<string> {
+    const response = await api.post(
       `/users/${userId}/reports`,
       { description },
       {
@@ -38,6 +38,13 @@ export class ReportService {
         },
       },
     );
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on report creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, report: Partial<Report>): Promise<Report> {

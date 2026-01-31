@@ -50,8 +50,8 @@ export class RequestService {
     };
   }
 
-  async create(poolUri: string, quantity: number): Promise<void> {
-    await api.post(
+  async create(poolUri: string, quantity: number): Promise<string> {
+    const response = await api.post(
       '/requests',
       { poolUri, quantity },
       {
@@ -60,6 +60,13 @@ export class RequestService {
         },
       },
     );
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on request creation response');
+    }
+
+    return location;
   }
 
   async edit(id: number, data: EditRequestData): Promise<void> {

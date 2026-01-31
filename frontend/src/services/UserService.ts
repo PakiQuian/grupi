@@ -169,13 +169,19 @@ export class UserService {
     return response.data;
   }
 
-  async create(data: CreateUserData): Promise<User> {
+  async create(data: CreateUserData): Promise<string> {
     const response = await api.post('/users', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on user creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditUserData): Promise<void> {

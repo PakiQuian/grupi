@@ -68,13 +68,19 @@ export class PoolService {
     return response.data;
   }
 
-  async create(data: CreatePoolData): Promise<Pool> {
+  async create(data: CreatePoolData): Promise<string> {
     const response = await api.post('/pools', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.pool.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on pool creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditPoolData): Promise<void> {

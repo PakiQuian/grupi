@@ -1,5 +1,4 @@
 import api from './api';
-import type { Document } from '@/models';
 
 export class DocumentService {
   async getByUri(uri: string): Promise<Blob> {
@@ -9,7 +8,7 @@ export class DocumentService {
     return response.data;
   }
 
-  async upload(file: File): Promise<Document> {
+  async upload(file: File): Promise<string> {
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -23,15 +22,17 @@ export class DocumentService {
     formData.append('document', file, file.name);
     formData.append('isPublic', 'true');
 
-    const response = await api.post('/documents', formData, {
-      headers: {
-        Accept: 'application/vnd.grupi.document.v1+json',
-      },
-    });
-    return response.data;
+    const response = await api.post('/documents', formData);
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on document creation response');
+    }
+
+    return location;
   }
 
-  async uploadReceipt(file: File): Promise<Document> {
+  async uploadReceipt(file: File): Promise<string> {
     if (!(file instanceof File)) {
       throw new Error('Invalid file object');
     }
@@ -49,12 +50,14 @@ export class DocumentService {
     formData.append('document', file, file.name);
     formData.append('isPublic', 'false');
 
-    const response = await api.post('/documents', formData, {
-      headers: {
-        Accept: 'application/vnd.grupi.document.v1+json',
-      },
-    });
-    return response.data;
+    const response = await api.post('/documents', formData);
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on document creation response');
+    }
+
+    return location;
   }
 }
 
