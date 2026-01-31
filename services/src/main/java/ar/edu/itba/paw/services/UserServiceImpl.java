@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
+import ar.edu.itba.paw.interfaces.exception.InvalidBlockLevelException;
+import ar.edu.itba.paw.interfaces.exception.InvalidLanguageException;
+import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.EmailService;
@@ -18,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.xml.bind.ValidationException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -72,7 +76,7 @@ public class UserServiceImpl implements UserService {
 
         if (language != null) {
             if (!language.equals("es") && !language.equals("en")) {
-                throw new IllegalArgumentException("Invalid language");
+                throw new InvalidLanguageException();
             }
             userDao.updatePreferredLanguage(id, language);
         }
@@ -83,7 +87,7 @@ public class UserServiceImpl implements UserService {
                 case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
                 case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
                 case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
-                default -> throw new IllegalStateException("Unexpected blockLevel value: " + blockLevel);
+                default -> throw new InvalidBlockLevelException();
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
         }
@@ -170,14 +174,14 @@ public class UserServiceImpl implements UserService {
 
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
+            throw new InvalidUriException();
         }
         String[] parts = uri.split("/");
         String lastPart = parts[parts.length - 1];
         try {
             return Integer.parseInt(lastPart);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+            throw new InvalidUriException();
         }
     }
 

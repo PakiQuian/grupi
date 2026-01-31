@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
+import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
@@ -100,14 +101,14 @@ public class ProductServiceImpl implements ProductService {
 
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
+            throw new InvalidUriException();
         }
         String[] parts = uri.split("/");
         String lastPart = parts[parts.length - 1];
         try {
             return Integer.parseInt(lastPart);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+            throw new InvalidUriException();
         }
     }
 

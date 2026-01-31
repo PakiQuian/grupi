@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.auth;
 
+import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.webapp.form.*;
@@ -99,7 +100,7 @@ public class AccessValidator {
         try {
             final int productId = extractIdFromUri(productUri);
             return isProductOwnerId(authUser, String.valueOf(productId));
-        } catch (Exception e) {
+        } catch (InvalidUriException e) {
             return false;
         }
     }
@@ -144,7 +145,7 @@ public class AccessValidator {
             final int poolId = extractIdFromUri(poolUri);
             final Optional<Pool> pool = poolService.findById(poolId);
             return pool.isPresent() && pool.get().getStatus() == Pool.Status.AVAILABLE;
-        } catch (Exception e) {
+        } catch (InvalidUriException e) {
             return false;
         }
     }
@@ -348,7 +349,7 @@ public class AccessValidator {
         try {
             final int locationIdFromUri = extractIdFromUri(locationUri);
             return location.getId() == locationIdFromUri;
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidUriException e) {
             return false;
         }
     }
@@ -362,7 +363,7 @@ public class AccessValidator {
         try {
             final int imageIdFromUri = extractIdFromUri(imageUri);
             return image.getId() == imageIdFromUri;
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidUriException e) {
             return false;
         }
     }
@@ -376,20 +377,20 @@ public class AccessValidator {
         try {
             final int documentIdFromUri = extractIdFromUri(documentUri);
             return document.getId() == documentIdFromUri;
-        } catch (IllegalArgumentException e) {
+        } catch (InvalidUriException e) {
             return false;
         }
     }
 
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty())
-            throw new IllegalArgumentException("URI cannot be null or empty");
+            throw new InvalidUriException();
         String[] parts = uri.split("/");
         String lastPart = parts[parts.length - 1];
         try {
             return Integer.parseInt(lastPart);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+            throw new InvalidUriException();
         }
     }
 

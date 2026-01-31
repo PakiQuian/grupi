@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
+import ar.edu.itba.paw.interfaces.exception.InvalidUriException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
@@ -59,7 +61,7 @@ public class PoolServiceImpl implements PoolService {
                 final Pool.Status status = Pool.Status.valueOf(statusStr);
                 setStatus(id, status);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Invalid Pool Status");
+                throw new InvalidPoolStatusException();
             }
         }
     }
@@ -127,14 +129,14 @@ public class PoolServiceImpl implements PoolService {
 
     private int extractIdFromUri(final String uri) {
         if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
+            throw new InvalidUriException();
         }
         String[] parts = uri.split("/");
         String lastPart = parts[parts.length - 1];
         try {
             return Integer.parseInt(lastPart);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
+            throw new InvalidUriException();
         }
     }
 
