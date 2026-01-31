@@ -21,10 +21,11 @@ export class DocumentService {
     const formData = new FormData();
 
     formData.append('document', file, file.name);
+    formData.append('isPublic', 'true');
 
     const response = await api.post('/documents', formData, {
       headers: {
-        Accept: 'application/vnd.grupi.document.picture.v1+json',
+        Accept: 'application/vnd.grupi.document.v1+json',
       },
     });
     return response.data;
@@ -46,10 +47,11 @@ export class DocumentService {
 
     const formData = new FormData();
     formData.append('document', file, file.name);
+    formData.append('isPublic', 'false');
 
     const response = await api.post('/documents', formData, {
       headers: {
-        Accept: 'application/vnd.grupi.document.receipt.v1+json',
+        Accept: 'application/vnd.grupi.document.v1+json',
       },
     });
     return response.data;

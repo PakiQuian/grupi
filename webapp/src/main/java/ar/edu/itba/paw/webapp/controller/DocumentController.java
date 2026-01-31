@@ -35,9 +35,7 @@ public class DocumentController {
     @Produces({"image/png", "image/jpg", "image/jpeg", "application/pdf"})
     public Response getDocument(@PathParam("document_id") final int documentId, @Context ContainerRequestContext requestContext) {
         final Document document = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-
         requestContext.setProperty("isPublicDocument", document.isPublic());
-
         final Response.ResponseBuilder builder = Response.ok(document.getBytes())
                 .header(HttpHeaders.CONTENT_DISPOSITION, String.format("inline; filename=\"%s\"", document.getName()))
                 .header(HttpHeaders.CONTENT_TYPE, document.getFileType());
@@ -46,23 +44,12 @@ public class DocumentController {
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(CustomMediaType.APPLICATION_DOCUMENT_PICTURE_JSON)
-    @PreAuthorize("hasRole('COMPANY_PENDING') or hasRole('COMPANY_UNVERIFIED') or hasRole('COMPANY_VERIFIED')")
-    public Response uploadPicture(@Valid @BeanParam final DocumentForm form) {
-        return uploadDocument(form, true);
-    }
-
-    @POST
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @Produces(CustomMediaType.APPLICATION_DOCUMENT_RECEIPT_JSON)
-    @PreAuthorize("hasRole('CLIENT')")
-    public Response uploadReceipt(@Valid @BeanParam final DocumentForm form) {
-        return uploadDocument(form, false);
-    }
-
-    private Response uploadDocument(@Valid @BeanParam final DocumentForm form, boolean isPublic) {
+    @Produces(CustomMediaType.APPLICATION_DOCUMENT_JSON)
+    @PreAuthorize("(#form.isPublic and (hasRole('COMPANY_PENDING') or hasRole('COMPANY_UNVERIFIED') or hasRole('COMPANY_VERIFIED'))) or (!#form.isPublic and hasRole('CLIENT'))")
+    public Response uploadDocument(@Valid @BeanParam final DocumentForm form) {
         final String fileName = form.getFormDataBodyPart().getContentDisposition().getFileName();
         final String fileType = form.getFormDataBodyPart().getMediaType().toString();
+        final boolean isPublic = form.getIsPublic();
 
         if (isPublic) {
             if (!isImageType(fileType))

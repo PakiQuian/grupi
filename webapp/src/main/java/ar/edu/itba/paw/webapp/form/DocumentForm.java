@@ -19,6 +19,10 @@ public class DocumentForm {
     @FormDataParam("document")
     private byte[] bytes;
 
+    @NotNull
+    @FormDataParam("isPublic")
+    private Boolean isPublic;
+
     public FormDataBodyPart getFormDataBodyPart() {
         return formDataBodyPart;
     }
@@ -33,6 +37,14 @@ public class DocumentForm {
 
     public void setBytes(byte[] bytes) {
         this.bytes = bytes;
+    }
+
+    public Boolean getIsPublic() {
+        return isPublic;
+    }
+
+    public void setIsPublic(Boolean isPublic) {
+        this.isPublic = isPublic;
     }
 
 }
