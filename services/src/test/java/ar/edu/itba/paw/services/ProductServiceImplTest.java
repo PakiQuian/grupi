@@ -186,6 +186,9 @@ public class ProductServiceImplTest {
     public void testDeleteProductSuccessfully() {
         int productId = 1;
         Product product = Mockito.mock(Product.class);
+        Company company = Mockito.mock(Company.class);
+        User owner = Mockito.mock(User.class);
+        Category category = Mockito.mock(Category.class);
         Pool pool1 = Mockito.mock(Pool.class);
         Pool pool2 = Mockito.mock(Pool.class);
         Set<Pool> pools = new HashSet<>(Arrays.asList(pool1, pool2));
@@ -194,13 +197,16 @@ public class ProductServiceImplTest {
         Mockito.when(pool2.getId()).thenReturn(20);
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
         Mockito.when(product.getPools()).thenReturn(pools);
+        Mockito.when(product.getCompany()).thenReturn(company);
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.when(product.getCategory()).thenReturn(category);
 
         productService.delete(productId);
 
         Mockito.verify(poolService, Mockito.times(1)).delete(10);
         Mockito.verify(poolService, Mockito.times(1)).delete(20);
         Mockito.verify(productDao, Mockito.times(1)).delete(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductDeletedEmail(Mockito.eq(product), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendProductDeletedEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any());
     }
 
     @Test

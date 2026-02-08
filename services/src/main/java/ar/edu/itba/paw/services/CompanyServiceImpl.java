@@ -42,7 +42,11 @@ public class CompanyServiceImpl implements CompanyService {
             throw new InvalidDocumentVisibilityException();
         }
         final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
-        emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
+        emailService.sendCompanyRegisterEmail(
+                company,
+                company.getOwner(),
+                LocaleContextHolder.getLocale()
+        );
         return company;
     }
 

@@ -84,7 +84,12 @@ public class ProductServiceImpl implements ProductService {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
         product.getPools().forEach(pool -> poolService.delete(pool.getId()));
         productDao.delete(id);
-        emailService.sendProductDeletedEmail(product, LocaleContextHolder.getLocale());
+        emailService.sendProductDeletedEmail(
+                product.getCompany().getOwner(),
+                product,
+                product.getCategory(),
+                LocaleContextHolder.getLocale()
+        );
     }
 
     @Transactional(readOnly = true)

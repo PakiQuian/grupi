@@ -7,10 +7,7 @@ import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
-import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -19,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class PoolServiceImpl implements PoolService {
@@ -92,39 +88,52 @@ public class PoolServiceImpl implements PoolService {
         final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
         poolDao.setStatus(id, status);
 
+        final Product product = pool.getProduct();
+        final Company company = product.getCompany();
+
         switch (status) {
             case DELIVERING: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolStartsDeliveringEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolStartsDeliveringEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case FINISHED: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolFinishedEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolFinishedEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case CANCELLED: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolCancelledEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolCancelledEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
         }
-    }
-
-    private void preloadPoolRequests(final Pool pool) {
-        if (pool == null)
-            return;
-        final Set<Request> requests = pool.getRequests();
-        if (requests == null)
-            return;
-        requests.forEach(r -> {
-            r.getId();
-            if (r.getUser() != null) {
-                r.getUser().getEmail();
-            }
-        });
     }
 
 }

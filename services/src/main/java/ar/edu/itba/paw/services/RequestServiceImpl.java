@@ -10,10 +10,7 @@ import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -21,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -45,7 +41,14 @@ public class RequestServiceImpl implements RequestService {
         final int poolId = UriUtils.extractIdFromUri(poolUri);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Request request = requestDao.create(quantity, user, pool);
-        emailService.sendRequestMadeEmail(request, LocaleContextHolder.getLocale());
+        emailService.sendRequestMadeEmail(
+                user,
+                request,
+                pool,
+                pool.getProduct(),
+                pool.getLocation(),
+                LocaleContextHolder.getLocale()
+        );
         return request;
     }
 
@@ -86,7 +89,15 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(final int id) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        emailService.sendRequestDeletedEmail(request, LocaleContextHolder.getLocale());
+        final Pool pool = request.getPool();
+        emailService.sendRequestDeletedEmail(
+                request.getUser(),
+                request,
+                pool,
+                pool.getProduct(),
+                pool.getLocation(),
+                LocaleContextHolder.getLocale()
+        );
         requestDao.delete(id);
     }
 
@@ -97,20 +108,58 @@ public class RequestServiceImpl implements RequestService {
         final Request.Status oldStatus = request.getStatus();
         requestDao.setStatus(id, status);
 
+        final Pool pool = request.getPool();
+        final Product product = pool.getProduct();
+
         switch (status) {
             case ACCEPTED: {
-                preloadPoolRequests(request.getPool());
-                emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestAcceptedEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        product,
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
+
+                if (pool.getAcceptedRequestsSum() < pool.getMinQuantity() &&
+                        pool.getAcceptedRequestsSum() + request.getQuantity() >= pool.getMinQuantity()) {
+                    final Company company = product.getCompany();
+                    emailService.sendPoolFullEmail(
+                            pool,
+                            product,
+                            company,
+                            company.getOwner(),
+                            pool.getRequests().stream().filter(r -> r.getStatus() == Request.Status.ACCEPTED).map(Request::getUser).toList(),
+                            product.getCategory(),
+                            pool.getLocation(),
+                            LocaleContextHolder.getLocale()
+                    );
+                }
             }
             break;
 
             case REJECTED: {
-                emailService.sendRequestRejectedEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestRejectedEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        pool.getProduct(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case DELIVERED: {
-                emailService.sendRequestDeliveredEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestDeliveredEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        pool.getProduct(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
         }
@@ -146,20 +195,6 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
         return requestDao.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
-    }
-
-    private void preloadPoolRequests(final Pool pool) {
-        if (pool == null)
-            return;
-        final Set<Request> requests = pool.getRequests();
-        if (requests == null)
-            return;
-        requests.forEach(r -> {
-            r.getId();
-            if (r.getUser() != null) {
-                r.getUser().getEmail();
-            }
-        });
     }
 
 }
