@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
-import ar.edu.itba.paw.interfaces.exception.InvalidBlockLevelException;
-import ar.edu.itba.paw.interfaces.exception.InvalidLanguageException;
-import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
@@ -115,11 +112,11 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void resendValidationEmail(final int id) {
-        final Optional<User> user = userDao.findById(id);
-        if (user.isEmpty() || user.get().isValidated())
-            return;
-        userDao.updateValidationToken(user.get().getId(), generateToken(24));
-        emailService.sendValidationTokenEmail(user.get(), LocaleContextHolder.getLocale());
+        final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
+        if (user.isValidated())
+            throw new UserAlreadyValidatedException();
+        userDao.updateValidationToken(user.getId(), generateToken(24));
+        emailService.sendValidationTokenEmail(user, LocaleContextHolder.getLocale());
     }
 
     @Transactional
