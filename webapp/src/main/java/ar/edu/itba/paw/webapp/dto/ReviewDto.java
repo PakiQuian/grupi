@@ -95,6 +95,17 @@ public class ReviewDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ReviewDto reviewDto = (ReviewDto) o;
+        return id == reviewDto.id && Double.compare(reviewDto.rating, rating) == 0 &&
+                Objects.equals(description, reviewDto.description) && Objects.equals(createdAt, reviewDto.createdAt) &&
+                Objects.equals(selfUri, reviewDto.selfUri) && Objects.equals(reviewerUri, reviewDto.reviewerUri) &&
+                Objects.equals(productUri, reviewDto.productUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, rating, description, createdAt, selfUri, reviewerUri, productUri);
     }

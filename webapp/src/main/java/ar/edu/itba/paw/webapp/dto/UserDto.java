@@ -204,6 +204,22 @@ public class UserDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        UserDto userDto = (UserDto) o;
+        return id == userDto.id && isCompany == userDto.isCompany && validated == userDto.validated &&
+                admin == userDto.admin && blockLevel == userDto.blockLevel && hasReports == userDto.hasReports &&
+                isBlocked == userDto.isBlocked && Objects.equals(email, userDto.email) &&
+                Objects.equals(firstName, userDto.firstName) && Objects.equals(lastName, userDto.lastName) &&
+                Objects.equals(blockedUntil, userDto.blockedUntil) &&
+                Objects.equals(preferredLanguage, userDto.preferredLanguage) &&
+                Objects.equals(selfUri, userDto.selfUri) && Objects.equals(locationUri, userDto.locationUri) &&
+                Objects.equals(companyUri, userDto.companyUri) && Objects.equals(requestsUri, userDto.requestsUri) &&
+                Objects.equals(reportsUri, userDto.reportsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, email, firstName, lastName, isCompany, validated, admin, blockLevel, blockedUntil, preferredLanguage, hasReports, isBlocked, selfUri, locationUri, companyUri, requestsUri, reportsUri);
     }

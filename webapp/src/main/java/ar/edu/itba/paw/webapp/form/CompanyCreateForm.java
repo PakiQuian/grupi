@@ -31,6 +31,7 @@ public class CompanyCreateForm {
     private String cbu;
 
     @NotNull
+    @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String imageUri;
 
     public String getName() {

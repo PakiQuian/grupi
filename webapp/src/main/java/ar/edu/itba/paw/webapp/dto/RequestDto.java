@@ -122,6 +122,18 @@ public class RequestDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        RequestDto that = (RequestDto) o;
+        return id == that.id && quantity == that.quantity && status == that.status &&
+                Objects.equals(total, that.total) && Objects.equals(selfUri, that.selfUri) &&
+                Objects.equals(downPaymentUri, that.downPaymentUri) &&
+                Objects.equals(finalPaymentUri, that.finalPaymentUri) && Objects.equals(userUri, that.userUri) &&
+                Objects.equals(poolUri, that.poolUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, status, quantity, total, selfUri, downPaymentUri, finalPaymentUri, userUri, poolUri);
     }

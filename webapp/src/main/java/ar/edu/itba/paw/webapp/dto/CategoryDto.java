@@ -94,6 +94,16 @@ public class CategoryDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CategoryDto that = (CategoryDto) o;
+        return id == that.id && productsCount == that.productsCount && poolsCount == that.poolsCount &&
+                Objects.equals(name, that.name) && Objects.equals(iconName, that.iconName) &&
+                Objects.equals(selfUri, that.selfUri) && Objects.equals(productsUri, that.productsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, name, iconName, productsCount, poolsCount, selfUri, productsUri);
     }

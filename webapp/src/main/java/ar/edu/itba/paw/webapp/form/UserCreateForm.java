@@ -28,6 +28,7 @@ public class UserCreateForm {
     private String lastName;
 
     @NotNull
+    @Pattern(regexp = "^.*/api/locations/\\d+$")
     private String locationUri;
 
     @NotNull

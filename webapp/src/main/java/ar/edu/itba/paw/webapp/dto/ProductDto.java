@@ -170,6 +170,20 @@ public class ProductDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ProductDto that = (ProductDto) o;
+        return id == that.id && Double.compare(that.price, price) == 0 && active == that.active &&
+                Double.compare(that.rating, rating) == 0 && canDelete == that.canDelete &&
+                Objects.equals(name, that.name) && Objects.equals(description, that.description) &&
+                Objects.equals(ratings, that.ratings) && Objects.equals(selfUri, that.selfUri) &&
+                Objects.equals(imageUri, that.imageUri) && Objects.equals(companyUri, that.companyUri) &&
+                Objects.equals(categoryUri, that.categoryUri) && Objects.equals(poolsUri, that.poolsUri) &&
+                Objects.equals(reviewsUri, that.reviewsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, name, description, price, active, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }

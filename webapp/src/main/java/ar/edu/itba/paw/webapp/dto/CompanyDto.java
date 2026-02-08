@@ -139,6 +139,18 @@ public class CompanyDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CompanyDto that = (CompanyDto) o;
+        return id == that.id && validated == that.validated && Objects.equals(name, that.name) &&
+                Objects.equals(address, that.address) && Objects.equals(email, that.email) &&
+                Objects.equals(phone, that.phone) && Objects.equals(cbu, that.cbu) &&
+                Objects.equals(selfUri, that.selfUri) && Objects.equals(imageUri, that.imageUri) &&
+                Objects.equals(ownerUri, that.ownerUri) && Objects.equals(productsUri, that.productsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, name, address, email, phone, validated, cbu, selfUri, imageUri, ownerUri, productsUri);
     }

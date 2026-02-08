@@ -21,6 +21,7 @@ public class CompanyPatchForm {
     @Pattern(regexp = "\\d{1,22}")
     private String cbu;
 
+    @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String imageUri;
 
     private Boolean validated;

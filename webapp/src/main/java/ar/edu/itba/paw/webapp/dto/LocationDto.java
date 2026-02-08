@@ -84,6 +84,16 @@ public class LocationDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        LocationDto that = (LocationDto) o;
+        return id == that.id && poolsCount == that.poolsCount && Objects.equals(name, that.name) &&
+                Objects.equals(selfUri, that.selfUri) && Objects.equals(usersUri, that.usersUri) &&
+                Objects.equals(poolsUri, that.poolsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, name, poolsCount, selfUri, usersUri, poolsUri);
     }

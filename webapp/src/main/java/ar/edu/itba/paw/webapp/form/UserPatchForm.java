@@ -11,6 +11,7 @@ public class UserPatchForm {
     @Size(min = 1, max = 30)
     private String lastName;
 
+    @Pattern(regexp = "^.*/api/locations/\\d+$")
     private String locationUri;
 
     @Size(min = 8, max = 100)

@@ -106,7 +106,11 @@ public class RequestsStatsDto {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RequestsStatsDto that = (RequestsStatsDto) o;
-        return pendingCount == that.pendingCount && pendingSum == that.pendingSum && acceptedCount == that.acceptedCount && acceptedSum == that.acceptedSum && rejectedCount == that.rejectedCount && deliveredCount == that.deliveredCount && deliveredSum == that.deliveredSum && acceptedOrDeliveredSum == that.acceptedOrDeliveredSum && productsCount == that.productsCount;
+        return pendingCount == that.pendingCount && pendingSum == that.pendingSum &&
+                acceptedCount == that.acceptedCount && acceptedSum == that.acceptedSum &&
+                rejectedCount == that.rejectedCount && deliveredCount == that.deliveredCount &&
+                deliveredSum == that.deliveredSum && acceptedOrDeliveredSum == that.acceptedOrDeliveredSum &&
+                productsCount == that.productsCount;
     }
 
     @Override
