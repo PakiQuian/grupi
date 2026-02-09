@@ -13,6 +13,8 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.ProductCreateForm;
 import ar.edu.itba.paw.webapp.form.ProductPatchForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -26,6 +28,8 @@ import java.util.List;
 @Path("/api/products")
 @Component
 public class ProductController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductController.class);
 
     @Context
     private UriInfo uriInfo;
@@ -90,6 +94,7 @@ public class ProductController {
             throw new CompanyNotValidatedException();
 
         final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), company, form.getCategoryUri());
+        LOGGER.info("Product created: {}", product.getId());
         return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
     }
 
@@ -98,10 +103,13 @@ public class ProductController {
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
     @PreAuthorize("@accessValidator.canUpdateProduct(#productId, #form)")
     public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
-        if (form.getActive() != null && !form.getActive())
+        if (form.getActive() != null && !form.getActive()) {
             productService.retire(productId);
-        else
+            LOGGER.info("Product retired: {}", productId);
+        } else {
             productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
+            LOGGER.info("Product updated: {}", productId);
+        }
         return Response.noContent().build();
     }
 

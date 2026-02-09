@@ -9,6 +9,8 @@ import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -27,6 +29,8 @@ import java.util.Random;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private static final int BLOCK_LEVEL_1_DURATION = 7 * 24 * 60 * 60; // 1 semana
     private static final int BLOCK_LEVEL_2_DURATION = 2 * BLOCK_LEVEL_1_DURATION; // 2 semanas
@@ -53,6 +57,7 @@ public class UserServiceImpl implements UserService {
         final String lang = ("es".equals(preferredLanguage) || "en".equals(preferredLanguage)) ? preferredLanguage : "en";
         final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null, lang);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
+        LOGGER.info("User created: {} (email: {}, isCompany: {})", user.getId(), email, isCompany);
         return user;
     }
 
@@ -91,6 +96,7 @@ public class UserServiceImpl implements UserService {
                 default -> throw new InvalidBlockLevelException();
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
+            LOGGER.info("User {} blocked: level {}", id, blockLevel);
         }
     }
 
@@ -111,6 +117,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void validateAccount(final int id) {
         userDao.validateAccount(id);
+        LOGGER.info("User account validated: {}", id);
     }
 
     @Transactional
@@ -131,6 +138,7 @@ public class UserServiceImpl implements UserService {
             return;
         userDao.updatePasswordToken(user.get().getId(), generateToken(1));
         emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
+        LOGGER.info("Password reset token sent for user: {}", email);
     }
 
     @Transactional(readOnly = true)

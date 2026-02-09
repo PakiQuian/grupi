@@ -14,6 +14,8 @@ import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -24,6 +26,8 @@ import java.util.Optional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductServiceImpl.class);
 
     private final ProductDao productDao;
     private final DocumentService documentService;
@@ -50,7 +54,9 @@ public class ProductServiceImpl implements ProductService {
         }
         final int categoryId = UriUtils.extractIdFromUri(categoryUri);
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
-        return productDao.create(name, description, price, image, company, category);
+        final Product product = productDao.create(name, description, price, image, company, category);
+        LOGGER.info("Product created: {} (company: {})", product.getId(), company.getId());
+        return product;
     }
 
     @Transactional
@@ -76,6 +82,7 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productDao.edit(id, finalName, finalDescription, finalPrice, finalImage, finalCategory);
+        LOGGER.info("Product edited: {}", id);
     }
 
     @Transactional
@@ -94,6 +101,7 @@ public class ProductServiceImpl implements ProductService {
                 product.getCategory(),
                 LocaleContextHolder.getLocale()
         );
+        LOGGER.info("Product retired: {}", id);
     }
 
     @Transactional(readOnly = true)

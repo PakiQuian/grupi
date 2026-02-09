@@ -8,6 +8,8 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Report;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,8 @@ import java.util.Optional;
 
 @Service
 public class ReportServiceImpl implements ReportService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ReportServiceImpl.class);
 
     private final ReportDao reportDao;
 
@@ -32,7 +36,9 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public Report create(final String description, final Company company, final int userId) {
         final User user = userService.findById(userId).orElseThrow(UserNotFoundException::new);
-        return reportDao.create(description, new Date(), true, company, user);
+        final Report report = reportDao.create(description, new Date(), true, company, user);
+        LOGGER.info("Report created: {} (company: {}, user: {})", report.getId(), company.getId(), userId);
+        return report;
     }
 
     @Transactional(readOnly = true)

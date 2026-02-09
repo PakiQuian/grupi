@@ -4,6 +4,8 @@ import ar.edu.itba.paw.webapp.auth.AuthUser;
 import ar.edu.itba.paw.webapp.auth.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -23,6 +25,8 @@ import java.io.IOException;
 @Component
 @Order(2)
 public class BearerAuthorizationFilter extends OncePerRequestFilter {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(BearerAuthorizationFilter.class);
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailService;
@@ -51,10 +55,12 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 String token = authHeader.substring(7);
                 validateAndSetAuthentication(token, response);
             } catch (JwtException e) {
+                LOGGER.error("JWT validation failed", e);
                 SecurityContextHolder.clearContext();
                 authenticationEntryPoint.commence(request, response, new BadCredentialsException("Invalid authentication token", e));
                 return;
             } catch (Exception e) {
+                LOGGER.error("Authentication error", e);
                 SecurityContextHolder.clearContext();
             }
         }
@@ -80,6 +86,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 response.setHeader("X-Grupi-Access-Token", newAccessToken);
                 response.setHeader("X-Grupi-Refresh-Token", newRefreshToken);
                 response.setHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
+                LOGGER.info("Token refreshed for user: {}", userDetails.getUsername());
                 return;
             } catch (Exception e2) {
                 throw new JwtException("Invalid token");

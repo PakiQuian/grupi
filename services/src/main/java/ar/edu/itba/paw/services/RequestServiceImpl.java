@@ -9,6 +9,8 @@ import ar.edu.itba.paw.interfaces.service.RequestService;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import java.util.Optional;
 
 @Service
 public class RequestServiceImpl implements RequestService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestServiceImpl.class);
 
     private final RequestDao requestDao;
     private final PoolService poolService;
@@ -46,6 +50,7 @@ public class RequestServiceImpl implements RequestService {
                 pool.getLocation(),
                 LocaleContextHolder.getLocale()
         );
+        LOGGER.info("Request created: {} (user: {}, pool: {})", request.getId(), user.getId(), poolId);
         return request;
     }
 
@@ -96,6 +101,7 @@ public class RequestServiceImpl implements RequestService {
                 LocaleContextHolder.getLocale()
         );
         requestDao.delete(id);
+        LOGGER.info("Request deleted: {}", id);
     }
 
     @Transactional
@@ -161,6 +167,7 @@ public class RequestServiceImpl implements RequestService {
             break;
         }
 
+        LOGGER.info("Request status changed: {} (old: {}, new: {})", id, oldStatus, status);
         return oldStatus;
     }
 

@@ -50,7 +50,6 @@ public class ConditionalCacheFilter implements ContainerResponseFilter {
     }
 
     private String buildEtagForObject(Object item) {
-        // TODO: revisar si hacemos un serialize con el formato del MIME-Type y calculamos el MD5 a partir de eso, o si con el hashCode del objeto alcanza
         String serialized = String.valueOf(item.hashCode());
         return generateEtagHash(serialized);
     }

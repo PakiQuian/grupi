@@ -5,6 +5,8 @@ import ar.edu.itba.paw.interfaces.exception.InvalidDocumentFileTypeException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.webapp.form.DocumentForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -17,6 +19,8 @@ import javax.ws.rs.core.*;
 @Path("/api/documents")
 @Component
 public class DocumentController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(DocumentController.class);
 
     @Context
     private UriInfo uriInfo;
@@ -57,6 +61,7 @@ public class DocumentController {
         }
 
         final Document document = documentService.create(fileName, fileType, form.getBytes(), isPublic);
+        LOGGER.info("Document uploaded: {} (public: {})", document.getId(), isPublic);
         return Response.created(uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(document.getId())).build()).build();
     }
 

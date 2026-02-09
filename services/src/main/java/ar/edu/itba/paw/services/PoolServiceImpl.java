@@ -10,6 +10,8 @@ import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -20,6 +22,8 @@ import java.util.Optional;
 
 @Service
 public class PoolServiceImpl implements PoolService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PoolServiceImpl.class);
 
     private final PoolDao poolDao;
     private final RequestDao requestDao;
@@ -45,7 +49,9 @@ public class PoolServiceImpl implements PoolService {
         final Product product = productService.findById(productId).orElseThrow(ProductNotFoundException::new);
         final int locationId = UriUtils.extractIdFromUri(locationUri);
         final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
-        return poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
+        final Pool pool = poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
+        LOGGER.info("Pool created: {} (product: {})", pool.getId(), productId);
+        return pool;
     }
 
     @Transactional
@@ -141,6 +147,8 @@ public class PoolServiceImpl implements PoolService {
             }
             break;
         }
+
+        LOGGER.info("Pool status changed: {} (new status: {})", id, status);
     }
 
 }

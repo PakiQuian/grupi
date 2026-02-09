@@ -12,6 +12,8 @@ import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,8 @@ import java.util.Optional;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CompanyServiceImpl.class);
 
     private final CompanyDao companyDao;
     private final DocumentService documentService;
@@ -47,6 +51,7 @@ public class CompanyServiceImpl implements CompanyService {
                 company.getOwner(),
                 LocaleContextHolder.getLocale()
         );
+        LOGGER.info("Company created: {} (owner: {})", company.getId(), owner.getId());
         return company;
     }
 
@@ -71,6 +76,7 @@ public class CompanyServiceImpl implements CompanyService {
         boolean finalValidated = company.isValidated();
         if (validated != null && validated && !company.isValidated()) {
             finalValidated = true;
+            LOGGER.info("Company validated: {}", id);
         }
 
         companyDao.edit(id, finalAddress, finalEmail, finalPhone, finalValidated, finalCbu, finalImage);

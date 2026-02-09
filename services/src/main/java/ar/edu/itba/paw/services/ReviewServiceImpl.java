@@ -9,6 +9,8 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,8 @@ import java.util.Optional;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ReviewServiceImpl.class);
 
     private final ReviewDao reviewDao;
 
@@ -32,7 +36,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public Review create(final User reviewer, final int productId, final String description, final double rating) {
         final Product product = productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        return reviewDao.create(reviewer, product, description, rating);
+        final Review review = reviewDao.create(reviewer, product, description, rating);
+        LOGGER.info("Review created: {} (product: {}, user: {})", review.getId(), productId, reviewer.getId());
+        return review;
     }
 
     @Transactional
@@ -42,12 +48,14 @@ public class ReviewServiceImpl implements ReviewService {
         final String finalDescription = description != null ? description : review.getDescription();
         final double finalRating = rating != null ? rating : review.getRating();
         reviewDao.edit(id, finalDescription, finalRating);
+        LOGGER.info("Review edited: {}", id);
     }
 
     @Transactional
     @Override
     public void delete(final int id) {
         reviewDao.delete(id);
+        LOGGER.info("Review deleted: {}", id);
     }
 
     @Transactional(readOnly = true)
