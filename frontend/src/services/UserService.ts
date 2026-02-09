@@ -2,6 +2,7 @@ import type { CachedListResponse } from '@/models/Http';
 import api from './api';
 import { parseLinkHeader } from '@/utils/pagination';
 import type { User } from '@/models';
+import { decodeAndValidateJwt, extractRole } from '@/utils/jwtUtils';
 
 export interface LoginCredentials {
   email: string;
@@ -53,33 +54,9 @@ export interface RecoverPasswordData {
   password: string;
 }
 
-interface JwtPayload {
-  userId: number;
-  role: string | string[];
-  sub: string;
-  iat: number;
-  exp: number;
-}
-
 export interface UserListParams {}
 
 export class UserService {
-  private decodeJwt(token: string): JwtPayload {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join(''),
-      );
-      return JSON.parse(jsonPayload);
-    } catch (error) {
-      throw new Error('Invalid JWT token format');
-    }
-  }
-
   async authenticate(credentials: LoginCredentials, skip401Handler = false): Promise<{
     accessToken: string;
     refreshToken: string;
@@ -106,14 +83,8 @@ export class UserService {
       throw new Error('Authentication failed: Missing required headers');
     }
 
-    const payload = this.decodeJwt(accessToken);
-
-    let role: string;
-    if (Array.isArray(payload.role)) {
-      role = payload.role[0];
-    } else {
-      role = payload.role;
-    }
+    const payload = decodeAndValidateJwt(accessToken);
+    const role = extractRole(payload);
 
     let accountValidated: boolean | undefined = undefined;
     if (accountValidatedHeader === 'true') {
