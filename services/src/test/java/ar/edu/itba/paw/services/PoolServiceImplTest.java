@@ -165,41 +165,6 @@ public class PoolServiceImplTest {
         Mockito.verify(poolDao, Mockito.never()).setStatus(Mockito.anyInt(), Mockito.any());
     }
 
-    // Tests for delete
-    @Test
-    public void testDeletePoolSuccessfully() {
-        int poolId = 1;
-        Pool pool = Mockito.mock(Pool.class);
-        Request request1 = Mockito.mock(Request.class);
-        Request request2 = Mockito.mock(Request.class);
-        Set<Request> requests = new HashSet<>(Arrays.asList(request1, request2));
-
-        Mockito.when(request1.getId()).thenReturn(1);
-        Mockito.when(request2.getId()).thenReturn(2);
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
-        Mockito.when(pool.getStatus()).thenReturn(Pool.Status.AVAILABLE);
-        Mockito.when(pool.getRequests()).thenReturn(requests);
-        Mockito.when(requestService.setStatus(Mockito.anyInt(), Mockito.eq(Request.Status.REJECTED))).thenReturn(Request.Status.REJECTED);
-        Mockito.doNothing().when(poolDao).setStatus(poolId, Pool.Status.CANCELLED);
-
-        poolService.delete(poolId);
-
-        Mockito.verify(poolDao, Mockito.times(1)).findById(poolId);
-        Mockito.verify(requestService, Mockito.times(2)).setStatus(Mockito.anyInt(), Mockito.eq(Request.Status.REJECTED));
-        Mockito.verify(poolDao, Mockito.times(1)).setStatus(poolId, Pool.Status.CANCELLED);
-    }
-
-    @Test
-    public void testDeleteNonExistentPool() {
-        int poolId = 999;
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(PoolNotFoundException.class, () ->
-                poolService.delete(poolId)
-        );
-        Mockito.verify(poolDao, Mockito.times(1)).findById(poolId);
-    }
-
     // Tests for findById
     @Test
     public void testFindByIdExists() {

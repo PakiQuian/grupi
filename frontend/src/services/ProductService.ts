@@ -104,7 +104,15 @@ export class ProductService {
   }
 
   async delete(id: number): Promise<void> {
-    await api.delete(`/products/${id}`);
+    await api.patch(
+      `/products/${id}`,
+      { active: false },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.product.v1+json',
+        },
+      }
+    );
   }
 }
 

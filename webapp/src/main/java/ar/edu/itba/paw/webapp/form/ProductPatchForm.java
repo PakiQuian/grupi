@@ -24,6 +24,8 @@ public class ProductPatchForm {
     @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String imageUri;
 
+    private Boolean active;
+
     public String getName() {
         return name;
     }
@@ -63,5 +65,14 @@ public class ProductPatchForm {
     public void setImageUri(String imageUri) {
         this.imageUri = imageUri;
     }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
 }
 

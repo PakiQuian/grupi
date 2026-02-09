@@ -12,7 +12,7 @@ public interface ProductService {
 
     void edit(final int id, final String name, final String description, final Double price, final String imageUri, final String categoryUri);
 
-    void delete(final int id);
+    void retire(final int id);
 
     Optional<Product> findById(final int id);
 

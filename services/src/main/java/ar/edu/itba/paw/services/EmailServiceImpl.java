@@ -182,14 +182,14 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void sendProductDeletedEmail(final User to, final Product product, final Category category, final Locale locale) {
+    public void sendProductRetiredEmail(final User to, final Product product, final Category category, final Locale locale) {
         final Map<String, Object> mailVariables = new HashMap<>();
         mailVariables.put("productName", product.getName());
         final Locale ownerLocale = resolveLocale(to, locale);
         mailVariables.put("productCategory", resolveCategoryName(category, ownerLocale));
         mailVariables.put("productPrice", product.getPrice());
-        final String subject = messageSource.getMessage("email.product.deleted.subject", null, ownerLocale);
-        sendEmail(to.getEmail(), subject, "productDeleted.html", mailVariables, ownerLocale);
+        final String subject = messageSource.getMessage("email.product.retired.subject", null, ownerLocale);
+        sendEmail(to.getEmail(), subject, "productRetired.html", mailVariables, ownerLocale);
     }
 
     private Map<String, Object> getRequestMailVariables(final Request request, final Pool pool, final Product product, final Location location, final Locale locale) {

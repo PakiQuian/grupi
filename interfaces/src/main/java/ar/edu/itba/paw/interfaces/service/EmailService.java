@@ -33,6 +33,6 @@ public interface EmailService {
 
     void sendPoolCancelledEmail(final Pool pool, final Product product, final Company company, final User owner, final List<User> requesters, final Category category, final Location location, final Locale locale);
 
-    void sendProductDeletedEmail(final User to, final Product product, final Category category, final Locale locale);
+    void sendProductRetiredEmail(final User to, final Product product, final Category category, final Locale locale);
 
 }

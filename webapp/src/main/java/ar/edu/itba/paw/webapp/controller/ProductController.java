@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.CompanyInfoNotFilledException;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotValidatedException;
-import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
@@ -15,6 +14,7 @@ import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.ProductCreateForm;
 import ar.edu.itba.paw.webapp.form.ProductPatchForm;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -96,16 +96,12 @@ public class ProductController {
     @PATCH
     @Path("/{product_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
+    @PreAuthorize("@accessValidator.canUpdateProduct(#productId, #form)")
     public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
-        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
-        return Response.noContent().build();
-    }
-
-    @DELETE
-    @Path("/{product_id:\\d+}")
-    public Response deleteProduct(@PathParam("product_id") final int productId) {
-        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        productService.delete(productId);
+        if (form.getActive() != null && !form.getActive())
+            productService.retire(productId);
+        else
+            productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
         return Response.noContent().build();
     }
 

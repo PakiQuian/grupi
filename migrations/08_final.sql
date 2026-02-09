@@ -19,3 +19,5 @@ UPDATE requests SET status = (
         WHEN status = '3' THEN 'DELIVERED'
     END
 );
+
+INSERT INTO migrations (id) VALUES (8);

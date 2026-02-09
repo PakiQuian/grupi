@@ -50,6 +50,19 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
+    public void rejectPendingRequests(final int productId) {
+        final Query query = entityManager.createNativeQuery(
+                "UPDATE requests SET status = :request_status_set " +
+                        "WHERE pool_id IN (SELECT id FROM pools WHERE product_id = :product_id) " +
+                        "AND status = :request_status"
+        );
+        query.setParameter("request_status_set", Request.Status.REJECTED.name());
+        query.setParameter("product_id", productId);
+        query.setParameter("request_status", Request.Status.PENDING.name());
+        query.executeUpdate();
+    }
+
+    @Override
     public Optional<Request> findById(int id) {
         return Optional.ofNullable(entityManager.find(Request.class, id));
     }

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
+import ar.edu.itba.paw.interfaces.exception.InvalidProductRetirementException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
 import ar.edu.itba.paw.models.db.*;
@@ -17,6 +18,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.*;
+import java.util.Locale;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ProductServiceImplTest {
@@ -181,42 +183,93 @@ public class ProductServiceImplTest {
         );
     }
 
-    // Tests for delete
+    // Tests for retire
     @Test
-    public void testDeleteProductSuccessfully() {
+    public void testRetireProductSuccessfully() {
         int productId = 1;
         Product product = Mockito.mock(Product.class);
         Company company = Mockito.mock(Company.class);
         User owner = Mockito.mock(User.class);
         Category category = Mockito.mock(Category.class);
-        Pool pool1 = Mockito.mock(Pool.class);
-        Pool pool2 = Mockito.mock(Pool.class);
-        Set<Pool> pools = new HashSet<>(Arrays.asList(pool1, pool2));
 
-        Mockito.when(pool1.getId()).thenReturn(10);
-        Mockito.when(pool2.getId()).thenReturn(20);
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getPools()).thenReturn(pools);
+        Mockito.when(product.getCanRetire()).thenReturn(true);
         Mockito.when(product.getCompany()).thenReturn(company);
         Mockito.when(company.getOwner()).thenReturn(owner);
         Mockito.when(product.getCategory()).thenReturn(category);
 
-        productService.delete(productId);
+        productService.retire(productId);
 
-        Mockito.verify(poolService, Mockito.times(1)).delete(10);
-        Mockito.verify(poolService, Mockito.times(1)).delete(20);
-        Mockito.verify(productDao, Mockito.times(1)).delete(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductDeletedEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any());
+        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
+        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
     }
 
     @Test
-    public void testDeleteNonExistentProduct() {
+    public void testRetireNonExistentProduct() {
         int productId = 999;
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
 
         Assert.assertThrows(ProductNotFoundException.class, () ->
-                productService.delete(productId)
+                productService.retire(productId)
         );
+    }
+
+    @Test
+    public void testRetireProductWithNonRetirableStatus() {
+        int productId = 1;
+        Product product = Mockito.mock(Product.class);
+
+        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
+        Mockito.when(product.getCanRetire()).thenReturn(false);
+
+        Assert.assertThrows(InvalidProductRetirementException.class, () ->
+                productService.retire(productId)
+        );
+        Mockito.verify(poolService, Mockito.never()).cancelAvailablePoolsAndRejectRequests(Mockito.anyInt());
+        Mockito.verify(productDao, Mockito.never()).retire(Mockito.anyInt());
+    }
+
+    @Test
+    public void testRetireProductWithFinishedPoolsOnly() {
+        int productId = 1;
+        Product product = Mockito.mock(Product.class);
+        Company company = Mockito.mock(Company.class);
+        User owner = Mockito.mock(User.class);
+        Category category = Mockito.mock(Category.class);
+
+        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
+        Mockito.when(product.getCanRetire()).thenReturn(true);
+        Mockito.when(product.getCompany()).thenReturn(company);
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.when(product.getCategory()).thenReturn(category);
+
+        productService.retire(productId);
+
+        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
+        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
+    }
+
+    @Test
+    public void testRetireProductWithMixedAllowedPoolStates() {
+        int productId = 1;
+        Product product = Mockito.mock(Product.class);
+        Company company = Mockito.mock(Company.class);
+        User owner = Mockito.mock(User.class);
+        Category category = Mockito.mock(Category.class);
+
+        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
+        Mockito.when(product.getCanRetire()).thenReturn(true);
+        Mockito.when(product.getCompany()).thenReturn(company);
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.when(product.getCategory()).thenReturn(category);
+
+        productService.retire(productId);
+
+        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
+        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
     }
 
     // Tests for findById
@@ -274,14 +327,14 @@ public class ProductServiceImplTest {
         int page = 0;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
         Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
     }
 
     @Test
@@ -289,13 +342,13 @@ public class ProductServiceImplTest {
         int page = -5;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
+        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
         Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
 
         Assert.assertNotNull(result);
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
+        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
     }
 
 }

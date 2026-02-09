@@ -11,7 +11,7 @@ public interface PoolService {
 
     void edit(final int id, final Integer minQuantity, final String statusStr);
 
-    void delete(int id);
+    void cancelAvailablePoolsAndRejectRequests(final int productId);
 
     Optional<Pool> findById(final int id);
 

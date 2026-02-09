@@ -164,6 +164,12 @@ public class RequestServiceImpl implements RequestService {
         return oldStatus;
     }
 
+    @Transactional
+    @Override
+    public void rejectPendingRequests(final int productId) {
+        requestDao.rejectPendingRequests(productId);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public Optional<Request> findById(final int id) {

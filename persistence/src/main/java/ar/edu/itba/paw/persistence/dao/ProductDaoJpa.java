@@ -40,7 +40,7 @@ public class ProductDaoJpa implements ProductDao {
     }
 
     @Override
-    public void delete(int id) {
+    public void retire(int id) {
         Product product = entityManager.find(Product.class, id);
         product.setActive(false);
     }

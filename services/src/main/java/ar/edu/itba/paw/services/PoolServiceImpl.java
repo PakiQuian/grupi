@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
@@ -21,14 +22,16 @@ import java.util.Optional;
 public class PoolServiceImpl implements PoolService {
 
     private final PoolDao poolDao;
+    private final RequestDao requestDao;
     private final ProductService productService;
     private final LocationService locationService;
     private final RequestService requestService;
     private final EmailService emailService;
 
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
+    public PoolServiceImpl(final PoolDao poolDao, final RequestDao requestDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
         this.poolDao = poolDao;
+        this.requestDao = requestDao;
         this.productService = productService;
         this.locationService = locationService;
         this.requestService = requestService;
@@ -48,9 +51,8 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public void edit(final int id, final Integer minQuantity, final String statusStr) {
-        if (minQuantity != null) {
+        if (minQuantity != null)
             poolDao.edit(id, minQuantity);
-        }
 
         if (statusStr != null) {
             try {
@@ -64,12 +66,9 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional
     @Override
-    public void delete(final int id) {
-        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
-        if (pool.getStatus() != Pool.Status.AVAILABLE)
-            return;
-        pool.getRequests().forEach(request -> requestService.setStatus(request.getId(), Request.Status.REJECTED));
-        poolDao.setStatus(id, Pool.Status.CANCELLED);
+    public void cancelAvailablePoolsAndRejectRequests(final int productId) {
+        requestService.rejectPendingRequests(productId);
+        poolDao.cancelAvailablePools(productId);
     }
 
     @Transactional(readOnly = true)

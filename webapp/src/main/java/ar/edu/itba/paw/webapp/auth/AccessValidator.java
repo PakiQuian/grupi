@@ -112,16 +112,22 @@ public class AccessValidator {
         return product.isPresent() && user.isPresent() && product.get().getCompany().getId() == user.get().getCompany().getId();
     }
 
-    public boolean canDeleteProduct(final String productId) {
-        final Optional<Product> product = productService.findById(Integer.parseInt(productId));
-        return product.map(Product::getCanDelete).orElse(false);
-    }
-
     public boolean productIsActive(final String productUri) {
         if (productUri == null || productUri.isEmpty())
             return false;
         final Optional<Product> product = productService.findById(UriUtils.extractIdFromUri(productUri));
         return product.isPresent() && product.get().getActive();
+    }
+
+    public boolean canUpdateProduct(final String productId, final ProductPatchForm form) {
+        if (form == null)
+            return true;
+        final Optional<Product> product = productService.findById(Integer.parseInt(productId));
+        if (product.isEmpty() || !product.get().getActive())
+            return false;
+        if (!form.getActive())
+            return product.get().getCanRetire();
+        return true;
     }
 
     public boolean canUpdatePool(final String poolId, final PoolPatchForm form) {

@@ -125,7 +125,7 @@
       <v-card class="delete-dialog-card elevation-12 rounded-xl">
         <div class="delete-dialog__header pa-6">
           <div class="delete-dialog__icon elevation-2">
-            <v-icon color="white" size="36">mdi-delete-alert</v-icon>
+            <v-icon color="white" size="36">mdi-archive-arrow-down</v-icon>
           </div>
           <div class="delete-dialog__header-text">
             <div v-if="productBeingDeleted" class="header-overline">{{ $t('product') }} #{{ productBeingDeleted.product.id }}</div>
@@ -159,7 +159,7 @@
             </div>
           </div>
 
-          <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert-octagram" class="delete-warning">
+          <v-alert type="warning" variant="tonal" density="comfortable" icon="mdi-alert-circle" class="delete-warning">
             {{ $t('delete_product_confirmation') }}
           </v-alert>
         </v-card-text>
@@ -169,8 +169,8 @@
             <v-icon start>mdi-close</v-icon>
             {{ $t('cancel') }}
           </v-btn>
-          <v-btn color="error" variant="flat" :loading="isDeleting" class="delete-dialog__action" @click="confirmDelete">
-            <v-icon start>mdi-delete</v-icon>
+          <v-btn color="warning" variant="flat" :loading="isDeleting" class="delete-dialog__action" @click="confirmDelete">
+            <v-icon start>mdi-archive-arrow-down</v-icon>
             {{ $t('delete') }}
           </v-btn>
         </v-card-actions>
@@ -235,15 +235,13 @@ const {
 
 const activeFilterOptions = [
   { value: 'active', filterValue: true, text: 'product_filter_active', icon: 'mdi-check-circle' },
-  { value: 'deleted', filterValue: false, text: 'product_filter_deleted', icon: 'mdi-delete' },
-  { value: 'all', filterValue: null, text: 'product_filter_all', icon: 'mdi-format-list-bulleted' },
+  { value: 'deleted', filterValue: false, text: 'product_filter_deleted', icon: 'mdi-archive-arrow-down' },
 ];
 
 const currentActiveFilter = computed(() => {
   const activeValue = filters.value.active;
-  if (activeValue === true) return 'active';
   if (activeValue === false) return 'deleted';
-  return 'all';
+  return 'active'; // Default to 'active' for true or null
 });
 
 const activeFilterText = computed(() => {
@@ -434,7 +432,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
   color: #ffffff;
 }
 

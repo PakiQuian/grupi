@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
+import ar.edu.itba.paw.interfaces.exception.InvalidProductRetirementException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
@@ -64,9 +65,8 @@ public class ProductServiceImpl implements ProductService {
         if (imageUri != null) {
             final int documentId = UriUtils.extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-            if (!finalImage.isPublic()) {
+            if (!finalImage.isPublic())
                 throw new InvalidDocumentVisibilityException();
-            }
         }
 
         Category finalCategory = product.getCategory();
@@ -80,11 +80,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Transactional
     @Override
-    public void delete(final int id) {
+    public void retire(final int id) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        product.getPools().forEach(pool -> poolService.delete(pool.getId()));
-        productDao.delete(id);
-        emailService.sendProductDeletedEmail(
+        if (!product.getCanRetire())
+            throw new InvalidProductRetirementException();
+
+        poolService.cancelAvailablePoolsAndRejectRequests(id);
+        productDao.retire(id);
+
+        emailService.sendProductRetiredEmail(
                 product.getCompany().getOwner(),
                 product,
                 product.getCategory(),

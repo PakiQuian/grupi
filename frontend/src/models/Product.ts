@@ -17,7 +17,7 @@ export interface Product {
   active: boolean;
   rating: number;
   ratings: Ratings;
-  canDelete: boolean;
+  canRetire: boolean;
 
   selfUri: string;
   imageUri: string;

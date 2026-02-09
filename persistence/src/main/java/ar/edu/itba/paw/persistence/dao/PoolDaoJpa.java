@@ -42,6 +42,20 @@ public class PoolDaoJpa implements PoolDao {
     }
 
     @Override
+    public void cancelAvailablePools(final int productId) {
+        final Query query = entityManager.createNativeQuery(
+                "UPDATE pools SET status = :pool_status_set " +
+                        "WHERE product_id = :product_id " +
+                        "AND status IN (:pool_status_available, :pool_status_paused)"
+        );
+        query.setParameter("pool_status_set", Pool.Status.CANCELLED.name());
+        query.setParameter("product_id", productId);
+        query.setParameter("pool_status_available", Pool.Status.AVAILABLE.name());
+        query.setParameter("pool_status_paused", Pool.Status.PAUSED.name());
+        query.executeUpdate();
+    }
+
+    @Override
     public Optional<Pool> findById(int id) {
         return Optional.ofNullable(entityManager.find(Pool.class, id));
     }
