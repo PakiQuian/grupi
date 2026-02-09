@@ -100,8 +100,8 @@ public class Request {
         return user;
     }
 
-    public Double getTotal() {
-        return total;
+    public double getTotal() {
+        return total != null ? total : 0.0;
     }
 
 }

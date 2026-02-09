@@ -13,7 +13,7 @@ public class RequestDto {
     private int id;
     private Request.Status status;
     private int quantity;
-    private Double total;
+    private double total;
 
     private URI selfUri;
     private URI downPaymentUri;
