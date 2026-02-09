@@ -117,7 +117,7 @@ public class AccessValidator {
         return product.map(Product::getCanDelete).orElse(false);
     }
 
-    public boolean isActive(final String productUri) {
+    public boolean productIsActive(final String productUri) {
         if (productUri == null || productUri.isEmpty())
             return false;
         final Optional<Product> product = productService.findById(UriUtils.extractIdFromUri(productUri));

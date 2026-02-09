@@ -80,8 +80,16 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
-        return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
+    public Paginator<Pool> filter(final Integer productId, final String search, final String status, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
+        if (status != null) {
+            try {
+                Pool.Status.valueOf(status);
+            } catch (Exception e) {
+                throw new InvalidPoolStatusException();
+            }
+        }
+
+        return poolDao.filter(productId, search, status, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
     }
 
     private void setStatus(final int id, final Pool.Status status) {

@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
-import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
@@ -54,16 +51,16 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional
     @Override
-    public void edit(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri) {
+    public void edit(final int id, final Integer quantity, final String statusStr, final String downPaymentUri, final String finalPaymentUri) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
 
         if (quantity != null) {
             requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
         }
 
-        if (status != null) {
-            final Request.Status newStatus = Request.Status.valueOf(status);
-            setStatus(id, newStatus);
+        if (statusStr != null) {
+            final Request.Status status = Request.Status.valueOf(statusStr);
+            setStatus(id, status);
         }
 
         if (downPaymentUri != null) {
@@ -193,8 +190,24 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
-        return requestDao.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatus, final String requestStatus, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
+        if (poolStatus != null) {
+            try {
+                Pool.Status.valueOf(poolStatus);
+            } catch (Exception e) {
+                throw new InvalidPoolStatusException();
+            }
+        }
+
+        if (requestStatus != null) {
+            try {
+                Request.Status.valueOf(requestStatus);
+            } catch (Exception e) {
+                throw new InvalidRequestStatusException();
+            }
+        }
+
+        return requestDao.filter(search, companyId, productId, poolStatus, requestStatus, poolId, userId, page, orderBy, desc);
     }
 
 }

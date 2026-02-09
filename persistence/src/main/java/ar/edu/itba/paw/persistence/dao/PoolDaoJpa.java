@@ -47,13 +47,13 @@ public class PoolDaoJpa implements PoolDao {
     }
 
     @Override
-    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String order, final boolean desc) {
+    public Paginator<Pool> filter(final Integer productId, final String search, final String status, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT pool.id FROM pools pool ";
         String countQuerySql = "SELECT count(*) FROM pools pool ";
 
         if (order.equals("requested_count")) {
             idsQuerySql = "SELECT pool.id FROM (SELECT p.*, (SELECT COALESCE(SUM(r.quantity), 0) FROM "
-                    + "requests r WHERE r.pool_id = id AND (r.status = 0 OR r.status = 1 OR r.status = 3)) "
+                    + "requests r WHERE r.pool_id = id AND (r.status = 'PENDING' OR r.status = 'ACCEPTED' OR r.status = 'DELIVERED')) "
                     + "productsRequestedCount FROM pools p) pool ";
         }
 
@@ -78,15 +78,8 @@ public class PoolDaoJpa implements PoolDao {
         if (search != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" lower(product.name) LIKE lower(:search) ");
 
-        Integer status = null;
-        if (statusStr != null) {
-            try {
-                status = Pool.Status.valueOf(statusStr).ordinal();
-                where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :status ");
-            } catch (Exception e) {
-                // simplemente no filtrar por status
-            }
-        }
+        if (status != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :status ");
 
         if (companyId != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" product.company_id = :company_id ");

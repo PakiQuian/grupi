@@ -78,7 +78,7 @@ public class PoolController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
-    @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri) and @accessValidator.isActive(#form.productUri)")
+    @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri) and @accessValidator.productIsActive(#form.productUri)")
     public Response createPool(@Valid @NotNull final PoolCreateForm form) {
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductUri(), form.getLocationUri());
         LOGGER.info("Pool created: {}", pool.getId());

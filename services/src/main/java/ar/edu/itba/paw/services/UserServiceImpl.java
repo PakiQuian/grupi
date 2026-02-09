@@ -28,6 +28,10 @@ import java.util.Random;
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final int BLOCK_LEVEL_1_DURATION = 7 * 24 * 60 * 60; // 1 semana
+    private static final int BLOCK_LEVEL_2_DURATION = 2 * BLOCK_LEVEL_1_DURATION; // 2 semanas
+    private static final int BLOCK_LEVEL_3_DURATION = 4 * BLOCK_LEVEL_1_DURATION; // 4 semanas
+
     private final UserDao userDao;
     private final LocationService locationService;
     private final EmailService emailService;
@@ -81,9 +85,9 @@ public class UserServiceImpl implements UserService {
         if (blockLevel != null && !blockLevel.equals(user.getBlockLevel())) {
             Date blockedUntil = switch (blockLevel) {
                 case 0, 4 -> null;
-                case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
-                case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
-                case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
+                case 1 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_1_DURATION));
+                case 2 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_2_DURATION));
+                case 3 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_3_DURATION));
                 default -> throw new InvalidBlockLevelException();
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
