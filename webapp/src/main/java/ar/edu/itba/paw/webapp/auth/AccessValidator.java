@@ -240,15 +240,25 @@ public class AccessValidator {
         final Optional<Document> document = documentService.findById(Integer.parseInt(documentId));
         if (document.isEmpty() || document.get().isPublic())
             return true;
-        final Optional<Request> request = requestService.findByPayment(Integer.parseInt(documentId));
-        if (request.isEmpty())
+
+        final Optional<Request> requestOptional = requestService.findByPayment(Integer.parseInt(documentId));
+        if (requestOptional.isEmpty())
             return true;
+
         if (!(auth.getPrincipal() instanceof AuthUser u))
             return false;
-        final Optional<User> user = userService.findById(u.getUserId());
-        return user.isPresent()
-                && (request.get().getUser().getId() == user.get().getId()
-                || request.get().getPool().getProduct().getCompany().getId() == user.get().getCompany().getId());
+
+        final Optional<User> userOptional = userService.findById(u.getUserId());
+        if (userOptional.isEmpty())
+            return false;
+
+        final Request request = requestOptional.get();
+        final User user = userOptional.get();
+        final User requester = request.getUser();
+        final Company company = request.getPool().getProduct().getCompany();
+        final Company userCompany = user.getCompany();
+
+        return requester.getId() == user.getId() || (userCompany != null && company.getId() == userCompany.getId());
     }
 
     public boolean isUserInCompanyProductPool(final AuthUser authUser, final String userId) {
