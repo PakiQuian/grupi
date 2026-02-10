@@ -35,17 +35,17 @@ VALUES  (1, 'product1', 'description1', 100, 1, 3, 1, TRUE),
         (3, 'product3', 'description3', 300, 1, 3, 3, FALSE);
 
 INSERT INTO pools(id, min_quantity, product_id, location_id, status, created_at, down_payment, price)
-VALUES  (1, 100, 1, 1, 0, current_timestamp, 0, 100),
-        (2, 100, 1, 1, 1, current_timestamp, 5, 200),
-        (3, 100, 1, 1, 4, current_timestamp, 10, 300);
+VALUES  (1, 100, 1, 1, 'AVAILABLE', current_timestamp, 0, 100),
+        (2, 100, 1, 1, 'DELIVERING', current_timestamp, 5, 200),
+        (3, 100, 1, 1, 'FINISHED', current_timestamp, 10, 300);
 
 INSERT INTO requests(id, quantity, user_id, pool_id, status, down_payment_document_id, final_payment_document_id)
-VALUES  (1, 10, 3, 3, 3, 3, 4),
-        (2, 10, 4, 3, 3, 5, 6),
-        (3, 10, 3, 2, 1, 3, NULL),
-        (4, 10, 4, 2, 1, 5, NULL),
-        (5, 10, 3, 1, 0, NULL, NULL),
-        (6, 10, 4, 1, 0, NULL, NULL);
+VALUES  (1, 10, 3, 3, 'DELIVERED', 3, 4),
+        (2, 10, 4, 3, 'DELIVERED', 5, 6),
+        (3, 10, 3, 2, 'ACCEPTED', 3, NULL),
+        (4, 10, 4, 2, 'ACCEPTED', 5, NULL),
+        (5, 10, 3, 1, 'PENDING', NULL, NULL),
+        (6, 10, 4, 1, 'PENDING', NULL, NULL);
 
 INSERT INTO reports(id, description, created_at, user_reported, company_id, user_id)
 VALUES  (1, 'description1', current_timestamp, TRUE, 1, 3),

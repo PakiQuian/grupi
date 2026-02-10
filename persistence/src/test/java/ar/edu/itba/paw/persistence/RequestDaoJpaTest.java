@@ -73,7 +73,7 @@ public class RequestDaoJpaTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "quantity = 25 AND status = 0 AND user_id = " + EXISTING_USER_ID
+                "quantity = 25 AND status = 'PENDING' AND user_id = " + EXISTING_USER_ID
         ));
     }
 
@@ -89,7 +89,7 @@ public class RequestDaoJpaTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "quantity = 15 AND status = 0"
+                "quantity = 15 AND status = 'PENDING'"
         ));
     }
 
@@ -225,7 +225,7 @@ public class RequestDaoJpaTest {
         int initialCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 0"
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 'PENDING'"
         );
         Assert.assertEquals(1, initialCount);
 
@@ -235,7 +235,7 @@ public class RequestDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 1"
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 'ACCEPTED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -248,7 +248,7 @@ public class RequestDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 2"
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 'REJECTED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -261,7 +261,7 @@ public class RequestDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 3"
+                "id = " + EXISTING_REQUEST_ID_5 + " AND status = 'DELIVERED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -273,7 +273,7 @@ public class RequestDaoJpaTest {
         int count = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "id = " + EXISTING_REQUEST_ID + " AND status = 3 AND user_id = " + EXISTING_USER_ID
+                "id = " + EXISTING_REQUEST_ID + " AND status = 'DELIVERED' AND user_id = " + EXISTING_USER_ID
         );
         Assert.assertTrue(count >= 1);
 
@@ -397,7 +397,7 @@ public class RequestDaoJpaTest {
         int pendingRequests = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 REQUESTS_TABLE,
-                "status = 0"
+                "status = 'PENDING'"
         );
         Assert.assertTrue(pendingRequests > 0);
 

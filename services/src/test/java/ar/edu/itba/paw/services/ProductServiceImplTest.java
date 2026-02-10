@@ -330,7 +330,7 @@ public class ProductServiceImplTest {
         Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, true, page, null, true);
 
         Assert.assertNotNull(result);
         Assert.assertEquals(0, result.getList().size());
@@ -345,7 +345,7 @@ public class ProductServiceImplTest {
         Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
                 .thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, true, page, null, true);
 
         Assert.assertNotNull(result);
         Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());

@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS pools (
     min_quantity INTEGER NOT NULL,
     product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     location_id INTEGER NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
-    status INTEGER NOT NULL,
+    status VARCHAR(12) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     down_payment INTEGER DEFAULT 0 NOT NULL,
     price NUMERIC(10, 2) DEFAULT 0 NOT NULL
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS requests (
     quantity INTEGER NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     pool_id INTEGER NOT NULL REFERENCES pools(id) ON DELETE CASCADE,
-    status INTEGER NOT NULL,
+    status VARCHAR(12) NOT NULL,
     down_payment_document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE,
     final_payment_document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE
 );
