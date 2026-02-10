@@ -310,11 +310,11 @@ const handleCreate = async () => {
       return;
     }
 
-    const document = await documentService.upload(file);
+    const documentUri = await documentService.upload(file);
 
     const companyData: CreateCompanyData = {
       ...form.value,
-      imageUri: document.selfUri,
+      imageUri: documentUri,
     };
 
     await companyService.create(companyData);

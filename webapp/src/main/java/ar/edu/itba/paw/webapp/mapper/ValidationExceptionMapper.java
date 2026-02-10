@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.mapper;
 
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
@@ -21,6 +23,8 @@ import java.util.Set;
 @Provider
 public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<ConstraintViolationException> {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ValidationExceptionMapper.class);
+
     private final MessageSource messageSource;
 
     @Context
@@ -33,6 +37,7 @@ public class ValidationExceptionMapper implements javax.ws.rs.ext.ExceptionMappe
 
     @Override
     public Response toResponse(ConstraintViolationException exception) {
+        LOGGER.warn("Validation exception: {}", exception.getMessage());
         Set<ConstraintViolation<?>> violations = exception.getConstraintViolations();
         List<String> errorMessages = new ArrayList<>();
         Locale locale = getLocaleFromHeaders();

@@ -145,6 +145,18 @@ public class PoolDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PoolDto poolDto = (PoolDto) o;
+        return id == poolDto.id && minQuantity == poolDto.minQuantity && downPayment == poolDto.downPayment &&
+                Double.compare(poolDto.price, price) == 0 && status == poolDto.status &&
+                Objects.equals(createdAt, poolDto.createdAt) && Objects.equals(requestsStats, poolDto.requestsStats) &&
+                Objects.equals(selfUri, poolDto.selfUri) && Objects.equals(productUri, poolDto.productUri) &&
+                Objects.equals(locationUri, poolDto.locationUri) && Objects.equals(requestsUri, poolDto.requestsUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, minQuantity, status, createdAt, downPayment, price, requestsStats, selfUri, productUri, locationUri, requestsUri);
     }

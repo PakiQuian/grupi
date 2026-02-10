@@ -9,13 +9,20 @@ export interface CreateReviewPayload {
 }
 
 export class ReviewService {
-  async create(productId: number, payload: CreateReviewPayload) {
-    return api.post(`/products/${productId}/reviews`, payload, {
+  async create(productId: number, payload: CreateReviewPayload): Promise<string> {
+    const response = await api.post(`/products/${productId}/reviews`, payload, {
       headers: {
         'Content-Type': 'application/vnd.grupi.review.v1+json',
         Accept: 'application/json',
       },
     });
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on review creation response');
+    }
+
+    return location;
   }
 
   async update(productId: number, reviewId: number, payload: CreateReviewPayload) {
@@ -32,7 +39,9 @@ export class ReviewService {
   }
 
   async list(productId: number, params?: Record<string, any>, currentEtag?: string | null): Promise<CachedListResponse<Review[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.review.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }

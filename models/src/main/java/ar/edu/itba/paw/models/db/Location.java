@@ -23,7 +23,7 @@ public class Location {
     @OneToMany(mappedBy = "location", fetch = FetchType.LAZY)
     private Set<Pool> pools;
 
-    @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 0)")
+    @Formula("(SELECT COUNT(*) FROM pools p WHERE p.location_id = id AND p.status = 'AVAILABLE')")
     private int poolsCount;
 
     /* default */

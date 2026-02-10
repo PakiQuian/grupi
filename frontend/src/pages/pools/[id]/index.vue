@@ -1137,9 +1137,9 @@ const handleUploadDownPayment = async () => {
       return;
     }
 
-    const document = await documentService.uploadReceipt(file);
+    const documentUri = await documentService.uploadReceipt(file);
 
-    await requestService.uploadDownPayment(userRequest.value.id, document.selfUri);
+    await requestService.uploadDownPayment(userRequest.value.id, documentUri);
 
     showSuccess('pool_detail.down_payment_uploaded');
     closeUploadDownPaymentDialog();
@@ -1174,9 +1174,9 @@ const handleUploadFinalPayment = async () => {
       return;
     }
 
-    const document = await documentService.uploadReceipt(file);
+    const documentUri = await documentService.uploadReceipt(file);
 
-    await requestService.uploadFinalPayment(userRequest.value.id, document.selfUri);
+    await requestService.uploadFinalPayment(userRequest.value.id, documentUri);
 
     showSuccess('pool_detail.final_payment_uploaded');
     closeUploadFinalPaymentDialog();

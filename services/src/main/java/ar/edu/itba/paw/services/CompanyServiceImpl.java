@@ -7,10 +7,13 @@ import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,8 @@ import java.util.Optional;
 
 @Service
 public class CompanyServiceImpl implements CompanyService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(CompanyServiceImpl.class);
 
     private final CompanyDao companyDao;
     private final DocumentService documentService;
@@ -35,13 +40,18 @@ public class CompanyServiceImpl implements CompanyService {
     @Transactional
     @Override
     public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
-        final int imageId = extractIdFromUri(imageUri);
+        final int imageId = UriUtils.extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
         if (!image.isPublic()) {
             throw new InvalidDocumentVisibilityException();
         }
         final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
-        emailService.sendCompanyRegisterEmail(company, LocaleContextHolder.getLocale());
+        emailService.sendCompanyRegisterEmail(
+                company,
+                company.getOwner(),
+                LocaleContextHolder.getLocale()
+        );
+        LOGGER.info("Company created: {} (owner: {})", company.getId(), owner.getId());
         return company;
     }
 
@@ -56,7 +66,7 @@ public class CompanyServiceImpl implements CompanyService {
 
         Document finalImage = company.getImage();
         if (imageUri != null) {
-            final int documentId = extractIdFromUri(imageUri);
+            final int documentId = UriUtils.extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (!finalImage.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -66,6 +76,7 @@ public class CompanyServiceImpl implements CompanyService {
         boolean finalValidated = company.isValidated();
         if (validated != null && validated && !company.isValidated()) {
             finalValidated = true;
+            LOGGER.info("Company validated: {}", id);
         }
 
         companyDao.edit(id, finalAddress, finalEmail, finalPhone, finalValidated, finalCbu, finalImage);
@@ -81,19 +92,6 @@ public class CompanyServiceImpl implements CompanyService {
     @Override
     public Paginator<Company> filter(final String search, final Integer ownerId, final Boolean validated, final int page) {
         return companyDao.filter(search, ownerId, validated, page);
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
-        }
     }
 
 }

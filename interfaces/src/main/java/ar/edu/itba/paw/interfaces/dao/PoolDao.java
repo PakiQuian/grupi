@@ -15,6 +15,8 @@ public interface PoolDao {
 
     void setStatus(int id, Pool.Status status);
 
+    void cancelAvailablePools(final int productId);
+
     Optional<Pool> findById(final int id);
 
     Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc);

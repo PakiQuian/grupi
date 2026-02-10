@@ -50,13 +50,26 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
+    public void rejectPendingRequests(final int productId) {
+        final Query query = entityManager.createNativeQuery(
+                "UPDATE requests SET status = :request_status_set " +
+                        "WHERE pool_id IN (SELECT id FROM pools WHERE product_id = :product_id) " +
+                        "AND status = :request_status"
+        );
+        query.setParameter("request_status_set", Request.Status.REJECTED.name());
+        query.setParameter("product_id", productId);
+        query.setParameter("request_status", Request.Status.PENDING.name());
+        query.executeUpdate();
+    }
+
+    @Override
     public Optional<Request> findById(int id) {
         return Optional.ofNullable(entityManager.find(Request.class, id));
     }
 
     @Override
     public Optional<Request> findFinishedByProductAndUser(int productId, int userId) {
-        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.status = 4 and status = 3 and pool.product.id = :product_id and user.id = :user_id", Request.class);
+        TypedQuery<Request> query = entityManager.createQuery("from Request where pool.status = 'FINISHED' and status = 'DELIVERED' and pool.product.id = :product_id and user.id = :user_id", Request.class);
         query.setParameter("product_id", productId);
         query.setParameter("user_id", userId);
         return query.getResultList().stream().findFirst();
@@ -79,13 +92,13 @@ public class RequestDaoJpa implements RequestDao {
     }
 
     @Override
-    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String order, final boolean desc) {
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatus, final String requestStatus, final Integer poolId, final Integer userId, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT request.id FROM requests request ";
         String countQuerySql = "SELECT count(*) FROM requests request ";
 
         final StringBuilder where = new StringBuilder();
 
-        if (search != null || companyId != null || productId != null || poolStatusStr != null
+        if (search != null || companyId != null || productId != null || poolStatus != null
                 || List.of("price", "pool_status").contains(order)) {
             String join = "JOIN pools pool ON request.pool_id = pool.id ";
             if (search != null || companyId != null)
@@ -103,25 +116,11 @@ public class RequestDaoJpa implements RequestDao {
         if (productId != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.product_id = :product_id ");
 
-        Integer poolStatus = null;
-        if (poolStatusStr != null) {
-            try {
-                poolStatus = Pool.Status.valueOf(poolStatusStr).ordinal();
-                where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :pool_status ");
-            } catch (Exception e) {
-                // simplemente no filtrar por status de pool
-            }
-        }
+        if (poolStatus != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :pool_status ");
 
-        Integer requestStatus = null;
-        if (requestStatusStr != null) {
-            try {
-                requestStatus = Request.Status.valueOf(requestStatusStr).ordinal();
-                where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.status = :request_status ");
-            } catch (Exception e) {
-                // simplemente no filtrar por status de request
-            }
-        }
+        if (requestStatus != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.status = :request_status ");
 
         if (poolId != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" request.pool_id = :pool_id ");

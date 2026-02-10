@@ -64,6 +64,15 @@ public class ReviewerDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ReviewerDto that = (ReviewerDto) o;
+        return id == that.id && Objects.equals(firstName, that.firstName) && Objects.equals(lastName, that.lastName) &&
+                Objects.equals(selfUri, that.selfUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, firstName, lastName, selfUri);
     }

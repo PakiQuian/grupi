@@ -1,14 +1,12 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.validations.EmailDoesNotExist;
-import ar.edu.itba.paw.webapp.form.validations.PasswordsMatch;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
-@PasswordsMatch
 public class UserCreateForm {
 
     @NotNull
@@ -18,12 +16,8 @@ public class UserCreateForm {
     private String email;
 
     @NotNull
-    @Size(min = 1, max = 100)
+    @Size(min = 8, max = 100)
     private String password;
-
-    @NotNull
-    @Size(min = 1, max = 100)
-    private String passwordConfirmation;
 
     @NotNull
     @Size(min = 1, max = 30)
@@ -34,6 +28,7 @@ public class UserCreateForm {
     private String lastName;
 
     @NotNull
+    @Pattern(regexp = "^.*/api/locations/\\d+$")
     private String locationUri;
 
     @NotNull
@@ -56,14 +51,6 @@ public class UserCreateForm {
 
     public void setPassword(final String password) {
         this.password = password;
-    }
-
-    public String getPasswordConfirmation() {
-        return passwordConfirmation;
-    }
-
-    public void setPasswordConfirmation(final String passwordConfirmation) {
-        this.passwordConfirmation = passwordConfirmation;
     }
 
     public String getFirstName() {

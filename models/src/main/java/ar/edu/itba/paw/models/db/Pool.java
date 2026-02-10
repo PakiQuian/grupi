@@ -20,7 +20,7 @@ public class Pool {
     @Column(nullable = false, name = "min_quantity")
     private int minQuantity;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     @Column(nullable = false, name = "created_at")
@@ -43,31 +43,31 @@ public class Pool {
     @OneToMany(mappedBy = "pool", fetch = FetchType.LAZY)
     private Set<Request> requests;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 1 OR r.status = 3))")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 'ACCEPTED' OR r.status = 'DELIVERED'))")
     private int acceptedOrDeliveredRequestsSum;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 0 OR r.status = 1 OR r.status = 3))")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND (r.status = 'PENDING' OR r.status = 'ACCEPTED' OR r.status = 'DELIVERED'))")
     private int productsRequestedCount;
 
-    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'PENDING')")
     private int pendingRequestsCount;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 0)")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'PENDING')")
     private int pendingRequestsSum;
 
-    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'ACCEPTED')")
     private int acceptedRequestsCount;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 1)")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'ACCEPTED')")
     private int acceptedRequestsSum;
 
-    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 2)")
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'REJECTED')")
     private int rejectedRequestsCount;
 
-    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    @Formula("(SELECT COALESCE(COUNT(r.id), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'DELIVERED')")
     private int deliveredRequestsCount;
 
-    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 3)")
+    @Formula("(SELECT COALESCE(SUM(r.quantity), 0) FROM requests r WHERE r.pool_id = id AND r.status = 'DELIVERED')")
     private int deliveredRequestsSum;
 
     /* default */

@@ -2,6 +2,7 @@ import type { CachedListResponse } from '@/models/Http';
 import api from './api';
 import { parseLinkHeader } from '@/utils/pagination';
 import type { User } from '@/models';
+import { decodeAndValidateJwt, extractRole } from '@/utils/jwtUtils';
 
 export interface LoginCredentials {
   email: string;
@@ -32,7 +33,6 @@ export interface PasswordResetData {
 export interface CreateUserData {
   email: string;
   password: string;
-  passwordConfirmation: string;
   firstName: string;
   lastName: string;
   locationUri: string;
@@ -54,33 +54,9 @@ export interface RecoverPasswordData {
   password: string;
 }
 
-interface JwtPayload {
-  userId: number;
-  role: string | string[];
-  sub: string;
-  iat: number;
-  exp: number;
-}
-
 export interface UserListParams {}
 
 export class UserService {
-  private decodeJwt(token: string): JwtPayload {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join(''),
-      );
-      return JSON.parse(jsonPayload);
-    } catch (error) {
-      throw new Error('Invalid JWT token format');
-    }
-  }
-
   async authenticate(credentials: LoginCredentials, skip401Handler = false): Promise<{
     accessToken: string;
     refreshToken: string;
@@ -107,14 +83,8 @@ export class UserService {
       throw new Error('Authentication failed: Missing required headers');
     }
 
-    const payload = this.decodeJwt(accessToken);
-
-    let role: string;
-    if (Array.isArray(payload.role)) {
-      role = payload.role[0];
-    } else {
-      role = payload.role;
-    }
+    const payload = decodeAndValidateJwt(accessToken);
+    const role = extractRole(payload);
 
     let accountValidated: boolean | undefined = undefined;
     if (accountValidatedHeader === 'true') {
@@ -134,7 +104,9 @@ export class UserService {
   }
 
   async list(params?: UserListParams, currentEtag?: string | null): Promise<CachedListResponse<User[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.user.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -168,17 +140,27 @@ export class UserService {
     return response.data;
   }
 
-  async create(data: CreateUserData): Promise<User> {
+  async create(data: CreateUserData): Promise<string> {
     const response = await api.post('/users', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on user creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditUserData): Promise<void> {
-    await api.patch(`/users/${id}`, data);
+    await api.patch(`/users/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
@@ -209,6 +191,7 @@ export class UserService {
     await api.patch(`/users/${userId}`, data, {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
     });
   }
@@ -218,6 +201,7 @@ export class UserService {
     await api.patch(`/users/${userId}`, { password: newPassword }, {
       headers: {
         Authorization: `Basic ${encodedCredentials}`,
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
       },
       skip401Handler: true,
     } as any);
@@ -230,12 +214,20 @@ export class UserService {
   }
 
   async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
-    await api.patch(`/users/${userId}`, { preferredLanguage: language });
+    await api.patch(`/users/${userId}`, { preferredLanguage: language }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async blockUser(userId: number, currentBlockLevel: number): Promise<void> {
     const newBlockLevel = Math.min(currentBlockLevel + 1, 4);
-    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel });
+    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel }, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.user.v1+json',
+      },
+    });
   }
 
   async requestValidationEmail(userId: number): Promise<void> {

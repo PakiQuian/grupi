@@ -15,7 +15,7 @@ public class Request {
     @SequenceGenerator(name = "request_id_seq", sequenceName = "request_id_seq", allocationSize = 1)
     private int id;
 
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     @Column(nullable = false)
@@ -100,8 +100,8 @@ public class Request {
         return user;
     }
 
-    public Double getTotal() {
-        return total;
+    public double getTotal() {
+        return total != null ? total : 0.0;
     }
 
 }

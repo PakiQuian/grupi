@@ -188,10 +188,10 @@ public class ProductDaoJpaTest {
         Assert.assertEquals(0, oldCount);
     }
 
-    // ==================== TESTS PARA DELETE ====================
+    // ==================== TESTS PARA RETIRE ====================
 
     @Test
-    public void testDeleteProduct() {
+    public void testRetireProduct() {
         int initialActive = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 PRODUCTS_TABLE,
@@ -199,7 +199,7 @@ public class ProductDaoJpaTest {
         );
         Assert.assertEquals(1, initialActive);
 
-        productDao.delete(EXISTING_PRODUCT_ID);
+        productDao.retire(EXISTING_PRODUCT_ID);
         em.flush();
 
         int activeCount = JdbcTestUtils.countRowsInTableWhere(
@@ -218,10 +218,10 @@ public class ProductDaoJpaTest {
     }
 
     @Test
-    public void testDeleteDoesNotRemoveFromDatabase() {
+    public void testRetireDoesNotRemoveFromDatabase() {
         int initialRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, PRODUCTS_TABLE);
 
-        productDao.delete(EXISTING_PRODUCT_ID);
+        productDao.retire(EXISTING_PRODUCT_ID);
         em.flush();
 
         int finalRows = JdbcTestUtils.countRowsInTable(jdbcTemplate, PRODUCTS_TABLE);

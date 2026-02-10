@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.exception.CompanyInfoNotFilledException;
 import ar.edu.itba.paw.interfaces.exception.CompanyNotValidatedException;
-import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.UserService;
@@ -14,7 +13,10 @@ import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ProductDto;
 import ar.edu.itba.paw.webapp.form.ProductCreateForm;
 import ar.edu.itba.paw.webapp.form.ProductPatchForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -26,6 +28,8 @@ import java.util.List;
 @Path("/api/products")
 @Component
 public class ProductController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductController.class);
 
     @Context
     private UriInfo uriInfo;
@@ -40,7 +44,7 @@ public class ProductController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_PRODUCT_JSON)
     public Response listProducts(
             @QueryParam("search") final String search,
             @QueryParam("category_id") final Integer categoryId,
@@ -90,23 +94,22 @@ public class ProductController {
             throw new CompanyNotValidatedException();
 
         final Product product = productService.create(form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), company, form.getCategoryUri());
-        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId()))
-                .build()).build();
+        LOGGER.info("Product created: {}", product.getId());
+        return Response.created(uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build()).build();
     }
 
     @PATCH
     @Path("/{product_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_PRODUCT_JSON)
+    @PreAuthorize("@accessValidator.canUpdateProduct(#productId, #form)")
     public Response updateProduct(@PathParam("product_id") final int productId, @Valid @NotNull final ProductPatchForm form) {
-        productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
-        return Response.noContent().build();
-    }
-
-    @DELETE
-    @Path("/{product_id:\\d+}")
-    public Response deleteProduct(@PathParam("product_id") final int productId) {
-        productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        productService.delete(productId);
+        if (form.getActive() != null && !form.getActive()) {
+            productService.retire(productId);
+            LOGGER.info("Product retired: {}", productId);
+        } else {
+            productService.edit(productId, form.getName(), form.getDescription(), form.getPrice(), form.getImageUri(), form.getCategoryUri());
+            LOGGER.info("Product updated: {}", productId);
+        }
         return Response.noContent().build();
     }
 

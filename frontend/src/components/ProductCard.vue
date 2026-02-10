@@ -8,11 +8,11 @@
         </div>
 
         <div v-if="myProduct" class="action-buttons" @click.stop>
-          <v-btn icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
+          <v-btn v-if="product.active" icon size="small" variant="text" color="white" @click="handleEdit" :title="$t('edit_product')">
             <v-icon size="small">mdi-pencil</v-icon>
           </v-btn>
-          <v-btn v-if="product.active && product.canDelete" icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
-            <v-icon size="small">mdi-delete</v-icon>
+          <v-btn v-if="product.active && product.canRetire" icon size="small" variant="text" color="white" @click="handleDelete" :title="$t('delete_product')">
+            <v-icon size="small">mdi-archive-arrow-down</v-icon>
           </v-btn>
         </div>
       </div>

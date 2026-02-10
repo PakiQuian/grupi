@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 
 import javax.ws.rs.core.UriInfo;
@@ -51,7 +52,10 @@ public class UserDto {
         dto.isBlocked = user.getIsBlocked();
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/users").path(String.valueOf(user.getId())).build();
-        dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(user.getLocation().getId())).build();
+
+        Location location = user.getLocation();
+        if (location != null)
+            dto.locationUri = uriInfo.getBaseUriBuilder().path("api/locations").path(String.valueOf(location.getId())).build();
 
         Company company = user.getCompany();
         if (company != null)
@@ -197,6 +201,22 @@ public class UserDto {
 
     public void setReportsUri(URI reportsUri) {
         this.reportsUri = reportsUri;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        UserDto userDto = (UserDto) o;
+        return id == userDto.id && isCompany == userDto.isCompany && validated == userDto.validated &&
+                admin == userDto.admin && blockLevel == userDto.blockLevel && hasReports == userDto.hasReports &&
+                isBlocked == userDto.isBlocked && Objects.equals(email, userDto.email) &&
+                Objects.equals(firstName, userDto.firstName) && Objects.equals(lastName, userDto.lastName) &&
+                Objects.equals(blockedUntil, userDto.blockedUntil) &&
+                Objects.equals(preferredLanguage, userDto.preferredLanguage) &&
+                Objects.equals(selfUri, userDto.selfUri) && Objects.equals(locationUri, userDto.locationUri) &&
+                Objects.equals(companyUri, userDto.companyUri) && Objects.equals(requestsUri, userDto.requestsUri) &&
+                Objects.equals(reportsUri, userDto.reportsUri);
     }
 
     @Override

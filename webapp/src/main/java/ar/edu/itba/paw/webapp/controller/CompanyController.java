@@ -42,7 +42,7 @@ public class CompanyController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_COMPANY_JSON)
     public Response listCompanies(
             @QueryParam("search") final String search,
             @QueryParam("owner_id") final Integer ownerId,
@@ -86,7 +86,7 @@ public class CompanyController {
 
     @PATCH
     @Path("/{company_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_COMPANY_JSON)
     @PreAuthorize("@accessValidator.canUpdateCompany(principal, #companyId, #form)")
     public Response updateCompany(@PathParam("company_id") final int companyId, @Valid @NotNull final CompanyPatchForm form) {
         companyService.edit(companyId, form.getAddress(), form.getEmail(), form.getPhone(), form.getCbu(), form.getImageUri(), form.getValidated());

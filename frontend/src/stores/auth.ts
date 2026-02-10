@@ -4,6 +4,7 @@ import type { LoginCredentials } from '@/services/UserService';
 import type { User, Company, Location } from '@/models';
 import { UserRole } from '@/models/UserRole';
 import router from '@/router';
+import { decodeAndValidateJwt, extractRole } from '@/utils/jwtUtils';
 
 import { setLocale, type Locale } from '@/i18n';
 
@@ -250,13 +251,8 @@ export const useAuthStore = defineStore('auth', {
           throw new Error('Token refresh failed: Missing required headers');
         }
 
-        const payload = this.decodeJwt(accessToken);
-        let role: string;
-        if (Array.isArray(payload.role)) {
-          role = payload.role[0];
-        } else {
-          role = payload.role;
-        }
+        const payload = decodeAndValidateJwt(accessToken);
+        const role = extractRole(payload);
 
         if (accountValidatedHeader === 'true') {
           this.accountValidated = true;
@@ -274,22 +270,6 @@ export const useAuthStore = defineStore('auth', {
       } catch (error) {
         console.error('Failed to refresh tokens:', error);
         throw error;
-      }
-    },
-
-    decodeJwt(token: string): any {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          atob(base64)
-            .split('')
-            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-            .join(''),
-        );
-        return JSON.parse(jsonPayload);
-      } catch (error) {
-        throw new Error('Invalid JWT token format');
       }
     },
 

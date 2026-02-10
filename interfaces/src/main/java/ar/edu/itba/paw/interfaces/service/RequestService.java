@@ -16,6 +16,8 @@ public interface RequestService {
 
     Request.Status setStatus(final int id, final Request.Status status);
 
+    void rejectPendingRequests(final int productId);
+
     Optional<Request> findById(final int id);
 
     Optional<Request> findFinishedByProductAndUser(final int productId, final int userId);

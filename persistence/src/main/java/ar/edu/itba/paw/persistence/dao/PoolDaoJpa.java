@@ -42,18 +42,32 @@ public class PoolDaoJpa implements PoolDao {
     }
 
     @Override
+    public void cancelAvailablePools(final int productId) {
+        final Query query = entityManager.createNativeQuery(
+                "UPDATE pools SET status = :pool_status_set " +
+                        "WHERE product_id = :product_id " +
+                        "AND status IN (:pool_status_available, :pool_status_paused)"
+        );
+        query.setParameter("pool_status_set", Pool.Status.CANCELLED.name());
+        query.setParameter("product_id", productId);
+        query.setParameter("pool_status_available", Pool.Status.AVAILABLE.name());
+        query.setParameter("pool_status_paused", Pool.Status.PAUSED.name());
+        query.executeUpdate();
+    }
+
+    @Override
     public Optional<Pool> findById(int id) {
         return Optional.ofNullable(entityManager.find(Pool.class, id));
     }
 
     @Override
-    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String order, final boolean desc) {
+    public Paginator<Pool> filter(final Integer productId, final String search, final String status, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String order, final boolean desc) {
         String idsQuerySql = "SELECT pool.id FROM pools pool ";
         String countQuerySql = "SELECT count(*) FROM pools pool ";
 
         if (order.equals("requested_count")) {
             idsQuerySql = "SELECT pool.id FROM (SELECT p.*, (SELECT COALESCE(SUM(r.quantity), 0) FROM "
-                    + "requests r WHERE r.pool_id = id AND (r.status = 0 OR r.status = 1 OR r.status = 3)) "
+                    + "requests r WHERE r.pool_id = id AND (r.status = 'PENDING' OR r.status = 'ACCEPTED' OR r.status = 'DELIVERED')) "
                     + "productsRequestedCount FROM pools p) pool ";
         }
 
@@ -78,15 +92,8 @@ public class PoolDaoJpa implements PoolDao {
         if (search != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" lower(product.name) LIKE lower(:search) ");
 
-        Integer status = null;
-        if (statusStr != null) {
-            try {
-                status = Pool.Status.valueOf(statusStr).ordinal();
-                where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :status ");
-            } catch (Exception e) {
-                // simplemente no filtrar por status
-            }
-        }
+        if (status != null)
+            where.append(where.isEmpty() ? "WHERE" : "AND").append(" pool.status = :status ");
 
         if (companyId != null)
             where.append(where.isEmpty() ? "WHERE" : "AND").append(" product.company_id = :company_id ");

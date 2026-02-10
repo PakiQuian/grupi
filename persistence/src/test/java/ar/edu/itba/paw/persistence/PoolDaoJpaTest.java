@@ -69,7 +69,7 @@ public class PoolDaoJpaTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "min_quantity = 50 AND down_payment = 10 AND price = 150.0 AND status = 0"
+                "min_quantity = 50 AND down_payment = 10 AND price = 150.0 AND status = 'AVAILABLE'"
         ));
     }
 
@@ -107,7 +107,7 @@ public class PoolDaoJpaTest {
         Assert.assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + createdId + " AND down_payment = 0 AND status = 0"
+                "id = " + createdId + " AND down_payment = 0 AND status = 'AVAILABLE'"
         ));
     }
 
@@ -187,7 +187,7 @@ public class PoolDaoJpaTest {
         int initialCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + EXISTING_POOL_ID + " AND status = 0"
+                "id = " + EXISTING_POOL_ID + " AND status = 'AVAILABLE'"
         );
         Assert.assertEquals(1, initialCount);
 
@@ -197,7 +197,7 @@ public class PoolDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + EXISTING_POOL_ID + " AND status = 1"
+                "id = " + EXISTING_POOL_ID + " AND status = 'DELIVERING'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -210,7 +210,7 @@ public class PoolDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + EXISTING_POOL_ID + " AND status = 2"
+                "id = " + EXISTING_POOL_ID + " AND status = 'PAUSED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -223,7 +223,7 @@ public class PoolDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + EXISTING_POOL_ID + " AND status = 3"
+                "id = " + EXISTING_POOL_ID + " AND status = 'CANCELLED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -236,7 +236,7 @@ public class PoolDaoJpaTest {
         int updatedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "id = " + EXISTING_POOL_ID + " AND status = 4"
+                "id = " + EXISTING_POOL_ID + " AND status = 'FINISHED'"
         );
         Assert.assertEquals(1, updatedCount);
     }
@@ -273,7 +273,7 @@ public class PoolDaoJpaTest {
         int availablePools = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "status = 0"
+                "status = 'AVAILABLE'"
         );
         Assert.assertTrue(availablePools > 0);
 
@@ -345,7 +345,7 @@ public class PoolDaoJpaTest {
         int expectedCount = JdbcTestUtils.countRowsInTableWhere(
                 jdbcTemplate,
                 POOLS_TABLE,
-                "product_id = " + EXISTING_PRODUCT_ID + " AND status = 0 AND location_id = " + EXISTING_LOCATION_ID
+                "product_id = " + EXISTING_PRODUCT_ID + " AND status = 'AVAILABLE' AND location_id = " + EXISTING_LOCATION_ID
         );
 
         Paginator<Pool> result = poolDao.filter(EXISTING_PRODUCT_ID, null, "AVAILABLE", null, null, null, EXISTING_LOCATION_ID, null, 0, "id", true);
@@ -386,12 +386,10 @@ public class PoolDaoJpaTest {
 
     @Test
     public void testFilterWithInvalidStatus() {
-        int totalPools = JdbcTestUtils.countRowsInTable(jdbcTemplate, POOLS_TABLE);
-
         Paginator<Pool> result = poolDao.filter(null, null, "INVALID_STATUS", null, null, null, null, null, 0, "id", true);
 
         Assert.assertNotNull(result);
-        Assert.assertEquals(totalPools, result.getTotalItems());
+        Assert.assertEquals(0, result.getTotalItems());
     }
 
     @Test

@@ -41,7 +41,7 @@ public class UserController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_USER_JSON)
     public Response listUsers(
             @QueryParam("search") final String search,
             @QueryParam("validated") final Boolean validated,
@@ -101,7 +101,7 @@ public class UserController {
 
     @PATCH
     @Path("/{user_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_USER_JSON)
     @PreAuthorize("@accessValidator.canUpdateUser(principal, #userId, #form)")
     public Response updateUser(
             @PathParam("user_id") final int userId,

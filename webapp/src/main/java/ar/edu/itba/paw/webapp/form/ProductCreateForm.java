@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.*;
 
 public class ProductCreateForm {
 
@@ -21,9 +18,11 @@ public class ProductCreateForm {
     private Double price;
 
     @NotNull
+    @Pattern(regexp = "^.*/api/categories/\\d+$")
     private String categoryUri;
 
     @NotNull
+    @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String imageUri;
 
     public String getName() {

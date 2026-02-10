@@ -9,7 +9,7 @@
     <img style="max-width: 300px;" th:src="@{{baseLogoPath}(baseLogoPath=${baseLogoPath})}" alt="logo"/>
   </a>
   <div>
-    <h2 th:text="#{email.product.deleted.greeting (${productName})}"/>
+    <h2 th:text="#{email.product.retired.greeting (${productName})}"/>
     <p th:text="#{email.request.product (${productName})}"/>
     <p th:text="#{email.request.product_category (${productCategory})}"/>
     <p th:text="#{email.request.unit_price (${productPrice})}"/>

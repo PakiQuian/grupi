@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.form;
 import ar.edu.itba.paw.webapp.form.validations.ValidRequestStatus;
 
 import javax.validation.constraints.Min;
+import javax.validation.constraints.Pattern;
 
 public class RequestPatchForm {
 
@@ -12,8 +13,10 @@ public class RequestPatchForm {
     @ValidRequestStatus
     private String status;
 
+    @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String downPaymentUri;
 
+    @Pattern(regexp = "^.*/api/documents/\\d+$")
     private String finalPaymentUri;
 
     public Integer getQuantity() {

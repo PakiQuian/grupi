@@ -62,8 +62,11 @@ public class Product {
     @Formula("(SELECT COUNT(re.rating) FROM reviews re WHERE re.product_id = id AND re.rating = 1)")
     private int oneStar;
 
-    @Formula("(SELECT CASE WHEN COUNT(po.id) = 0 THEN true ELSE false END FROM pools po WHERE po.product_id = id AND po.status < 3)")
-    private boolean canDelete;
+    @Formula("(SELECT COUNT(*) FROM pools po WHERE po.product_id = id AND po.status = 'DELIVERING')")
+    private int activePools;
+
+    @Formula("(SELECT COUNT(*) FROM requests rq JOIN pools po ON rq.pool_id = po.id WHERE po.product_id = id AND rq.status = 'ACCEPTED')")
+    private int acceptedRequests;
 
     /* default */
     protected Product() {
@@ -172,8 +175,8 @@ public class Product {
         return oneStar;
     }
 
-    public boolean getCanDelete() {
-        return canDelete;
+    public boolean getCanRetire() {
+        return activePools == 0 && acceptedRequests == 0;
     }
 
 }

@@ -92,6 +92,9 @@ public class ReviewServiceImplTest {
         int reviewId = 1;
         String newDescription = "Updated review";
         double newRating = 3.5;
+        Review existingReview = Mockito.mock(Review.class);
+
+        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(existingReview));
 
         reviewService.edit(reviewId, newDescription, newRating);
 
@@ -103,6 +106,9 @@ public class ReviewServiceImplTest {
         int reviewId = 42;
         String newDescription = "Much better now!";
         double newRating = 4.8;
+        Review existingReview = Mockito.mock(Review.class);
+
+        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(existingReview));
 
         reviewService.edit(reviewId, newDescription, newRating);
 

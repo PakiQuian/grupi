@@ -4,7 +4,9 @@ import type { Report } from '@/models';
 
 export class ReportService {
   async list(userId: number, currentEtag?: string | null): Promise<CachedListResponse<Report[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.report.v1+json',
+    };
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
     }
@@ -26,8 +28,8 @@ export class ReportService {
     };
   }
 
-  async createReportForUser(userId: number, description: string): Promise<void> {
-    await api.post(
+  async createReportForUser(userId: number, description: string): Promise<string> {
+    const response = await api.post(
       `/users/${userId}/reports`,
       { description },
       {
@@ -36,6 +38,13 @@ export class ReportService {
         },
       },
     );
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on report creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, report: Partial<Report>): Promise<Report> {

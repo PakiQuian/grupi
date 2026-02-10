@@ -95,6 +95,17 @@ public class ReportDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ReportDto reportDto = (ReportDto) o;
+        return id == reportDto.id && userReported == reportDto.userReported &&
+                Objects.equals(description, reportDto.description) && Objects.equals(createdAt, reportDto.createdAt) &&
+                Objects.equals(selfUri, reportDto.selfUri) && Objects.equals(userUri, reportDto.userUri) &&
+                Objects.equals(companyUri, reportDto.companyUri);
+    }
+
+    @Override
     public int hashCode() {
         return Objects.hash(id, description, createdAt, userReported, selfUri, userUri, companyUri);
     }

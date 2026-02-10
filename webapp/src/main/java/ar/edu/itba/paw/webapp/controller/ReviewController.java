@@ -9,7 +9,8 @@ import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import ar.edu.itba.paw.webapp.CustomMediaType;
 import ar.edu.itba.paw.webapp.dto.ReviewDto;
-import ar.edu.itba.paw.webapp.form.ReviewForm;
+import ar.edu.itba.paw.webapp.form.ReviewCreateForm;
+import ar.edu.itba.paw.webapp.form.ReviewPatchForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ public class ReviewController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_REVIEW_JSON)
     public Response listReviews(
             @PathParam("product_id") final int productId,
             @QueryParam("user_id") final Integer userId,
@@ -66,7 +67,7 @@ public class ReviewController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response createReview(@PathParam("product_id") final int productId, @Valid @NotNull final ReviewForm form) {
+    public Response createReview(@PathParam("product_id") final int productId, @Valid @NotNull final ReviewCreateForm form) {
         final User user = userService.getCurrentUser().orElseThrow(UserNotFoundException::new);
         final Review review = reviewService.create(user, productId, form.getDescription(), form.getRating());
         LOGGER.info("Review created: {}", review.getId());
@@ -83,8 +84,7 @@ public class ReviewController {
     @PATCH
     @Path("/{review_id:\\d+}")
     @Consumes(CustomMediaType.APPLICATION_REVIEW_JSON)
-    public Response updateReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId, @Valid @NotNull final ReviewForm form) {
-        reviewService.findById(reviewId).orElseThrow(ReviewNotFoundException::new);
+    public Response updateReview(@PathParam("product_id") final int productId, @PathParam("review_id") final int reviewId, @Valid @NotNull final ReviewPatchForm form) {
         reviewService.edit(reviewId, form.getDescription(), form.getRating());
         LOGGER.info("Review edited: {}", reviewId);
         return Response.noContent().build();

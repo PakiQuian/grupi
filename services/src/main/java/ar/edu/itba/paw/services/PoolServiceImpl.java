@@ -1,15 +1,17 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
+import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.Location;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Product;
-import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -17,20 +19,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class PoolServiceImpl implements PoolService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PoolServiceImpl.class);
+
     private final PoolDao poolDao;
+    private final RequestDao requestDao;
     private final ProductService productService;
     private final LocationService locationService;
     private final RequestService requestService;
     private final EmailService emailService;
 
     @Autowired
-    public PoolServiceImpl(final PoolDao poolDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
+    public PoolServiceImpl(final PoolDao poolDao, final RequestDao requestDao, final ProductService productService, final LocationService locationService, @Lazy final RequestService requestService, final EmailService emailService) {
         this.poolDao = poolDao;
+        this.requestDao = requestDao;
         this.productService = productService;
         this.locationService = locationService;
         this.requestService = requestService;
@@ -40,38 +45,36 @@ public class PoolServiceImpl implements PoolService {
     @Transactional
     @Override
     public Pool create(final int minQuantity, final int downPayment, final String productUri, final String locationUri) {
-        final int productId = extractIdFromUri(productUri);
+        final int productId = UriUtils.extractIdFromUri(productUri);
         final Product product = productService.findById(productId).orElseThrow(ProductNotFoundException::new);
-        final int locationId = extractIdFromUri(locationUri);
+        final int locationId = UriUtils.extractIdFromUri(locationUri);
         final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
-        return poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
+        final Pool pool = poolDao.create(minQuantity, downPayment, product.getPrice(), product, location);
+        LOGGER.info("Pool created: {} (product: {})", pool.getId(), productId);
+        return pool;
     }
 
     @Transactional
     @Override
     public void edit(final int id, final Integer minQuantity, final String statusStr) {
-        if (minQuantity != null) {
+        if (minQuantity != null)
             poolDao.edit(id, minQuantity);
-        }
 
         if (statusStr != null) {
             try {
                 final Pool.Status status = Pool.Status.valueOf(statusStr);
                 setStatus(id, status);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Invalid Pool Status");
+                throw new InvalidPoolStatusException();
             }
         }
     }
 
     @Transactional
     @Override
-    public void delete(final int id) {
-        final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
-        if (pool.getStatus() != Pool.Status.AVAILABLE)
-            return;
-        pool.getRequests().forEach(request -> requestService.setStatus(request.getId(), Request.Status.REJECTED));
-        poolDao.setStatus(id, Pool.Status.CANCELLED);
+    public void cancelAvailablePoolsAndRejectRequests(final int productId) {
+        requestService.rejectPendingRequests(productId);
+        poolDao.cancelAvailablePools(productId);
     }
 
     @Transactional(readOnly = true)
@@ -82,60 +85,70 @@ public class PoolServiceImpl implements PoolService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Pool> filter(final Integer productId, final String search, final String statusStr, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
-        return poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
+    public Paginator<Pool> filter(final Integer productId, final String search, final String status, final Integer companyId, final Double priceMin, final Double priceMax, final Integer locationId, final Integer categoryId, final int page, final String orderBy, final boolean desc) {
+        if (status != null) {
+            try {
+                Pool.Status.valueOf(status);
+            } catch (Exception e) {
+                throw new InvalidPoolStatusException();
+            }
+        }
+
+        return poolDao.filter(productId, search, status, companyId, priceMin, priceMax, locationId, categoryId, Math.max(page, 0), orderBy, desc);
     }
 
     private void setStatus(final int id, final Pool.Status status) {
         final Pool pool = poolDao.findById(id).orElseThrow(PoolNotFoundException::new);
         poolDao.setStatus(id, status);
 
+        final Product product = pool.getProduct();
+        final Company company = product.getCompany();
+
         switch (status) {
             case DELIVERING: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolStartsDeliveringEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolStartsDeliveringEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case FINISHED: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolFinishedEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolFinishedEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case CANCELLED: {
-                preloadPoolRequests(pool);
-                emailService.sendPoolCancelledEmail(pool, LocaleContextHolder.getLocale());
+                emailService.sendPoolCancelledEmail(
+                        pool,
+                        product,
+                        company,
+                        company.getOwner(),
+                        pool.getRequests().stream().map(Request::getUser).toList(),
+                        product.getCategory(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
         }
-    }
 
-    private void preloadPoolRequests(final Pool pool) {
-        if (pool == null)
-            return;
-        final Set<Request> requests = pool.getRequests();
-        if (requests == null)
-            return;
-        requests.forEach(r -> {
-            r.getId();
-            if (r.getUser() != null) {
-                r.getUser().getEmail();
-            }
-        });
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
-        }
+        LOGGER.info("Pool status changed: {} (new status: {})", id, status);
     }
 
 }

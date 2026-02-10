@@ -13,7 +13,7 @@ public class RequestDto {
     private int id;
     private Request.Status status;
     private int quantity;
-    private Double total;
+    private double total;
 
     private URI selfUri;
     private URI downPaymentUri;
@@ -119,6 +119,18 @@ public class RequestDto {
 
     public void setPoolUri(URI poolUri) {
         this.poolUri = poolUri;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        RequestDto that = (RequestDto) o;
+        return id == that.id && quantity == that.quantity && status == that.status &&
+                Objects.equals(total, that.total) && Objects.equals(selfUri, that.selfUri) &&
+                Objects.equals(downPaymentUri, that.downPaymentUri) &&
+                Objects.equals(finalPaymentUri, that.finalPaymentUri) && Objects.equals(userUri, that.userUri) &&
+                Objects.equals(poolUri, that.poolUri);
     }
 
     @Override

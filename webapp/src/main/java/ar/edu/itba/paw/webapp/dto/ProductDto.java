@@ -16,7 +16,7 @@ public class ProductDto {
     private boolean active;
     private double rating;
     private RatingsDto ratings;
-    private boolean canDelete;
+    private boolean canRetire;
 
     private URI selfUri;
     private URI imageUri;
@@ -45,7 +45,7 @@ public class ProductDto {
                 product.getFourStars(),
                 product.getFiveStars()
         );
-        dto.canDelete = product.getCanDelete();
+        dto.canRetire = product.getCanRetire();
 
         dto.selfUri = uriInfo.getBaseUriBuilder().path("api/products").path(String.valueOf(product.getId())).build();
         dto.imageUri = uriInfo.getBaseUriBuilder().path("api/documents").path(String.valueOf(product.getImage().getId())).build();
@@ -113,12 +113,12 @@ public class ProductDto {
         this.ratings = ratings;
     }
 
-    public boolean getCanDelete() {
-        return canDelete;
+    public boolean getCanRetire() {
+        return canRetire;
     }
 
-    public void setCanDelete(boolean canDelete) {
-        this.canDelete = canDelete;
+    public void setCanRetire(boolean canRetire) {
+        this.canRetire = canRetire;
     }
 
     public URI getSelfUri() {
@@ -170,8 +170,22 @@ public class ProductDto {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ProductDto that = (ProductDto) o;
+        return id == that.id && Double.compare(that.price, price) == 0 && active == that.active &&
+                Double.compare(that.rating, rating) == 0 && canRetire == that.canRetire &&
+                Objects.equals(name, that.name) && Objects.equals(description, that.description) &&
+                Objects.equals(ratings, that.ratings) && Objects.equals(selfUri, that.selfUri) &&
+                Objects.equals(imageUri, that.imageUri) && Objects.equals(companyUri, that.companyUri) &&
+                Objects.equals(categoryUri, that.categoryUri) && Objects.equals(poolsUri, that.poolsUri) &&
+                Objects.equals(reviewsUri, that.reviewsUri);
+    }
+
+    @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, price, active, rating, ratings, canDelete, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
+        return Objects.hash(id, name, description, price, active, rating, ratings, canRetire, selfUri, imageUri, companyUri, categoryUri, poolsUri, reviewsUri);
     }
 
 }

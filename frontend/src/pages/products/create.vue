@@ -197,7 +197,7 @@ const rules = {
   required: (v: any) => !!v || t('field_required'),
 };
 
-const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 31) || t('product_name_length')];
+const nameRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 30) || t('product_name_length')];
 
 const descriptionRules = [(v: string) => !!v || t('field_required'), (v: string) => (v && v.length >= 1 && v.length <= 1024) || t('product_description_length')];
 
@@ -284,14 +284,14 @@ const handleCreate = async () => {
       return;
     }
 
-    const document = await documentService.upload(file);
+    const documentUri = await documentService.upload(file);
 
     const createData = {
       name: form.value.name,
       description: form.value.description,
       price: form.value.price!,
       categoryUri: form.value.categoryUri!,
-      imageUri: document.selfUri,
+      imageUri: documentUri,
     };
 
     await productService.create(createData);

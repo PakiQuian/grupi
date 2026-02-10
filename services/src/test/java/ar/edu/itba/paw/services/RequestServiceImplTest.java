@@ -8,10 +8,7 @@ import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.UserService;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.junit.Assert;
 import org.junit.Test;
@@ -53,10 +50,14 @@ public class RequestServiceImplTest {
         User user = Mockito.mock(User.class);
         String poolUri = "/api/pools/1";
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
         Request request = Mockito.mock(Request.class);
 
         Mockito.when(poolService.findById(1)).thenReturn(Optional.of(pool));
         Mockito.when(requestDao.create(quantity, user, pool)).thenReturn(request);
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
 
         Request result = requestService.create(quantity, user, poolUri);
 
@@ -64,7 +65,7 @@ public class RequestServiceImplTest {
         Assert.assertEquals(request, result);
         Mockito.verify(poolService, Mockito.times(1)).findById(1);
         Mockito.verify(requestDao, Mockito.times(1)).create(quantity, user, pool);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestMadeEmail(Mockito.eq(request), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestMadeEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Location.class), Mockito.any());
     }
 
     @Test
@@ -85,12 +86,20 @@ public class RequestServiceImplTest {
     public void testDeleteRequestSuccessfully() {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
+        Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
+        User user = Mockito.mock(User.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
+        Mockito.when(request.getPool()).thenReturn(pool);
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
+        Mockito.when(request.getUser()).thenReturn(user);
 
         requestService.delete(requestId);
 
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeletedEmail(Mockito.eq(request), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeletedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Location.class), Mockito.any());
         Mockito.verify(requestDao, Mockito.times(1)).delete(requestId);
     }
 
@@ -111,62 +120,85 @@ public class RequestServiceImplTest {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
+        User user = Mockito.mock(User.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);
         Mockito.when(request.getPool()).thenReturn(pool);
-        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
+        Mockito.when(request.getUser()).thenReturn(user);
 
         Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.ACCEPTED);
 
         Assert.assertEquals(Request.Status.PENDING, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.ACCEPTED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestAcceptedEmail(Mockito.eq(request), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestAcceptedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Location.class), Mockito.any());
     }
 
     @Test
     public void testSetStatusToRejected() {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
+        Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
+        User user = Mockito.mock(User.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);
+        Mockito.when(request.getPool()).thenReturn(pool);
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
+        Mockito.when(request.getUser()).thenReturn(user);
 
         Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.REJECTED);
 
         Assert.assertEquals(Request.Status.PENDING, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.REJECTED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestRejectedEmail(Mockito.eq(request), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestRejectedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Location.class), Mockito.any());
     }
 
     @Test
     public void testSetStatusToDelivered() {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
+        Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
+        User user = Mockito.mock(User.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.ACCEPTED);
+        Mockito.when(request.getPool()).thenReturn(pool);
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
+        Mockito.when(request.getUser()).thenReturn(user);
 
         Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.DELIVERED);
 
         Assert.assertEquals(Request.Status.ACCEPTED, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.DELIVERED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeliveredEmail(Mockito.eq(request), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeliveredEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Location.class), Mockito.any());
     }
 
     @Test
     public void testSetStatusToPending() {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
+        Pool pool = Mockito.mock(Pool.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.ACCEPTED);
+        Mockito.when(request.getPool()).thenReturn(pool);
 
         Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.PENDING);
 
         Assert.assertEquals(Request.Status.ACCEPTED, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.PENDING);
-        Mockito.verify(emailService, Mockito.never()).sendRequestAcceptedEmail(Mockito.any(), Mockito.any());
+        Mockito.verify(emailService, Mockito.never()).sendRequestAcceptedEmail(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
     }
 
     // Tests for edit
@@ -193,11 +225,16 @@ public class RequestServiceImplTest {
         String status = "ACCEPTED";
         Request request = Mockito.mock(Request.class);
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Location location = Mockito.mock(Location.class);
+        User user = Mockito.mock(User.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);
         Mockito.when(request.getPool()).thenReturn(pool);
-        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(pool.getLocation()).thenReturn(location);
+        Mockito.when(request.getUser()).thenReturn(user);
 
         requestService.edit(requestId, null, status, null, null);
 

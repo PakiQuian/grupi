@@ -1,14 +1,16 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.UserDao;
-import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.UserService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -18,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.xml.bind.ValidationException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -26,6 +29,12 @@ import java.util.Random;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
+    private static final int BLOCK_LEVEL_1_DURATION = 7 * 24 * 60 * 60; // 1 semana
+    private static final int BLOCK_LEVEL_2_DURATION = 2 * BLOCK_LEVEL_1_DURATION; // 2 semanas
+    private static final int BLOCK_LEVEL_3_DURATION = 4 * BLOCK_LEVEL_1_DURATION; // 4 semanas
 
     private final UserDao userDao;
     private final LocationService locationService;
@@ -43,11 +52,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public User create(final String email, final String password, final String firstName, final String lastName, final String locationUri, final boolean isCompany, final String preferredLanguage) {
-        final int locationId = extractIdFromUri(locationUri);
+        final int locationId = UriUtils.extractIdFromUri(locationUri);
         final Location location = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
         final String lang = ("es".equals(preferredLanguage) || "en".equals(preferredLanguage)) ? preferredLanguage : "en";
         final User user = userDao.create(email, passwordEncoder.encode(password), firstName, lastName, location, isCompany, false, generateToken(24), null, false, 0, null, lang);
         emailService.sendUserRegisterEmail(user, LocaleContextHolder.getLocale());
+        LOGGER.info("User created: {} (email: {}, isCompany: {})", user.getId(), email, isCompany);
         return user;
     }
 
@@ -61,7 +71,7 @@ public class UserServiceImpl implements UserService {
             final String finalLastName = lastName != null ? lastName : user.getLastName();
             Location finalLocation = user.getLocation();
             if (locationUri != null) {
-                final int locationId = extractIdFromUri(locationUri);
+                final int locationId = UriUtils.extractIdFromUri(locationUri);
                 finalLocation = locationService.findById(locationId).orElseThrow(LocationNotFoundException::new);
             }
             userDao.edit(id, finalFirstName, finalLastName, finalLocation, user.getBlockLevel(), user.getBlockedUntil());
@@ -72,7 +82,7 @@ public class UserServiceImpl implements UserService {
 
         if (language != null) {
             if (!language.equals("es") && !language.equals("en")) {
-                throw new IllegalArgumentException("Invalid language");
+                throw new InvalidLanguageException();
             }
             userDao.updatePreferredLanguage(id, language);
         }
@@ -80,12 +90,13 @@ public class UserServiceImpl implements UserService {
         if (blockLevel != null && !blockLevel.equals(user.getBlockLevel())) {
             Date blockedUntil = switch (blockLevel) {
                 case 0, 4 -> null;
-                case 1 -> Date.from(Instant.now().plusSeconds(7 * 24 * 60 * 60));
-                case 2 -> Date.from(Instant.now().plusSeconds(2 * 7 * 24 * 60 * 60));
-                case 3 -> Date.from(Instant.now().plusSeconds(4 * 7 * 24 * 60 * 60));
-                default -> throw new IllegalStateException("Unexpected blockLevel value: " + blockLevel);
+                case 1 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_1_DURATION));
+                case 2 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_2_DURATION));
+                case 3 -> Date.from(Instant.now().plusSeconds(BLOCK_LEVEL_3_DURATION));
+                default -> throw new InvalidBlockLevelException();
             };
             userDao.edit(id, user.getFirstName(), user.getLastName(), user.getLocation(), blockLevel, blockedUntil);
+            LOGGER.info("User {} blocked: level {}", id, blockLevel);
         }
     }
 
@@ -106,16 +117,17 @@ public class UserServiceImpl implements UserService {
     @Override
     public void validateAccount(final int id) {
         userDao.validateAccount(id);
+        LOGGER.info("User account validated: {}", id);
     }
 
     @Transactional
     @Override
     public void resendValidationEmail(final int id) {
-        final Optional<User> user = userDao.findById(id);
-        if (user.isEmpty() || user.get().isValidated())
-            return;
-        userDao.updateValidationToken(user.get().getId(), generateToken(24));
-        emailService.sendValidationTokenEmail(user.get(), LocaleContextHolder.getLocale());
+        final User user = userDao.findById(id).orElseThrow(UserNotFoundException::new);
+        if (user.isValidated())
+            throw new UserAlreadyValidatedException();
+        userDao.updateValidationToken(user.getId(), generateToken(24));
+        emailService.sendValidationTokenEmail(user, LocaleContextHolder.getLocale());
     }
 
     @Transactional
@@ -126,6 +138,7 @@ public class UserServiceImpl implements UserService {
             return;
         userDao.updatePasswordToken(user.get().getId(), generateToken(1));
         emailService.sendUserPasswordResetEmail(user.get(), LocaleContextHolder.getLocale());
+        LOGGER.info("Password reset token sent for user: {}", email);
     }
 
     @Transactional(readOnly = true)
@@ -166,19 +179,6 @@ public class UserServiceImpl implements UserService {
 
         final long expirationTime = Instant.now().plus(hours, ChronoUnit.HOURS).toEpochMilli();
         return otp + ":" + expirationTime;
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
-        }
     }
 
 }

@@ -10,7 +10,7 @@ public interface ReviewService {
 
     Review create(final User reviewer, final int productId, final String description, final double rating);
 
-    void edit(final int id, String description, final double rating);
+    void edit(final int id, final String description, final Double rating);
 
     void delete(final int id);
 

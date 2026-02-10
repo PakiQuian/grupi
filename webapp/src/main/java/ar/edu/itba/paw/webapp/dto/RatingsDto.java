@@ -66,7 +66,8 @@ public class RatingsDto {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RatingsDto that = (RatingsDto) o;
-        return oneStar == that.oneStar && twoStars == that.twoStars && threeStars == that.threeStars && fourStars == that.fourStars && fiveStars == that.fiveStars;
+        return oneStar == that.oneStar && twoStars == that.twoStars && threeStars == that.threeStars &&
+                fourStars == that.fourStars && fiveStars == that.fiveStars;
     }
 
     @Override

@@ -30,7 +30,7 @@ public class LocationController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_LOCATION_JSON)
     public Response listLocations() {
         List<Location> locations = locationService.getAll();
         List<LocationDto> locationDtos = locations.stream().map(LocationDto.mapper(uriInfo)).toList();

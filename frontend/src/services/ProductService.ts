@@ -36,7 +36,9 @@ export class ProductService {
    * Fetches products with Conditional GET support.
    */
   async list(params?: ProductListParams, currentEtag?: string | null): Promise<CachedListResponse<Product[]>> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.grupi.product.v1+json',
+    };
 
     if (currentEtag) {
       headers['If-None-Match'] = `"${currentEtag}"`;
@@ -78,21 +80,39 @@ export class ProductService {
     return response.data;
   }
 
-  async create(data: CreateProductData): Promise<Product> {
+  async create(data: CreateProductData): Promise<string> {
     const response = await api.post('/products', data, {
       headers: {
         'Content-Type': 'application/vnd.grupi.product.v1+json',
       },
     });
-    return response.data;
+
+    const location = response.headers['location'];
+    if (!location) {
+      throw new Error('Missing Location header on product creation response');
+    }
+
+    return location;
   }
 
   async update(id: number, data: EditProductData): Promise<void> {
-    await api.patch(`/products/${id}`, data);
+    await api.patch(`/products/${id}`, data, {
+      headers: {
+        'Content-Type': 'application/vnd.grupi.product.v1+json',
+      },
+    });
   }
 
   async delete(id: number): Promise<void> {
-    await api.delete(`/products/${id}`);
+    await api.patch(
+      `/products/${id}`,
+      { active: false },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.product.v1+json',
+        },
+      }
+    );
   }
 }
 

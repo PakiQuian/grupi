@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.mapper;
 
 import ar.edu.itba.paw.interfaces.exception.base.CustomRuntimeException;
 import ar.edu.itba.paw.webapp.errors.ProblemDetails;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +21,8 @@ import java.util.Locale;
 @Provider
 public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwable> {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionMapper.class);
+
     private final MessageSource messageSource;
 
     @Context
@@ -31,6 +35,7 @@ public class ExceptionMapper implements javax.ws.rs.ext.ExceptionMapper<Throwabl
 
     @Override
     public Response toResponse(Throwable exception) {
+        LOGGER.error("Exception caught: {}", exception.getClass().getSimpleName(), exception);
         int status = 500;
         String titleKey = "error.internal.title";
         String messageKey = exception.getMessage() != null ? exception.getMessage() : "error.unexpected";

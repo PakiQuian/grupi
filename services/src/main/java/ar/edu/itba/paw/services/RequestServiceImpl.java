@@ -1,29 +1,27 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.RequestDao;
-import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
-import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
-import ar.edu.itba.paw.interfaces.exception.RequestNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.*;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
-import ar.edu.itba.paw.models.db.Document;
-import ar.edu.itba.paw.models.db.Pool;
-import ar.edu.itba.paw.models.db.Request;
-import ar.edu.itba.paw.models.db.User;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
+import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 public class RequestServiceImpl implements RequestService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestServiceImpl.class);
 
     private final RequestDao requestDao;
     private final PoolService poolService;
@@ -41,29 +39,37 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     @Override
     public Request create(final int quantity, final User user, final String poolUri) {
-        final int poolId = extractIdFromUri(poolUri);
+        final int poolId = UriUtils.extractIdFromUri(poolUri);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Request request = requestDao.create(quantity, user, pool);
-        emailService.sendRequestMadeEmail(request, LocaleContextHolder.getLocale());
+        emailService.sendRequestMadeEmail(
+                user,
+                request,
+                pool,
+                pool.getProduct(),
+                pool.getLocation(),
+                LocaleContextHolder.getLocale()
+        );
+        LOGGER.info("Request created: {} (user: {}, pool: {})", request.getId(), user.getId(), poolId);
         return request;
     }
 
     @Transactional
     @Override
-    public void edit(final int id, final Integer quantity, final String status, final String downPaymentUri, final String finalPaymentUri) {
+    public void edit(final int id, final Integer quantity, final String statusStr, final String downPaymentUri, final String finalPaymentUri) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
 
         if (quantity != null) {
             requestDao.edit(id, quantity, request.getDownPayment(), request.getFinalPayment());
         }
 
-        if (status != null) {
-            final Request.Status newStatus = Request.Status.valueOf(status);
-            setStatus(id, newStatus);
+        if (statusStr != null) {
+            final Request.Status status = Request.Status.valueOf(statusStr);
+            setStatus(id, status);
         }
 
         if (downPaymentUri != null) {
-            final int documentId = extractIdFromUri(downPaymentUri);
+            final int documentId = UriUtils.extractIdFromUri(downPaymentUri);
             final Document downPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (downPayment.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -72,7 +78,7 @@ public class RequestServiceImpl implements RequestService {
         }
 
         if (finalPaymentUri != null) {
-            final int documentId = extractIdFromUri(finalPaymentUri);
+            final int documentId = UriUtils.extractIdFromUri(finalPaymentUri);
             final Document finalPayment = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
             if (finalPayment.isPublic()) {
                 throw new InvalidDocumentVisibilityException();
@@ -85,8 +91,17 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(final int id) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
-        emailService.sendRequestDeletedEmail(request, LocaleContextHolder.getLocale());
+        final Pool pool = request.getPool();
+        emailService.sendRequestDeletedEmail(
+                request.getUser(),
+                request,
+                pool,
+                pool.getProduct(),
+                pool.getLocation(),
+                LocaleContextHolder.getLocale()
+        );
         requestDao.delete(id);
+        LOGGER.info("Request deleted: {}", id);
     }
 
     @Transactional
@@ -96,25 +111,70 @@ public class RequestServiceImpl implements RequestService {
         final Request.Status oldStatus = request.getStatus();
         requestDao.setStatus(id, status);
 
+        final Pool pool = request.getPool();
+        final Product product = pool.getProduct();
+
         switch (status) {
             case ACCEPTED: {
-                preloadPoolRequests(request.getPool());
-                emailService.sendRequestAcceptedEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestAcceptedEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        product,
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
+
+                if (pool.getAcceptedRequestsSum() < pool.getMinQuantity() &&
+                        pool.getAcceptedRequestsSum() + request.getQuantity() >= pool.getMinQuantity()) {
+                    final Company company = product.getCompany();
+                    emailService.sendPoolFullEmail(
+                            pool,
+                            product,
+                            company,
+                            company.getOwner(),
+                            pool.getRequests().stream().filter(r -> r.getStatus() == Request.Status.ACCEPTED).map(Request::getUser).toList(),
+                            product.getCategory(),
+                            pool.getLocation(),
+                            LocaleContextHolder.getLocale()
+                    );
+                }
             }
             break;
 
             case REJECTED: {
-                emailService.sendRequestRejectedEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestRejectedEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        pool.getProduct(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
 
             case DELIVERED: {
-                emailService.sendRequestDeliveredEmail(request, LocaleContextHolder.getLocale());
+                emailService.sendRequestDeliveredEmail(
+                        request.getUser(),
+                        request,
+                        pool,
+                        pool.getProduct(),
+                        pool.getLocation(),
+                        LocaleContextHolder.getLocale()
+                );
             }
             break;
         }
 
+        LOGGER.info("Request status changed: {} (old: {}, new: {})", id, oldStatus, status);
         return oldStatus;
+    }
+
+    @Transactional
+    @Override
+    public void rejectPendingRequests(final int productId) {
+        requestDao.rejectPendingRequests(productId);
     }
 
     @Transactional(readOnly = true)
@@ -143,35 +203,24 @@ public class RequestServiceImpl implements RequestService {
 
     @Transactional(readOnly = true)
     @Override
-    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatusStr, final String requestStatusStr, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
-        return requestDao.filter(search, companyId, productId, poolStatusStr, requestStatusStr, poolId, userId, page, orderBy, desc);
-    }
-
-    private void preloadPoolRequests(final Pool pool) {
-        if (pool == null)
-            return;
-        final Set<Request> requests = pool.getRequests();
-        if (requests == null)
-            return;
-        requests.forEach(r -> {
-            r.getId();
-            if (r.getUser() != null) {
-                r.getUser().getEmail();
+    public Paginator<Request> filter(final String search, final Integer companyId, final Integer productId, final String poolStatus, final String requestStatus, final Integer poolId, final Integer userId, final int page, final String orderBy, final boolean desc) {
+        if (poolStatus != null) {
+            try {
+                Pool.Status.valueOf(poolStatus);
+            } catch (Exception e) {
+                throw new InvalidPoolStatusException();
             }
-        });
-    }
+        }
 
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
+        if (requestStatus != null) {
+            try {
+                Request.Status.valueOf(requestStatus);
+            } catch (Exception e) {
+                throw new InvalidRequestStatusException();
+            }
         }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
-        }
+
+        return requestDao.filter(search, companyId, productId, poolStatus, requestStatus, poolId, userId, page, orderBy, desc);
     }
 
 }

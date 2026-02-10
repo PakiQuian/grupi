@@ -92,7 +92,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/products").hasRole("COMPANY_VERIFIED")
                 .antMatchers(HttpMethod.PATCH, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id)")
-                .antMatchers(HttpMethod.DELETE, "/api/products/{product_id:\\d+}").access("hasRole('COMPANY_VERIFIED') and @accessValidator.isProductOwnerId(principal, #product_id) and @accessValidator.canDeleteProduct(#product_id)")
 
                 .antMatchers(HttpMethod.GET, "/api/pools/**").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/pools").hasRole("COMPANY_VERIFIED")
@@ -177,8 +176,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
-        configuration.addAllowedMethod("*");
-        configuration.addAllowedHeader("*");
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PATCH", "DELETE", "OPTIONS", "HEAD"));
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "X-Grupi-Action", "If-None-Match", "If-Match", "If-Modified-Since"));
 
         configuration.setExposedHeaders(Arrays.asList(
                 "Authorization",
@@ -186,7 +185,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 "X-Grupi-Refresh-Token",
                 "X-Grupi-User-Id",
                 "X-Grupi-Account-Validated",
-
                 "X-Total-Count",
                 "Link",
                 "ETag",

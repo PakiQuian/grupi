@@ -14,7 +14,7 @@ public interface ProductDao {
 
     void edit(final int id, final String name, final String description, final double price, final Document image, final Category category);
 
-    void delete(final int id);
+    void retire(final int id);
 
     Optional<Product> findById(final int id);
 

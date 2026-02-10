@@ -4,14 +4,18 @@ import ar.edu.itba.paw.interfaces.dao.ProductDao;
 import ar.edu.itba.paw.interfaces.exception.CategoryNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
+import ar.edu.itba.paw.interfaces.exception.InvalidProductRetirementException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.CategoryService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.PoolService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
+import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.*;
 import ar.edu.itba.paw.models.paginator.Paginator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -22,6 +26,8 @@ import java.util.Optional;
 
 @Service
 public class ProductServiceImpl implements ProductService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProductServiceImpl.class);
 
     private final ProductDao productDao;
     private final DocumentService documentService;
@@ -41,14 +47,16 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public Product create(final String name, final String description, final double price, final String imageUri, final Company company, final String categoryUri) {
-        final int imageId = extractIdFromUri(imageUri);
+        final int imageId = UriUtils.extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
         if (!image.isPublic()) {
             throw new InvalidDocumentVisibilityException();
         }
-        final int categoryId = extractIdFromUri(categoryUri);
+        final int categoryId = UriUtils.extractIdFromUri(categoryUri);
         final Category category = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
-        return productDao.create(name, description, price, image, company, category);
+        final Product product = productDao.create(name, description, price, image, company, category);
+        LOGGER.info("Product created: {} (company: {})", product.getId(), company.getId());
+        return product;
     }
 
     @Transactional
@@ -61,29 +69,39 @@ public class ProductServiceImpl implements ProductService {
 
         Document finalImage = product.getImage();
         if (imageUri != null) {
-            final int documentId = extractIdFromUri(imageUri);
+            final int documentId = UriUtils.extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-            if (!finalImage.isPublic()) {
+            if (!finalImage.isPublic())
                 throw new InvalidDocumentVisibilityException();
-            }
         }
 
         Category finalCategory = product.getCategory();
         if (categoryUri != null) {
-            final int categoryId = extractIdFromUri(categoryUri);
+            final int categoryId = UriUtils.extractIdFromUri(categoryUri);
             finalCategory = categoryService.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
         }
 
         productDao.edit(id, finalName, finalDescription, finalPrice, finalImage, finalCategory);
+        LOGGER.info("Product edited: {}", id);
     }
 
     @Transactional
     @Override
-    public void delete(final int id) {
+    public void retire(final int id) {
         final Product product = productDao.findById(id).orElseThrow(ProductNotFoundException::new);
-        product.getPools().forEach(pool -> poolService.delete(pool.getId()));
-        productDao.delete(id);
-        emailService.sendProductDeletedEmail(product, LocaleContextHolder.getLocale());
+        if (!product.getCanRetire())
+            throw new InvalidProductRetirementException();
+
+        poolService.cancelAvailablePoolsAndRejectRequests(id);
+        productDao.retire(id);
+
+        emailService.sendProductRetiredEmail(
+                product.getCompany().getOwner(),
+                product,
+                product.getCategory(),
+                LocaleContextHolder.getLocale()
+        );
+        LOGGER.info("Product retired: {}", id);
     }
 
     @Transactional(readOnly = true)
@@ -96,19 +114,6 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Paginator<Product> filter(final String search, final Integer categoryId, final Integer companyId, final Double priceMin, final Double priceMax, final Boolean active, final int page, final String orderBy, final boolean desc) {
         return productDao.filter(search, categoryId, companyId, priceMin, priceMax, active, Math.max(page, 0), orderBy, desc);
-    }
-
-    private int extractIdFromUri(final String uri) {
-        if (uri == null || uri.isEmpty()) {
-            throw new IllegalArgumentException("URI cannot be null or empty");
-        }
-        String[] parts = uri.split("/");
-        String lastPart = parts[parts.length - 1];
-        try {
-            return Integer.parseInt(lastPart);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid URI format: last segment must be a number");
-        }
     }
 
 }

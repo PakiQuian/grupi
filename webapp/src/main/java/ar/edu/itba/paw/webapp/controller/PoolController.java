@@ -37,7 +37,7 @@ public class PoolController {
     }
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(CustomMediaType.APPLICATION_POOL_JSON)
     public Response listPools(
             @QueryParam("product_id") final Integer productId,
             @QueryParam("search") final String search,
@@ -78,7 +78,7 @@ public class PoolController {
 
     @POST
     @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
-    @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri) and @accessValidator.isActive(#form.productUri)")
+    @PreAuthorize("@accessValidator.isProductOwnerUri(principal, #form.productUri) and @accessValidator.productIsActive(#form.productUri)")
     public Response createPool(@Valid @NotNull final PoolCreateForm form) {
         final Pool pool = poolService.create(form.getMinQuantity(), form.getDownPayment(), form.getProductUri(), form.getLocationUri());
         LOGGER.info("Pool created: {}", pool.getId());
@@ -87,7 +87,7 @@ public class PoolController {
 
     @PATCH
     @Path("/{pool_id:\\d+}")
-    @Consumes(MediaType.APPLICATION_JSON)
+    @Consumes(CustomMediaType.APPLICATION_POOL_JSON)
     @PreAuthorize("@accessValidator.canUpdatePool(#poolId, #form)")
     public Response updatePool(@PathParam("pool_id") final int poolId, @Valid @NotNull final PoolPatchForm form) {
         poolService.edit(poolId, form.getMinQuantity(), form.getStatus());

@@ -54,7 +54,8 @@ public class CompanyServiceImplTest {
         Mockito.when(image.isPublic()).thenReturn(true);
         Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
         Mockito.when(companyDao.create(name, address, email, phone, false, cbu, image, owner)).thenReturn(company);
-        Mockito.doNothing().when(emailService).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(Locale.class));
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.doNothing().when(emailService).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
 
         Company result = companyService.create(name, address, email, phone, cbu, imageUri, owner);
 
@@ -62,7 +63,7 @@ public class CompanyServiceImplTest {
         Assert.assertEquals(company, result);
         Mockito.verify(documentService, Mockito.times(1)).findById(1);
         Mockito.verify(companyDao, Mockito.times(1)).create(name, address, email, phone, false, cbu, image, owner);
-        Mockito.verify(emailService, Mockito.times(1)).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(Locale.class));
+        Mockito.verify(emailService, Mockito.times(1)).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
     }
 
     @Test
