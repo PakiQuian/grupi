@@ -620,7 +620,7 @@ const loadActivePools = async (productId: number, productData: Product) => {
 const loadOtherPools = async (category?: Category, productId?: number) => {
   try {
     const catId = idFromUri(category?.selfUri) ?? category?.id;
-    const response = await poolService.list({ category_id: catId || undefined });
+    const response = await poolService.list({ category_id: catId || undefined, status: PoolStatus.AVAILABLE });
     const pools = response.data.filter((p) => idFromUri(p.productUri) !== productId);
     const enriched = await Promise.all(pools.map((p) => enrichPool(p)));
     otherPools.value = enriched.filter((p): p is EnrichedPool => Boolean(p));
