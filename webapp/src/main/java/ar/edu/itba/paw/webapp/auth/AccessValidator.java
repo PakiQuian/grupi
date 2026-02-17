@@ -125,7 +125,7 @@ public class AccessValidator {
         final Optional<Product> product = productService.findById(Integer.parseInt(productId));
         if (product.isEmpty() || !product.get().getActive())
             return false;
-        if (!form.getActive())
+        if (form.getActive() != null && !form.getActive())
             return product.get().getCanRetire();
         return true;
     }

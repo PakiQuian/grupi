@@ -3,9 +3,11 @@ package ar.edu.itba.paw.webapp.filters;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Priority;
+import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.EntityTag;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.Response;
@@ -19,15 +21,17 @@ import java.security.MessageDigest;
 @Priority(2)
 public class ConditionalCacheFilter implements ContainerResponseFilter {
 
+    @Context
+    private HttpServletRequest servletRequest;
+
     @Override
     public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext) throws IOException {
-        if (!"GET".equalsIgnoreCase(requestContext.getMethod()) || responseContext.getStatus() != 200 || responseContext.getEntity() == null) {
+        if (!"GET".equalsIgnoreCase(requestContext.getMethod()) || responseContext.getStatus() != 200 || responseContext.getEntity() == null)
             return;
-        }
-
-        if (requestContext.getUriInfo().getPath().contains("/assets/") || requestContext.getProperty("isPublicDocument") != null) {
+        if (requestContext.getUriInfo().getPath().contains("/assets/") || requestContext.getProperty("isPublicDocument") != null)
             return;
-        }
+        if (servletRequest != null && servletRequest.getAttribute("skipConditionalCache") != null)
+            return;
 
         Object entity = responseContext.getEntity();
         String etagHash = buildEtagForObject(entity);

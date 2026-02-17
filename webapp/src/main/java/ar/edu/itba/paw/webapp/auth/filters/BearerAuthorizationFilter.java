@@ -53,7 +53,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             try {
                 String token = authHeader.substring(7);
-                validateAndSetAuthentication(token, response);
+                validateAndSetAuthentication(token, response, request);
             } catch (JwtException e) {
                 LOGGER.error("JWT validation failed", e);
                 SecurityContextHolder.clearContext();
@@ -67,7 +67,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void validateAndSetAuthentication(final String token, final HttpServletResponse response) {
+    private void validateAndSetAuthentication(final String token, final HttpServletResponse response, final HttpServletRequest request) {
         Claims accessClaims;
         try {
             accessClaims = jwtService.verifyAccessToken(token);
@@ -86,6 +86,7 @@ public class BearerAuthorizationFilter extends OncePerRequestFilter {
                 response.setHeader("X-Grupi-Access-Token", newAccessToken);
                 response.setHeader("X-Grupi-Refresh-Token", newRefreshToken);
                 response.setHeader("X-Grupi-User-Id", String.valueOf(userDetails.getUserId()));
+                request.setAttribute("skipConditionalCache", true);
                 LOGGER.info("Token refreshed for user: {}", userDetails.getUsername());
                 return;
             } catch (Exception e2) {
