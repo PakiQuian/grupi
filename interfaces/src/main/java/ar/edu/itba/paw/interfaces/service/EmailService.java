@@ -15,15 +15,15 @@ public interface EmailService {
 
     void sendValidationTokenEmail(final User to, final Locale locale);
 
-    void sendRequestMadeEmail(final User to, final Request request, final Pool pool, final Product product, final Location location, final Locale locale);
+    void sendRequestMadeEmail(final User to, final Request request, final Pool pool, final Product product, final Category category, final Location location, final Locale locale);
 
-    void sendRequestDeletedEmail(final User to, final Request request, final Pool pool, final Product product, final Location location, final Locale locale);
+    void sendRequestDeletedEmail(final User to, final Request request, final Pool pool, final Product product, final Category category, final Location location, final Locale locale);
 
-    void sendRequestAcceptedEmail(final User to, final Request request, final Pool pool, final Product product, final Location location, final Locale locale);
+    void sendRequestAcceptedEmail(final User to, final Request request, final Pool pool, final Product product, final Category category, final Location location, final Locale locale);
 
-    void sendRequestRejectedEmail(final User to, final Request request, final Pool pool, final Product product, final Location location, final Locale locale);
+    void sendRequestRejectedEmail(final User to, final Request request, final Pool pool, final Product product, final Category category, final Location location, final Locale locale);
 
-    void sendRequestDeliveredEmail(final User to, final Request request, final Pool pool, final Product product, final Location location, final Locale locale);
+    void sendRequestDeliveredEmail(final User to, final Request request, final Pool pool, final Product product, final Category category, final Location location, final Locale locale);
 
     void sendPoolFullEmail(final Pool pool, final Product product, final Company company, final User owner, final List<User> requesters, final Category category, final Location location, final Locale locale);
 
