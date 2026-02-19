@@ -100,7 +100,8 @@
     "Comida": "Comida",
     "Electro": "Electrodomésticos",
     "Higiene": "Higiene",
-    "Mascotas": "Mascotas"
+    "Mascotas": "Mascotas",
+    "Otros": "Otros"
   },
   "cbu": "CBU",
   "cbu_length": "El CBU debe tener entre 1 y 22 dígitos",

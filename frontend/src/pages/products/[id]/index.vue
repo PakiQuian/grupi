@@ -24,7 +24,7 @@
                   {{ t('product_deleted_badge') }}
                 </v-chip>
                 <v-chip v-if="product.categoryData" color="primary" variant="flat" size="large" prepend-icon="mdi-tag" class="category-chip elevation-2 mr-2" @click="router.push(`/products?categoryId=${product.categoryData.id}`)">
-                  {{ product.categoryData?.name ?? t('product_detail.uncategorized') }}
+                  {{ $t(`category.${product.categoryData?.name}`) ?? t('product_detail.uncategorized') }}
                 </v-chip>
                 <v-chip v-if="product.companyData" color="secondary" variant="flat" size="large" prepend-icon="mdi-domain" class="company-chip elevation-2" @click="router.push(`/companies/${product.companyData.id}`)">
                   {{ product.companyData?.name ?? t('product_detail.unknown_company') }}
@@ -76,7 +76,7 @@
                 <div class="d-flex align-center">
                   <v-icon color="primary" class="mr-2">mdi-tag-multiple</v-icon>
                   <span class="text-body-2 text-medium-emphasis">
-                    {{ product.categoryData?.name ?? t('product_detail.no_category') }}
+                    {{ $t(`category.${product.categoryData?.name}`) ?? t('product_detail.no_category') }}
                   </span>
                 </div>
               </div>

@@ -100,7 +100,8 @@
     "Comida": "Food",
     "Electro": "Electronics",
     "Higiene": "Hygiene",
-    "Mascotas": "Pets"
+    "Mascotas": "Pets",
+    "Otros": "Others"
   },
   "cbu": "CBU",
   "cbu_length": "CBU must be between 1 and 22 digits",

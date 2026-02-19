@@ -17,8 +17,8 @@
 
             <div class="d-flex align-center mb-1">
               <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
-              <span class="text-body-2 text-medium-emphasis text-truncate" :title="enrichedPool.category.name">
-                {{ enrichedPool.category.name || $t('product_detail.uncategorized') }}
+              <span class="text-body-2 text-medium-emphasis text-truncate" :title="$t(`category.${enrichedPool.category.name}`)">
+                {{ $t(`category.${enrichedPool.category.name}`) || $t('product_detail.uncategorized') }}
               </span>
             </div>
 

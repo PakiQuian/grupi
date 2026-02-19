@@ -20,7 +20,7 @@
 
           <div class="d-flex align-center">
             <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-tag</v-icon>
-            <span class="text-body-2 text-medium-emphasis">{{ enrichedPool.category.name }}</span>
+            <span class="text-body-2 text-medium-emphasis">{{ $t(`category.${enrichedPool.category.name}`) }}</span>
           </div>
         </v-col>
 
