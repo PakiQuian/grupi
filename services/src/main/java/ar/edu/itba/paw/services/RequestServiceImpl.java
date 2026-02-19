@@ -47,6 +47,7 @@ public class RequestServiceImpl implements RequestService {
                 request,
                 pool,
                 pool.getProduct(),
+                pool.getProduct().getCategory(),
                 pool.getLocation(),
                 LocaleContextHolder.getLocale()
         );
@@ -97,6 +98,7 @@ public class RequestServiceImpl implements RequestService {
                 request,
                 pool,
                 pool.getProduct(),
+                pool.getProduct().getCategory(),
                 pool.getLocation(),
                 LocaleContextHolder.getLocale()
         );
@@ -121,6 +123,7 @@ public class RequestServiceImpl implements RequestService {
                         request,
                         pool,
                         product,
+                        product.getCategory(),
                         pool.getLocation(),
                         LocaleContextHolder.getLocale()
                 );
@@ -147,7 +150,8 @@ public class RequestServiceImpl implements RequestService {
                         request.getUser(),
                         request,
                         pool,
-                        pool.getProduct(),
+                        product,
+                        product.getCategory(),
                         pool.getLocation(),
                         LocaleContextHolder.getLocale()
                 );
@@ -159,7 +163,8 @@ public class RequestServiceImpl implements RequestService {
                         request.getUser(),
                         request,
                         pool,
-                        pool.getProduct(),
+                        product,
+                        product.getCategory(),
                         pool.getLocation(),
                         LocaleContextHolder.getLocale()
                 );
