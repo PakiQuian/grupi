@@ -89,7 +89,7 @@
                       </div>
                       <div class="d-flex flex-wrap ga-2">
                         <v-chip v-for="category in companyCategories" :key="category.id" size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
-                          {{ category.name }}
+                          {{ $t(`category.${category.name}`) }}
                         </v-chip>
                       </div>
                     </div>

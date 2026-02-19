@@ -100,7 +100,7 @@
                     <template #prepend>
                       <v-icon v-if="filters.categoryId === category.id" color="primary" size="small"> mdi-chevron-right </v-icon>
                     </template>
-                    <v-list-item-title class="text-body-2"> {{ category.name }} ({{ category.poolsCount }}) </v-list-item-title>
+                    <v-list-item-title class="text-body-2"> {{ $t(`category.${category.name}`) }} ({{ category.poolsCount }}) </v-list-item-title>
                   </v-list-item>
                 </v-list>
               </div>

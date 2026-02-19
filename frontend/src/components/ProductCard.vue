@@ -27,7 +27,7 @@
 
           <div class="d-flex align-center mb-2">
             <v-chip size="small" color="primary" variant="tonal" prepend-icon="mdi-tag">
-              {{ category ? category.name : $t('product_detail.uncategorized') }}
+              {{ category ? $t(`category.${category.name}`) : $t('product_detail.uncategorized') }}
             </v-chip>
           </div>
 

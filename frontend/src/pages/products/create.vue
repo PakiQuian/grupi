@@ -186,7 +186,12 @@ const fieldErrors = ref({
   imageId: '',
 });
 
-const categories = computed(() => categoriesStore.items);
+const categories = computed(() =>
+  categoriesStore.items.map((category) => ({
+    ...category,
+    name: t(`category.${category.name}`),
+  })),
+);
 
 const isFormValid = computed(() => {
   const hasImage = imageFile.value !== null && imageFile.value !== undefined;
