@@ -930,7 +930,7 @@ const loadRequests = async () => {
 };
 
 const loadUserRequest = async () => {
-  if (!authStore.isUser || !pool.value) return;
+  if (!authStore.isUser || !authStore.accountValidated || !pool.value) return;
 
   try {
     const response = await requestService.list({
