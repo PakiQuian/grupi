@@ -8,10 +8,12 @@ import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
+import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Location;
 import ar.edu.itba.paw.models.db.Pool;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
 import org.junit.Assert;
 import org.junit.Test;
@@ -118,8 +120,17 @@ public class PoolServiceImplTest {
         int poolId = 1;
         String statusStr = "PAUSED";
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Company company = Mockito.mock(Company.class);
+        User owner = Mockito.mock(User.class);
 
         Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
+        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(product.getCompany()).thenReturn(company);
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.when(owner.getEmail()).thenReturn("owner@test.com");
+        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
 
         poolService.edit(poolId, null, statusStr);
 
@@ -132,8 +143,17 @@ public class PoolServiceImplTest {
         int newMinQuantity = 15;
         String statusStr = "AVAILABLE";
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
+        Company company = Mockito.mock(Company.class);
+        User owner = Mockito.mock(User.class);
 
         Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
+        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
+        Mockito.when(pool.getProduct()).thenReturn(product);
+        Mockito.when(product.getCompany()).thenReturn(company);
+        Mockito.when(company.getOwner()).thenReturn(owner);
+        Mockito.when(owner.getEmail()).thenReturn("owner@test.com");
+        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
 
         poolService.edit(poolId, newMinQuantity, statusStr);
 
