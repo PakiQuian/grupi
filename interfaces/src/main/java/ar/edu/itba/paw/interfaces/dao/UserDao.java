@@ -27,6 +27,8 @@ public interface UserDao {
 
     Optional<User> findByEmail(final String email);
 
+    Optional<User> findAdmin();
+
     Paginator<User> filter(final String search, final Boolean validated, final int page);
 
 }

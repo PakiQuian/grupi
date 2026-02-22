@@ -16,7 +16,10 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -42,13 +45,21 @@ public class RequestServiceImpl implements RequestService {
         final int poolId = UriUtils.extractIdFromUri(poolUri);
         final Pool pool = poolService.findById(poolId).orElseThrow(PoolNotFoundException::new);
         final Request request = requestDao.create(quantity, user, pool);
+
+        final Product product = pool.getProduct();
+        final Category category = product.getCategory();
+        final Location location = pool.getLocation();
+
         emailService.sendRequestMadeEmail(
-                user,
-                request,
-                pool,
-                pool.getProduct(),
-                pool.getProduct().getCategory(),
-                pool.getLocation(),
+                user.getEmail(),
+                user.getPreferredLanguage(),
+                pool.getId(),
+                product.getName(),
+                product.getPrice(),
+                category != null ? category.getName() : "",
+                location != null ? location.getName() : "",
+                quantity,
+                pool.getDownPayment(),
                 LocaleContextHolder.getLocale()
         );
         LOGGER.info("Request created: {} (user: {}, pool: {})", request.getId(), user.getId(), poolId);
@@ -93,13 +104,21 @@ public class RequestServiceImpl implements RequestService {
     public void delete(final int id) {
         final Request request = requestDao.findById(id).orElseThrow(RequestNotFoundException::new);
         final Pool pool = request.getPool();
+        final Product product = pool.getProduct();
+        final Category category = product.getCategory();
+        final Location location = pool.getLocation();
+        final User user = request.getUser();
+
         emailService.sendRequestDeletedEmail(
-                request.getUser(),
-                request,
-                pool,
-                pool.getProduct(),
-                pool.getProduct().getCategory(),
-                pool.getLocation(),
+                user.getEmail(),
+                user.getPreferredLanguage(),
+                pool.getId(),
+                product.getName(),
+                product.getPrice(),
+                category != null ? category.getName() : "",
+                location != null ? location.getName() : "",
+                request.getQuantity(),
+                pool.getDownPayment(),
                 LocaleContextHolder.getLocale()
         );
         requestDao.delete(id);
@@ -115,30 +134,45 @@ public class RequestServiceImpl implements RequestService {
 
         final Pool pool = request.getPool();
         final Product product = pool.getProduct();
+        final Category category = product.getCategory();
+        final Location location = pool.getLocation();
+        final User user = request.getUser();
 
         switch (status) {
             case ACCEPTED: {
                 emailService.sendRequestAcceptedEmail(
-                        request.getUser(),
-                        request,
-                        pool,
-                        product,
-                        product.getCategory(),
-                        pool.getLocation(),
+                        user.getEmail(),
+                        user.getPreferredLanguage(),
+                        pool.getId(),
+                        product.getName(),
+                        product.getPrice(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        request.getQuantity(),
+                        pool.getDownPayment(),
                         LocaleContextHolder.getLocale()
                 );
 
-                if (pool.getAcceptedRequestsSum() < pool.getMinQuantity() &&
-                        pool.getAcceptedRequestsSum() + request.getQuantity() >= pool.getMinQuantity()) {
+                if (pool.getAcceptedRequestsSum() < pool.getMinQuantity() && pool.getAcceptedRequestsSum() + request.getQuantity() >= pool.getMinQuantity()) {
                     final Company company = product.getCompany();
+                    final List<List<String>> recipientsData = new ArrayList<>(pool.getRequests().stream()
+                            .filter(r -> r.getStatus() == Request.Status.ACCEPTED)
+                            .map(p -> {
+                                final User u = p.getUser();
+                                return List.of(u.getEmail(), u.getPreferredLanguage());
+                            })
+                            .toList());
+
+                    final User owner = company.getOwner();
+                    recipientsData.add(List.of(owner.getEmail(), owner.getPreferredLanguage()));
+
                     emailService.sendPoolFullEmail(
-                            pool,
-                            product,
-                            company,
-                            company.getOwner(),
-                            pool.getRequests().stream().filter(r -> r.getStatus() == Request.Status.ACCEPTED).map(Request::getUser).toList(),
-                            product.getCategory(),
-                            pool.getLocation(),
+                            pool.getId(),
+                            product.getName(),
+                            company.getName(),
+                            category != null ? category.getName() : "",
+                            location != null ? location.getName() : "",
+                            recipientsData,
                             LocaleContextHolder.getLocale()
                     );
                 }
@@ -147,12 +181,15 @@ public class RequestServiceImpl implements RequestService {
 
             case REJECTED: {
                 emailService.sendRequestRejectedEmail(
-                        request.getUser(),
-                        request,
-                        pool,
-                        product,
-                        product.getCategory(),
-                        pool.getLocation(),
+                        user.getEmail(),
+                        user.getPreferredLanguage(),
+                        pool.getId(),
+                        product.getName(),
+                        product.getPrice(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        request.getQuantity(),
+                        pool.getDownPayment(),
                         LocaleContextHolder.getLocale()
                 );
             }
@@ -160,12 +197,15 @@ public class RequestServiceImpl implements RequestService {
 
             case DELIVERED: {
                 emailService.sendRequestDeliveredEmail(
-                        request.getUser(),
-                        request,
-                        pool,
-                        product,
-                        product.getCategory(),
-                        pool.getLocation(),
+                        user.getEmail(),
+                        user.getPreferredLanguage(),
+                        pool.getId(),
+                        product.getName(),
+                        product.getPrice(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        request.getQuantity(),
+                        pool.getDownPayment(),
                         LocaleContextHolder.getLocale()
                 );
             }

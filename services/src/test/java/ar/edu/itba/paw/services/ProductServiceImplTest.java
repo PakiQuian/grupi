@@ -192,6 +192,12 @@ public class ProductServiceImplTest {
         User owner = Mockito.mock(User.class);
         Category category = Mockito.mock(Category.class);
 
+        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
+        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
         Mockito.when(product.getCanRetire()).thenReturn(true);
         Mockito.when(product.getCompany()).thenReturn(company);
@@ -202,7 +208,7 @@ public class ProductServiceImplTest {
 
         Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
         Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
     }
 
     @Test
@@ -238,6 +244,12 @@ public class ProductServiceImplTest {
         User owner = Mockito.mock(User.class);
         Category category = Mockito.mock(Category.class);
 
+        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
+        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
         Mockito.when(product.getCanRetire()).thenReturn(true);
         Mockito.when(product.getCompany()).thenReturn(company);
@@ -248,7 +260,7 @@ public class ProductServiceImplTest {
 
         Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
         Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
     }
 
     @Test
@@ -259,6 +271,12 @@ public class ProductServiceImplTest {
         User owner = Mockito.mock(User.class);
         Category category = Mockito.mock(Category.class);
 
+        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
+        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+
         Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
         Mockito.when(product.getCanRetire()).thenReturn(true);
         Mockito.when(product.getCompany()).thenReturn(company);
@@ -269,7 +287,7 @@ public class ProductServiceImplTest {
 
         Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
         Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(User.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Locale.class));
+        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
     }
 
     // Tests for findById

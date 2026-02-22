@@ -164,6 +164,12 @@ public class UserServiceImpl implements UserService {
 
     @Transactional(readOnly = true)
     @Override
+    public Optional<User> findAdmin() {
+        return userDao.findAdmin();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
     public Paginator<User> filter(final String search, final Boolean validated, final int page) {
         return userDao.filter(search, validated, page);
     }

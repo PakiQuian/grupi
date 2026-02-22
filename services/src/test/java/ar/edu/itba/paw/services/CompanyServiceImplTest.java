@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
@@ -30,6 +31,9 @@ public class CompanyServiceImplTest {
     private CompanyDao companyDao;
 
     @Mock
+    private UserService userService;
+
+    @Mock
     private DocumentService documentService;
 
     @Mock
@@ -48,14 +52,14 @@ public class CompanyServiceImplTest {
         String cbu = "0123456789012345678901";
         String imageUri = "/api/documents/1";
         User owner = Mockito.mock(User.class);
+        User admin = Mockito.mock(User.class);
         Document image = Mockito.mock(Document.class);
         Company company = Mockito.mock(Company.class);
 
         Mockito.when(image.isPublic()).thenReturn(true);
         Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
         Mockito.when(companyDao.create(name, address, email, phone, false, cbu, image, owner)).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.doNothing().when(emailService).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
+        Mockito.when(userService.findAdmin()).thenReturn(Optional.of(admin));
 
         Company result = companyService.create(name, address, email, phone, cbu, imageUri, owner);
 
@@ -63,7 +67,7 @@ public class CompanyServiceImplTest {
         Assert.assertEquals(company, result);
         Mockito.verify(documentService, Mockito.times(1)).findById(1);
         Mockito.verify(companyDao, Mockito.times(1)).create(name, address, email, phone, false, cbu, image, owner);
-        Mockito.verify(emailService, Mockito.times(1)).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
+        Mockito.verify(emailService, Mockito.times(1)).sendCompanyRegisterEmail(Mockito.any(User.class), Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
     }
 
     @Test

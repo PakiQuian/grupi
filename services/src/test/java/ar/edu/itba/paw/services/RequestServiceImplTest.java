@@ -20,6 +20,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Optional;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -55,6 +56,16 @@ public class RequestServiceImplTest {
         Location location = Mockito.mock(Location.class);
         Request request = Mockito.mock(Request.class);
 
+        // Configure mocks to return values
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
+
         Mockito.when(poolService.findById(1)).thenReturn(Optional.of(pool));
         Mockito.when(requestDao.create(quantity, user, pool)).thenReturn(request);
         Mockito.when(pool.getProduct()).thenReturn(product);
@@ -67,7 +78,7 @@ public class RequestServiceImplTest {
         Assert.assertEquals(request, result);
         Mockito.verify(poolService, Mockito.times(1)).findById(1);
         Mockito.verify(requestDao, Mockito.times(1)).create(quantity, user, pool);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestMadeEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Location.class), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestMadeEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
     }
 
     @Test
@@ -94,6 +105,16 @@ public class RequestServiceImplTest {
         Location location = Mockito.mock(Location.class);
         User user = Mockito.mock(User.class);
 
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(request.getQuantity()).thenReturn(10);
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
+
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getPool()).thenReturn(pool);
         Mockito.when(pool.getProduct()).thenReturn(product);
@@ -103,7 +124,7 @@ public class RequestServiceImplTest {
 
         requestService.delete(requestId);
 
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeletedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Location.class), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeletedEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
         Mockito.verify(requestDao, Mockito.times(1)).delete(requestId);
     }
 
@@ -129,6 +150,16 @@ public class RequestServiceImplTest {
         Location location = Mockito.mock(Location.class);
         User user = Mockito.mock(User.class);
 
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(request.getQuantity()).thenReturn(10);
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
+
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);
         Mockito.when(request.getPool()).thenReturn(pool);
@@ -141,7 +172,7 @@ public class RequestServiceImplTest {
 
         Assert.assertEquals(Request.Status.PENDING, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.ACCEPTED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestAcceptedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Location.class), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestAcceptedEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
     }
 
     @Test
@@ -153,6 +184,16 @@ public class RequestServiceImplTest {
         Category category = Mockito.mock(Category.class);
         Location location = Mockito.mock(Location.class);
         User user = Mockito.mock(User.class);
+
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(request.getQuantity()).thenReturn(10);
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);
@@ -166,7 +207,7 @@ public class RequestServiceImplTest {
 
         Assert.assertEquals(Request.Status.PENDING, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.REJECTED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestRejectedEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Location.class), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestRejectedEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
     }
 
     @Test
@@ -178,6 +219,16 @@ public class RequestServiceImplTest {
         Category category = Mockito.mock(Category.class);
         Location location = Mockito.mock(Location.class);
         User user = Mockito.mock(User.class);
+
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(request.getQuantity()).thenReturn(10);
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.ACCEPTED);
@@ -191,7 +242,7 @@ public class RequestServiceImplTest {
 
         Assert.assertEquals(Request.Status.ACCEPTED, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.DELIVERED);
-        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeliveredEmail(Mockito.any(User.class), Mockito.any(Request.class), Mockito.any(Pool.class), Mockito.any(Product.class), Mockito.any(Category.class), Mockito.any(Location.class), Mockito.any());
+        Mockito.verify(emailService, Mockito.times(1)).sendRequestDeliveredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
     }
 
     @Test
@@ -199,16 +250,18 @@ public class RequestServiceImplTest {
         int requestId = 1;
         Request request = Mockito.mock(Request.class);
         Pool pool = Mockito.mock(Pool.class);
+        Product product = Mockito.mock(Product.class);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.ACCEPTED);
         Mockito.when(request.getPool()).thenReturn(pool);
+        Mockito.when(pool.getProduct()).thenReturn(product);
 
         Request.Status oldStatus = requestService.setStatus(requestId, Request.Status.PENDING);
 
         Assert.assertEquals(Request.Status.ACCEPTED, oldStatus);
         Mockito.verify(requestDao, Mockito.times(1)).setStatus(requestId, Request.Status.PENDING);
-        Mockito.verify(emailService, Mockito.never()).sendRequestAcceptedEmail(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
+        Mockito.verify(emailService, Mockito.never()).sendRequestAcceptedEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(Locale.class));
     }
 
     // Tests for edit
@@ -239,6 +292,16 @@ public class RequestServiceImplTest {
         Category category = Mockito.mock(Category.class);
         Location location = Mockito.mock(Location.class);
         User user = Mockito.mock(User.class);
+
+        Mockito.when(user.getEmail()).thenReturn("test@example.com");
+        Mockito.when(user.getPreferredLanguage()).thenReturn("en");
+        Mockito.when(pool.getId()).thenReturn(1);
+        Mockito.when(product.getName()).thenReturn("Test Product");
+        Mockito.when(product.getPrice()).thenReturn(100.0);
+        Mockito.when(category.getName()).thenReturn("TestCategory");
+        Mockito.when(location.getName()).thenReturn("TestLocation");
+        Mockito.when(request.getQuantity()).thenReturn(10);
+        Mockito.when(pool.getDownPayment()).thenReturn(50);
 
         Mockito.when(requestDao.findById(requestId)).thenReturn(Optional.of(request));
         Mockito.when(request.getStatus()).thenReturn(Request.Status.PENDING);

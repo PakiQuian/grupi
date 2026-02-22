@@ -18,6 +18,10 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import java.util.Optional;
 
 @Service
@@ -103,49 +107,54 @@ public class PoolServiceImpl implements PoolService {
 
         final Product product = pool.getProduct();
         final Company company = product.getCompany();
+        final Category category = product.getCategory();
+        final Location location = pool.getLocation();
+        final List<List<String>> recipientsData = new ArrayList<>(pool.getRequests().stream()
+                .map(p -> {
+                    final User u = p.getUser();
+                    return List.of(u.getEmail(), u.getPreferredLanguage());
+                })
+                .toList());
+
+        final User owner = company.getOwner();
+        recipientsData.add(List.of(owner.getEmail(), owner.getPreferredLanguage()));
 
         switch (status) {
-            case DELIVERING: {
+            case DELIVERING:
                 emailService.sendPoolStartsDeliveringEmail(
-                        pool,
-                        product,
-                        company,
-                        company.getOwner(),
-                        pool.getRequests().stream().map(Request::getUser).toList(),
-                        product.getCategory(),
-                        pool.getLocation(),
+                        pool.getId(),
+                        product.getName(),
+                        company.getName(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        recipientsData,
                         LocaleContextHolder.getLocale()
                 );
-            }
-            break;
+                break;
 
-            case FINISHED: {
+            case FINISHED:
                 emailService.sendPoolFinishedEmail(
-                        pool,
-                        product,
-                        company,
-                        company.getOwner(),
-                        pool.getRequests().stream().map(Request::getUser).toList(),
-                        product.getCategory(),
-                        pool.getLocation(),
+                        pool.getId(),
+                        product.getName(),
+                        company.getName(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        recipientsData,
                         LocaleContextHolder.getLocale()
                 );
-            }
-            break;
+                break;
 
-            case CANCELLED: {
+            case CANCELLED:
                 emailService.sendPoolCancelledEmail(
-                        pool,
-                        product,
-                        company,
-                        company.getOwner(),
-                        pool.getRequests().stream().map(Request::getUser).toList(),
-                        product.getCategory(),
-                        pool.getLocation(),
+                        pool.getId(),
+                        product.getName(),
+                        company.getName(),
+                        category != null ? category.getName() : "",
+                        location != null ? location.getName() : "",
+                        recipientsData,
                         LocaleContextHolder.getLocale()
                 );
-            }
-            break;
+                break;
         }
 
         LOGGER.info("Pool status changed: {} (new status: {})", id, status);

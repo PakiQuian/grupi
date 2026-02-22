@@ -118,10 +118,8 @@ public class PoolServiceImplTest {
         int poolId = 1;
         String statusStr = "PAUSED";
         Pool pool = Mockito.mock(Pool.class);
-        Product product = Mockito.mock(Product.class);
 
         Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
-        Mockito.when(pool.getProduct()).thenReturn(product);
 
         poolService.edit(poolId, null, statusStr);
 
@@ -134,10 +132,8 @@ public class PoolServiceImplTest {
         int newMinQuantity = 15;
         String statusStr = "AVAILABLE";
         Pool pool = Mockito.mock(Pool.class);
-        Product product = Mockito.mock(Product.class);
 
         Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
-        Mockito.when(pool.getProduct()).thenReturn(product);
 
         poolService.edit(poolId, newMinQuantity, statusStr);
 
