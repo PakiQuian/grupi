@@ -57,7 +57,10 @@ export interface RecoverPasswordData {
 export interface UserListParams {}
 
 export class UserService {
-  async authenticate(credentials: LoginCredentials, skip401Handler = false): Promise<{
+  async authenticate(
+    credentials: LoginCredentials,
+    skip401Handler = false,
+  ): Promise<{
     accessToken: string;
     refreshToken: string;
     userId: number;
@@ -165,12 +168,17 @@ export class UserService {
 
   async requestPasswordRecovery(data: RecoverPasswordEmailData): Promise<void> {
     const encodedCredentials = btoa(`${data.email}:recover-password`);
-    await api.patch('/users', {}, {
-      headers: {
-        'X-Grupi-Action': 'recover-password',
-        Authorization: `Basic ${encodedCredentials}`,
+    await api.patch(
+      '/users',
+      {},
+      {
+        headers: {
+          'X-Grupi-Action': 'recover-password',
+          Authorization: `Basic ${encodedCredentials}`,
+          'Content-Type': 'application/vnd.grupi.user.v1+json',
+        },
       },
-    });
+    );
   }
 
   async recoverPassword(email: string, token: string, data: RecoverPasswordData): Promise<void> {
@@ -214,20 +222,28 @@ export class UserService {
   }
 
   async updatePreferredLanguage(userId: number, language: 'en' | 'es'): Promise<void> {
-    await api.patch(`/users/${userId}`, { preferredLanguage: language }, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.user.v1+json',
+    await api.patch(
+      `/users/${userId}`,
+      { preferredLanguage: language },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.user.v1+json',
+        },
       },
-    });
+    );
   }
 
   async blockUser(userId: number, currentBlockLevel: number): Promise<void> {
     const newBlockLevel = Math.min(currentBlockLevel + 1, 4);
-    await api.patch(`/users/${userId}`, { blockLevel: newBlockLevel }, {
-      headers: {
-        'Content-Type': 'application/vnd.grupi.user.v1+json',
+    await api.patch(
+      `/users/${userId}`,
+      { blockLevel: newBlockLevel },
+      {
+        headers: {
+          'Content-Type': 'application/vnd.grupi.user.v1+json',
+        },
       },
-    });
+    );
   }
 
   async requestValidationEmail(userId: number): Promise<void> {
@@ -237,6 +253,7 @@ export class UserService {
       {
         headers: {
           'X-Grupi-Action': 'resend-validation',
+          'Content-Type': 'application/vnd.grupi.user.v1+json',
         },
       },
     );
