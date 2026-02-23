@@ -30,7 +30,7 @@ import static org.mockito.Mockito.*;
 public class UserServiceImplTest {
 
     private static final int ID = 1;
-    private static final String EMAIL = "test@email.com";
+    private static final String EMAIL = "test@user.com";
     private static final String PASSWORD = "password";
     private static final String ENCODED_PASSWORD = "encodedPassword";
     private static final String FIRST_NAME = "Test";
@@ -40,11 +40,11 @@ public class UserServiceImplTest {
 
     private static final int LOCATION_ID_1 = 1;
     private static final String LOCATION_NAME_1 = "location1";
-    private static final String LOCATION_URI_1 = "/location/1";
+    private static final String LOCATION_URI_1 = "/location/" + LOCATION_ID_1;
 
     private static final int LOCATION_ID_2 = 2;
     private static final String LOCATION_NAME_2 = "location2";
-    private static final String LOCATION_URI_2 = "/location/2";
+    private static final String LOCATION_URI_2 = "/location/" + LOCATION_ID_2;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -71,20 +71,19 @@ public class UserServiceImplTest {
     @Test
     public void testCreateUserValidLocation() {
         Location location = new Location(LOCATION_ID_1, LOCATION_NAME_1);
+        User user = new User(ID, EMAIL, ENCODED_PASSWORD, FIRST_NAME, LAST_NAME, location, IS_COMPANY, false, null, null, false, 0, null, PREFERRED_LANGUAGE);
 
         when(locationService.findById(LOCATION_ID_1)).thenReturn(Optional.of(location));
         when(passwordEncoder.encode(anyString())).thenReturn(ENCODED_PASSWORD);
-        when(userDao.create(any(), any(), any(), any(), any(), anyBoolean(),
-                anyBoolean(), any(), any(), anyBoolean(), anyInt(), any(), any()))
-                .thenReturn(new User(ID, EMAIL, ENCODED_PASSWORD, FIRST_NAME, LAST_NAME, location, IS_COMPANY, false, null, null, false, 0, null, PREFERRED_LANGUAGE));
+        when(userDao.create(any(), any(), any(), any(), any(), anyBoolean(), anyBoolean(), any(), any(), anyBoolean(), anyInt(), any(), any())).thenReturn(user);
 
-        User user = userService.create(EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, LOCATION_URI_1, IS_COMPANY, PREFERRED_LANGUAGE);
+        User result = userService.create(EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, LOCATION_URI_1, IS_COMPANY, PREFERRED_LANGUAGE);
 
         verify(locationService).findById(eq(LOCATION_ID_1));
         verify(passwordEncoder).encode(eq(PASSWORD));
         verify(userDao).create(
                 eq(EMAIL),
-                anyString(),
+                eq(ENCODED_PASSWORD),
                 eq(FIRST_NAME),
                 eq(LAST_NAME),
                 eq(location),
@@ -97,17 +96,8 @@ public class UserServiceImplTest {
                 eq(null),
                 eq(PREFERRED_LANGUAGE)
         );
-        verify(emailService).sendUserRegisterEmail(eq(user), any(Locale.class));
-
-        assertNotNull(user);
-        assertEquals(ID, user.getId());
-        assertEquals(EMAIL, user.getEmail());
-        assertEquals(ENCODED_PASSWORD, user.getPassword());
-        assertEquals(FIRST_NAME, user.getFirstName());
-        assertEquals(LAST_NAME, user.getLastName());
-        assertEquals(location, user.getLocation());
-        assertEquals(IS_COMPANY, user.getIsCompany());
-        assertEquals(PREFERRED_LANGUAGE, user.getPreferredLanguage());
+        verify(emailService).sendUserRegisterEmail(eq(result), any(Locale.class));
+        assertSame(user, result);
     }
 
     @Test(expected = LocationNotFoundException.class)
@@ -115,11 +105,6 @@ public class UserServiceImplTest {
         when(locationService.findById(LOCATION_ID_1)).thenReturn(Optional.empty());
 
         userService.create(EMAIL, PASSWORD, FIRST_NAME, LAST_NAME, LOCATION_URI_1, IS_COMPANY, PREFERRED_LANGUAGE);
-
-        verify(locationService, atMost(1)).findById(LOCATION_ID_1);
-        verifyZeroInteractions(passwordEncoder);
-        verifyZeroInteractions(userDao);
-        verifyZeroInteractions(emailService);
     }
 
     @Test
@@ -206,11 +191,6 @@ public class UserServiceImplTest {
         when(userDao.findById(ID)).thenReturn(Optional.of(user));
 
         userService.edit(ID, null, null, null, null, "fr", null);
-
-        verify(userDao, never()).updatePreferredLanguage(anyInt(), any());
-        verify(userDao, never()).updatePassword(any(), any());
-        verify(userDao, never()).edit(anyInt(), any(), any(), any(), anyInt(), any());
-        verifyZeroInteractions(passwordEncoder);
     }
 
     @Test
@@ -251,11 +231,6 @@ public class UserServiceImplTest {
         when(userDao.findById(ID)).thenReturn(Optional.of(user));
 
         userService.edit(ID, null, null, null, null, null, 99);
-
-        verify(userDao, never()).edit(anyInt(), any(), any(), any(), anyInt(), any());
-        verify(userDao, never()).updatePassword(any(), any());
-        verify(userDao, never()).updatePreferredLanguage(anyInt(), any());
-        verifyZeroInteractions(passwordEncoder);
     }
 
     @Test(expected = UserNotFoundException.class)
@@ -263,11 +238,6 @@ public class UserServiceImplTest {
         when(userDao.findById(ID)).thenReturn(Optional.empty());
 
         userService.edit(ID, FIRST_NAME, LAST_NAME, null, null, null, null);
-
-        verify(userDao, never()).edit(anyInt(), any(), any(), any(), anyInt(), any());
-        verify(userDao, never()).updatePassword(any(), any());
-        verify(userDao, never()).updatePreferredLanguage(anyInt(), any());
-        verifyZeroInteractions(passwordEncoder);
     }
 
     @Test(expected = LocationNotFoundException.class)
@@ -279,11 +249,6 @@ public class UserServiceImplTest {
         when(locationService.findById(LOCATION_ID_2)).thenReturn(Optional.empty());
 
         userService.edit(ID, FIRST_NAME, LAST_NAME, LOCATION_URI_2, null, null, null);
-
-        verify(userDao, never()).edit(anyInt(), any(), any(), any(), anyInt(), any());
-        verify(userDao, never()).updatePassword(any(), any());
-        verify(userDao, never()).updatePreferredLanguage(anyInt(), any());
-        verifyZeroInteractions(passwordEncoder);
     }
 
     // tests de updatePassword
@@ -365,9 +330,6 @@ public class UserServiceImplTest {
         when(userDao.findById(ID)).thenReturn(Optional.empty());
 
         userService.resendValidationEmail(ID);
-
-        verify(userDao, never()).updateValidationToken(anyInt(), any());
-        verify(emailService, never()).sendValidationTokenEmail(any(), any());
     }
 
     @Test(expected = UserAlreadyValidatedException.class)
@@ -378,9 +340,6 @@ public class UserServiceImplTest {
         when(userDao.findById(ID)).thenReturn(Optional.of(user));
 
         userService.resendValidationEmail(ID);
-
-        verify(userDao, never()).updateValidationToken(anyInt(), any());
-        verify(emailService, never()).sendValidationTokenEmail(any(), any());
     }
 
     // tests de sendRecoverPasswordToken
@@ -433,22 +392,21 @@ public class UserServiceImplTest {
         Optional<User> result = userService.getCurrentUser();
 
         assertTrue(result.isPresent());
-        assertEquals(user.getId(), result.get().getId());
+        assertSame(user, result.get());
         verify(userDao).findByEmail(eq(EMAIL));
     }
 
     // tests de findById
     @Test
     public void testFindByIdExists() {
-        Location location = new Location(LOCATION_ID_1, LOCATION_NAME_1);
-        User user = new User(ID, EMAIL, ENCODED_PASSWORD, FIRST_NAME, LAST_NAME, location, IS_COMPANY, false, null, null, false, 0, null, PREFERRED_LANGUAGE);
+        User user = mock(User.class);
 
         when(userDao.findById(ID)).thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findById(ID);
 
         assertTrue(result.isPresent());
-        assertEquals(user.getId(), result.get().getId());
+        assertSame(user, result.get());
         verify(userDao).findById(eq(ID));
     }
 
@@ -465,15 +423,14 @@ public class UserServiceImplTest {
     // tests de findByEmail
     @Test
     public void testFindByEmailExists() {
-        Location location = new Location(LOCATION_ID_1, LOCATION_NAME_1);
-        User user = new User(ID, EMAIL, ENCODED_PASSWORD, FIRST_NAME, LAST_NAME, location, IS_COMPANY, false, null, null, false, 0, null, PREFERRED_LANGUAGE);
+        User user = mock(User.class);
 
         when(userDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         Optional<User> result = userService.findByEmail(EMAIL);
 
         assertTrue(result.isPresent());
-        assertEquals(user.getId(), result.get().getId());
+        assertSame(user, result.get());
         verify(userDao).findByEmail(eq(EMAIL));
     }
 
@@ -490,16 +447,14 @@ public class UserServiceImplTest {
     // tests de findAdmin
     @Test
     public void testFindAdminExists() {
-        Location location = new Location(LOCATION_ID_1, LOCATION_NAME_1);
-        User admin = new User(ID, EMAIL, ENCODED_PASSWORD, FIRST_NAME, LAST_NAME, location, IS_COMPANY, true, null, null, true, 0, null, PREFERRED_LANGUAGE);
+        User admin = mock(User.class);
 
         when(userDao.findAdmin()).thenReturn(Optional.of(admin));
 
         Optional<User> result = userService.findAdmin();
 
         assertTrue(result.isPresent());
-        assertTrue(result.get().isAdmin());
-        assertEquals(admin.getId(), result.get().getId());
+        assertSame(admin, result.get());
         verify(userDao).findAdmin();
     }
 
@@ -527,10 +482,7 @@ public class UserServiceImplTest {
 
         Paginator<User> result = userService.filter(search, validated, page);
 
-        assertNotNull(result);
-        assertEquals(2, result.getList().size());
-        assertEquals(user1.getId(), result.getList().get(0).getId());
-        assertEquals(user2.getId(), result.getList().get(1).getId());
+        assertSame(paginator, result);
         verify(userDao).filter(eq(search), eq(validated), eq(page));
     }
 
@@ -545,8 +497,7 @@ public class UserServiceImplTest {
 
         Paginator<User> result = userService.filter(null, null, page);
 
-        assertNotNull(result);
-        assertEquals(1, result.getList().size());
+        assertSame(paginator, result);
         verify(userDao).filter(eq(null), eq(null), eq(page));
     }
 
@@ -560,27 +511,8 @@ public class UserServiceImplTest {
 
         Paginator<User> result = userService.filter(null, null, page);
 
-        assertNotNull(result);
-        assertEquals(0, result.getList().size());
+        assertSame(paginator, result);
         verify(userDao).filter(eq(null), eq(null), eq(page));
-    }
-
-    @Test
-    public void testFilterWithDifferentPage() {
-        int page = 3;
-        String search = "search";
-        boolean validated = false;
-
-        User user = mock(User.class);
-        Paginator<User> paginator = new Paginator<>(Collections.singletonList(user), page, 12, 1);
-
-        when(userDao.filter(search, validated, page)).thenReturn(paginator);
-
-        Paginator<User> result = userService.filter(search, validated, page);
-
-        assertNotNull(result);
-        assertEquals(1, result.getList().size());
-        verify(userDao).filter(eq(search), eq(false), eq(page));
     }
 
 }

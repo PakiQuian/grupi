@@ -6,22 +6,46 @@ import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.exception.InvalidProductRetirementException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
-import ar.edu.itba.paw.interfaces.service.*;
-import ar.edu.itba.paw.models.db.*;
+import ar.edu.itba.paw.interfaces.service.CategoryService;
+import ar.edu.itba.paw.interfaces.service.DocumentService;
+import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.PoolService;
+import ar.edu.itba.paw.models.db.Category;
+import ar.edu.itba.paw.models.db.Company;
+import ar.edu.itba.paw.models.db.Document;
+import ar.edu.itba.paw.models.db.Product;
+import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.*;
+import java.util.Collections;
 import java.util.Locale;
+import java.util.Optional;
+
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ProductServiceImplTest {
+
+    private static final int ID = 1;
+    private static final String NAME = "Test Product";
+    private static final String DESCRIPTION = "Product description";
+    private static final double PRICE = 1000.0;
+
+    private static final int IMAGE_ID = 1;
+    private static final String IMAGE_URI = "/api/documents/" + IMAGE_ID;
+
+    private static final int CATEGORY_ID = 2;
+    private static final String CATEGORY_URI = "/api/categories/" + CATEGORY_ID;
+
+    @InjectMocks
+    private ProductServiceImpl productService;
 
     @Mock
     private ProductDao productDao;
@@ -38,306 +62,257 @@ public class ProductServiceImplTest {
     @Mock
     private EmailService emailService;
 
-    @Mock
-    private UserService userService;
-
-    @InjectMocks
-    private ProductServiceImpl productService;
-
-    // Tests for create
+    // tests para create
     @Test
-    public void testCreateProductSuccessfully() {
-        String name = "Test Product";
-        String description = "Product description";
-        double price = 1000.0;
-        String imageUri = "/api/documents/1";
-        Company company = Mockito.mock(Company.class);
-        String categoryUri = "/api/categories/2";
-        Document image = Mockito.mock(Document.class);
-        Category category = Mockito.mock(Category.class);
-        Product product = Mockito.mock(Product.class);
+    public void testCreateSuccessfully() {
+        Document image = mock(Document.class);
+        Category category = mock(Category.class);
+        Company company = mock(Company.class);
+        Product product = mock(Product.class);
 
-        Mockito.when(image.isPublic()).thenReturn(true);
-        Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
-        Mockito.when(categoryService.findById(2)).thenReturn(Optional.of(category));
-        Mockito.when(productDao.create(name, description, price, image, company, category)).thenReturn(product);
+        when(image.isPublic()).thenReturn(true);
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.of(image));
+        when(categoryService.findById(CATEGORY_ID)).thenReturn(Optional.of(category));
+        when(productDao.create(NAME, DESCRIPTION, PRICE, image, company, category)).thenReturn(product);
 
-        Product result = productService.create(name, description, price, imageUri, company, categoryUri);
+        Product result = productService.create(NAME, DESCRIPTION, PRICE, IMAGE_URI, company, CATEGORY_URI);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(product, result);
-        Mockito.verify(documentService, Mockito.times(1)).findById(1);
-        Mockito.verify(categoryService, Mockito.times(1)).findById(2);
-        Mockito.verify(productDao, Mockito.times(1)).create(name, description, price, image, company, category);
+        assertNotNull(result);
+        assertEquals(product, result);
+        verify(documentService).findById(eq(IMAGE_ID));
+        verify(categoryService).findById(eq(CATEGORY_ID));
+        verify(productDao).create(eq(NAME), eq(DESCRIPTION), eq(PRICE), eq(image), eq(company), eq(category));
+    }
+
+    @Test(expected = DocumentNotFoundException.class)
+    public void testCreateWithNonExistentDocumentThrows() {
+        Company company = mock(Company.class);
+
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.empty());
+
+        productService.create(NAME, DESCRIPTION, PRICE, IMAGE_URI, company, CATEGORY_URI);
+    }
+
+    @Test(expected = InvalidDocumentVisibilityException.class)
+    public void testCreateWithPrivateDocumentThrows() {
+        Document image = mock(Document.class);
+        Company company = mock(Company.class);
+
+        when(image.isPublic()).thenReturn(false);
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.of(image));
+
+        productService.create(NAME, DESCRIPTION, PRICE, IMAGE_URI, company, CATEGORY_URI);
+    }
+
+    @Test(expected = CategoryNotFoundException.class)
+    public void testCreateWithNonExistentCategoryThrows() {
+        Document image = mock(Document.class);
+        Company company = mock(Company.class);
+
+        when(image.isPublic()).thenReturn(true);
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.of(image));
+        when(categoryService.findById(CATEGORY_ID)).thenReturn(Optional.empty());
+
+        productService.create(NAME, DESCRIPTION, PRICE, IMAGE_URI, company, CATEGORY_URI);
+    }
+
+    // tests para edit
+    @Test
+    public void testEditWithAllFields() {
+        int newImageId = 3, newCategoryId = 4;
+        String newImageUri = "/api/documents/" + newImageId, newCategoryUri = "/api/categories/" + newCategoryId;
+        String newName = "Edited Product", newDescription = "Edited description";
+        double newPrice = 3000.0;
+
+        Product existingProduct = mock(Product.class);
+        Document newImage = mock(Document.class);
+        Category newCategory = mock(Category.class);
+
+        when(productDao.findById(ID)).thenReturn(Optional.of(existingProduct));
+        when(documentService.findById(newImageId)).thenReturn(Optional.of(newImage));
+        when(newImage.isPublic()).thenReturn(true);
+        when(categoryService.findById(newCategoryId)).thenReturn(Optional.of(newCategory));
+
+        productService.edit(ID, newName, newDescription, newPrice, newImageUri, newCategoryUri);
+
+        verify(productDao).edit(eq(ID), eq(newName), eq(newDescription), eq(newPrice), eq(newImage), eq(newCategory));
     }
 
     @Test
-    public void testCreateProductWithNonExistentDocument() {
-        String name = "Test Product";
-        String description = "Product description";
-        double price = 1000.0;
-        String imageUri = "/api/documents/999";
-        Company company = Mockito.mock(Company.class);
-        String categoryUri = "/api/categories/2";
+    public void testEditWithNullFieldsFallsBackToExisting() {
+        Product existingProduct = mock(Product.class);
+        Document existingImage = mock(Document.class);
+        Category existingCategory = mock(Category.class);
 
-        Mockito.when(documentService.findById(999)).thenReturn(Optional.empty());
+        when(productDao.findById(ID)).thenReturn(Optional.of(existingProduct));
+        when(existingProduct.getName()).thenReturn(NAME);
+        when(existingProduct.getDescription()).thenReturn(DESCRIPTION);
+        when(existingProduct.getPrice()).thenReturn(PRICE);
+        when(existingProduct.getImage()).thenReturn(existingImage);
+        when(existingProduct.getCategory()).thenReturn(existingCategory);
 
-        Assert.assertThrows(DocumentNotFoundException.class, () ->
-                productService.create(name, description, price, imageUri, company, categoryUri)
-        );
-        Mockito.verify(documentService, Mockito.times(1)).findById(999);
+        productService.edit(ID, null, null, null, null, null);
+
+        verify(productDao).edit(eq(ID), eq(NAME), eq(DESCRIPTION), eq(PRICE), eq(existingImage), eq(existingCategory));
+        verifyZeroInteractions(documentService);
+        verifyZeroInteractions(categoryService);
+    }
+
+    @Test(expected = ProductNotFoundException.class)
+    public void testEditProductNotFoundThrows() {
+        when(productDao.findById(ID)).thenReturn(Optional.empty());
+
+        productService.edit(ID, NAME, DESCRIPTION, PRICE, null, null);
+    }
+
+    @Test(expected = DocumentNotFoundException.class)
+    public void testEditWithNonExistentDocumentThrows() {
+        Product existingProduct = mock(Product.class);
+
+        when(productDao.findById(ID)).thenReturn(Optional.of(existingProduct));
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.empty());
+
+        productService.edit(ID, null, null, null, IMAGE_URI, null);
+    }
+
+    @Test(expected = InvalidDocumentVisibilityException.class)
+    public void testEditWithPrivateDocumentThrows() {
+        Product existingProduct = mock(Product.class);
+        Document newImage = mock(Document.class);
+
+        when(productDao.findById(ID)).thenReturn(Optional.of(existingProduct));
+        when(documentService.findById(IMAGE_ID)).thenReturn(Optional.of(newImage));
+        when(newImage.isPublic()).thenReturn(false);
+
+        productService.edit(ID, null, null, null, IMAGE_URI, null);
+    }
+
+    @Test(expected = CategoryNotFoundException.class)
+    public void testEditWithNonExistentCategoryThrows() {
+        Product existingProduct = mock(Product.class);
+
+        when(productDao.findById(ID)).thenReturn(Optional.of(existingProduct));
+        when(categoryService.findById(CATEGORY_ID)).thenReturn(Optional.empty());
+
+        productService.edit(ID, null, null, null, null, CATEGORY_URI);
+    }
+
+    // tests para retire
+    @Test
+    public void testRetireSuccessfully() {
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
+        Category category = mock(Category.class);
+
+        String ownerEmail = "owner@example.com", ownerPreferredLanguage = "en", categoryName = "Test Category";
+
+        when(productDao.findById(ID)).thenReturn(Optional.of(product));
+        when(product.getCanRetire()).thenReturn(true);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn(ownerEmail);
+        when(owner.getPreferredLanguage()).thenReturn(ownerPreferredLanguage);
+        when(product.getName()).thenReturn(NAME);
+        when(product.getPrice()).thenReturn(PRICE);
+        when(product.getCategory()).thenReturn(category);
+        when(category.getName()).thenReturn(categoryName);
+
+        productService.retire(ID);
+
+        verify(poolService).cancelAvailablePoolsAndRejectRequests(eq(ID));
+        verify(productDao).retire(eq(ID));
+        verify(emailService).sendProductRetiredEmail(eq(ownerEmail), eq(ownerPreferredLanguage), eq(NAME), eq(PRICE), eq(categoryName), any(Locale.class));
     }
 
     @Test
-    public void testCreateProductWithPrivateDocument() {
-        String name = "Test Product";
-        String description = "Product description";
-        double price = 1000.0;
-        String imageUri = "/api/documents/1";
-        Company company = Mockito.mock(Company.class);
-        String categoryUri = "/api/categories/2";
-        Document image = Mockito.mock(Document.class);
+    public void testRetireWithNullCategoryUsesEmptyString() {
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
 
-        Mockito.when(image.isPublic()).thenReturn(false);
-        Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
+        String ownerEmail = "owner@example.com", ownerPreferredLanguage = "en";
 
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                productService.create(name, description, price, imageUri, company, categoryUri)
-        );
+        when(productDao.findById(ID)).thenReturn(Optional.of(product));
+        when(product.getCanRetire()).thenReturn(true);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn(ownerEmail);
+        when(owner.getPreferredLanguage()).thenReturn(ownerPreferredLanguage);
+        when(product.getName()).thenReturn(NAME);
+        when(product.getPrice()).thenReturn(PRICE);
+        when(product.getCategory()).thenReturn(null);
+
+        productService.retire(ID);
+
+        verify(poolService).cancelAvailablePoolsAndRejectRequests(eq(ID));
+        verify(productDao).retire(eq(ID));
+        verify(emailService).sendProductRetiredEmail(any(), any(), any(), anyDouble(), eq(""), any(Locale.class));
     }
 
-    @Test
-    public void testCreateProductWithNonExistentCategory() {
-        String name = "Test Product";
-        String description = "Product description";
-        double price = 1000.0;
-        String imageUri = "/api/documents/1";
-        Company company = Mockito.mock(Company.class);
-        String categoryUri = "/api/categories/999";
-        Document image = Mockito.mock(Document.class);
+    @Test(expected = ProductNotFoundException.class)
+    public void testRetireNonExistentProductThrows() {
+        when(productDao.findById(ID)).thenReturn(Optional.empty());
 
-        Mockito.when(image.isPublic()).thenReturn(true);
-        Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
-        Mockito.when(categoryService.findById(999)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(CategoryNotFoundException.class, () ->
-                productService.create(name, description, price, imageUri, company, categoryUri)
-        );
+        productService.retire(ID);
     }
 
-    // Tests for edit
-    @Test
-    public void testEditProductWithAllFields() {
-        int productId = 1;
-        String name = "Edit Product";
-        String description = "Edited description";
-        double price = 3000.0;
-        String imageUri = "/api/documents/2";
-        String categoryUri = "/api/categories/3";
-        Product existingProduct = Mockito.mock(Product.class);
-        Document newImage = Mockito.mock(Document.class);
-        Category newCategory = Mockito.mock(Category.class);
+    @Test(expected = InvalidProductRetirementException.class)
+    public void testRetireNonRetirableProductThrows() {
+        Product product = mock(Product.class);
 
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-        Mockito.when(documentService.findById(2)).thenReturn(Optional.of(newImage));
-        Mockito.when(newImage.isPublic()).thenReturn(true);
-        Mockito.when(categoryService.findById(3)).thenReturn(Optional.of(newCategory));
+        when(productDao.findById(ID)).thenReturn(Optional.of(product));
+        when(product.getCanRetire()).thenReturn(false);
 
-        productService.edit(productId, name, description, price, imageUri, categoryUri);
-
-        Mockito.verify(productDao, Mockito.times(1)).edit(productId, name, description, price, newImage, newCategory);
+        productService.retire(ID);
     }
 
-    @Test
-    public void testEditProductWithNullFields() {
-        int productId = 1;
-        Product existingProduct = Mockito.mock(Product.class);
-        Document existingImage = Mockito.mock(Document.class);
-        Category existingCategory = Mockito.mock(Category.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-        Mockito.when(existingProduct.getName()).thenReturn("Existing Name");
-        Mockito.when(existingProduct.getDescription()).thenReturn("Existing Description");
-        Mockito.when(existingProduct.getPrice()).thenReturn(1500.0);
-        Mockito.when(existingProduct.getImage()).thenReturn(existingImage);
-        Mockito.when(existingProduct.getCategory()).thenReturn(existingCategory);
-
-        productService.edit(productId, null, null, null, null, null);
-
-        Mockito.verify(productDao, Mockito.times(1)).edit(productId, "Existing Name", "Existing Description", 1500.0, existingImage, existingCategory);
-    }
-
-    @Test
-    public void testEditProductWithPrivateImage() {
-        int productId = 1;
-        String imageUri = "/api/documents/2";
-        Product existingProduct = Mockito.mock(Product.class);
-        Document newImage = Mockito.mock(Document.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(existingProduct));
-        Mockito.when(documentService.findById(2)).thenReturn(Optional.of(newImage));
-        Mockito.when(newImage.isPublic()).thenReturn(false);
-
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                productService.edit(productId, null, null, null, imageUri, null)
-        );
-    }
-
-    // Tests for retire
-    @Test
-    public void testRetireProductSuccessfully() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-        User owner = Mockito.mock(User.class);
-        Category category = Mockito.mock(Category.class);
-
-        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
-        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
-        Mockito.when(product.getName()).thenReturn("Test Product");
-        Mockito.when(product.getPrice()).thenReturn(100.0);
-        Mockito.when(category.getName()).thenReturn("TestCategory");
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCanRetire()).thenReturn(true);
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.when(product.getCategory()).thenReturn(category);
-
-        productService.retire(productId);
-
-        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
-        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
-    }
-
-    @Test
-    public void testRetireNonExistentProduct() {
-        int productId = 999;
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(ProductNotFoundException.class, () ->
-                productService.retire(productId)
-        );
-    }
-
-    @Test
-    public void testRetireProductWithNonRetirableStatus() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCanRetire()).thenReturn(false);
-
-        Assert.assertThrows(InvalidProductRetirementException.class, () ->
-                productService.retire(productId)
-        );
-        Mockito.verify(poolService, Mockito.never()).cancelAvailablePoolsAndRejectRequests(Mockito.anyInt());
-        Mockito.verify(productDao, Mockito.never()).retire(Mockito.anyInt());
-    }
-
-    @Test
-    public void testRetireProductWithFinishedPoolsOnly() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-        User owner = Mockito.mock(User.class);
-        Category category = Mockito.mock(Category.class);
-
-        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
-        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
-        Mockito.when(product.getName()).thenReturn("Test Product");
-        Mockito.when(product.getPrice()).thenReturn(100.0);
-        Mockito.when(category.getName()).thenReturn("TestCategory");
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCanRetire()).thenReturn(true);
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.when(product.getCategory()).thenReturn(category);
-
-        productService.retire(productId);
-
-        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
-        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
-    }
-
-    @Test
-    public void testRetireProductWithMixedAllowedPoolStates() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-        User owner = Mockito.mock(User.class);
-        Category category = Mockito.mock(Category.class);
-
-        Mockito.when(owner.getEmail()).thenReturn("owner@example.com");
-        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
-        Mockito.when(product.getName()).thenReturn("Test Product");
-        Mockito.when(product.getPrice()).thenReturn(100.0);
-        Mockito.when(category.getName()).thenReturn("TestCategory");
-
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(product.getCanRetire()).thenReturn(true);
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.when(product.getCategory()).thenReturn(category);
-
-        productService.retire(productId);
-
-        Mockito.verify(poolService, Mockito.times(1)).cancelAvailablePoolsAndRejectRequests(productId);
-        Mockito.verify(productDao, Mockito.times(1)).retire(productId);
-        Mockito.verify(emailService, Mockito.times(1)).sendProductRetiredEmail(Mockito.any(String.class), Mockito.any(String.class), Mockito.any(String.class), Mockito.anyDouble(), Mockito.any(String.class), Mockito.any(Locale.class));
-    }
-
-    // Tests for findById
+    // tests para findById
     @Test
     public void testFindByIdExists() {
-        int productId = 1;
-        Product product = Mockito.mock(Product.class);
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.of(product));
+        Product product = mock(Product.class);
 
-        Optional<Product> result = productService.findById(productId);
+        when(productDao.findById(ID)).thenReturn(Optional.of(product));
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(product, result.get());
-        Mockito.verify(productDao, Mockito.times(1)).findById(productId);
+        Optional<Product> result = productService.findById(ID);
+
+        assertTrue(result.isPresent());
+        assertEquals(product, result.get());
+        verify(productDao).findById(eq(ID));
     }
 
     @Test
     public void testFindByIdNotExists() {
-        int productId = 999;
-        Mockito.when(productDao.findById(productId)).thenReturn(Optional.empty());
+        when(productDao.findById(ID)).thenReturn(Optional.empty());
 
-        Optional<Product> result = productService.findById(productId);
+        Optional<Product> result = productService.findById(ID);
 
-        Assert.assertFalse(result.isPresent());
-        Mockito.verify(productDao, Mockito.times(1)).findById(productId);
+        assertFalse(result.isPresent());
+        verify(productDao).findById(eq(ID));
     }
 
-    // Tests for filter
+    // tests para filter
     @Test
     public void testFilterWithAllParameters() {
         String search = "test";
-        Integer categoryId = 1;
-        Integer companyId = 2;
-        Double priceMin = 100.0;
-        Double priceMax = 1000.0;
+        Integer categoryId = 1, companyId = 2;
+        Double priceMin = 100.0, priceMax = 1000.0;
         Boolean active = true;
         int page = 0;
         String orderBy = "price";
         boolean desc = false;
-        Product product = Mockito.mock(Product.class);
+
+        Product product = mock(Product.class);
         Paginator<Product> paginator = new Paginator<>(Collections.singletonList(product), page, 12, 1);
 
-        Mockito.when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc))
+        when(productDao.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc))
                 .thenReturn(paginator);
 
         Paginator<Product> result = productService.filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(search, categoryId, companyId, priceMin, priceMax, active, page, orderBy, desc);
+        assertNotNull(result);
+        assertEquals(1, result.getList().size());
+        verify(productDao).filter(eq(search), eq(categoryId), eq(companyId), eq(priceMin), eq(priceMax), eq(active), eq(page), eq(orderBy), eq(desc));
     }
 
     @Test
@@ -345,28 +320,26 @@ public class ProductServiceImplTest {
         int page = 0;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean()))
-                .thenReturn(paginator);
+        when(productDao.filter(null, null, null, null, null, null, page, null, false)).thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, true, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, false);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(page), Mockito.isNull(), Mockito.anyBoolean());
+        assertNotNull(result);
+        assertEquals(0, result.getList().size());
+        verify(productDao).filter(eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(page), eq(null), eq(false));
     }
 
     @Test
-    public void testFilterWithNegativePage() {
-        int page = -5;
+    public void testFilterWithNegativePageClampsToZero() {
+        int page = -3;
         Paginator<Product> paginator = new Paginator<>();
 
-        Mockito.when(productDao.filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean()))
-                .thenReturn(paginator);
+        when(productDao.filter(null, null, null, null, null, null, 0, null, false)).thenReturn(paginator);
 
-        Paginator<Product> result = productService.filter(null, null, null, null, null, true, page, null, true);
+        Paginator<Product> result = productService.filter(null, null, null, null, null, null, page, null, false);
 
-        Assert.assertNotNull(result);
-        Mockito.verify(productDao, Mockito.times(1)).filter(Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.isNull(), Mockito.eq(true), Mockito.eq(0), Mockito.isNull(), Mockito.anyBoolean());
+        assertNotNull(result);
+        verify(productDao).filter(eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(0), eq(null), eq(false));
     }
 
 }

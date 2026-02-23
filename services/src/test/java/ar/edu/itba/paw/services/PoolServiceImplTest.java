@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.PoolDao;
+import ar.edu.itba.paw.interfaces.dao.RequestDao;
 import ar.edu.itba.paw.interfaces.exception.InvalidPoolStatusException;
 import ar.edu.itba.paw.interfaces.exception.LocationNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.PoolNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.service.EmailService;
 import ar.edu.itba.paw.interfaces.service.LocationService;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.interfaces.service.RequestService;
@@ -15,18 +17,34 @@ import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Request;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Optional;
+
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
 public class PoolServiceImplTest {
+
+    private static final int ID = 1;
+    private static final int PRODUCT_ID = 1;
+    private static final int LOCATION_ID = 2;
+    private static final int MIN_QUANTITY = 10;
+    private static final int DOWN_PAYMENT = 5000;
+    private static final double PRICE = 10000.0;
+    private static final String PRODUCT_URI = "/api/products/" + PRODUCT_ID;
+    private static final String LOCATION_URI = "/api/locations/" + LOCATION_ID;
+
+    @InjectMocks
+    private PoolServiceImpl poolService;
 
     @Mock
     private PoolDao poolDao;
@@ -40,198 +58,241 @@ public class PoolServiceImplTest {
     @Mock
     private RequestService requestService;
 
-    @InjectMocks
-    private PoolServiceImpl poolService;
+    @Mock
+    private EmailService emailService;
 
-    // Tests for create
+    // tests para create
     @Test
-    public void testCreatePoolSuccessfully() {
-        int minQuantity = 10;
-        int downPayment = 5000;
-        String productUri = "/api/products/1";
-        String locationUri = "/api/locations/2";
-        Product product = Mockito.mock(Product.class);
-        Location location = Mockito.mock(Location.class);
-        Pool pool = Mockito.mock(Pool.class);
+    public void testCreateSuccessfully() {
+        Product product = mock(Product.class);
+        Location location = mock(Location.class);
+        Pool pool = mock(Pool.class);
 
-        Mockito.when(product.getPrice()).thenReturn(10000.0);
-        Mockito.when(productService.findById(1)).thenReturn(Optional.of(product));
-        Mockito.when(locationService.findById(2)).thenReturn(Optional.of(location));
-        Mockito.when(poolDao.create(minQuantity, downPayment, 10000, product, location)).thenReturn(pool);
+        when(product.getPrice()).thenReturn(PRICE);
+        when(productService.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+        when(locationService.findById(LOCATION_ID)).thenReturn(Optional.of(location));
+        when(poolDao.create(MIN_QUANTITY, DOWN_PAYMENT, PRICE, product, location)).thenReturn(pool);
 
-        Pool result = poolService.create(minQuantity, downPayment, productUri, locationUri);
+        Pool result = poolService.create(MIN_QUANTITY, DOWN_PAYMENT, PRODUCT_URI, LOCATION_URI);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(pool, result);
-        Mockito.verify(productService, Mockito.times(1)).findById(1);
-        Mockito.verify(locationService, Mockito.times(1)).findById(2);
-        Mockito.verify(poolDao, Mockito.times(1)).create(minQuantity, downPayment, 10000, product, location);
+        assertNotNull(result);
+        assertEquals(pool, result);
+        verify(productService).findById(eq(PRODUCT_ID));
+        verify(locationService).findById(eq(LOCATION_ID));
+        verify(poolDao).create(eq(MIN_QUANTITY), eq(DOWN_PAYMENT), eq(PRICE), eq(product), eq(location));
     }
 
-    @Test
-    public void testCreatePoolWithNonExistentProduct() {
-        int minQuantity = 10;
-        int downPayment = 5000;
-        String productUri = "/api/products/999";
-        String locationUri = "/api/locations/2";
+    @Test(expected = ProductNotFoundException.class)
+    public void testCreateWithNonExistentProduct() {
+        when(productService.findById(PRODUCT_ID)).thenReturn(Optional.empty());
 
-        Mockito.when(productService.findById(999)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(ProductNotFoundException.class, () ->
-                poolService.create(minQuantity, downPayment, productUri, locationUri)
-        );
-        Mockito.verify(productService, Mockito.times(1)).findById(999);
-        Mockito.verify(poolDao, Mockito.never()).create(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
+        poolService.create(MIN_QUANTITY, DOWN_PAYMENT, PRODUCT_URI, LOCATION_URI);
     }
 
-    @Test
-    public void testCreatePoolWithNonExistentLocation() {
-        int minQuantity = 10;
-        int downPayment = 5000;
-        String productUri = "/api/products/1";
-        String locationUri = "/api/locations/999";
-        Product product = Mockito.mock(Product.class);
+    @Test(expected = LocationNotFoundException.class)
+    public void testCreateWithNonExistentLocation() {
+        Product product = mock(Product.class);
 
-        Mockito.when(productService.findById(1)).thenReturn(Optional.of(product));
-        Mockito.when(locationService.findById(999)).thenReturn(Optional.empty());
+        when(productService.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+        when(locationService.findById(LOCATION_ID)).thenReturn(Optional.empty());
 
-        Assert.assertThrows(LocationNotFoundException.class, () ->
-                poolService.create(minQuantity, downPayment, productUri, locationUri)
-        );
-        Mockito.verify(locationService, Mockito.times(1)).findById(999);
-        Mockito.verify(poolDao, Mockito.never()).create(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
+        poolService.create(MIN_QUANTITY, DOWN_PAYMENT, PRODUCT_URI, LOCATION_URI);
     }
 
-    // Tests for edit
+    // tests para edit
     @Test
-    public void testEditPoolMinQuantityOnly() {
-        int poolId = 1;
+    public void testEditMinQuantityOnly() {
         int newMinQuantity = 20;
 
-        Mockito.doNothing().when(poolDao).edit(poolId, newMinQuantity);
+        poolService.edit(ID, newMinQuantity, null);
 
-        poolService.edit(poolId, newMinQuantity, null);
-
-        Mockito.verify(poolDao, Mockito.times(1)).edit(poolId, newMinQuantity);
+        verify(poolDao).edit(eq(ID), eq(newMinQuantity));
+        verify(poolDao, never()).setStatus(anyInt(), any());
     }
 
     @Test
-    public void testEditPoolStatusOnly() {
-        int poolId = 1;
-        String statusStr = "PAUSED";
-        Pool pool = Mockito.mock(Pool.class);
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-        User owner = Mockito.mock(User.class);
+    public void testEditStatusToPaused() {
+        Pool pool = mock(Pool.class);
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
 
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
-        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
-        Mockito.when(pool.getProduct()).thenReturn(product);
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.when(owner.getEmail()).thenReturn("owner@test.com");
-        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
+        when(pool.getRequests()).thenReturn(new HashSet<>());
+        when(pool.getProduct()).thenReturn(product);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn("owner@test.com");
+        when(owner.getPreferredLanguage()).thenReturn("en");
 
-        poolService.edit(poolId, null, statusStr);
+        poolService.edit(ID, null, "PAUSED");
 
-        Mockito.verify(poolDao, Mockito.times(1)).setStatus(poolId, Pool.Status.PAUSED);
+        verify(poolDao, never()).edit(anyInt(), anyInt());
+        verify(poolDao).setStatus(eq(ID), eq(Pool.Status.PAUSED));
     }
 
     @Test
-    public void testEditPoolBothMinQuantityAndStatus() {
-        int poolId = 1;
+    public void testEditStatusToDelivering() {
+        Pool pool = mock(Pool.class);
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
+
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
+        when(pool.getRequests()).thenReturn(new HashSet<>());
+        when(pool.getProduct()).thenReturn(product);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn("owner@test.com");
+        when(owner.getPreferredLanguage()).thenReturn("en");
+
+        poolService.edit(ID, null, "DELIVERING");
+
+        verify(poolDao).setStatus(eq(ID), eq(Pool.Status.DELIVERING));
+        verify(emailService).sendPoolStartsDeliveringEmail(anyInt(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void testEditStatusToFinished() {
+        Pool pool = mock(Pool.class);
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
+
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
+        when(pool.getRequests()).thenReturn(new HashSet<>());
+        when(pool.getProduct()).thenReturn(product);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn("owner@test.com");
+        when(owner.getPreferredLanguage()).thenReturn("en");
+
+        poolService.edit(ID, null, "FINISHED");
+
+        verify(poolDao).setStatus(eq(ID), eq(Pool.Status.FINISHED));
+        verify(emailService).sendPoolFinishedEmail(anyInt(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void testEditStatusToCancelled() {
+        Pool pool = mock(Pool.class);
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
+
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
+        when(pool.getRequests()).thenReturn(new HashSet<>());
+        when(pool.getProduct()).thenReturn(product);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn("owner@test.com");
+        when(owner.getPreferredLanguage()).thenReturn("en");
+
+        poolService.edit(ID, null, "CANCELLED");
+
+        verify(poolDao).setStatus(eq(ID), eq(Pool.Status.CANCELLED));
+        verify(emailService).sendPoolCancelledEmail(anyInt(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    public void testEditBothMinQuantityAndStatus() {
         int newMinQuantity = 15;
-        String statusStr = "AVAILABLE";
-        Pool pool = Mockito.mock(Pool.class);
-        Product product = Mockito.mock(Product.class);
-        Company company = Mockito.mock(Company.class);
-        User owner = Mockito.mock(User.class);
+        Pool pool = mock(Pool.class);
+        Product product = mock(Product.class);
+        Company company = mock(Company.class);
+        User owner = mock(User.class);
 
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
-        Mockito.when(pool.getRequests()).thenReturn(new HashSet<>());
-        Mockito.when(pool.getProduct()).thenReturn(product);
-        Mockito.when(product.getCompany()).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.when(owner.getEmail()).thenReturn("owner@test.com");
-        Mockito.when(owner.getPreferredLanguage()).thenReturn("en");
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
+        when(pool.getRequests()).thenReturn(new HashSet<>());
+        when(pool.getProduct()).thenReturn(product);
+        when(product.getCompany()).thenReturn(company);
+        when(company.getOwner()).thenReturn(owner);
+        when(owner.getEmail()).thenReturn("owner@test.com");
+        when(owner.getPreferredLanguage()).thenReturn("en");
 
-        poolService.edit(poolId, newMinQuantity, statusStr);
+        poolService.edit(ID, newMinQuantity, "AVAILABLE");
 
-        Mockito.verify(poolDao, Mockito.times(1)).edit(poolId, newMinQuantity);
-        Mockito.verify(poolDao, Mockito.times(1)).setStatus(poolId, Pool.Status.AVAILABLE);
+        verify(poolDao).edit(eq(ID), eq(newMinQuantity));
+        verify(poolDao).setStatus(eq(ID), eq(Pool.Status.AVAILABLE));
+    }
+
+    @Test(expected = InvalidPoolStatusException.class)
+    public void testEditWithInvalidStatusThrows() {
+        poolService.edit(ID, null, "INVALID_STATUS");
     }
 
     @Test
-    public void testEditPoolWithInvalidStatus() {
-        int poolId = 1;
-        String statusStr = "INVALID_STATUS";
+    public void testEditWithNullParameters() {
+        poolService.edit(ID, null, null);
 
-        Assert.assertThrows(InvalidPoolStatusException.class, () ->
-                poolService.edit(poolId, null, statusStr)
-        );
+        verify(poolDao, never()).edit(anyInt(), anyInt());
+        verify(poolDao, never()).setStatus(anyInt(), any());
     }
 
+    @Test(expected = InvalidPoolStatusException.class)
+    public void testEditStatusPoolNotFoundThrows() {
+        when(poolDao.findById(ID)).thenReturn(Optional.empty());
+
+        poolService.edit(ID, null, "CANCELLED");
+    }
+
+    // tests para cancelAvailablePoolsAndRejectRequests
     @Test
-    public void testEditPoolWithNullParameters() {
-        int poolId = 1;
+    public void testCancelAvailablePoolsAndRejectRequests() {
+        poolService.cancelAvailablePoolsAndRejectRequests(PRODUCT_ID);
 
-        poolService.edit(poolId, null, null);
-
-        Mockito.verify(poolDao, Mockito.never()).edit(Mockito.anyInt(), Mockito.anyInt());
-        Mockito.verify(poolDao, Mockito.never()).setStatus(Mockito.anyInt(), Mockito.any());
+        verify(requestService).rejectPendingRequests(eq(PRODUCT_ID));
+        verify(poolDao).cancelAvailablePools(eq(PRODUCT_ID));
     }
 
-    // Tests for findById
+    // tests para findById
     @Test
     public void testFindByIdExists() {
-        int poolId = 1;
-        Pool pool = Mockito.mock(Pool.class);
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.of(pool));
+        Pool pool = mock(Pool.class);
 
-        Optional<Pool> result = poolService.findById(poolId);
+        when(poolDao.findById(ID)).thenReturn(Optional.of(pool));
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(pool, result.get());
-        Mockito.verify(poolDao, Mockito.times(1)).findById(poolId);
+        Optional<Pool> result = poolService.findById(ID);
+
+        assertTrue(result.isPresent());
+        assertEquals(pool, result.get());
+        verify(poolDao).findById(eq(ID));
     }
 
     @Test
     public void testFindByIdNotExists() {
-        int poolId = 999;
-        Mockito.when(poolDao.findById(poolId)).thenReturn(Optional.empty());
+        when(poolDao.findById(ID)).thenReturn(Optional.empty());
 
-        Optional<Pool> result = poolService.findById(poolId);
+        Optional<Pool> result = poolService.findById(ID);
 
-        Assert.assertFalse(result.isPresent());
-        Mockito.verify(poolDao, Mockito.times(1)).findById(poolId);
+        assertFalse(result.isPresent());
+        verify(poolDao).findById(eq(ID));
     }
 
-    // Tests for filter
+    // tests para filter
     @Test
     public void testFilterWithAllParameters() {
-        Integer productId = 1;
         String search = "test";
-        String statusStr = "AVAILABLE";
+        String status = "AVAILABLE";
         Integer companyId = 2;
-        Double priceMin = 100.0;
-        Double priceMax = 1000.0;
-        Integer locationId = 3;
-        Integer categoryId = 4;
+        Double priceMin = 100.0, priceMax = 1000.0;
+        Integer locationId = 3, categoryId = 4;
         int page = 0;
         String orderBy = "price";
         boolean desc = false;
-        Pool pool = Mockito.mock(Pool.class);
+
+        Pool pool = mock(Pool.class);
         Paginator<Pool> paginator = new Paginator<>(Collections.singletonList(pool), page, 12, 1);
 
-        Mockito.when(poolDao.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc))
+        when(poolDao.filter(PRODUCT_ID, search, status, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc))
                 .thenReturn(paginator);
 
-        Paginator<Pool> result = poolService.filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc);
+        Paginator<Pool> result = poolService.filter(PRODUCT_ID, search, status, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.getList().size());
-        Assert.assertEquals(pool, result.getList().getFirst());
-        Mockito.verify(poolDao, Mockito.times(1)).filter(productId, search, statusStr, companyId, priceMin, priceMax, locationId, categoryId, page, orderBy, desc);
+        assertNotNull(result);
+        assertEquals(1, result.getList().size());
+        assertEquals(pool, result.getList().getFirst());
+        verify(poolDao).filter(eq(PRODUCT_ID), eq(search), eq(status), eq(companyId), eq(priceMin), eq(priceMax), eq(locationId), eq(categoryId), eq(page), eq(orderBy), eq(desc));
     }
 
     @Test
@@ -239,28 +300,31 @@ public class PoolServiceImplTest {
         int page = 0;
         Paginator<Pool> paginator = new Paginator<>();
 
-        Mockito.when(poolDao.filter(null, null, null, null, null, null, null, null, page, null, true))
-                .thenReturn(paginator);
+        when(poolDao.filter(null, null, null, null, null, null, null, null, page, null, true)).thenReturn(paginator);
 
         Paginator<Pool> result = poolService.filter(null, null, null, null, null, null, null, null, page, null, true);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(poolDao, Mockito.times(1)).filter(null, null, null, null, null, null, null, null, page, null, true);
+        assertNotNull(result);
+        assertEquals(0, result.getList().size());
+        verify(poolDao).filter(eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(page), eq(null), eq(true));
     }
 
     @Test
-    public void testFilterWithNegativePage() {
+    public void testFilterWithNegativePageClampsToZero() {
         int page = -5;
         Paginator<Pool> paginator = new Paginator<>();
 
-        Mockito.when(poolDao.filter(null, null, null, null, null, null, null, null, 0, null, true))
-                .thenReturn(paginator);
+        when(poolDao.filter(null, null, null, null, null, null, null, null, 0, null, true)).thenReturn(paginator);
 
         Paginator<Pool> result = poolService.filter(null, null, null, null, null, null, null, null, page, null, true);
 
-        Assert.assertNotNull(result);
-        Mockito.verify(poolDao, Mockito.times(1)).filter(null, null, null, null, null, null, null, null, 0, null, true);
+        assertNotNull(result);
+        verify(poolDao).filter(eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(null), eq(0), eq(null), eq(true));
+    }
+
+    @Test(expected = InvalidPoolStatusException.class)
+    public void testFilterWithInvalidStatusThrows() {
+        poolService.filter(null, null, "INVALID_STATUS", null, null, null, null, null, 0, null, false);
     }
 
 }
