@@ -186,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import ProductCard from '@/components/ProductCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import CompanySelectorDialog from '@/components/CompanySelectorDialog.vue';
@@ -278,6 +278,18 @@ const handleLinkNavigation = (url: string) => {
     }
   }
 };
+
+watch(() => filters.companyId, async (newId) => {
+  if (!newId) {
+    selectedCompany.value = null;
+  } else if (newId !== selectedCompany.value?.id) {
+    try {
+      selectedCompany.value = await companyService.getById(newId);
+    } catch {
+      selectedCompany.value = null;
+    }
+  }
+});
 
 onMounted(async () => {
   await initialize();

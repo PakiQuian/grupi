@@ -212,7 +212,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import CompanySelectorDialog from '@/components/CompanySelectorDialog.vue';
@@ -307,6 +307,30 @@ const handleClearFilters = () => {
   selectedProduct.value = null;
   clearFilters();
 };
+
+watch(companyId, async (newId) => {
+  if (!newId) {
+    selectedCompany.value = null;
+  } else if (newId !== selectedCompany.value?.id) {
+    try {
+      selectedCompany.value = await companyService.getById(newId);
+    } catch {
+      selectedCompany.value = null;
+    }
+  }
+});
+
+watch(productId, async (newId) => {
+  if (!newId) {
+    selectedProduct.value = null;
+  } else if (newId !== selectedProduct.value?.id) {
+    try {
+      selectedProduct.value = await productService.getById(newId);
+    } catch {
+      selectedProduct.value = null;
+    }
+  }
+});
 
 onMounted(async () => {
   await initialize();

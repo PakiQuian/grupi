@@ -164,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import MyPoolCard from '@/components/MyPoolCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
 import ProductSelectorDialog from '@/components/ProductSelectorDialog.vue';
@@ -247,6 +247,18 @@ const handleClearFilters = () => {
 const createPool = () => {
   router.push('/pools/create');
 };
+
+watch(productId, async (newId) => {
+  if (!newId) {
+    selectedProduct.value = null;
+  } else if (newId !== selectedProduct.value?.id) {
+    try {
+      selectedProduct.value = await productService.getById(newId);
+    } catch {
+      selectedProduct.value = null;
+    }
+  }
+});
 
 onMounted(async () => {
   await initialize();
