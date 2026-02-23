@@ -36,20 +36,6 @@ export class CategoryService {
     });
     return response.data;
   }
-
-  async create(category: Omit<Category, 'id'>): Promise<Category> {
-    const response = await api.post('/categories', category);
-    return response.data;
-  }
-
-  async update(id: number, category: Partial<Category>): Promise<Category> {
-    const response = await api.put(`/categories/${id}`, category);
-    return response.data;
-  }
-
-  async delete(id: number): Promise<void> {
-    await api.delete(`/categories/${id}`);
-  }
 }
 
 export const categoryService = new CategoryService();
