@@ -164,7 +164,7 @@ export function useCompaniesPage() {
   const validateCompany = async (companyId: number) => {
     try {
       await companyService.validate(companyId);
-      showSuccess('Company validated successfully');
+      showSuccess('admin.company_validated');
       companiesEtag.value = null;
       await loadCompanies();
     } catch (error) {

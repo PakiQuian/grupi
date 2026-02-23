@@ -340,7 +340,7 @@ const hasEligibleDeliveredRequest = ref(false);
 const isLoadingEligibilityCheck = ref(false);
 
 const checkEligibilityForReview = async () => {
-  if (!authStore.isAuthenticated || !authStore.isUser || !product.value || !authStore.userId) {
+  if (!authStore.isAuthenticated || !authStore.isUser || !authStore.accountValidated || !product.value || !authStore.userId) {
     hasEligibleDeliveredRequest.value = false;
     return;
   }

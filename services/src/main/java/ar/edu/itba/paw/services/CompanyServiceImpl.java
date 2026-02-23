@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.CompanyService;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.interfaces.utils.UriUtils;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
@@ -27,12 +28,14 @@ public class CompanyServiceImpl implements CompanyService {
     private static final Logger LOGGER = LoggerFactory.getLogger(CompanyServiceImpl.class);
 
     private final CompanyDao companyDao;
+    private final UserService userService;
     private final DocumentService documentService;
     private final EmailService emailService;
 
     @Autowired
-    public CompanyServiceImpl(final CompanyDao companyDao, final DocumentService documentService, final EmailService emailService) {
+    public CompanyServiceImpl(final CompanyDao companyDao, final UserService userService, final DocumentService documentService, final EmailService emailService) {
         this.companyDao = companyDao;
+        this.userService = userService;
         this.documentService = documentService;
         this.emailService = emailService;
     }
@@ -42,15 +45,13 @@ public class CompanyServiceImpl implements CompanyService {
     public Company create(final String name, final String address, final String email, final String phone, final String cbu, final String imageUri, final User owner) {
         final int imageId = UriUtils.extractIdFromUri(imageUri);
         final Document image = documentService.findById(imageId).orElseThrow(DocumentNotFoundException::new);
-        if (!image.isPublic()) {
+        if (!image.isPublic())
             throw new InvalidDocumentVisibilityException();
-        }
+
         final Company company = companyDao.create(name, address, email, phone, false, cbu, image, owner);
-        emailService.sendCompanyRegisterEmail(
-                company,
-                company.getOwner(),
-                LocaleContextHolder.getLocale()
-        );
+        final User admin = userService.findAdmin().orElse(null);
+
+        emailService.sendCompanyRegisterEmail(owner, company, admin, LocaleContextHolder.getLocale());
         LOGGER.info("Company created: {} (owner: {})", company.getId(), owner.getId());
         return company;
     }
@@ -68,9 +69,8 @@ public class CompanyServiceImpl implements CompanyService {
         if (imageUri != null) {
             final int documentId = UriUtils.extractIdFromUri(imageUri);
             finalImage = documentService.findById(documentId).orElseThrow(DocumentNotFoundException::new);
-            if (!finalImage.isPublic()) {
+            if (!finalImage.isPublic())
                 throw new InvalidDocumentVisibilityException();
-            }
         }
 
         boolean finalValidated = company.isValidated();

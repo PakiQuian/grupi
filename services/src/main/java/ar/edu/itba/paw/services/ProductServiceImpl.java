@@ -95,10 +95,15 @@ public class ProductServiceImpl implements ProductService {
         poolService.cancelAvailablePoolsAndRejectRequests(id);
         productDao.retire(id);
 
+        final User owner = product.getCompany().getOwner();
+        final Category category = product.getCategory();
+
         emailService.sendProductRetiredEmail(
-                product.getCompany().getOwner(),
-                product,
-                product.getCategory(),
+                owner.getEmail(),
+                owner.getPreferredLanguage(),
+                product.getName(),
+                product.getPrice(),
+                category != null ? category.getName() : "",
                 LocaleContextHolder.getLocale()
         );
         LOGGER.info("Product retired: {}", id);

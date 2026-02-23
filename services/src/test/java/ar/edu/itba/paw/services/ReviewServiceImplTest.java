@@ -2,25 +2,34 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.dao.ReviewDao;
 import ar.edu.itba.paw.interfaces.exception.ProductNotFoundException;
+import ar.edu.itba.paw.interfaces.exception.ReviewNotFoundException;
 import ar.edu.itba.paw.interfaces.service.ProductService;
 import ar.edu.itba.paw.models.db.Product;
 import ar.edu.itba.paw.models.db.Review;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Optional;
 
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
 @RunWith(MockitoJUnitRunner.class)
 public class ReviewServiceImplTest {
+
+    private static final int REVIEW_ID = 1;
+    private static final int PRODUCT_ID = 10;
+    private static final int USER_ID = 20;
+    private static final int PAGE = 0;
+    private static final String DESCRIPTION = "Great product!";
+    private static final double RATING = 4.5;
 
     @Mock
     private ReviewDao reviewDao;
@@ -31,259 +40,177 @@ public class ReviewServiceImplTest {
     @InjectMocks
     private ReviewServiceImpl reviewService;
 
-    // Tests for create
+    // tests para create
     @Test
-    public void testCreateReviewSuccessfully() {
-        User reviewer = Mockito.mock(User.class);
-        int productId = 1;
-        String description = "Great product!";
-        double rating = 4.5;
-        Product product = Mockito.mock(Product.class);
-        Review review = Mockito.mock(Review.class);
+    public void testCreateSuccess() {
+        User reviewer = mock(User.class);
+        Product product = mock(Product.class);
+        Review review = mock(Review.class);
 
-        Mockito.when(productService.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(reviewDao.create(reviewer, product, description, rating)).thenReturn(review);
+        when(productService.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
+        when(reviewDao.create(reviewer, product, DESCRIPTION, RATING)).thenReturn(review);
 
-        Review result = reviewService.create(reviewer, productId, description, rating);
+        Review result = reviewService.create(reviewer, PRODUCT_ID, DESCRIPTION, RATING);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(review, result);
-        Mockito.verify(productService, Mockito.times(1)).findById(productId);
-        Mockito.verify(reviewDao, Mockito.times(1)).create(reviewer, product, description, rating);
+        assertNotNull(result);
+        assertEquals(review, result);
+        verify(productService).findById(PRODUCT_ID);
+        verify(reviewDao).create(reviewer, product, DESCRIPTION, RATING);
+    }
+
+    @Test(expected = ProductNotFoundException.class)
+    public void testCreateProductNotFound() {
+        User reviewer = mock(User.class);
+
+        when(productService.findById(PRODUCT_ID)).thenReturn(Optional.empty());
+
+        reviewService.create(reviewer, PRODUCT_ID, DESCRIPTION, RATING);
+    }
+
+    // tests para edit
+    @Test
+    public void testEditWithBothValuesProvided() {
+        Review existingReview = mock(Review.class);
+        String newDescription = "Updated description";
+        double newRating = 3.0;
+
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.of(existingReview));
+
+        reviewService.edit(REVIEW_ID, newDescription, newRating);
+
+        verify(reviewDao).edit(REVIEW_ID, newDescription, newRating);
     }
 
     @Test
-    public void testCreateReviewWithNonExistentProduct() {
-        User reviewer = Mockito.mock(User.class);
-        int productId = 999;
-        String description = "Great product!";
-        double rating = 4.5;
+    public void testEditWithNullDescriptionFallsBackToExisting() {
+        Review existingReview = mock(Review.class);
+        double newRating = 2.0;
 
-        Mockito.when(productService.findById(productId)).thenReturn(Optional.empty());
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.of(existingReview));
+        when(existingReview.getDescription()).thenReturn(DESCRIPTION);
 
-        Assert.assertThrows(ProductNotFoundException.class, () ->
-                reviewService.create(reviewer, productId, description, rating)
-        );
-        Mockito.verify(productService, Mockito.times(1)).findById(productId);
-        Mockito.verify(reviewDao, Mockito.never()).create(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyDouble());
+        reviewService.edit(REVIEW_ID, null, newRating);
+
+        verify(reviewDao).edit(REVIEW_ID, DESCRIPTION, newRating);
     }
 
     @Test
-    public void testCreateReviewWithDifferentRating() {
-        User reviewer = Mockito.mock(User.class);
-        int productId = 1;
-        String description = "Excellent!";
-        double rating = 5.0;
-        Product product = Mockito.mock(Product.class);
-        Review review = Mockito.mock(Review.class);
+    public void testEditWithNullRatingFallsBackToExisting() {
+        Review existingReview = mock(Review.class);
+        String newDescription = "New description";
 
-        Mockito.when(productService.findById(productId)).thenReturn(Optional.of(product));
-        Mockito.when(reviewDao.create(reviewer, product, description, rating)).thenReturn(review);
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.of(existingReview));
+        when(existingReview.getRating()).thenReturn(RATING);
 
-        Review result = reviewService.create(reviewer, productId, description, rating);
+        reviewService.edit(REVIEW_ID, newDescription, null);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(review, result);
+        verify(reviewDao).edit(REVIEW_ID, newDescription, RATING);
     }
 
-    // Tests for edit
+    @Test(expected = ReviewNotFoundException.class)
+    public void testEditReviewNotFound() {
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.empty());
+
+        reviewService.edit(REVIEW_ID, DESCRIPTION, RATING);
+    }
+
+    // tests para delete
     @Test
-    public void testEditReviewSuccessfully() {
-        int reviewId = 1;
-        String newDescription = "Updated review";
-        double newRating = 3.5;
-        Review existingReview = Mockito.mock(Review.class);
+    public void testDelete() {
+        reviewService.delete(REVIEW_ID);
 
-        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(existingReview));
-
-        reviewService.edit(reviewId, newDescription, newRating);
-
-        Mockito.verify(reviewDao, Mockito.times(1)).edit(reviewId, newDescription, newRating);
+        verify(reviewDao).delete(REVIEW_ID);
     }
 
-    @Test
-    public void testEditReviewWithDifferentValues() {
-        int reviewId = 42;
-        String newDescription = "Much better now!";
-        double newRating = 4.8;
-        Review existingReview = Mockito.mock(Review.class);
-
-        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(existingReview));
-
-        reviewService.edit(reviewId, newDescription, newRating);
-
-        Mockito.verify(reviewDao, Mockito.times(1)).edit(reviewId, newDescription, newRating);
-    }
-
-    // Tests for delete
-    @Test
-    public void testDeleteReviewSuccessfully() {
-        int reviewId = 1;
-
-        reviewService.delete(reviewId);
-
-        Mockito.verify(reviewDao, Mockito.times(1)).delete(reviewId);
-    }
-
-    @Test
-    public void testDeleteReviewWithDifferentId() {
-        int reviewId = 99;
-
-        reviewService.delete(reviewId);
-
-        Mockito.verify(reviewDao, Mockito.times(1)).delete(reviewId);
-    }
-
-    // Tests for findById
+    // tests para findById
     @Test
     public void testFindByIdExists() {
-        int reviewId = 1;
-        Review review = Mockito.mock(Review.class);
+        Review review = mock(Review.class);
 
-        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(review));
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.of(review));
 
-        Optional<Review> result = reviewService.findById(reviewId);
+        Optional<Review> result = reviewService.findById(REVIEW_ID);
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(review, result.get());
-        Mockito.verify(reviewDao, Mockito.times(1)).findById(reviewId);
+        assertTrue(result.isPresent());
+        assertEquals(review, result.get());
+        verify(reviewDao).findById(REVIEW_ID);
     }
 
     @Test
     public void testFindByIdNotExists() {
-        int reviewId = 999;
+        when(reviewDao.findById(REVIEW_ID)).thenReturn(Optional.empty());
 
-        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.empty());
+        Optional<Review> result = reviewService.findById(REVIEW_ID);
 
-        Optional<Review> result = reviewService.findById(reviewId);
-
-        Assert.assertFalse(result.isPresent());
-        Mockito.verify(reviewDao, Mockito.times(1)).findById(reviewId);
+        assertFalse(result.isPresent());
+        verify(reviewDao).findById(REVIEW_ID);
     }
 
-    @Test
-    public void testFindByIdWithDifferentId() {
-        int reviewId = 42;
-        Review review = Mockito.mock(Review.class);
-
-        Mockito.when(reviewDao.findById(reviewId)).thenReturn(Optional.of(review));
-
-        Optional<Review> result = reviewService.findById(reviewId);
-
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(review, result.get());
-    }
-
-    // Tests for findByUserAndProduct
+    // tests para findByUserAndProduct
     @Test
     public void testFindByUserAndProductExists() {
-        int userId = 10;
-        int productId = 1;
-        Review review = Mockito.mock(Review.class);
+        Review review = mock(Review.class);
 
-        Mockito.when(reviewDao.findByUserAndProduct(userId, productId)).thenReturn(Optional.of(review));
+        when(reviewDao.findByUserAndProduct(USER_ID, PRODUCT_ID)).thenReturn(Optional.of(review));
 
-        Optional<Review> result = reviewService.findByUserAndProduct(userId, productId);
+        Optional<Review> result = reviewService.findByUserAndProduct(USER_ID, PRODUCT_ID);
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(review, result.get());
-        Mockito.verify(reviewDao, Mockito.times(1)).findByUserAndProduct(userId, productId);
+        assertTrue(result.isPresent());
+        assertEquals(review, result.get());
+        verify(reviewDao).findByUserAndProduct(USER_ID, PRODUCT_ID);
     }
 
     @Test
     public void testFindByUserAndProductNotExists() {
-        int userId = 10;
-        int productId = 1;
+        when(reviewDao.findByUserAndProduct(USER_ID, PRODUCT_ID)).thenReturn(Optional.empty());
 
-        Mockito.when(reviewDao.findByUserAndProduct(userId, productId)).thenReturn(Optional.empty());
+        Optional<Review> result = reviewService.findByUserAndProduct(USER_ID, PRODUCT_ID);
 
-        Optional<Review> result = reviewService.findByUserAndProduct(userId, productId);
-
-        Assert.assertFalse(result.isPresent());
-        Mockito.verify(reviewDao, Mockito.times(1)).findByUserAndProduct(userId, productId);
+        assertFalse(result.isPresent());
+        verify(reviewDao).findByUserAndProduct(USER_ID, PRODUCT_ID);
     }
 
+    // tests para filter
     @Test
-    public void testFindByUserAndProductWithDifferentIds() {
-        int userId = 42;
-        int productId = 99;
-        Review review = Mockito.mock(Review.class);
+    public void testFilterWithUserId() {
+        Review review1 = mock(Review.class);
+        Review review2 = mock(Review.class);
+        Paginator<Review> paginator = new Paginator<>(Arrays.asList(review1, review2), PAGE, 12, 2);
 
-        Mockito.when(reviewDao.findByUserAndProduct(userId, productId)).thenReturn(Optional.of(review));
+        when(reviewDao.filter(PRODUCT_ID, USER_ID, PAGE)).thenReturn(paginator);
 
-        Optional<Review> result = reviewService.findByUserAndProduct(userId, productId);
+        Paginator<Review> result = reviewService.filter(PRODUCT_ID, USER_ID, PAGE);
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(review, result.get());
-    }
-
-    // Tests for filter
-    @Test
-    public void testFilterWithAllParameters() {
-        int productId = 1;
-        Integer userId = 10;
-        int page = 0;
-        Review review1 = Mockito.mock(Review.class);
-        Review review2 = Mockito.mock(Review.class);
-        Paginator<Review> paginator = new Paginator<>(Arrays.asList(review1, review2), page, 12, 2);
-
-        Mockito.when(reviewDao.filter(productId, userId, page)).thenReturn(paginator);
-
-        Paginator<Review> result = reviewService.filter(productId, userId, page);
-
-        Assert.assertNotNull(result);
-        Assert.assertEquals(2, result.getList().size());
-        Assert.assertEquals(review1, result.getList().get(0));
-        Assert.assertEquals(review2, result.getList().get(1));
-        Mockito.verify(reviewDao, Mockito.times(1)).filter(productId, userId, page);
+        assertNotNull(result);
+        assertEquals(2, result.getList().size());
+        verify(reviewDao).filter(PRODUCT_ID, USER_ID, PAGE);
     }
 
     @Test
     public void testFilterWithNullUserId() {
-        int productId = 1;
-        int page = 0;
-        Review review = Mockito.mock(Review.class);
-        Paginator<Review> paginator = new Paginator<>(Collections.singletonList(review), page, 12, 1);
+        Review review = mock(Review.class);
+        Paginator<Review> paginator = new Paginator<>(Collections.singletonList(review), PAGE, 12, 1);
 
-        Mockito.when(reviewDao.filter(productId, null, page)).thenReturn(paginator);
+        when(reviewDao.filter(PRODUCT_ID, null, PAGE)).thenReturn(paginator);
 
-        Paginator<Review> result = reviewService.filter(productId, null, page);
+        Paginator<Review> result = reviewService.filter(PRODUCT_ID, null, PAGE);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.getList().size());
-        Mockito.verify(reviewDao, Mockito.times(1)).filter(productId, null, page);
+        assertNotNull(result);
+        assertEquals(1, result.getList().size());
+        verify(reviewDao).filter(PRODUCT_ID, null, PAGE);
     }
 
     @Test
-    public void testFilterWithEmptyResult() {
-        int productId = 1;
-        Integer userId = 10;
-        int page = 0;
+    public void testFilterEmptyResult() {
         Paginator<Review> paginator = new Paginator<>();
 
-        Mockito.when(reviewDao.filter(productId, userId, page)).thenReturn(paginator);
+        when(reviewDao.filter(PRODUCT_ID, USER_ID, PAGE)).thenReturn(paginator);
 
-        Paginator<Review> result = reviewService.filter(productId, userId, page);
+        Paginator<Review> result = reviewService.filter(PRODUCT_ID, USER_ID, PAGE);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(reviewDao, Mockito.times(1)).filter(productId, userId, page);
-    }
-
-    @Test
-    public void testFilterWithDifferentPage() {
-        int productId = 1;
-        Integer userId = 10;
-        int page = 2;
-        Review review = Mockito.mock(Review.class);
-        Paginator<Review> paginator = new Paginator<>(Collections.singletonList(review), page, 12, 1);
-
-        Mockito.when(reviewDao.filter(productId, userId, page)).thenReturn(paginator);
-
-        Paginator<Review> result = reviewService.filter(productId, userId, page);
-
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.getList().size());
+        assertNotNull(result);
+        assertEquals(0, result.getList().size());
+        verify(reviewDao).filter(PRODUCT_ID, USER_ID, PAGE);
     }
 
 }
