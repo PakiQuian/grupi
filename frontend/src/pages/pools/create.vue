@@ -18,35 +18,54 @@
 
             <v-card-text class="pa-6">
               <v-form @submit.prevent="handleCreate" ref="poolForm">
-                <v-select
-                  v-model="form.productUri"
-                  :label="$t('pool_product')"
-                  :items="companyProducts"
-                  item-title="name"
-                  item-value="selfUri"
-                  variant="outlined"
-                  density="comfortable"
-                  prepend-inner-icon="mdi-package-variant"
-                  color="primary"
-                  class="mb-2"
-                  :rules="[rules.required]"
-                  :error-messages="fieldErrors.productUri"
-                  :loading="isLoadingProducts"
-                  required
-                >
-                  <template #item="{ props, item }">
-                    <v-list-item v-bind="props">
-                      <template #prepend>
-                        <v-avatar size="40">
-                          <v-img :src="item.raw.imageUrl" />
-                        </v-avatar>
-                      </template>
-                      <template #subtitle>
-                        {{ formatCurrency(item.raw.price) }}
-                      </template>
-                    </v-list-item>
-                  </template>
-                </v-select>
+                <!-- Product Selector -->
+                <div class="mb-4">
+                  <label class="text-subtitle-2 font-weight-bold d-block mb-2">
+                    {{ $t('pool_product') }}
+                  </label>
+
+                  <ProductSelectorDialog
+                    :company-id="authStore.currentCompany?.id"
+                    :active-only="true"
+                    @select="handleProductSelect"
+                  >
+                    <template #activator="{ props }">
+                      <v-card
+                        v-bind="props"
+                        class="product-selector-card"
+                        :class="{ 'error-border': fieldErrors.productUri }"
+                        variant="outlined"
+                        hover
+                      >
+                        <v-card-text v-if="!selectedProduct" class="text-center pa-6">
+                          <v-icon size="48" color="primary">mdi-package-variant</v-icon>
+                          <p class="text-body-2 mt-2 mb-0">{{ $t('click_to_select_product') }}</p>
+                        </v-card-text>
+
+                        <v-card-text v-else class="d-flex align-center pa-4">
+                          <v-avatar size="60" rounded class="mr-4">
+                            <v-img :src="selectedProduct.imageUri" :alt="selectedProduct.name">
+                              <template #placeholder>
+                                <v-img src="@/assets/empty.svg" :alt="selectedProduct.name" />
+                              </template>
+                            </v-img>
+                          </v-avatar>
+                          <div class="flex-grow-1">
+                            <div class="font-weight-medium">{{ selectedProduct.name }}</div>
+                            <div class="text-body-2 text-medium-emphasis">
+                              {{ formatCurrency(selectedProduct.price) }}
+                            </div>
+                          </div>
+                          <v-icon color="primary">mdi-chevron-right</v-icon>
+                        </v-card-text>
+                      </v-card>
+                    </template>
+                  </ProductSelectorDialog>
+
+                  <div v-if="fieldErrors.productUri" class="text-error text-caption mt-1 ml-3">
+                    {{ fieldErrors.productUri }}
+                  </div>
+                </div>
 
                 <v-select
                   v-model="form.locationUri"
@@ -132,12 +151,13 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNotifications } from '@/composables/useNotifications';
-import { poolService, productService } from '@/services';
+import { poolService } from '@/services';
 import { useAuthStore } from '@/stores/auth';
 import { useLocationsStore } from '@/stores/locations';
 import type { Product } from '@/models';
 import { UserRole } from '@/models/UserRole';
 import { formatCurrency } from '@/utils/currency';
+import ProductSelectorDialog from '@/components/ProductSelectorDialog.vue';
 
 definePage({
   meta: {
@@ -154,8 +174,7 @@ const locationsStore = useLocationsStore();
 
 const poolForm = ref();
 const isLoading = ref(false);
-const isLoadingProducts = ref(false);
-const companyProducts = ref<Array<Product & { imageUrl: string }>>([]);
+const selectedProduct = ref<Product | null>(null);
 
 const form = ref({
   productUri: null as string | null,
@@ -185,27 +204,10 @@ const minQuantityRules = [(v: number) => (v !== null && v !== undefined) || t('f
 
 const downPaymentRules = [(v: number) => (v !== null && v !== undefined) || t('field_required'), (v: number) => v >= 0 || t('pool_down_payment_min'), (v: number) => v <= 100 || t('pool_down_payment_max')];
 
-const loadCompanyProducts = async () => {
-  try {
-    isLoadingProducts.value = true;
-
-    const company = authStore.currentCompany;
-    if (!company) {
-      throw new Error('No company found');
-    }
-
-    const response = await productService.list({ company_id: company.id, active: true });
-
-    companyProducts.value = response.data.map((product: Product) => ({
-      ...product,
-      imageUrl: product.imageUri,
-    }));
-  } catch (error) {
-    console.error('Failed to load company products:', error);
-    handleApiError(error);
-  } finally {
-    isLoadingProducts.value = false;
-  }
+const handleProductSelect = (product: Product) => {
+  selectedProduct.value = product;
+  form.value.productUri = product.selfUri;
+  fieldErrors.value.productUri = '';
 };
 
 const loadLocations = async () => {
@@ -222,6 +224,11 @@ const handleCreate = async () => {
 
   const { valid } = await poolForm.value.validate();
   if (!valid) return;
+
+  if (!form.value.productUri) {
+    fieldErrors.value.productUri = t('field_required');
+    return;
+  }
 
   try {
     isLoading.value = true;
@@ -263,7 +270,7 @@ const handleCancel = () => {
 
 onMounted(async () => {
   try {
-    await Promise.all([loadCompanyProducts(), loadLocations()]);
+    await loadLocations();
   } catch (error) {
     console.error('Failed to initialize pool creation:', error);
     handleApiError(error);
@@ -303,6 +310,21 @@ onMounted(async () => {
 .header-section {
   position: relative;
   z-index: 2;
+}
+
+.product-selector-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 12px !important;
+}
+
+.product-selector-card:hover {
+  border-color: rgb(var(--v-theme-primary)) !important;
+  box-shadow: 0 4px 12px rgba(var(--v-theme-primary), 0.15);
+}
+
+.product-selector-card.error-border {
+  border-color: rgb(var(--v-theme-error)) !important;
 }
 
 .pool-btn {

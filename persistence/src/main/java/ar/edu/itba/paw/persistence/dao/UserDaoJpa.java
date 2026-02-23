@@ -84,6 +84,12 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
+    public Optional<User> findAdmin() {
+        TypedQuery<User> query = entityManager.createQuery("from User where admin = true", User.class);
+        return query.getResultList().stream().findFirst();
+    }
+
+    @Override
     public Paginator<User> filter(final String search, final Boolean validated, final int page) {
         final String idsQuerySql = "SELECT id FROM users ";
         final String countQuerySql = "SELECT count(*) FROM users ";

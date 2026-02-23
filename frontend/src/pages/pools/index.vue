@@ -24,7 +24,7 @@
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
 
-            <v-btn v-if="hasActiveFilters || filters.search" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
+            <v-btn v-if="hasActiveFilters || filters.search" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="handleClearFilters" :title="$t('clear_filters')" icon>
               <v-icon size="large">mdi-filter-remove</v-icon>
             </v-btn>
           </div>
@@ -47,19 +47,46 @@
 
               <div class="mb-3">
                 <h6 class="text-subtitle-2 font-weight-bold mb-2">{{ $t('company') }}</h6>
-                <v-select
-                  v-model="filters.companyId"
-                  :items="companies"
-                  item-title="name"
-                  item-value="id"
-                  :placeholder="$t('all_companies')"
-                  variant="outlined"
-                  density="compact"
-                  prepend-inner-icon="mdi-office-building"
-                  color="primary"
-                  clearable
-                  @update:model-value="applyFilters"
-                />
+
+                <CompanySelectorDialog :validated-only="true" @select="handleCompanySelect">
+                  <template #activator="{ props }">
+                    <v-card
+                      v-bind="props"
+                      variant="outlined"
+                      class="company-filter-card"
+                      hover
+                    >
+                      <v-card-text class="pa-3">
+                        <div v-if="!selectedCompany" class="d-flex align-center text-medium-emphasis">
+                          <v-icon start>mdi-office-building</v-icon>
+                          <span class="text-body-2">{{ $t('all_companies') }}</span>
+                          <v-spacer />
+                          <v-icon>mdi-chevron-down</v-icon>
+                        </div>
+                        <div v-else class="d-flex align-center">
+                          <v-avatar size="32" class="mr-2">
+                            <v-img :src="selectedCompany.imageUri" :alt="selectedCompany.name">
+                              <template #placeholder>
+                                <v-img src="@/assets/empty.svg" :alt="selectedCompany.name" />
+                              </template>
+                            </v-img>
+                          </v-avatar>
+                          <div class="flex-grow-1">
+                            <div class="text-body-2 font-weight-medium">{{ selectedCompany.name }}</div>
+                          </div>
+                          <v-btn
+                            icon
+                            size="x-small"
+                            variant="text"
+                            @click.stop="clearCompanyFilter"
+                          >
+                            <v-icon size="small">mdi-close</v-icon>
+                          </v-btn>
+                        </div>
+                      </v-card-text>
+                    </v-card>
+                  </template>
+                </CompanySelectorDialog>
               </div>
 
               <div class="mb-3">
@@ -131,7 +158,7 @@
           <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
-            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="handleClearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
           </div>
 
           <v-row v-else>
@@ -156,20 +183,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
+import CompanySelectorDialog from '@/components/CompanySelectorDialog.vue';
 import { usePoolsPage } from '@/composables/usePoolsPage';
 import { useI18n } from 'vue-i18n';
+import type { Company } from '@/models';
+import { companyService } from '@/services';
 
 const { t } = useI18n();
 const poolsPage = usePoolsPage();
 
-const searchForm = ref();
+const selectedCompany = ref<Company | null>(null);
 
 const {
   enrichedPools,
-  companies,
   categories,
   locations,
   sortOptions,
@@ -192,6 +221,23 @@ const {
   setSortOrder,
   initialize,
 } = poolsPage;
+
+const handleCompanySelect = (company: Company) => {
+  selectedCompany.value = company;
+  filters.companyId = company.id;
+  applyFilters();
+};
+
+const clearCompanyFilter = () => {
+  selectedCompany.value = null;
+  filters.companyId = null;
+  applyFilters();
+};
+
+const handleClearFilters = () => {
+  selectedCompany.value = null;
+  clearFilters();
+};
 
 const priceMinRules = [
   (v: any) => {
@@ -232,8 +278,27 @@ const handleLinkNavigation = (url: string) => {
   }
 };
 
-onMounted(() => {
-  initialize();
+watch(() => filters.companyId, async (newId) => {
+  if (!newId) {
+    selectedCompany.value = null;
+  } else if (newId !== selectedCompany.value?.id) {
+    try {
+      selectedCompany.value = await companyService.getById(newId);
+    } catch {
+      selectedCompany.value = null;
+    }
+  }
+});
+
+onMounted(async () => {
+  await initialize();
+  if (filters.companyId) {
+    try {
+      selectedCompany.value = await companyService.getById(filters.companyId);
+    } catch {
+      // silently ignore
+    }
+  }
 });
 </script>
 
@@ -349,6 +414,17 @@ onMounted(() => {
 
 .bg-primary-lighten-4 {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
+}
+
+.company-filter-card {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+}
+
+.company-filter-card:hover {
+  border-color: rgb(var(--v-theme-primary)) !important;
+  background-color: rgba(var(--v-theme-primary), 0.02) !important;
 }
 
 @media (max-width: 960px) {

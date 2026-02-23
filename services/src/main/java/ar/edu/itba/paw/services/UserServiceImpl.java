@@ -42,11 +42,11 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final LocationService locationService, final EmailService emailService) {
+    public UserServiceImpl(final UserDao userDao, final LocationService locationService, final EmailService emailService, final PasswordEncoder passwordEncoder) {
         this.userDao = userDao;
         this.locationService = locationService;
         this.emailService = emailService;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -81,9 +81,8 @@ public class UserServiceImpl implements UserService {
             userDao.updatePassword(user.getEmail(), passwordEncoder.encode(password));
 
         if (language != null) {
-            if (!language.equals("es") && !language.equals("en")) {
+            if (!language.equals("es") && !language.equals("en"))
                 throw new InvalidLanguageException();
-            }
             userDao.updatePreferredLanguage(id, language);
         }
 
@@ -160,6 +159,12 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<User> findByEmail(final String email) {
         return userDao.findByEmail(email);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> findAdmin() {
+        return userDao.findAdmin();
     }
 
     @Transactional(readOnly = true)

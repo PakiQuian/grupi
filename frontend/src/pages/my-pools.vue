@@ -28,7 +28,7 @@
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
 
-                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="handleClearFilters" :title="$t('clear_filters')" icon>
                   <v-icon size="large">mdi-filter-remove</v-icon>
                 </v-btn>
               </div>
@@ -66,19 +66,39 @@
             </v-list>
           </v-menu>
 
-          <v-menu>
-            <template #activator="{ props: menuProps }">
-              <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
-                {{ $t('product') }}: {{ $t(currentProductText) }}
-                <v-icon end>mdi-chevron-down</v-icon>
+          <ProductSelectorDialog
+            :company-id="authStore.getCompanyId ?? undefined"
+            :active-only="false"
+            @select="handleProductSelect"
+          >
+            <template #activator="{ props: dialogProps }">
+              <v-btn
+                v-bind="dialogProps"
+                variant="outlined"
+                color="primary"
+                size="large"
+                class="text-none elevation-2 product-filter-btn"
+                prepend-icon="mdi-package-variant"
+              >
+                <template v-if="selectedProduct">
+                  <span class="text-truncate" style="max-width: 120px">{{ selectedProduct.name }}</span>
+                  <v-btn
+                    icon
+                    size="x-small"
+                    variant="text"
+                    class="ml-1"
+                    @click.stop="clearProductFilter"
+                  >
+                    <v-icon size="small">mdi-close</v-icon>
+                  </v-btn>
+                </template>
+                <template v-else>
+                  {{ $t('product') }}: {{ $t('all') }}
+                  <v-icon end>mdi-chevron-down</v-icon>
+                </template>
               </v-btn>
             </template>
-            <v-list max-height="400" class="overflow-y-auto">
-              <v-list-item v-for="option in productOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (productId || 0) === option.value }" @click="setProductId(option.value)">
-                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
+          </ProductSelectorDialog>
 
           <v-menu>
             <template #activator="{ props: menuProps }">
@@ -110,7 +130,7 @@
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
         <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">{{ $t('try_adjusting_filters') }}</p>
         <p v-else class="text-body-1 text-medium-emphasis mb-4">{{ $t('no_pools_created_yet') }}</p>
-        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="handleClearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
         <v-btn v-else-if="hasCbu" color="primary" variant="elevated" @click="createPool" prepend-icon="mdi-plus-circle"> {{ $t('create_your_first_pool') }} </v-btn>
       </div>
 
@@ -118,7 +138,7 @@
         <v-col cols="12" md="10" lg="8">
           <template v-if="isLoading">
             <v-row>
-              <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6" md="6" lg="4" xl="4">
+              <v-col v-for="n in 6" :key="`skeleton-${n}`" cols="12" sm="6">
                 <v-skeleton-loader type="card" />
               </v-col>
             </v-row>
@@ -126,7 +146,7 @@
 
           <template v-else>
             <v-row>
-              <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6" md="6" lg="4" xl="4">
+              <v-col v-for="enrichedPool in enrichedPools" :key="enrichedPool.pool.id" cols="12" sm="6">
                 <MyPoolCard :enrichedPool="enrichedPool" />
               </v-col>
             </v-row>
@@ -144,13 +164,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import MyPoolCard from '@/components/MyPoolCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
+import ProductSelectorDialog from '@/components/ProductSelectorDialog.vue';
 import { useMyPoolsPage } from '@/composables/useMyPoolsPage';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { UserRole } from '@/models/UserRole';
+import type { Product } from '@/models';
+import { productService } from '@/services';
 
 definePage({
   meta: {
@@ -164,12 +187,12 @@ const authStore = useAuthStore();
 const router = useRouter();
 
 const searchForm = ref();
+const selectedProduct = ref<Product | null>(null);
 
 const {
   enrichedPools,
   sortOptions,
   statusOptions,
-  productOptions,
 
   isLoading,
   isSearching,
@@ -177,7 +200,6 @@ const {
   pagination,
   status,
   productId,
-  isLoadingProducts,
 
   currentPage,
   totalPages,
@@ -207,17 +229,46 @@ const currentStatusText = computed(() => {
   return option ? option.text : 'all';
 });
 
-const currentProductText = computed(() => {
-  const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'all';
-});
+const handleProductSelect = (product: Product) => {
+  selectedProduct.value = product;
+  setProductId(product.id);
+};
+
+const clearProductFilter = () => {
+  selectedProduct.value = null;
+  setProductId(null);
+};
+
+const handleClearFilters = () => {
+  selectedProduct.value = null;
+  clearFilters();
+};
 
 const createPool = () => {
   router.push('/pools/create');
 };
 
-onMounted(() => {
-  initialize();
+watch(productId, async (newId) => {
+  if (!newId) {
+    selectedProduct.value = null;
+  } else if (newId !== selectedProduct.value?.id) {
+    try {
+      selectedProduct.value = await productService.getById(newId);
+    } catch {
+      selectedProduct.value = null;
+    }
+  }
+});
+
+onMounted(async () => {
+  await initialize();
+  if (productId.value) {
+    try {
+      selectedProduct.value = await productService.getById(productId.value);
+    } catch {
+      // silently ignore — filter still applies, just no label shown
+    }
+  }
 });
 </script>
 
@@ -306,6 +357,11 @@ onMounted(() => {
 
 .bg-primary-lighten-4 {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
+}
+
+.product-filter-btn {
+  max-width: 220px;
+  overflow: hidden;
 }
 
 @media (max-width: 960px) {

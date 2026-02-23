@@ -168,7 +168,7 @@ export function useUsersPage() {
   const blockUser = async (userId: number, currentBlockLevel: number) => {
     try {
       await userService.blockUser(userId, currentBlockLevel);
-      showSuccess('User blocked successfully');
+      showSuccess('admin.user_blocked');
       usersEtag.value = null;
       await loadUsers();
     } catch (error) {

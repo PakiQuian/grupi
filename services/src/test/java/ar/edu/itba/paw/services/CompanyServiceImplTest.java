@@ -6,16 +6,15 @@ import ar.edu.itba.paw.interfaces.exception.DocumentNotFoundException;
 import ar.edu.itba.paw.interfaces.exception.InvalidDocumentVisibilityException;
 import ar.edu.itba.paw.interfaces.service.DocumentService;
 import ar.edu.itba.paw.interfaces.service.EmailService;
+import ar.edu.itba.paw.interfaces.service.UserService;
 import ar.edu.itba.paw.models.db.Company;
 import ar.edu.itba.paw.models.db.Document;
 import ar.edu.itba.paw.models.db.User;
 import ar.edu.itba.paw.models.paginator.Paginator;
-import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
@@ -23,11 +22,39 @@ import java.util.Collections;
 import java.util.Locale;
 import java.util.Optional;
 
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.*;
+
 @RunWith(MockitoJUnitRunner.class)
 public class CompanyServiceImplTest {
 
+    private static final int ID = 1;
+    private static final String NAME = "Test Company";
+    private static final String ADDRESS = "Av. Test 123";
+    private static final String EMAIL = "test@company.com";
+    private static final String PHONE = "1234567890";
+    private static final String CBU = "1234567890123456789012";
+
+    private static final int IMAGE_ID_1 = 1;
+    private static final String IMAGE_NAME_1 = "image1";
+    private static final String IMAGE_FILETYPE_1 = "jpg";
+    private static final String IMAGE_URI_1 = "/api/documents/" + IMAGE_ID_1;
+
+    private static final int IMAGE_ID_2 = 2;
+    private static final String IMAGE_NAME_2 = "image2";
+    private static final String IMAGE_FILETYPE_2 = "jpg";
+    private static final String IMAGE_URI_2 = "/api/documents/" + IMAGE_ID_2;
+
+    @InjectMocks
+    private CompanyServiceImpl companyService;
+
     @Mock
     private CompanyDao companyDao;
+
+    @Mock
+    private UserService userService;
 
     @Mock
     private DocumentService documentService;
@@ -35,229 +62,189 @@ public class CompanyServiceImplTest {
     @Mock
     private EmailService emailService;
 
-    @InjectMocks
-    private CompanyServiceImpl companyService;
-
-    // Tests for create
+    // tests para create
     @Test
     public void testCreateCompanySuccessfully() {
-        String name = "Test Company";
-        String address = "123 Main St";
-        String email = "test@company.com";
-        String phone = "1234567890";
-        String cbu = "0123456789012345678901";
-        String imageUri = "/api/documents/1";
-        User owner = Mockito.mock(User.class);
-        Document image = Mockito.mock(Document.class);
-        Company company = Mockito.mock(Company.class);
+        Document image = new Document(IMAGE_ID_1, IMAGE_NAME_1, IMAGE_FILETYPE_1, new byte[0], true);
+        User owner = mock(User.class), admin = mock(User.class);
+        Company company = new Company(ID, NAME, ADDRESS, EMAIL, PHONE, false, CBU, image, owner);
 
-        Mockito.when(image.isPublic()).thenReturn(true);
-        Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
-        Mockito.when(companyDao.create(name, address, email, phone, false, cbu, image, owner)).thenReturn(company);
-        Mockito.when(company.getOwner()).thenReturn(owner);
-        Mockito.doNothing().when(emailService).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
+        when(documentService.findById(IMAGE_ID_1)).thenReturn(Optional.of(image));
+        when(companyDao.create(any(), any(), any(), any(), anyBoolean(), any(), any(), any())).thenReturn(company);
+        when(userService.findAdmin()).thenReturn(Optional.of(admin));
 
-        Company result = companyService.create(name, address, email, phone, cbu, imageUri, owner);
+        Company result = companyService.create(NAME, ADDRESS, EMAIL, PHONE, CBU, IMAGE_URI_1, owner);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(company, result);
-        Mockito.verify(documentService, Mockito.times(1)).findById(1);
-        Mockito.verify(companyDao, Mockito.times(1)).create(name, address, email, phone, false, cbu, image, owner);
-        Mockito.verify(emailService, Mockito.times(1)).sendCompanyRegisterEmail(Mockito.any(Company.class), Mockito.any(User.class), Mockito.any(Locale.class));
+        assertNotNull(result);
+        assertEquals(company, result);
+        verify(documentService).findById(eq(IMAGE_ID_1));
+        verify(companyDao).create(eq(NAME), eq(ADDRESS), eq(EMAIL), eq(PHONE), eq(false), eq(CBU), eq(image), eq(owner));
+        verify(emailService).sendCompanyRegisterEmail(eq(owner), eq(company), eq(admin), any(Locale.class));
     }
 
-    @Test
-    public void testCreateCompanyWithNonExistentDocument() {
-        String name = "Test Company";
-        String address = "123 Main St";
-        String email = "test@company.com";
-        String phone = "1234567890";
-        String cbu = "0123456789012345678901";
-        String imageUri = "/api/documents/999";
-        User owner = Mockito.mock(User.class);
+    @Test(expected = DocumentNotFoundException.class)
+    public void testCreateCompanyWithNonExistentDocumentThrows() {
+        User owner = mock(User.class);
 
-        Mockito.when(documentService.findById(999)).thenReturn(Optional.empty());
+        when(documentService.findById(IMAGE_ID_2)).thenReturn(Optional.empty());
 
-        Assert.assertThrows(DocumentNotFoundException.class, () ->
-                companyService.create(name, address, email, phone, cbu, imageUri, owner)
-        );
-        Mockito.verify(documentService, Mockito.times(1)).findById(999);
-        Mockito.verify(companyDao, Mockito.never()).create(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyBoolean(), Mockito.any(), Mockito.any(), Mockito.any());
+        companyService.create(NAME, ADDRESS, EMAIL, PHONE, CBU, IMAGE_URI_2, owner);
     }
 
-    @Test
-    public void testCreateCompanyWithPrivateDocument() {
-        String name = "Test Company";
-        String address = "123 Main St";
-        String email = "test@company.com";
-        String phone = "1234567890";
-        String cbu = "0123456789012345678901";
-        String imageUri = "/api/documents/1";
-        User owner = Mockito.mock(User.class);
-        Document image = Mockito.mock(Document.class);
+    @Test(expected = InvalidDocumentVisibilityException.class)
+    public void testCreateCompanyWithPrivateDocumentThrows() {
+        Document image = new Document(IMAGE_ID_1, IMAGE_NAME_1, IMAGE_FILETYPE_1, new byte[0], false);
+        User owner = mock(User.class);
 
-        Mockito.when(image.isPublic()).thenReturn(false);
-        Mockito.when(documentService.findById(1)).thenReturn(Optional.of(image));
+        when(documentService.findById(IMAGE_ID_1)).thenReturn(Optional.of(image));
 
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                companyService.create(name, address, email, phone, cbu, imageUri, owner)
-        );
-        Mockito.verify(documentService, Mockito.times(1)).findById(1);
-        Mockito.verify(companyDao, Mockito.never()).create(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.anyBoolean(), Mockito.any(), Mockito.any(), Mockito.any());
+        companyService.create(NAME, ADDRESS, EMAIL, PHONE, CBU, IMAGE_URI_1, owner);
     }
 
-    // Tests for edit
+    // tests para edit
     @Test
     public void testEditCompanySuccessfully() {
-        int companyId = 1;
-        String newAddress = "456 New St";
-        String newEmail = "new@company.com";
-        String newPhone = "9876543210";
-        String newCbu = "9876543210987654321098";
-        String newImageUri = "/api/documents/2";
-        Boolean validated = true;
+        Document image = mock(Document.class);
+        User owner = mock(User.class);
+        Company company = new Company(ID, NAME, ADDRESS, EMAIL, PHONE, false, CBU, image, owner);
 
-        Company existingCompany = Mockito.mock(Company.class);
-        Document newImage = Mockito.mock(Document.class);
+        String newAddress = "Av. Test 456", newEmail = "newtest@company.com", newPhone = "0987654321", newCbu = "2109876543210987654321";
+        Document newImage = new Document(IMAGE_ID_2, IMAGE_NAME_2, IMAGE_FILETYPE_2, new byte[0], true);
+        boolean validated = true;
 
-        Mockito.when(existingCompany.isValidated()).thenReturn(false);
+        when(companyDao.findById(ID)).thenReturn(Optional.of(company));
+        when(documentService.findById(IMAGE_ID_2)).thenReturn(Optional.of(newImage));
 
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.of(existingCompany));
-        Mockito.when(documentService.findById(2)).thenReturn(Optional.of(newImage));
-        Mockito.when(newImage.isPublic()).thenReturn(true);
-        Mockito.doNothing().when(companyDao).edit(companyId, newAddress, newEmail, newPhone, true, newCbu, newImage);
+        companyService.edit(ID, newAddress, newEmail, newPhone, newCbu, IMAGE_URI_2, validated);
 
-        companyService.edit(companyId, newAddress, newEmail, newPhone, newCbu, newImageUri, validated);
-
-        Mockito.verify(companyDao, Mockito.times(1)).findById(companyId);
-        Mockito.verify(documentService, Mockito.times(1)).findById(2);
-        Mockito.verify(companyDao, Mockito.times(1)).edit(companyId, newAddress, newEmail, newPhone, true, newCbu, newImage);
+        verify(companyDao).findById(eq(ID));
+        verify(documentService).findById(eq(IMAGE_ID_2));
+        verify(companyDao).edit(eq(ID), eq(newAddress), eq(newEmail), eq(newPhone), eq(validated), eq(newCbu), eq(newImage));
     }
 
     @Test
     public void testEditCompanyWithNullFields() {
-        int companyId = 1;
-        Company existingCompany = Mockito.mock(Company.class);
-        Document existingImage = Mockito.mock(Document.class);
+        Document image = mock(Document.class);
+        User owner = mock(User.class);
+        Company company = new Company(ID, NAME, ADDRESS, EMAIL, PHONE, false, CBU, image, owner);
 
-        Mockito.when(existingCompany.getAddress()).thenReturn("Old Address");
-        Mockito.when(existingCompany.getEmail()).thenReturn("old@company.com");
-        Mockito.when(existingCompany.getPhone()).thenReturn("1111111111");
-        Mockito.when(existingCompany.getCbu()).thenReturn("1111111111111111111111");
-        Mockito.when(existingCompany.isValidated()).thenReturn(false);
-        Mockito.when(existingCompany.getImage()).thenReturn(existingImage);
+        when(companyDao.findById(ID)).thenReturn(Optional.of(company));
 
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.of(existingCompany));
-        Mockito.doNothing().when(companyDao).edit(companyId, "Old Address", "old@company.com", "1111111111", false, "1111111111111111111111", existingImage);
+        companyService.edit(ID, null, null, null, null, null, null);
 
-        companyService.edit(companyId, null, null, null, null, null, null);
-
-        Mockito.verify(companyDao, Mockito.times(1)).edit(companyId, "Old Address", "old@company.com", "1111111111", false, "1111111111111111111111", existingImage);
-    }
-
-    @Test
-    public void testEditNonExistentCompany() {
-        int companyId = 999;
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.empty());
-
-        Assert.assertThrows(CompanyNotFoundException.class, () ->
-                companyService.edit(companyId, "address", "email", "phone", "cbu", null, null)
+        verify(companyDao).findById(eq(ID));
+        verify(companyDao).edit(
+                eq(ID),
+                eq(company.getAddress()),
+                eq(company.getEmail()),
+                eq(company.getPhone()),
+                eq(company.isValidated()),
+                eq(company.getCbu()),
+                eq(image)
         );
-        Mockito.verify(companyDao, Mockito.times(1)).findById(companyId);
+        verifyZeroInteractions(documentService);
     }
 
-    @Test
-    public void testEditWithPrivateDocument() {
-        int companyId = 1;
-        String newImageUri = "/api/documents/2";
-        Company existingCompany = Mockito.mock(Company.class);
-        Document newImage = Mockito.mock(Document.class);
+    @Test(expected = CompanyNotFoundException.class)
+    public void testEditNonExistentCompanyThrows() {
+        when(companyDao.findById(ID)).thenReturn(Optional.empty());
 
-
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.of(existingCompany));
-        Mockito.when(documentService.findById(2)).thenReturn(Optional.of(newImage));
-        Mockito.when(newImage.isPublic()).thenReturn(false);
-
-        Assert.assertThrows(InvalidDocumentVisibilityException.class, () ->
-                companyService.edit(companyId, null, null, null, null, newImageUri, null)
-        );
+        companyService.edit(ID, "address", "email", "phone", "cbu", null, null);
     }
 
-    // Tests for findById
+    @Test(expected = DocumentNotFoundException.class)
+    public void testEditWithNonExistentDocumentThrows() {
+        Company company = mock(Company.class);
+
+        when(companyDao.findById(ID)).thenReturn(Optional.of(company));
+        when(documentService.findById(IMAGE_ID_2)).thenReturn(Optional.empty());
+
+        companyService.edit(ID, null, null, null, null, IMAGE_URI_2, null);
+    }
+
+    @Test(expected = InvalidDocumentVisibilityException.class)
+    public void testEditWithPrivateDocumentThrows() {
+        Document image = new Document(IMAGE_ID_2, IMAGE_NAME_2, IMAGE_FILETYPE_2, new byte[0], false);
+        Company company = mock(Company.class);
+
+        when(companyDao.findById(ID)).thenReturn(Optional.of(company));
+        when(documentService.findById(IMAGE_ID_2)).thenReturn(Optional.of(image));
+
+        companyService.edit(ID, null, null, null, null, IMAGE_URI_2, null);
+    }
+
+    // tests para findById
     @Test
     public void testFindByIdExists() {
-        int companyId = 1;
-        Company company = Mockito.mock(Company.class);
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.of(company));
+        Company company = mock(Company.class);
 
-        Optional<Company> result = companyService.findById(companyId);
+        when(companyDao.findById(ID)).thenReturn(Optional.of(company));
 
-        Assert.assertTrue(result.isPresent());
-        Assert.assertEquals(company, result.get());
-        Mockito.verify(companyDao, Mockito.times(1)).findById(companyId);
+        Optional<Company> result = companyService.findById(ID);
+
+        assertTrue(result.isPresent());
+        assertSame(company, result.get());
+        verify(companyDao).findById(eq(ID));
     }
 
     @Test
     public void testFindByIdNotExists() {
-        int companyId = 999;
-        Mockito.when(companyDao.findById(companyId)).thenReturn(Optional.empty());
+        when(companyDao.findById(ID)).thenReturn(Optional.empty());
 
-        Optional<Company> result = companyService.findById(companyId);
+        Optional<Company> result = companyService.findById(ID);
 
-        Assert.assertFalse(result.isPresent());
-        Mockito.verify(companyDao, Mockito.times(1)).findById(companyId);
+        assertFalse(result.isPresent());
+        verify(companyDao).findById(eq(ID));
     }
 
-    // Tests for filter
+    // tests para filter
     @Test
     public void testFilterWithAllParameters() {
         String search = "test";
         Integer ownerId = 1;
         Boolean validated = true;
         int page = 0;
-        Company company = Mockito.mock(Company.class);
-        Paginator<Company> paginator = new Paginator<>(Collections.singletonList(company), page, 12, 1);
 
-        Mockito.when(companyDao.filter(search, ownerId, validated, page)).thenReturn(paginator);
+        Company company1 = mock(Company.class), company2 = mock(Company.class);
+        Paginator<Company> paginator = new Paginator<>(Arrays.asList(company1, company2), page, 12, 1);
+
+        when(companyDao.filter(search, ownerId, validated, page)).thenReturn(paginator);
 
         Paginator<Company> result = companyService.filter(search, ownerId, validated, page);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(1, result.getList().size());
-        Assert.assertEquals(company, result.getList().getFirst());
-        Mockito.verify(companyDao, Mockito.times(1)).filter(search, ownerId, validated, page);
+        assertSame(paginator, result);
+        verify(companyDao).filter(eq(search), eq(ownerId), eq(validated), eq(page));
     }
 
     @Test
     public void testFilterWithNullParameters() {
         int page = 0;
-        Paginator<Company> paginator = new Paginator<>();
 
-        Mockito.when(companyDao.filter(null, null, null, page)).thenReturn(paginator);
+        Company company = mock(Company.class);
+        Paginator<Company> paginator = new Paginator<>(Collections.singletonList(company), page, 12, 1);
+
+        when(companyDao.filter(null, null, null, page)).thenReturn(paginator);
 
         Paginator<Company> result = companyService.filter(null, null, null, page);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(0, result.getList().size());
-        Mockito.verify(companyDao, Mockito.times(1)).filter(null, null, null, page);
+        assertNotNull(result);
+        assertEquals(1, result.getList().size());
+        verify(companyDao).filter(eq(null), eq(null), eq(null), eq(page));
     }
 
     @Test
-    public void testFilterWithMultipleResults() {
-        String search = "company";
+    public void testFilterWithEmptyResult() {
         int page = 0;
-        Company company1 = Mockito.mock(Company.class);
-        Company company2 = Mockito.mock(Company.class);
-        Company company3 = Mockito.mock(Company.class);
-        Paginator<Company> paginator = new Paginator<>(Arrays.asList(company1, company2, company3), page, 12, 3);
 
-        Mockito.when(companyDao.filter(search, null, null, page)).thenReturn(paginator);
+        Paginator<Company> paginator = new Paginator<>();
 
-        Paginator<Company> result = companyService.filter(search, null, null, page);
+        when(companyDao.filter(null, null, null, page)).thenReturn(paginator);
 
-        Assert.assertNotNull(result);
-        Assert.assertEquals(3, result.getList().size());
-        Mockito.verify(companyDao, Mockito.times(1)).filter(search, null, null, page);
+        Paginator<Company> result = companyService.filter(null, null, null, page);
+
+        assertNotNull(result);
+        assertEquals(0, result.getList().size());
+        verify(companyDao).filter(eq(null), eq(null), eq(null), eq(page));
     }
 
 }

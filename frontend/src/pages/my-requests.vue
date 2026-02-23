@@ -28,7 +28,7 @@
                   <v-icon size="large">mdi-magnify</v-icon>
                 </v-btn>
 
-                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
+                <v-btn v-if="hasActiveFilters" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="handleClearFilters" :title="$t('clear_filters')" icon>
                   <v-icon size="large">mdi-filter-remove</v-icon>
                 </v-btn>
               </div>
@@ -41,33 +41,65 @@
 
       <v-row justify="center" class="mb-4">
         <v-col cols="12" md="10" lg="8" class="d-flex justify-center flex-wrap ga-3">
-          <v-menu>
-            <template #activator="{ props: menuProps }">
-              <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-domain" :loading="isLoadingCompanies">
-                {{ $t('company') }}: {{ $t(currentCompanyText) }}
-                <v-icon end>mdi-chevron-down</v-icon>
+          <CompanySelectorDialog @select="handleCompanySelect">
+            <template #activator="{ props: dialogProps }">
+              <v-btn
+                v-bind="dialogProps"
+                variant="outlined"
+                color="primary"
+                size="large"
+                class="text-none elevation-2 company-filter-btn"
+                prepend-icon="mdi-domain"
+              >
+                <template v-if="selectedCompany">
+                  <span class="text-truncate" style="max-width: 120px">{{ selectedCompany.name }}</span>
+                  <v-btn
+                    icon
+                    size="x-small"
+                    variant="text"
+                    class="ml-1"
+                    @click.stop="clearCompanyFilter"
+                  >
+                    <v-icon size="small">mdi-close</v-icon>
+                  </v-btn>
+                </template>
+                <template v-else>
+                  {{ $t('company') }}: {{ $t('all') }}
+                  <v-icon end>mdi-chevron-down</v-icon>
+                </template>
               </v-btn>
             </template>
-            <v-list max-height="400" class="overflow-y-auto">
-              <v-list-item v-for="option in companyOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (companyId || 0) === option.value }" @click="setCompanyId(option.value)">
-                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
+          </CompanySelectorDialog>
 
-          <v-menu>
-            <template #activator="{ props: menuProps }">
-              <v-btn v-bind="menuProps" variant="outlined" color="primary" size="large" class="text-none elevation-2" prepend-icon="mdi-package-variant" :loading="isLoadingProducts">
-                {{ $t('product') }}: {{ $t(currentProductText) }}
-                <v-icon end>mdi-chevron-down</v-icon>
+          <ProductSelectorDialog :active-only="false" @select="handleProductSelect">
+            <template #activator="{ props: dialogProps }">
+              <v-btn
+                v-bind="dialogProps"
+                variant="outlined"
+                color="primary"
+                size="large"
+                class="text-none elevation-2 product-filter-btn"
+                prepend-icon="mdi-package-variant"
+              >
+                <template v-if="selectedProduct">
+                  <span class="text-truncate" style="max-width: 120px">{{ selectedProduct.name }}</span>
+                  <v-btn
+                    icon
+                    size="x-small"
+                    variant="text"
+                    class="ml-1"
+                    @click.stop="clearProductFilter"
+                  >
+                    <v-icon size="small">mdi-close</v-icon>
+                  </v-btn>
+                </template>
+                <template v-else>
+                  {{ $t('product') }}: {{ $t('all') }}
+                  <v-icon end>mdi-chevron-down</v-icon>
+                </template>
               </v-btn>
             </template>
-            <v-list max-height="400" class="overflow-y-auto">
-              <v-list-item v-for="option in productOptions" :key="option.value" :class="{ 'bg-primary-lighten-4': (productId || 0) === option.value }" @click="setProductId(option.value)">
-                <v-list-item-title>{{ $t(option.text) }}</v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
+          </ProductSelectorDialog>
 
           <v-menu>
             <template #activator="{ props: menuProps }">
@@ -129,7 +161,7 @@
         <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_requests_found') }}</h3>
         <p v-if="hasActiveFilters" class="text-body-1 text-medium-emphasis mb-4">{{ $t('try_adjusting_filters') }}</p>
         <p v-else class="text-body-1 text-medium-emphasis mb-4">{{ $t('no_requests_made_yet') }}</p>
-        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+        <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="handleClearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
         <v-btn v-else color="primary" variant="elevated" to="/pools" prepend-icon="mdi-magnify"> {{ $t('browse_pools') }} </v-btn>
       </div>
 
@@ -180,11 +212,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
 import PoolCard from '@/components/PoolCard.vue';
 import PaginationLinks from '@/components/PaginationLinks.vue';
+import CompanySelectorDialog from '@/components/CompanySelectorDialog.vue';
+import ProductSelectorDialog from '@/components/ProductSelectorDialog.vue';
 import { useMyRequestsPage } from '@/composables/useMyRequestsPage';
 import { UserRole } from '@/models/UserRole';
+import type { Company, Product } from '@/models';
+import { companyService, productService } from '@/services';
 
 definePage({
   meta: {
@@ -196,14 +232,14 @@ definePage({
 const myRequestsPage = useMyRequestsPage();
 
 const searchForm = ref();
+const selectedCompany = ref<Company | null>(null);
+const selectedProduct = ref<Product | null>(null);
 
 const {
   enrichedRequests,
   sortOptions,
   poolStatusOptions,
   requestStatusOptions,
-  productOptions,
-  companyOptions,
 
   isLoading,
   isSearching,
@@ -223,8 +259,6 @@ const {
   requestStatus,
   productId,
   companyId,
-  isLoadingProducts,
-  isLoadingCompanies,
 
   handleSearch,
   clearFilters,
@@ -238,16 +272,6 @@ const {
   initialize,
 } = myRequestsPage;
 
-const currentCompanyText = computed(() => {
-  const option = companyOptions.value.find((opt: { value: number; text: string }) => opt.value === (companyId.value || 0));
-  return option ? option.text : 'all';
-});
-
-const currentProductText = computed(() => {
-  const option = productOptions.value.find((opt: { value: number; text: string }) => opt.value === (productId.value || 0));
-  return option ? option.text : 'all';
-});
-
 const currentPoolStatusText = computed(() => {
   const option = poolStatusOptions.find((opt: { value: any; text: string }) => opt.value === poolStatus.value);
   return option ? option.text : 'all';
@@ -258,8 +282,66 @@ const currentRequestStatusText = computed(() => {
   return option ? option.text : 'all';
 });
 
-onMounted(() => {
-  initialize();
+const handleCompanySelect = (company: Company) => {
+  selectedCompany.value = company;
+  setCompanyId(company.id);
+};
+
+const clearCompanyFilter = () => {
+  selectedCompany.value = null;
+  setCompanyId(null);
+};
+
+const handleProductSelect = (product: Product) => {
+  selectedProduct.value = product;
+  setProductId(product.id);
+};
+
+const clearProductFilter = () => {
+  selectedProduct.value = null;
+  setProductId(null);
+};
+
+const handleClearFilters = () => {
+  selectedCompany.value = null;
+  selectedProduct.value = null;
+  clearFilters();
+};
+
+watch(companyId, async (newId) => {
+  if (!newId) {
+    selectedCompany.value = null;
+  } else if (newId !== selectedCompany.value?.id) {
+    try {
+      selectedCompany.value = await companyService.getById(newId);
+    } catch {
+      selectedCompany.value = null;
+    }
+  }
+});
+
+watch(productId, async (newId) => {
+  if (!newId) {
+    selectedProduct.value = null;
+  } else if (newId !== selectedProduct.value?.id) {
+    try {
+      selectedProduct.value = await productService.getById(newId);
+    } catch {
+      selectedProduct.value = null;
+    }
+  }
+});
+
+onMounted(async () => {
+  await initialize();
+  await Promise.all([
+    companyId.value
+      ? companyService.getById(companyId.value).then(c => { selectedCompany.value = c; }).catch(() => {})
+      : Promise.resolve(),
+    productId.value
+      ? productService.getById(productId.value).then(p => { selectedProduct.value = p; }).catch(() => {})
+      : Promise.resolve(),
+  ]);
 });
 </script>
 
@@ -341,6 +423,12 @@ onMounted(() => {
 
 .bg-primary-lighten-4 {
   background-color: rgba(var(--v-theme-primary), 0.15) !important;
+}
+
+.company-filter-btn,
+.product-filter-btn {
+  max-width: 220px;
+  overflow: hidden;
 }
 
 @media (max-width: 960px) {
