@@ -535,6 +535,7 @@
   "product_filter_active": "Active products",
   "product_filter_all": "All products",
   "product_filter_deleted": "Retired products",
+  "product_retired": "Retired",
   "product_image": "Product Image",
   "product_image_required": "Product image is required",
   "product_image_size": "Image must be less than 5MB",

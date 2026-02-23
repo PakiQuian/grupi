@@ -24,7 +24,7 @@
               <v-icon size="large">mdi-magnify</v-icon>
             </v-btn>
 
-            <v-btn v-if="hasActiveFilters || filters.search" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="clearFilters" :title="$t('clear_filters')" icon>
+            <v-btn v-if="hasActiveFilters || filters.search" color="error" variant="elevated" size="x-large" class="clear-btn elevation-6 rounded-xl" @click="handleClearFilters" :title="$t('clear_filters')" icon>
               <v-icon size="large">mdi-filter-remove</v-icon>
             </v-btn>
           </div>
@@ -158,7 +158,7 @@
           <div v-if="enrichedPools.length === 0 && !isLoading" class="text-center py-8">
             <v-img src="@/assets/empty.svg" alt="No pools found" max-width="300" class="mx-auto mb-4" />
             <h3 class="text-h6 text-medium-emphasis mb-4">{{ $t('no_pools_found') }}</h3>
-            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="clearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
+            <v-btn v-if="hasActiveFilters" color="error" variant="outlined" @click="handleClearFilters" prepend-icon="mdi-filter-remove"> {{ $t('clear_filters') }} </v-btn>
           </div>
 
           <v-row v-else>
@@ -190,6 +190,7 @@ import CompanySelectorDialog from '@/components/CompanySelectorDialog.vue';
 import { usePoolsPage } from '@/composables/usePoolsPage';
 import { useI18n } from 'vue-i18n';
 import type { Company } from '@/models';
+import { companyService } from '@/services';
 
 const { t } = useI18n();
 const poolsPage = usePoolsPage();
@@ -233,6 +234,11 @@ const clearCompanyFilter = () => {
   applyFilters();
 };
 
+const handleClearFilters = () => {
+  selectedCompany.value = null;
+  clearFilters();
+};
+
 const priceMinRules = [
   (v: any) => {
     if (v === null || v === undefined || v === '') return true;
@@ -272,8 +278,15 @@ const handleLinkNavigation = (url: string) => {
   }
 };
 
-onMounted(() => {
-  initialize();
+onMounted(async () => {
+  await initialize();
+  if (filters.companyId) {
+    try {
+      selectedCompany.value = await companyService.getById(filters.companyId);
+    } catch {
+      // silently ignore
+    }
+  }
 });
 </script>
 

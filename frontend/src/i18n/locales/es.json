@@ -535,6 +535,7 @@
   "product_filter_active": "Productos activos",
   "product_filter_all": "Todos los productos",
   "product_filter_deleted": "Productos retirados",
+  "product_retired": "Retirado",
   "product_image": "Imagen del Producto",
   "product_image_required": "La imagen del producto es requerida",
   "product_image_size": "La imagen debe ser menor a 5MB",

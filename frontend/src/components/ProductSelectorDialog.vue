@@ -79,7 +79,13 @@
                   </v-img>
                 </v-avatar>
                 <div class="flex-grow-1 min-width-0">
-                  <div class="text-body-2 font-weight-semibold text-truncate">{{ product.name }}</div>
+                  <div class="d-flex align-center ga-1 flex-wrap">
+                    <span class="text-body-2 font-weight-semibold text-truncate">{{ product.name }}</span>
+                    <v-chip v-if="!product.active" color="error" variant="flat" size="x-small" class="font-weight-bold text-uppercase flex-shrink-0">
+                      <v-icon start size="10">mdi-archive-off</v-icon>
+                      {{ $t('product_retired') }}
+                    </v-chip>
+                  </div>
                   <div class="text-body-2 text-primary font-weight-medium mt-1">
                     {{ formatCurrency(product.price) }}
                   </div>

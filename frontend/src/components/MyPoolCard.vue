@@ -10,9 +10,26 @@
 
       <v-row class="mb-2">
         <v-col cols="6">
-          <h4 class="text-h6 font-weight-bold mb-2 text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
-            {{ enrichedPool.product.name }}
-          </h4>
+          <div class="d-flex align-center ga-3 mb-2">
+            <v-avatar size="44" rounded="lg" class="flex-shrink-0">
+              <v-img :src="enrichedPool.product.imageUri" :alt="enrichedPool.product.name">
+                <template #placeholder>
+                  <v-img src="@/assets/empty.svg" :alt="enrichedPool.product.name" />
+                </template>
+              </v-img>
+            </v-avatar>
+            <div class="min-width-0">
+              <div class="d-flex align-center ga-1 flex-wrap">
+                <h4 class="text-h6 font-weight-bold text-truncate" :title="`${enrichedPool.product.name} ${t('pool_location_in', { location: enrichedPool.location.name })}`">
+                  {{ enrichedPool.product.name }}
+                </h4>
+                <v-chip v-if="!enrichedPool.product.active" color="error" variant="flat" size="x-small" class="font-weight-bold text-uppercase flex-shrink-0">
+                  <v-icon start size="10">mdi-archive-off</v-icon>
+                  {{ $t('product_retired') }}
+                </v-chip>
+              </div>
+            </div>
+          </div>
           <div class="d-flex align-center mb-1">
             <v-icon size="small" class="mr-2 text-medium-emphasis">mdi-map-marker</v-icon>
             <span class="text-body-2 text-medium-emphasis text-truncate">{{ enrichedPool.location.name }}</span>
@@ -255,6 +272,10 @@ const restartPool = async () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.min-width-0 {
+  min-width: 0;
 }
 
 .text-medium-emphasis {
